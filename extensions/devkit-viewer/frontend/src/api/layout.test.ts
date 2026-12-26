@@ -23,7 +23,8 @@ it('pins delivered Kind rows and preserves the immutable Planning pin', () => {
 	for (const [kind, layout, anchor] of [
 		['DESIGN', 'AREA_BUNDLE', 'design.md'],
 		['DOMAIN', 'AREA', ''],
-		['OPERATIONS', 'FLAT', '']
+		['OPERATIONS', 'FLAT', ''],
+		['INVARIANT', 'AREA', '']
 	]) {
 		const row = rows.split(`Kind.${kind},`)[1].split('KindDefinition(')[0];
 		expect(row).toContain(`layout=Layout.${layout},`);
@@ -130,7 +131,7 @@ describe('archived formal documents classify by logical path and read at physica
 		expect(resolver.resolve('DESIGN-x').document?.path).toBe(anchor);
 		expect(resolver.resolve('CAP-X-fake').document).toBeNull();
 	});
-	// The eight archivable directories of devkit-docs `archivable_directories()`; change both together.
+	// The nine archivable directories of devkit-docs `archivable_directories()`; change both together.
 	it.each([
 		'behavior/capabilities',
 		'behavior/usecases',
@@ -139,12 +140,25 @@ describe('archived formal documents classify by logical path and read at physica
 		'system/designs',
 		'system/domain',
 		'reference/operations',
+		'direction/invariants',
 		'work/roadmap'
 	])('maps the archivable directory %s at both roots', { tags }, (directory) => {
 		expect(localDocsPath(`docs/_archive/${directory}/a/X.md`)).toBe(`docs/${directory}/a/X.md`);
 		expect(localDocsPath(`docs/packages/pkg/_archive/${directory}/a/X.md`)).toBe(
 			`docs/${directory}/a/X.md`
 		);
+	});
+	it.each([
+		['docs', 'global'],
+		['docs/packages/pkg', 'pkg']
+	])('%s keeps an archived invariant document with its support', { tags }, (root, namespace) => {
+		const base = `${root}/_archive/direction/invariants/a/INV-x`;
+		const invariant = archived(`${base}.md`, 'INV-x');
+		expect(isArtifactPath(invariant.path)).toBe(false);
+		expect(formalArea(invariant)).toBe('a');
+		expect(supportRoot(invariant)).toBe(`${base}/`);
+		expect(namespaceOf(invariant)).toBe(namespace);
+		expect(isArtifactPath(`${base}/model/record.json`)).toBe(true);
 	});
 	it('leaves non-archivable and legacy archive paths as written', { tags }, () => {
 		for (const path of [
@@ -165,6 +179,53 @@ describe('archived formal documents classify by logical path and read at physica
 			'docs/work/roadmap/MS-x.md'
 		);
 	});
+});
+
+describe.each(['docs', 'docs/packages/registered'])('%s invariant support', (root) => {
+	const base = `${root}/direction/invariants/alpha/INV-parent`;
+	const support = [
+		'model/Parent.tla',
+		'model/Parent.cfg',
+		'model/model.toml',
+		'model/record.json',
+		'model/notes.md',
+		'README.md'
+	].map((path) => `${base}/${path}`);
+	it(
+		'keeps every file of the directory beside the document outside the identity registry',
+		{
+			tags: [
+				'CAP-VIEW-repository-viewer#support-identity-isolation',
+				'CAP-VIEW-repository-viewer#delivered-layout'
+			]
+		},
+		async () => {
+			for (const path of support) expect(isArtifactPath(path)).toBe(true);
+			expect(isArtifactPath(`${base}.md`)).toBe(false);
+			const files = [`${base}.md`, ...support];
+			const source = testSource({
+				treeRecursive: vi.fn(async (path: string) => ({
+					items: files
+						.filter((file) => file.startsWith(`${path}/`))
+						.map((path) => ({ path, name: path.split('/').at(-1)!, type: 'blob' }))
+				})),
+				blob: vi.fn(async (path) => ({
+					path,
+					content: '---\nid: INV-parent\n---\n# Parent',
+					encoding: 'utf-8'
+				}))
+			});
+			const result = await indexDocuments(source, 'main', new AbortController().signal);
+			expect(result.documents.map((doc) => doc.path)).toEqual([`${base}.md`]);
+			expect(result.files).toHaveLength(files.length);
+			expect(source.blob).toHaveBeenCalledTimes(1);
+			const [parent] = result.documents;
+			expect(formalArea(parent)).toBe('alpha');
+			expect(supportRoot(parent)).toBe(`${base}/`);
+			const stray = parseBlob(support[4], '---\nid: INV-stray\n---\n# Stray', 'utf-8');
+			expect(identityResolver([parent, stray]).resolve('INV-stray').document).toBeNull();
+		}
+	);
 });
 
 it('classifies only matching grouped archive pairs', () => {

@@ -137,7 +137,7 @@ No CLI timing or user study was run. D narrows the first choice but adds a direc
 each capability path. C concentrates one subject while an audit across all areas needs a
 query or traversal. B scopes all 26 current delivery capabilities with `capabilities/delivery/`.
 The seven under `_archive/capabilities/delivery/` fall outside that prefix.
-`PROP-invariant-documents` uses this boundary alongside documents and governance.
+`SPEC-invariant-documents` uses this boundary alongside documents and governance.
 
 ## Recommendation and reversal conditions
 
@@ -156,7 +156,7 @@ claims on real edits or reader trials before attributing a time saving to either
 C and D illustrate the cost of changing the current placement contracts. Neither tree
 authorizes a move. Under the selected design, retain `ADR-docs-root-archive-placement`,
 `ADR-area-scoped-design-bundles` and the accepted invariant home in
-`PROP-invariant-documents`. Keep design support beside its anchor, domain and operations support under
+`SPEC-invariant-documents`. Keep design support beside its anchor, domain and operations support under
 `<ID>/artifacts/` beside the parent, and independent material under its own ID.
 Move parent-owned support on retirement and repair live links. Keep the namespace rules of `CAP-DOCS-namespaces`.
 The checkout contains no registered package corpus. Mobile is illustrative. Mirror the

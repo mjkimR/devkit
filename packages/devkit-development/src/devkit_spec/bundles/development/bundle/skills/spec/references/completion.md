@@ -2,7 +2,7 @@
 
 Read when approaching review or completion, and before any gate or Git action.
 
-Before reporting completion, classify the Living Spec impact: contracts → capabilities or use cases, structure → architecture, lasting rules → capabilities or architecture with RFC 2119 keywords, decisions that meet the `decision-writing` admission criteria, with the reasons for those rules → an ADR whose Decision Outcome cites each restating ID, other choices → `plan.md`, changed policy → rules or playbooks. A new general rule or reusable procedure is an optional draft; no impact needs a stated reason.
+Before reporting completion, classify the Living Spec impact: contracts → capabilities, invariant documents or use cases, structure → architecture, lasting rules → capabilities, invariant documents or architecture with RFC 2119 keywords, decisions that meet the `decision-writing` admission criteria, with the reasons for those rules → an ADR whose Decision Outcome cites each restating ID, other choices → `plan.md`, changed policy → rules or playbooks. A new general rule or reusable procedure is an optional draft; no impact needs a stated reason.
 
 Assess affected design, domain and operations responsibilities using the `design-writing`, `domain-writing` and
 `operations-writing` instructions. Reconcile
@@ -49,7 +49,7 @@ Before deleting a source proposal or reporting completion, find concrete work th
 
 1. Track incidental items as feedback (`/spec-feedback`) by default. For work explicitly deferred, search for a matching request (`devkit docs search "<topic>" --kind proposal --all-namespaces`) and follow [Backlog](backlog.md) to update its owner or queue a neutral request.
 2. Record the source, remaining scope, reason, restart conditions and expected acceptance checks.
-3. Cite the destination `FB-...` or `PROP-...` by full ID in `reconcile.md` (a session: its final report), confirmed with `devkit docs resolve <ID>`. A future-work paragraph in a capability document is no handoff.
+3. Cite the destination `FB-...` or `PROP-...` by full ID in `reconcile.md` (a session: its final report), confirmed with `devkit docs resolve <ID>`. A future-work paragraph in a capability or invariant document is no handoff.
 
 Never move required criteria or defects still in the agreed scope to a follow-up to claim completion.
 

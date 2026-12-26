@@ -21,7 +21,8 @@ const doc = (path: string, id: string, body = '', meta = '') =>
 describe.each([
 	['DESIGN', 'system/designs'],
 	['DOMAIN', 'system/domain'],
-	['OPS', 'reference/operations']
+	['OPS', 'reference/operations'],
+	['INV', 'direction/invariants']
 ])('%s complete browser identity', (prefix, dir) => {
 	it(
 		'classifies global, registered and structural namespaces while excluding artifacts',
@@ -79,7 +80,8 @@ describe.each([
 			const field = {
 				DESIGN: 'related_designs',
 				DOMAIN: 'related_domains',
-				OPS: 'related_operations'
+				OPS: 'related_operations',
+				INV: 'invariants'
 			}[prefix]!;
 			const target = doc(
 				`docs/${dir}/${prefix}-new.md`,
@@ -120,7 +122,8 @@ describe.each([
 it.each([
 	['DESIGN', 'system/designs'],
 	['DOMAIN', 'system/domain'],
-	['OPS', 'reference/operations']
+	['OPS', 'reference/operations'],
+	['INV', 'direction/invariants']
 ])(
 	'%s maintenance projections retain current parents, independent splits and cross-kind retirement',
 	{ tags: ['CAP-VIEW-repository-viewer#independent-detail'] },
@@ -158,6 +161,26 @@ it.each([
 			'MAT-history'
 		);
 		expect(identityResolver([historical]).resolve('MAT-history').document).toBe(historical);
+	}
+);
+
+it(
+	'reads an INV token as an ID only when the first slug segment holds a letter',
+	{ tags: ['CAP-VIEW-repository-viewer#identity'] },
+	() => {
+		for (const id of ['INV-request-ownership', 'INV-2fa', 'INV-2fa-rules'])
+			expect(ID_PATTERN.test(id)).toBe(true);
+		for (const id of ['INV-1001', 'INV-1001-foo', 'INV-', 'INV'])
+			expect(ID_PATTERN.test(id)).toBe(false);
+		const page = doc('docs/a.md', 'CAP-A-a', 'See `INV-1001`, [INV-1001-foo] and `INV-2fa`.');
+		expect(visibleReferences(page)).toEqual(['INV-2fa']);
+		const targets = ['INV-1001', 'INV-1001-foo', 'INV-2fa'].map((id) =>
+			doc(`docs/direction/invariants/a/${id}.md`, id)
+		);
+		const wrapper = document.createElement('div');
+		wrapper.innerHTML = renderDocument(page, [page, ...targets]).html;
+		expect([...wrapper.querySelectorAll('a')].map((a) => a.textContent)).toEqual(['INV-2fa']);
+		expect(wrapper.textContent).toContain('See INV-1001, [INV-1001-foo] and INV-2fa.');
 	}
 );
 

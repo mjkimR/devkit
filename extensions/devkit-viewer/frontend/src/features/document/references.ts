@@ -23,7 +23,8 @@ const lists = [
 	'depends_on',
 	'related_designs',
 	'related_domains',
-	'related_operations'
+	'related_operations',
+	'invariants'
 ];
 const scalars = ['spec', 'plan', 'milestone'];
 const provenance = ['proposal', 'decomposed_from', 'supersedes'];
@@ -31,6 +32,7 @@ const typed: Record<string, string> = {
 	related_designs: 'DESIGN-',
 	related_domains: 'DOMAIN-',
 	related_operations: 'OPS-',
+	invariants: 'INV-',
 	related_capabilities: 'CAP-',
 	related_usecases: 'UC-'
 };

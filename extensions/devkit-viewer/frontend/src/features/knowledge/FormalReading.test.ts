@@ -11,7 +11,8 @@ import { testSource } from '../../testing/source';
 const roles = [
 	['DESIGN', 'system/designs'],
 	['DOMAIN', 'system/domain'],
-	['OPS', 'reference/operations']
+	['OPS', 'reference/operations'],
+	['INV', 'direction/invariants']
 ] as const;
 const page = (id: string, body = '', extra = '') =>
 	`---\nid: ${id}\ntitle: ${id} title\nsummary: "${id} example"\nstatus: active\n${extra}---\n# [${id}] ${id} title\n\n${body}`;
@@ -70,7 +71,8 @@ const livingSpec = [
 	['CAP', 'behavior/capabilities/documents', 'CAP-DOCS-'],
 	['UC', 'behavior/usecases/documents', 'UC-'],
 	['UX', 'behavior/ux/viewer', 'UX-'],
-	['ARCH', 'system/architecture', 'ARCH-01-']
+	['ARCH', 'system/architecture', 'ARCH-01-'],
+	['INV', 'direction/invariants/documents', 'INV-']
 ] as const;
 describe.each(livingSpec)('%s Living Spec status', (_kind, dir, idPrefix) => {
 	it(
@@ -309,7 +311,8 @@ it.each(
 		const field: Record<string, string> = {
 			DESIGN: 'related_designs',
 			DOMAIN: 'related_domains',
-			OPS: 'related_operations'
+			OPS: 'related_operations',
+			INV: 'invariants'
 		};
 		const files = {
 			[path]: page(owner, '', `${field[prefix]}: [${prefix}-node]\n`),
@@ -650,13 +653,13 @@ it(
 const currentPath = (prefix: string, dir: string, id: string, root = 'docs', area = 'alpha') =>
 	prefix === 'DESIGN'
 		? `${root}/${dir}/${area}/${id}/design.md`
-		: prefix === 'DOMAIN'
+		: prefix === 'DOMAIN' || prefix === 'INV'
 			? `${root}/${dir}/${area}/${id}.md`
 			: `${root}/${dir}/${id}.md`;
 const currentSupport = (prefix: string, path: string, id: string) =>
 	prefix === 'DESIGN'
 		? path.slice(0, -9)
-		: path.slice(0, path.lastIndexOf('/') + 1) + id + '/artifacts/';
+		: path.slice(0, path.lastIndexOf('/') + 1) + id + (prefix === 'INV' ? '/' : '/artifacts/');
 
 it.each(
 	roles.flatMap(([prefix, dir]) =>
@@ -711,11 +714,14 @@ it.each(
 	}
 );
 
-it.each(['DESIGN', 'DOMAIN'])(
+it.each(['DESIGN', 'DOMAIN', 'INV'])(
 	'%s area moves keep identity while bundle rename/root moves retain aliases and reject stale paths',
 	{ tags: ['CAP-VIEW-repository-viewer#identity'] },
 	async (prefix) => {
-		const dir = prefix === 'DESIGN' ? 'system/designs' : 'system/domain';
+		const dir = roles.find(([role]) => role === prefix)![1];
+		const field = { DESIGN: 'related_designs', DOMAIN: 'related_domains', INV: 'invariants' }[
+			prefix
+		];
 		const oldPath = currentPath(prefix, dir, prefix + '-before');
 		const moved = currentPath(prefix, dir, prefix + '-after', 'docs/packages/registered', 'beta');
 		const areaMoved = currentPath(prefix, dir, prefix + '-stable', 'docs', 'beta');
@@ -731,7 +737,7 @@ it.each(['DESIGN', 'DOMAIN'])(
 			'docs/behavior/capabilities/a/CAP-A-owner.md': page(
 				'CAP-A-owner',
 				`[${prefix}-before] [${prefix}-stable]`,
-				`${prefix === 'DESIGN' ? 'related_designs' : 'related_domains'}: [${prefix}-stable]\n`
+				`${field}: [${prefix}-stable]\n`
 			)
 		});
 		// Files lists `docs` flat; name only the owner and the moved anchor.
@@ -780,5 +786,36 @@ it(
 		await screen.findByText('Format: text/markdown');
 		expect(source.treeRecursive).not.toHaveBeenCalled();
 		expect(screen.queryByRole('complementary', { name: 'References for CAP-X-stray' })).toBeNull();
+	}
+);
+
+it(
+	'opens identified Markdown beside an invariant document as its support and returns to it',
+	{
+		tags: [
+			'CAP-VIEW-repository-viewer#supporting-reads',
+			'CAP-VIEW-repository-viewer#support-inventory',
+			'CAP-VIEW-repository-viewer#support-identity-isolation'
+		]
+	},
+	async () => {
+		const path = 'docs/direction/invariants/alpha/INV-parent.md';
+		const model = 'docs/direction/invariants/alpha/INV-parent/model/';
+		const source = repository({
+			[path]: page('INV-parent', '[Notes](INV-parent/model/notes.md)', 'area: alpha\n'),
+			[`${model}notes.md`]: page('INV-stray', 'Model notes.'),
+			[`${model}Parent.tla`]: '---- MODULE Parent ----',
+			[`${model}model.toml`]: '[rules]'
+		});
+		render(SddViewer, { dataSource: source });
+		await openFile(path);
+		const panel = await screen.findByRole('complementary', { name: 'References for INV-parent' });
+		await within(panel).findByRole('button', { name: 'model/Parent.tla' });
+		expect(within(panel).getByRole('button', { name: 'model/model.toml' })).toBeTruthy();
+		await fireEvent.click(screen.getByRole('link', { name: 'Notes' }));
+		await screen.findByText('Format: text/markdown');
+		expect(screen.queryByRole('complementary', { name: 'References for INV-stray' })).toBeNull();
+		await fireEvent.click(screen.getByRole('button', { name: 'Back to INV-parent' }));
+		await screen.findByRole('complementary', { name: 'References for INV-parent' });
 	}
 );

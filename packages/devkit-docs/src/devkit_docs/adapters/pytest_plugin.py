@@ -27,7 +27,7 @@ from pathlib import Path
 import pytest
 
 MARKER = "contract"
-MARKER_LINE = "contract(*rule_ids): capability rules this test verifies (devkit-contract plugin)"
+MARKER_LINE = "contract(*rule_ids): rules this test verifies (devkit-contract plugin)"
 STRICT_INI = "contract_strict"
 OPT_OUT_HINT = (
     "If `contract` is this project's own marker, turn this plugin off with `-p no:devkit-contract` in the pytest "

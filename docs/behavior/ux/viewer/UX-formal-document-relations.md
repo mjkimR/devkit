@@ -28,7 +28,7 @@ The panel also appears on another indexed document declaring related_designs, re
 Existing viewer component/styles own visual treatment; this element adds no separate style system.
 
 Supporting files appear below current references as a secondary list of parent-relative paths. DESIGN lists the
-whole bundle except its anchor; DOMAIN/OPS list their adjacent ID/artifacts subtree. File selection opens the
+whole bundle except its anchor; DOMAIN/OPS list their adjacent ID/artifacts subtree and INV its whole adjacent ID directory. File selection opens the
 existing source-bound reader. Complete empty inventory says no supporting files; loading/error shows incomplete
 inventory and the existing reload action. Invalid identified support stays a file, without a relation identity.
 

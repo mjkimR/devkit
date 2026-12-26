@@ -181,7 +181,7 @@ def has_control_character(value: str) -> bool:
 
 
 def is_reference(value: str) -> bool:
-    """Whether ``value`` is written as a document ID or a rule citation ``<CAP ID>#<fragment>``."""
+    """Whether ``value`` is written as a document ID or a rule citation ``<document ID>#<fragment>``."""
     return is_id(value) or split_citation(value) is not None
 
 

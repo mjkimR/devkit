@@ -1,13 +1,14 @@
 # Continuous integration for the devkit monorepo.
 #
-# Three jobs: the workspace checks every package (devkit-dist, devkit, devkit-starter,
+# Four jobs: the workspace checks every package (devkit-dist, devkit, devkit-starter,
 # devkit-development, devkit-catalog, ...: lint, types, tests, governance rules) on Linux and macOS, and runs the
 # devkit-dist tests again in an environment without devkit-agt (the dist-only check); the consumer smoke
 # builds the wheels, installs them into fresh projects the way a consumer would (devkit-dist alone, then with
 # devkit-agt) and commits through the installed gate hooks (it needs git, which the runner
-# image provides), and the viewer job checks the devkit-viewer frontend, that its
+# image provides), the viewer job checks the devkit-viewer frontend, that its
 # committed build matches the sources and, in the full workspace environment, that every frontend contract tag
-# resolves (it needs Node). Both install the devkit-embed model wheel from the release
+# resolves (it needs Node), and the invariant-models job runs the TLA+ models of the invariant documents with the
+# pinned checker (it needs Java). They install the devkit-embed model wheel from the release
 # pinned in packages/devkit-dist/pyproject.toml; nothing builds it here.
 #
 # It does not run on push or pull request. Local integration uses affected tests;
@@ -90,3 +91,27 @@ jobs:
       # Rebuilds the page from the lockfile in a clean checkout and fails when the committed build differs. The
       # receipt, the other registered artifact, is checked by the workspace job's locked sync.
       - run: uv run --no-active devkit generated check viewer-assets
+
+  invariant-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      UV_PYTHON: 3.12.8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          version: "0.12.8"
+      - uses: extractions/setup-just@v2
+      - run: uv python install 3.12.8
+      - run: just init
+      - run: uv run --no-active devkit sync --locked
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: just tlc-fetch
+      - run: just models-check
+      # A passing run writes the record; a difference means the committed one belongs to other inputs.
+      - run: git diff --exit-code -- docs

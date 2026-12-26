@@ -48,14 +48,20 @@ def test_planning_writes_rule_drafts_in_the_blueprint_and_no_capability_file() -
     planning = raw(PLANNING)
     assert_rule(
         planning,
-        "rule draft",
+        "each rule of a capability or invariant document",
+        "rule draft (`capability-writing`, `invariant-writing`)",
         "in `target-docs.md`",
         "`replaces **<current name>**.`",
         "every living spec file the proposal changes in `target-docs.md` `targets`",
         "change no file outside the proposal directory except a new follow-up draft proposal",
     )
     assert "[planned: PROP-<slug>]`, and list" not in planning
-    assert_rule(planning, "return it", "the return changes no capability file", "legacy `[planned: prop-<slug>]`")
+    assert_rule(
+        planning,
+        "return it",
+        "the return changes no capability or invariant document",
+        "legacy `[planned: prop-<slug>]`",
+    )
 
 
 def test_a_legacy_planning_branch_moves_its_planned_rules_into_the_blueprint() -> None:

@@ -16,6 +16,7 @@ BUNDLE = Path(__file__).resolve().parents[4] / "src/devkit_docs/bundles/docs/bun
 RULES = {
     "document-reference",
     "capability-rule-ids",
+    "invariant-model",
     "decision-supersession",
     "id-convention",
     "spec-format",
@@ -45,12 +46,13 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
     bundle = load_bundle(BUNDLE)
     assert bundle.auto_select and bundle.name == "docs" and bundle.default_preset == "core"
     assert {a.id for a in bundle.assets if a.kind == "rule"} == RULES
-    assert len([a for a in bundle.assets if a.kind == "instruction"]) == 13
+    assert len([a for a in bundle.assets if a.kind == "instruction"]) == 14
     assert not {"docs-skeleton"} & set(bundle.select(["core"]))
     assert {p.stem for p in (BUNDLE / "templates").glob("*.md")} == {
         "adaptive-spec",
         "queued-proposal",
         "capability",
+        "invariant",
         "usecase",
         "ux",
         "decision",

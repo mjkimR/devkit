@@ -1,0 +1,13 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T03:16:15.493851Z'
+status: completed
+summary: 'Swept: three observations recorded in feedback/; FB-invariant-documents-drops-lasting-answer resolved'
+findings: []
+checks:
+  swept: PASS
+diff_scope:
+  base: 2ce1b75d868e5134df3492dc3c463c07e8f12e95
+  head: 4a3ff8a28ceb544d4ac250f4540264dbed33efaa

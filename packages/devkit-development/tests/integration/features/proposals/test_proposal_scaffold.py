@@ -132,9 +132,12 @@ def test_create_proposal_bundle(workspace: Path) -> None:
     # ADR-ux-drafts-before-code: screens are drafted in the blueprint, in the ux template's shape.
     assert "### Screens (docs/behavior/ux/)" in target and "ux template's shape" in target
     # ADR-blueprint-held-direction (SPEC-decouple-planned-rule-markers AC-07): the blueprint holds the rule drafts.
-    assert "its capability rule drafts included" in target
-    assert "Write each capability rule the proposal adds or changes as a rule draft here" in target
-    assert "capability files stay untouched until\nDevelopment" in target
+    assert "its drafts for rules of capability and invariant documents included" in target
+    assert (
+        "Write each rule of a capability or invariant document the proposal adds or changes as a rule draft here"
+        in target
+    )
+    assert "capability and\ninvariant documents stay untouched until Development" in target
     assert "planned rules in the owner documents" not in target
 
 

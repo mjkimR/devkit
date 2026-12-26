@@ -20,6 +20,7 @@ from devkit_docs.features.documents.cli.graph import graph_cmd
 from devkit_docs.features.documents.cli.search import search_cmd
 from devkit_docs.features.evidence.cli.commands import evidence_cmd
 from devkit_docs.features.evidence.cli.show import show_cmd
+from devkit_docs.features.invariant_models.cli.commands import model_cmd
 from devkit_docs.features.remarks.cli.commands import remarks_cmd
 
 DISTRIBUTION = "devkit-docs"
@@ -40,3 +41,4 @@ cli.add_command(search_cmd)
 cli.add_command(evidence_cmd)
 cli.add_command(show_cmd)
 cli.add_command(remarks_cmd)
+cli.add_command(model_cmd)

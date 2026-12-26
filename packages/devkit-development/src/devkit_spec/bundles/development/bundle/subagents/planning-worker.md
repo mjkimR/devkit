@@ -52,7 +52,7 @@ The fields of your committed `worker` envelope, with `final_head`: `git -C <work
 
 ## Write boundaries
 
-- Allowed: the proposal directory inside the worktree and a new draft proposal for a follow-up. Write capability rule changes as rule drafts in `target-docs.md`, never in capability documents. Restoring a capability file to its merge-base content is allowed only for the files the payload names as explicit write scope (moving legacy `[planned: PROP-<slug>]` rules into the blueprint).
+- Allowed: the proposal directory inside the worktree and a new draft proposal for a follow-up. Write changes to rules of capability and invariant documents as rule drafts in `target-docs.md`, never in those documents. Restoring a capability file to its merge-base content is allowed only for the files the payload names as explicit write scope (moving legacy `[planned: PROP-<slug>]` rules into the blueprint).
 - Temporary probes: only the ignored path the payload names. Leave them for removing the worktree to clean, never delete them yourself, and keep evidence in `materials/`; a probe needing another path is a problem for the Host.
 - Denied: the proposal's `status: accepted` or `rejected`, the `plan-accept` gate records and handoff.
 - Git: commit only; never push, merge, rebase, reset, amend, stash or check out.

@@ -14,8 +14,8 @@ created_at: 2026-12-03
 
 ## 1. Summary
 
-A test MAY name the capability rules it checks with the `contract` pytest marker, written with rule IDs
-`<CAP ID>#<slug>` (`CAP-DOCS-document-model` section 3.6); no rule needs one (`ADR-opt-in-contract-links`). The
+A test MAY name the rules it checks with the `contract` pytest marker, written with the IDs `<document ID>#<slug>` of
+rules of capability and invariant documents (`CAP-DOCS-document-model` section 3.6); no rule needs one (`ADR-opt-in-contract-links`). The
 `devkit-contract` plugin that `devkit-docs` ships validates every marker when pytest collects, in every run of an
 environment that installs `devkit-docs`: an invalid or unresolved argument is a pytest warning and its link is
 dropped, and only strict validation, on request, fails collection (`ADR-warning-contract-validation`). The plugin
@@ -25,7 +25,7 @@ builds its report from that index alone, warning about each invalid argument (`A
 tests, never stored (`ADR-computed-rule-status`): `linked` when a counted test names it and `unlinked` otherwise,
 which proves a link, never verification. `devkit docs show` assembles one rule's status, cited decisions,
 entrypoints, tests and text (`ADR-rule-show`), and for a Living Spec document ID the active proposals and specs
-targeting it and each rule's capability (`ADR-active-work-overlay`). Missing evidence and every status are data: no
+targeting it and each rule's document (`ADR-active-work-overlay`). Missing evidence and every status are data: no
 check blocks a rule without tests. A suite pytest does not collect counts through declared evidence sources, commands
 writing the index format that devkit validates and merges with the pytest collection (`ADR-external-evidence-sources`);
 a source declaring the capabilities its tests name runs only for a selection holding one
@@ -49,7 +49,7 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
     exist only as the files one collection writes (the plugin's and each source's).
   - The writer of an evidence source and how its tests name rules: the project that declares it
     (`CAP-VIEW-repository-viewer` section 6.1 for the viewer).
-  - The capability's lifecycle `status` (`planned`, `active`, `retired`): `CAP-DOCS-document-model`; rule status
+  - The document's lifecycle `status` (`planned`, `active`, `retired`): `CAP-DOCS-document-model`; rule status
     never changes it.
   - Code coverage: `just test-cov` (`docs/reference/development/setup.md`).
 
@@ -73,7 +73,7 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
    fragment included) is invalid with `CONTRACT_MARKER_INVALID`, and one that does not resolve carries the shared
    resolution's code (`DOCS_ID_UNRESOLVED` or `DOCS_ID_DUPLICATE` for its document part, `DOCS_RULE_UNRESOLVED` or
    `DOCS_RULE_DUPLICATE` for its rule part) against the devkit project containing pytest's `rootpath`, found as
-   `devkit docs` commands find it; in a project with no capability documents every argument fails with
+   `devkit docs` commands find it; in a project with no document that has rules every argument fails with
    `DOCS_ID_UNRESOLVED`. WHILE strict validation is off and `--contract-index` is not given, the plugin MUST issue,
    in each collecting process (each `pytest-xdist` worker included), one pytest warning of category
    `devkit_docs.adapters.pytest_plugin.ContractMarkerWarning` (a `pytest.PytestWarning`) per invalid or unresolved
@@ -132,11 +132,11 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
    plugin off), THEN the command MUST report `EVIDENCE_PLUGIN_DISABLED` and MUST NOT re-enable the plugin.
 3. **Collection unavailable**: IF the interpreter running devkit cannot import pytest, THEN the command MUST report
    `EVIDENCE_COLLECTION_UNAVAILABLE` without running anything.
-4. **Selection**: an `ID` argument MUST be a capability ID (all its rules) or a rule ID (that rule), resolved before
-   any collection runs; without `ID` every capability that is not historical or of a terminal status is selected,
-   whatever its namespace.
-   `--area` keeps capabilities whose `area` contains the text (case-insensitive), `--uncovered` the rules with no counted test. Rules
-   are reported in capability ID order, then in document order, each once.
+4. **Selection**: An `ID` argument MUST be the ID of a capability or invariant document (all its rules) or a rule ID
+   (that rule), resolved before any collection runs; without `ID` every capability and invariant document that is not
+   historical or of a terminal status is selected, whatever its namespace. `--area` keeps documents whose `area`
+   contains the text (case-insensitive), `--uncovered` the rules with no counted test. Rules are reported in document
+   ID order, then in document order, each once.
 5. **Missing evidence is data**: WHEN the report is produced, the command MUST exit `0`, whatever the number of
    uncovered rules.
 6. **Status in the report**: each reported rule MUST carry its status (3.4) and `marker`, and no work ID, and the
@@ -146,14 +146,14 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
    `CAP-DOCS-contract-evidence#uncollected-in-the-summary`): a planned rule without tests is both `planned` and
    uncovered. `devkit docs evidence --area <text> --limit 0 --format json` is the per-area status report; it is never
    stored (`ADR-bare-planned-markers`).
-7. **Area without a match**: IF `--area` is given and no capability of the selection before it
+7. **Area without a match**: IF `--area` is given and no document of the selection before it
    (`CAP-DOCS-contract-evidence#selection`) has an `area` containing the text, THEN the command MUST return the notice
    `EVIDENCE_AREA_NO_MATCH`, whose message names the text and whose `[FIX]` names the distinct non-empty areas of that
    selection, sorted; it MUST still produce the empty report and exit `0`, `--strict` included (`ARCH-08-1-agent-output`
    section 6). The match stays the one of `CAP-DOCS-contract-evidence#selection`: a capability ID area prefix such as
    `WT` is not matched.
 8. **Area summary**: WHEN the report is produced, `devkit docs evidence` MUST count the computed statuses (3.4) of the
-   whole selection after filtering and before paging per capability `area`, printing one `[EVIDENCE_AREA: ...]` line
+   whole selection after filtering and before paging per document `area`, printing one `[EVIDENCE_AREA: ...]` line
    per distinct area right before `[EVIDENCE_SUMMARY: ...]` and the same counts as the JSON list `summary.areas`, both
    sorted by area with an empty area first, written `-` in text and `""` in JSON; an empty selection prints no area
    line and an empty list.
@@ -181,10 +181,10 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
 3. **Status is data**: WHEN a report or lookup is produced, the command MUST exit `0` whatever the statuses.
 4. **No stored status**: the status MUST be computed on every call from one collection run; no status field, report
    file or cache of the collection is kept after the command exits.
-5. **Planned capability**: WHILE a capability's frontmatter `status`
-   is `planned`, `devkit docs evidence` and `devkit docs show` MUST give each of its rules, whatever its marker and
-   counted tests, the status a `planned` marker gives (`CAP-DOCS-contract-evidence#computed-status`), and MUST report
-   its `marker` as written; its test counts stay beside the status (`CAP-DOCS-document-model` section 3.1).
+5. **Planned capability**: WHILE the frontmatter `status` of a capability or invariant document is `planned`,
+   `devkit docs evidence` and `devkit docs show` MUST give each of its rules, whatever its marker and counted tests,
+   the status a `planned` marker gives (`CAP-DOCS-contract-evidence#computed-status`), and MUST report its `marker` as
+   written; its test counts stay beside the status (`CAP-DOCS-document-model` section 3.1).
 6. **Planned rule with a counted test**: WHEN `devkit docs evidence` or `devkit docs show` reports a rule whose marker
    is `planned` (a malformed one included) and at least one collected test of the rule counts
    (`CAP-DOCS-contract-evidence#counted-tests`), it MUST return one notice `RULE_PLANNED_LINKED` per such rule of its
@@ -195,12 +195,12 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
 
 ### 3.5 `devkit docs show <ID>...`
 
-1. **Rule arguments only**: every argument MUST be a rule ID or the ID or alias of a document of kind `capability`,
-   `usecase`, `ux`, `architecture`, `decision`, `design`, `domain` or `operations`, resolved through the shared
-   resolution; all arguments MUST be resolved before any collection runs, and every failing argument MUST be reported
-   (the resolution's code, or `ARGUMENT_INVALID` for a document of another kind) before the command exits `2` without
-   collecting, and repeated arguments naming the same rule or document are shown once, in first-argument order, with
-   the first argument's alias.
+1. **Rule arguments only**: Every argument MUST be a rule ID or the ID or alias of a document of kind `capability`,
+   `invariant`, `usecase`, `ux`, `architecture`, `decision`, `design`, `domain` or `operations`, resolved through the
+   shared resolution; all arguments MUST be resolved before any collection runs, and every failing argument MUST be
+   reported (the resolution's code, or `ARGUMENT_INVALID` for a document of another kind) before the command exits `2`
+   without collecting, and repeated arguments naming the same rule or document are shown once, in first-argument
+   order, with the first argument's alias.
 2. **One collection per call**: the command MUST run exactly one collection
    (`CAP-DOCS-contract-evidence#evidence-report`, `CAP-DOCS-contract-evidence#plugin-disabled` and
    `CAP-DOCS-contract-evidence#collection-unavailable`) shared by every rule argument, and none when every argument
@@ -218,7 +218,7 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
    (`RULE-document-reference` reports it).
 5. **Rule entrypoints**: a rule MAY carry an indented continuation line in its extent starting with `Entrypoints:`
    followed by comma-separated code spans of workspace-relative files (`CAP-TRACE-code-entrypoints`). The lookup
-   MUST list those that exist as files with source `rule`, then the capability's frontmatter `entrypoints` with
+   MUST list those that exist as files with source `rule`, then, for a rule of a capability, the capability's frontmatter `entrypoints` with
    source `document`. An item that breaks the path contract, is no code span, names a directory or does not exist
    MUST be left out with the warning `RULE_ENTRYPOINT_INVALID` naming the rule, the line and the item; no check
    blocks on it.
@@ -232,8 +232,8 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
    status, path and title and its active-work items (`CAP-DOCS-document-lookup` section 3.7), and no rule text,
    decision, entrypoint or test.
 10. **Active work of a rule's capability**: WHEN an argument names a rule, the lookup MUST carry the active-work items
-    of the rule's capability, the same items a document argument naming that capability gets, printed once per
-    capability whatever the number of its rules shown.
+    of the rule's document, the same items a document argument naming that document gets, printed once per document
+    whatever the number of its rules shown.
 11. **Active work beside markers**: the command MUST compute the active-work items independently of the rule's
     in-text marker, so neither changes the other's reported value.
 12. **Lookup with an unavailable source**: IF a source the command runs is unavailable
@@ -241,6 +241,12 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
     print the lookup of every rule with the tests of the pytest collection and of the other sources and the status
     `CAP-DOCS-contract-evidence#status-without-a-source` gives, and return the source's `EVIDENCE_SOURCE_UNAVAILABLE`
     warning instead of `RULE_EVIDENCE_UNCOLLECTED`.
+13. **Followed invariants in the lookup**: WHEN an argument names a capability or a rule of one, the lookup MUST list
+    each invariant document in the capability's `invariants` with its ID, declared status, path and rule count, once
+    per capability, and MUST NOT print the text of its rules. An ID that does not resolve is listed as unresolved
+    (`ADR-invariant-documents`).
+14. **Entrypoints of an invariant rule**: WHEN an argument names a rule of an invariant document, the lookup MUST list
+    the files of the rule's own `Entrypoints:` line only, because an invariant document declares no `entrypoints`.
 
 ### 3.6 Workspace configuration
 
@@ -304,7 +310,7 @@ warning (`ADR-warning-source-keys`). The writer of a source belongs to the proje
    be listed with the pytest tests first in collection order, then each source's in declaration order of the sources and
    sorted by node within a source, and `collected` MUST be the sum of the items every source that ran collected.
 7. **Source scope enforcement**: IF a source that declares `capabilities` writes a `rules` key whose canonical rule
-   belongs to a capability outside them, THEN that key MUST NOT count for any rule, and the command MUST report it as
+   belongs to a document outside them, a rule of an invariant document included, THEN that key MUST NOT count for any rule, and the command MUST report it as
    `CAP-DOCS-contract-evidence#source-validation` reports an invalid key, with the code `EVIDENCE_SOURCE_OUT_OF_SCOPE`,
    so a source skipped by `CAP-DOCS-contract-evidence#source-run` can never have held evidence of a selected rule.
 8. **Unavailable source**: IF a source's command exits `69`, or its first element contains no `/` and names no
@@ -375,7 +381,7 @@ an option.
 One `[RULE_EVIDENCE: ...]` line per rule of the page, `status=-` for an uncollected rule
 (`CAP-DOCS-contract-evidence#status-without-a-source`); `[EVIDENCE_TEST: ...]` lines follow only a rule an `ID` argument
 named; `source` is `pytest` or the name of the evidence source that collected the test
-(`CAP-DOCS-contract-evidence#source-in-the-report`). One `[EVIDENCE_AREA: ...]` line per capability area of the whole
+(`CAP-DOCS-contract-evidence#source-in-the-report`). One `[EVIDENCE_AREA: ...]` line per area of the whole
 selection (`CAP-DOCS-contract-evidence#area-summary`) precedes the summary; its `rules` counts the area's uncollected
 rules and its status counts do not. `[EVIDENCE_SUMMARY: ...]` covers the whole selection: `covered` rules have at least
 one counted test, `uncovered` rules none and are not uncollected, the four status counts and `uncollected` (always
@@ -387,11 +393,12 @@ and still prints the summary with `rules=0` and `[PAGE: ...]` with `count=0`.
 ### 4.4 Text output of `show`
 
 ```text
-[RULE_STATUS: <rule ID> status=<status|-> marker=planned|partial|- counted=<n|-> excluded=<n|-> conditional=<n|-> document=<CAP ID> document_status=<status> path=<path> line=<n> name="<name>"]
+[RULE_STATUS: <rule ID> status=<status|-> marker=planned|partial|- counted=<n|-> excluded=<n|-> conditional=<n|-> document=<document ID> document_status=<status> path=<path> line=<n> name="<name>"]
 [RULE_DECISION: <rule ID> decision=<ID> status=<status> path=<path>]
 [RULE_ENTRYPOINT: <rule ID> path=<path> source=rule|document]
 [EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no source=<name>]
 [DOCUMENT_SHOW: <document ID> kind=<kind> status=<status> path=<path> title="<title>"]
+[INVARIANT_SHOW: <CAP ID> document=<INV ID> status=<status|unresolved> rules=<n|-> path=<path|->]
 [ACTIVE_WORK: <document ID> work=<PROP or SPEC ID> kind=proposal|spec status=<status> ref=<branch|-> via=targets|reconcile|owns]
 [RULE_SHOW: rules=<n> documents=<n> collected=<n|-> head=<commit|->]
 [RULE_TEXT: <rule ID> lines=<n>]
@@ -399,7 +406,8 @@ and still prints the summary with `rules=0` and `[PAGE: ...]` with `count=0`.
 ```
 
 First the result lines of every rule in argument order, then one `[DOCUMENT_SHOW: ...]` line per document argument
-in argument order, then the `[ACTIVE_WORK: ...]` lines of each named document and of each rule's capability, once
+in argument order, then the `[INVARIANT_SHOW: ...]` lines of each capability that an argument or its rule names,
+then the `[ACTIVE_WORK: ...]` lines of each named document and of each rule's document, once
 per document, documents in first-argument order (`ref=-` for the current checkout, `via` that of the item's path that
 matched the document), then `[RULE_SHOW: ...]`, then one `[RULE_TEXT: ...]` block per rule; only those blocks, last
 in the output, hold raw lines. `[RULE_STATUS: ...]` and `[DOCUMENT_SHOW: ...]` append `alias=<alias>` when the
@@ -422,8 +430,9 @@ each `statuses` holding the four keys.
 `show --format json` prints one object `{"head", "collected", "rules": [{"id", "document", "slug", "name", "path",
 "line", "document_status", "alias", "status", "marker", "counted", "excluded", "conditional", "decisions": [{"id", "status", "path"}], "entrypoints": [{"path", "source"}], "tests": [{"node",
 "counted", "reason", "conditional", "source"}], "text"}], "documents": [{"id", "kind", "status", "path", "title",
-"alias"}], "active_work": {"<document ID>": [{"id", "kind", "status", "ref", "via"}]}, "notices"}`; list keys,
-`documents` and `active_work` are always present (`active_work` holds every named document and rule capability, an
+"alias"}], "invariants": [{"capability", "document", "status", "rules", "path"}], "active_work": {"<document ID>": [{"id", "kind", "status", "ref", "via"}]}, "notices"}`; list keys,
+`documents`, `invariants` and `active_work` are always present (`rules` and `path` are `null` for an unresolved item of
+`invariants`; `active_work` holds every named document and every document of a named rule, an
 empty list when it has no item) and absent scalars are `null`. On argument errors it prints `{"errors", "notices"}`
 instead.
 
@@ -466,10 +475,10 @@ or when the project's warning filters escalate the warning (**Escalated warning*
 | `EVIDENCE_SOURCE_UNAVAILABLE` | `WARNING` | `devkit_docs.features.evidence.models.errors.EvidenceSourceUnavailableWarning` | `evidence`, `show` and the area rollup's `with_evidence` option: a run source exited `69` or its bare command is not on `PATH` (`CAP-DOCS-contract-evidence#unavailable-source`); the message names the source and its `capabilities` (or every capability) and carries the last 40 lines of its output; `[FIX]` is the source's `setup` when declared. |
 | `EVIDENCE_COLLECTION_UNAVAILABLE` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidenceCollectionUnavailableError` | `evidence` (for `show`, a cause): pytest cannot be imported by the interpreter running devkit; `[ACTION]` names `uv run devkit docs evidence`. |
 | `DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`, `DOCS_RULE_DUPLICATE` | `ERROR` | `devkit_docs.base.errors` | Collection: an unresolved marker argument; `evidence` and `show`: an unresolved argument (`CAP-DOCS-document-lookup` 4.5). |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | `evidence`: a negative `--limit` or `--offset`, an `ID` naming a document that is not a capability, or an unknown `--status` value (`CAP-DOCS-contract-evidence#status-selection`; the retired `implemented`, `unverified` and `review` included), before any collection; `show`: an argument naming a document of a kind outside `CAP-DOCS-contract-evidence#rule-arguments-only`. |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | `evidence`: a negative `--limit` or `--offset`, an `ID` naming a document of a kind without rules, or an unknown `--status` value (`CAP-DOCS-contract-evidence#status-selection`; the retired `implemented`, `unverified` and `review` included), before any collection; `show`: an argument naming a document of a kind outside `CAP-DOCS-contract-evidence#rule-arguments-only`. |
 | `RULE_EVIDENCE_UNCOLLECTED` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEvidenceUncollectedWarning` | `show` and the area rollup's `with_evidence` option (`CAP-DOCS-document-lookup#evidence-opt-in`): the collection failed with the code the message names; `show` printed its lookup without tests and the rollup reports linked and unlinked counts `null` (`CAP-DOCS-contract-evidence#lookup-without-collection`), for example after `EVIDENCE_SOURCE_FAILED`; `[ACTION]` is that code's. |
 | `RULE_ENTRYPOINT_INVALID` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEntrypointInvalidWarning` | `show`: an `Entrypoints:` item left out (`CAP-DOCS-contract-evidence#rule-entrypoints`); `[TARGET]` is `<path>:<line>`. |
-| `EVIDENCE_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.features.evidence.models.errors.EvidenceAreaNoMatchNotice` | `evidence`: `--area` keeps no capability of the selection (`CAP-DOCS-contract-evidence#area-without-a-match`); `[TARGET]` is `--area` and `[FIX]` names the selection's areas. |
+| `EVIDENCE_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.features.evidence.models.errors.EvidenceAreaNoMatchNotice` | `evidence`: `--area` keeps no document of the selection (`CAP-DOCS-contract-evidence#area-without-a-match`); `[TARGET]` is `--area` and `[FIX]` names the selection's areas. |
 | `RULE_PLANNED_LINKED` | `NOTICE` | `devkit_docs.features.evidence.models.errors.RulePlannedLinkedNotice` | `evidence` and `show`: a `planned`-marked rule, a malformed marker included, has at least one counted test (`CAP-DOCS-contract-evidence#planned-rule-with-a-counted-test`); `[TARGET]` is `<path>:<line>`; the status stays `planned` and the exit code is unchanged. |
 | `EVIDENCE_MARKER_INVALID` | `WARNING` | `devkit_docs.features.evidence.models.errors.EvidenceMarkerInvalidWarning` | `evidence`: an `invalid` item of the pytest index (`CAP-DOCS-contract-evidence#invalid-marker-notice`), or a source key that is not a rule ID, does not resolve or lies outside the source's `capabilities`, or an `invalid` item of a source's index (`CAP-DOCS-contract-evidence#source-validation` and `CAP-DOCS-contract-evidence#source-scope-enforcement`), its link dropped; the message names the argument or key and its code (`CONTRACT_MARKER_INVALID`, a `DOCS_*` resolution code or `EVIDENCE_SOURCE_OUT_OF_SCOPE`), and the source for a source key; `[TARGET]` is the node ID. |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `evidence` and `show`: a malformed `[[tool.docs.evidence.sources]]` entry, a malformed or unresolved `capabilities` value or one naming a document that is not a capability included, before any collection (`CAP-DOCS-contract-evidence#evidence-sources`); the `[tool.docs]` shape itself: `CAP-DOCS-namespaces`. |

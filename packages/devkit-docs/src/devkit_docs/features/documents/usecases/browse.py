@@ -280,7 +280,7 @@ class _RefGroup:
 
 @dataclass(frozen=True)
 class ResolvedRule:
-    """A capability rule a ``<CAP ID>#<slug>`` argument named, with the document alias it was written with."""
+    """A rule a ``<document ID>#<slug>`` argument named, with the document alias it was written with."""
 
     document: Document
     rule: Rule
@@ -308,7 +308,7 @@ Resolved = tuple[Document, str | None] | ResolvedRule
 
 class ResolveDocumentsUseCase(BaseUseCase):
     """ResolveDocuments execution boundary: in argument order, each resolved document with the alias it was named by
-    (``None`` for its declared ID), or the rule a ``<CAP ID>#<slug>`` argument names."""
+    (``None`` for its declared ID), or the rule a ``<document ID>#<slug>`` argument names."""
 
     def execute(
         self, root: Path, ids: tuple[str, ...]
@@ -328,7 +328,7 @@ class ResolveDocumentsUseCase(BaseUseCase):
 
 
 class ReferenceDocumentsUseCase(BaseUseCase):
-    """ReferenceDocuments execution boundary: the references of a document or, for ``<CAP ID>#<slug>``, of one rule
+    """ReferenceDocuments execution boundary: the references of a document or, for ``<document ID>#<slug>``, of one rule
     (``in``: its citations; ``out``: the references inside its extent). Returns the canonical ID of what was asked."""
 
     def execute(

@@ -97,7 +97,7 @@ def trace_state(index: DocumentIndex, trace: OutcomeTrace) -> str:
 
 
 def replacement(index: DocumentIndex, trace: OutcomeTrace) -> str:
-    """The backticked trace that replaces a stale ``trace``'s marker: each landed rule as `` `<CAP ID>#<slug>` ``, a
+    """The backticked trace that replaces a stale ``trace``'s marker: each landed rule as `` `<document ID>#<slug>` ``, a
     landed document named without rules as `` `<ID>` `` with its section text, any other target as written, and the
     keyword in parentheses."""
     parts: list[str] = []

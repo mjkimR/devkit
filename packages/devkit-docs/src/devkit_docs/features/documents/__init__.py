@@ -1,7 +1,7 @@
 """devkit_docs.features.documents: the document model of spec-driven development.
 
 IDs and rule IDs (``ids``), the kind definition table (``kinds``), the docs-root archive and logical path
-(``archive``), documents, references and capability rules
+(``archive``), documents, references and rules
 (``model``), the parser
 (``parse_document``), the Markdown body scanner (``markdown``) and the
 workspace index (``DocumentIndex``; ``in_remark_store`` names the remark-store paths it never reads), the active-work overlay its providers feed (``collect_active_work``,

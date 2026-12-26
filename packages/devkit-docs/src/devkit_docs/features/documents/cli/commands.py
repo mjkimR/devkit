@@ -4,12 +4,12 @@ Text output (paths are relative to the workspace root):
 
 - ``resolve``: one ``[DOCUMENT: <id> kind= status= path=]`` line per resolved ID, with ``alias=<alias>`` when the
   ID given is an alias of ``<id>`` (JSON: ``alias``, ``null`` for a declared ID), and one
-  ``[CAP_RULE: <CAP ID>#<slug> document= document_status= path= line= name=]`` line per rule ID (JSON: ``rules``),
+  ``[CAP_RULE: <document ID>#<slug> document= document_status= path= line= name=]`` line per rule ID (JSON: ``rules``),
   in argument order; unresolved or duplicated IDs and rules are errors after the lines that did resolve.
 - ``refs``: ``[REF: <id> path= status= fields= count=]`` per referenced (``--direction out``) or referencing
   (``--direction in``) document, in ID order; ``path=-`` is a reference to an ID no document declares. References
   written with an alias count as references to its document: ``--direction out`` groups them under the canonical
-  ID and ``--direction in`` includes them. For a rule ID ``<CAP ID>#<slug>``, ``in`` lists the documents citing that
+  ID and ``--direction in`` includes them. For a rule ID ``<document ID>#<slug>``, ``in`` lists the documents citing that
   rule and ``out`` the references written inside its extent. ``--supersedes`` (an ADR or PADR only) lists the
   supersession pairs instead: ``[REF: <id> path= status= scope=whole|partial line= text=]`` per decision ``ID``
   supersedes (``out``) or ADR superseding ``ID`` (``in``), in ID order; JSON adds ``"supersedes": true``.
@@ -112,7 +112,7 @@ def _finish(notices: Sequence[AdvisoryError]) -> None:
 @FORMAT_OPTION
 @boundary
 def resolve_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: str) -> None:
-    """Print the workspace-relative path of each document ID. A rule ID (CAP-X#slug) also prints its line."""
+    """Print the workspace-relative path of each document ID. A rule ID (CAP-X#slug or INV-x#slug) also prints its line."""
     found, errors, notices = ResolveDocumentsUseCase().execute(resolve_root(workspace_root), ids)
     if is_json(output_format):
         echo_json(
@@ -185,7 +185,7 @@ def refs_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """List the documents a document or a rule (CAP-X#slug) references, or the documents referencing it."""
+    """List the documents a document or a rule (CAP-X#slug or INV-x#slug) references, or the documents referencing it."""
     if supersedes:
         _supersession_page(document_id, direction, limit, offset, workspace_root, output_format)
         return
@@ -322,7 +322,7 @@ def list_cmd(
     --file finds the documents that own a code path through their ``entrypoints``; --where filters by any
     frontmatter field, such as a feedback document's severity or scope. Feedback is ordered by severity. KIND is one
     of: capability, usecase, ux, architecture, decision, proposal, proposal-decision, spec, plan, tasks, reconcile,
-    feedback, material, milestone, design, domain, operations. In a workspace with namespaces, the namespace of the current directory (plus the
+    feedback, material, milestone, design, domain, operations, invariant. In a workspace with namespaces, the namespace of the current directory (plus the
     global documents) is shown unless --namespace or --all-namespaces says otherwise.
     """
     result = ListDocumentsUseCase().execute(

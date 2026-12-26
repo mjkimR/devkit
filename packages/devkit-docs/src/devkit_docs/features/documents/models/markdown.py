@@ -17,7 +17,7 @@ come from the shared scanner (``devkit_agt.features.rules.scan``):
   bracket reference;
 - with ``keep_id_spans``, a single-backtick code span holding exactly one
   document ID or one rule citation stays visible: `` `CAP-...` `` is how prose
-  references a document, and `` `CAP-...#<slug>` `` a capability rule.
+  references a document, and `` `CAP-...#<slug>` `` a rule.
 
 ``body_start`` is where the body of a document text starts, after its frontmatter block.
 """

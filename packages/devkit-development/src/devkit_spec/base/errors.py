@@ -101,8 +101,8 @@ class MilestoneDroppedUnsettledWarning(SpecError):
 
 
 class PlannedMalformedNotice(SpecError):
-    """``rules check --phase hygiene``: a capability rule's ``planned`` marker has an argument (a legacy work ID
-    included) or another malformed form (``NOTICE``, ``ADR-bare-planned-markers``)."""
+    """``rules check --phase hygiene``: a rule's ``planned`` marker, in a capability or invariant document, has an
+    argument (a legacy work ID included) or another malformed form (``NOTICE``, ``ADR-bare-planned-markers``)."""
 
     code = "SPEC_PLANNED_MALFORMED"
     level = Level.NOTICE
@@ -114,8 +114,8 @@ class PlannedMalformedNotice(SpecError):
 
 
 class PartialMalformedNotice(SpecError):
-    """``rules check --phase hygiene``: a capability rule's ``partial`` marker has an argument or another malformed
-    form (``NOTICE``)."""
+    """``rules check --phase hygiene``: a rule's ``partial`` marker, in a capability or invariant document, has an
+    argument or another malformed form (``NOTICE``)."""
 
     code = "SPEC_PARTIAL_MALFORMED"
     level = Level.NOTICE
@@ -134,7 +134,7 @@ class PlannedDocumentLiveNotice(SpecError):
 class PlannedInventoryNotice(SpecError):
     """``rules check --phase hygiene``: the planned inventory of the workspace, one per run while any ``planned`` or
     ``partial`` rule or ``status: planned`` document exists (``NOTICE``, ``ADR-bare-planned-markers``); ``[TARGET]``
-    lists the capabilities holding planned rules."""
+    lists the documents holding planned rules."""
 
     code = "SPEC_PLANNED_INVENTORY"
     level = Level.NOTICE

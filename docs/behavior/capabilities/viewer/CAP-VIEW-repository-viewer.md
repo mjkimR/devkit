@@ -155,7 +155,7 @@ path, symlink and `.git` guards; no endpoint serves it separately. Check:
 The document index serves Files, the Proposals and Specs tabs and the references panel:
 
 - **ID links**: A `[ID]` prose reference or an inline code span holding exactly one ID of a document in the index,
-  UX, DESIGN, DOMAIN and OPS IDs and unambiguous same-prefix aliases included, MUST link to that document. Check: `frontend/src/api/documents.test.ts`.
+  UX, DESIGN, DOMAIN, OPS and INV IDs and unambiguous same-prefix aliases included, MUST link to that document. Check: `frontend/src/api/documents.test.ts`.
 - **One index**: For a data source and branch, the document index MUST start only with a Proposals or Specs view or
   a rendered Files node with formal context; a view change MUST reuse an unexpired completed index. Check:
   `frontend/src/SddViewer.test.ts`, `frontend/src/features/knowledge/FormalReading.test.ts` and
@@ -168,8 +168,8 @@ The document index serves Files, the Proposals and Specs tabs and the references
    underscores; canonical path validity remains a core governance concern.
 2. **Independent detail**: The viewer MUST exclude role artifacts from canonical identities and reference graph
    nodes while retaining independently identified peer details.
-3. **Current context**: Rendered formal nodes and identified documents declaring related_designs, related_domains or
-   related_operations in Files and in Proposals or Specs bundles MUST share outgoing/incoming typed and visible
+3. **Current context**: Rendered formal nodes and identified documents declaring related_designs, related_domains,
+   related_operations or invariants in Files and in Proposals or Specs bundles MUST share outgoing/incoming typed and visible
    prose references over the loaded index, including references from any indexed kind. Rows retain direction,
    field, written alias, canonical identity and status; aliases create no graph edge.
 4. **Uncertainty**: IF known metadata is malformed or an index read fails, THEN the panel MUST retain the body,
@@ -196,19 +196,19 @@ The document index serves Files, the Proposals and Specs tabs and the references
     source/bytes.
 11. **Index budget**: Raw files, supporting artifacts and handbook reads MUST NOT request an identity index solely
     by opening. Switching a Files node with formal context to rendered mode may request it.
-12. **Delivered layout**: The viewer MUST derive a DESIGN or DOMAIN document's area from its logical path and label
+12. **Delivered layout**: The viewer MUST derive a DESIGN, DOMAIN or INV document's area from its logical path and label
     DESIGN anchors by canonical bundle ID alongside their title. Core `CAP-DOCS-document-model` owns canonical
     path/area validity.
 13. **Support inventory**: WHEN a formal context is indexed, the viewer MUST list every non-anchor DESIGN bundle
-    file at any depth, or the adjacent ID/artifacts files for DOMAIN/OPS, from the same source tree inventory.
+    file at any depth, the adjacent ID/artifacts files for DOMAIN/OPS, or every file under the adjacent ID/ directory for INV, from the same source tree inventory.
     List selection uses the existing source-bound supporting reader and Back.
-14. **Support identity isolation**: The viewer MUST exclude all non-anchor DESIGN bundle files from canonical
+14. **Support identity isolation**: The viewer MUST exclude all non-anchor DESIGN bundle files and all files under an INV document's directory from canonical
     identities, graph nodes and counts, including stray identified Markdown, nested anchors and README.
     Orphan support has no canonical node; generic Files still reads it.
 15. **Inventory budget**: Supporting lists MUST reuse the document scan's tree inventory without per-document
     whole-tree scans or reading supporting blobs until requested.
 16. **Living Spec status labels**: The viewer MUST show the status of every capability, use case, UX, architecture,
-    design, domain and operations document in its frontmatter header, with one label style for each of `planned`,
+    design, domain, operations and invariant document in its frontmatter header, with one label style for each of `planned`,
     `active` and `retired`.
 17. **Archived formal documents**: WHEN a formal document or its supporting file lies under an archive, the viewer
     MUST classify its area, namespace, artifact status and support ownership by its logical path

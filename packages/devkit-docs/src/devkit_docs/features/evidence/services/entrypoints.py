@@ -1,4 +1,4 @@
-"""The opt-in file-level entrypoints of one capability rule (``ADR-rule-show`` decision 5).
+"""The opt-in file-level entrypoints of one rule (``ADR-rule-show`` decision 5).
 
 A rule MAY carry an indented continuation line in its extent that starts with ``Entrypoints:`` followed by
 comma-separated code spans, each a workspace-relative file path. Only a line whose label is visible prose
@@ -40,8 +40,8 @@ def _items(text: str) -> list[str]:
 
 
 def rule_entrypoints(root: Path, text: str, rule: Rule, rule_id: str, path: str) -> RuleEntrypoints:
-    """The entrypoints of ``rule`` of the capability whose document text is ``text`` at the workspace-relative
-    ``path``, checked against the workspace ``root``; ``rule_id`` names the rule in the warnings."""
+    """The entrypoints of ``rule`` of the document whose text is ``text`` at the workspace-relative ``path``, checked
+    against the workspace ``root``; ``rule_id`` names the rule in the warnings."""
     found: list[str] = []
     invalid: list[RuleEntrypointInvalidWarning] = []
     for visible in visible_lines(text):

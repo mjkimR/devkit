@@ -10,6 +10,7 @@ usecases:
   - UC-plan-and-hand-off-a-proposal
   - UC-drive-development-to-integration
   - UC-handle-delivery-problems-and-exceptions
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/workflows/
   - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
@@ -139,9 +140,9 @@ sequence.
     requires a Unit, envelope, spec, reconcile document or gate record file, at every `activity-effort`. They are not evaluated by `devkit workflow next`; the
     executor follows their stages from `devkit workflow show <id>` and reports the change, effort, review result,
     verification and remaining constraints in the final response or PR body. A session MAY author planned direction:
-    add, edit or delete `[planned]` capability rules, a `Replaces **<current name>**.` replacement included, and
-    create or edit documents with frontmatter `status: planned`, when it changes no production code and, in a
-    document of another status, nothing but `[planned]` rules. WHEN the user gives an answer for later cases during a
+    add, edit or delete `[planned]` rules of capability and invariant documents, a `Replaces **<current name>**.`
+    replacement included, and create or edit documents with frontmatter `status: planned`, when it changes no
+    production code and, in a document of another status, nothing but `[planned]` rules. A planned rule in the `model` list of a model's manifest is excluded. WHEN the user gives an answer for later cases during a
     session, the session MAY also add, in a commit of its own, an ADR that states it and an Intent record that cites the
     ADR, or widen one, beside production code or not. Removing a `[planned]` marker, an answer that supersedes an ADR or
     changes a current rule, any other lasting design record, a contract change and any other Living Spec change raise
@@ -220,9 +221,9 @@ sequence.
     document kind and `proposal` depth for work that reverses an accepted decision. Proposal Planning runs
     questions only at `low`, one `challenger` pass at `medium` (a `scout` when the direction needs evidence) and, at
     `high`, two or more options compared, a `scout` starting from `devkit docs refs <ID> --direction in` for each
-    capability and ADR the proposal touches, then `challenger` rounds of the same loop. A proposal scaffolds
-    non-authoritative `planning_effort` and `dev_effort` hints (`low` | `medium` | `high`, default `medium`) in
-    `proposal.md`: `planning_effort` is stated at intake and pre-fills Planning start, `dev_effort` is
+    capability, invariant document and ADR the proposal touches, then `challenger` rounds of the same loop. A proposal
+    scaffolds non-authoritative `planning_effort` and `dev_effort` hints (`low` | `medium` | `high`, default `medium`)
+    in `proposal.md`: `planning_effort` is stated at intake and pre-fills Planning start, `dev_effort` is
     refined during Planning before `plan-accept` and returned by `handoff` to pre-fill Development start, while the
     confirmed `activity-effort` of each run is recorded only on its `worker-NN.yaml` envelope (with any override reason
     in `summary`). The effort is always proposed with a reason when the activity starts, and the `plan-accept`
@@ -245,12 +246,12 @@ sequence.
     within the agreed write scope. No fixed filename or seeded style file is required. The effort table recommends one round at
     `medium` and `high` when screens change; a `session` task applies the `ux-writing` instruction and runs none.
 16. **Declared supersession severity**: WHEN a `challenger` finds that a Planning design conflicts with an accepted ADR
-    or capability rule, it MUST grade the finding `P1` unless the proposal declares the change by a PADR with
-    `supersedes` naming that ADR or a `Replaces` rule draft in `target-docs.md` naming that rule; for a declared
-    supersession it MUST judge the planned transition (the proposal's edit set, rule drafts and PADRs), never the files
-    Development has yet to write, grading `P1` where a changed clause, citation or consumer is left contradicting or
-    undeclared, `P2` where the superseded decision's recorded drivers are left unanswered, and `P3` with a
-    `suggested_action` starting `Decision needed:` where only the user's tradeoff choice remains.
+    or a rule of a capability or invariant document, it MUST grade the finding `P1` unless the proposal declares the
+    change by a PADR with `supersedes` naming that ADR or a `Replaces` rule draft in `target-docs.md` naming that rule;
+    for a declared supersession it MUST judge the planned transition (the proposal's edit set, rule drafts and PADRs),
+    never the files Development has yet to write, grading `P1` where a changed clause, citation or consumer is left
+    contradicting or undeclared, `P2` where the superseded decision's recorded drivers are left unanswered, and `P3`
+    with a `suggested_action` starting `Decision needed:` where only the user's tradeoff choice remains.
     `packages/devkit-development/tests/integration/bundles/spec/test_effort_procedure.py`
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/review-loop.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`
 17. **Only the workers write to Git**: Within a delegated activity, read-only roles and the editing `implementer`
@@ -285,7 +286,8 @@ sequence.
 20. **Spec-sync settles planned direction in its targets**: WHEN `spec-sync` runs, the implementer MUST inspect every
     `[planned]` rule, `Replaces` replacements included, and every `status: planned` frontmatter in the documents its
     `reconcile.md` targets list, and for each one the change delivers remove the marker (deleting the replaced rule and
-    renaming the replacement per `capability-writing`) or set the status to `active`, recording the outcome in the
+    renaming the replacement per `capability-writing`; a replacement that a model represents keeps its own name, and
+    the citations of the old rule move to it) or set the status to `active`, recording the outcome in the
     `reconcile.md` body; one the change does not deliver stays as it is. For what `diff_scope` adds or changes,
     `reconcile-reviewer` MUST report as P2 a target's planned rule or document that the diff delivers but leaves marked
     (`ADR-blueprint-held-direction`).
@@ -411,44 +413,43 @@ sequence.
 40. **Legacy SDD callers**: WHEN context is absent under an SDD default, guarded operations MUST retain their
     existing SDD checks and behavior.
 
-41. **Neutral pickup**: WHEN taking an unclaimed request, the Host MUST resolve one fresh task from the current default or explicit entry before binding. Resume and retry reuse the original task. Capture and lookup start no workflow. SDD attachment and cleanup exclude neutral proposals and Adaptive workspaces.
-42. **Cause before fix**: WHEN a bugfix has its reproduction, the implementer MUST confirm the cause with runtime
+41. **Cause before fix**: WHEN a bugfix has its reproduction, the implementer MUST confirm the cause with runtime
     evidence before writing the fix, or state in the `green` envelope or the session report what remains uncertain.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
-43. **Fault repaired at its origin**: IF the state behind a defect should never exist, THEN the implementer MUST fix
+42. **Fault repaired at its origin**: IF the state behind a defect should never exist, THEN the implementer MUST fix
     what produces it instead of guarding against it. Under `sdd-spec-bugfix`, such an origin outside the task's
     `_Boundary:` is repaired through a recorded scope extension when an adjacent, not denied file is enough and the
     characterized scope and contract stay unchanged, through a return to `characterize` when that scope changes, and
     otherwise becomes a problem for the Host.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
-44. **Loosened checks verified**: WHEN a diff under `spec-review` loosens a check (a raised limit, a new exclusion, a
+43. **Loosened checks verified**: WHEN a diff under `spec-review` loosens a check (a raised limit, a new exclusion, a
     disabled or downgraded rule, a suppression, a removed, skipped or weakened test), the reviewer MUST verify its
     reason and name the change in the envelope summary or session report, and report a loosening whose reason it cannot
     verify as a finding. The rule applies at every effort, and a split pass carries each named change into its merged
     summary.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py`.
-45. **Refuted changes reverted**: IF runtime evidence refutes a bugfix hypothesis, THEN the implementer MUST revert every
+44. **Refuted changes reverted**: IF runtime evidence refutes a bugfix hypothesis, THEN the implementer MUST revert every
     change it motivated.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
-46. **Matching faults follow scope**: WHEN a bugfix's cause is known, the implementer MUST search for the same fault
+45. **Matching faults follow scope**: WHEN a bugfix's cause is known, the implementer MUST search for the same fault
     elsewhere, fix matches inside the task's scope and report the others.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
-47. **Purpose kept in the spec**: WHEN `spec-specify` rewrites a spec whose problem statement carries a purpose paragraph,
+46. **Purpose kept in the spec**: WHEN `spec-specify` rewrites a spec whose problem statement carries a purpose paragraph,
     the author MUST keep the paragraph's meaning at the start of the problem statement, with every `Assumed:` mark the
     user has not confirmed.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
-48. **Result compared with the purpose**: WHEN a `spec-review` at `review-refine` reviews a Unit whose spec carries a
+47. **Result compared with the purpose**: WHEN a `spec-review` at `review-refine` reviews a Unit whose spec carries a
     purpose, the reviewer MUST compare the delivered result as a whole with it. A result that meets every criterion and
     misses the purpose is a finding at `P2`, disposed of only by a record that
     `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
-49. **One recorder for a lasting answer**: WHEN the user answers a question that a run of a proposal or spec Unit
+48. **One recorder for a lasting answer**: WHEN the user answers a question that a run of a proposal or spec Unit
     recorded, and answers it for later cases, the run that folds the answer MUST write its decision record and Intent
     record, and the `answer` envelope MUST name the decision record. No other actor records it again. In Planning the
     records are a PADR and a draft in `target-docs.md`. IF the proposal is rejected or the Unit is closed, THEN the
     commit that drops the work MUST carry the ADR and the Intent record of such an answer to the base.
     Evidence: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
-50. **Change compared with the human decision**: WHEN a `challenger` reviews a design or a `spec-review` reviews a result,
+49. **Change compared with the human decision**: WHEN a `challenger` reviews a design or a `spec-review` reviews a result,
     at every effort and depth, and the change newly requires, forbids, allows or stops delivering something, the reviewer
     MUST compare the state after the whole change with the last human decision in force behind that effect
     (`CAP-DOCS-documentation-ownership#protected-changes`). The previous version, a rule text that agents adapted and a
@@ -456,11 +457,11 @@ sequence.
     choice (`CAP-DOCS-documentation-ownership#ordinary-choices`) and no finding.
     Evidence: `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`
-51. **Review fixes compared too**: WHEN a Planning turn ends or a fix closes a `spec-review` finding, the author MUST make the
+50. **Review fixes compared too**: WHEN a Planning turn ends or a fix closes a `spec-review` finding, the author MUST make the
     same comparison for the finished proposal or for the fix.
     Evidence: `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md`
-52. **Drift repaired without a question**: IF the comparison finds that the change would lose a decided outcome or freedom,
+51. **Drift repaired without a question**: IF the comparison finds that the change would lose a decided outcome or freedom,
     THEN the author MUST restore it inside the agreed scope without asking the user. The user is asked only if the decision
     cannot be kept, should itself change, or the evidence leaves open which decision holds
     (`CAP-DOCS-documentation-ownership#unresolved-authority`). Drift that landed earlier outside the scope is recorded as a
@@ -714,7 +715,7 @@ Task entry preserves source FB IDs and scope through handoff and drafting. Termi
 disposition or re-verification and do not implicitly authorize source writes. Completion of follow-up work never
 converts promoted sources to resolved.
 
-Before recording feedback, search existing feedback of every status and act on matching results. The user-invoked
+`CAP-DLV-project-policy` (Feedback capture policy) owns the lookup before a recording. The user-invoked
 `feedback-consolidation` playbook deletes or consolidates terminal feedback as `CAP-HARN-agent-guidance` lists; a
 recurrence after deletion is recorded as a fresh observation, and Git history retains the originals
 (`ADR-feedback-lifecycle-ledger`).

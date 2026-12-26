@@ -99,9 +99,10 @@ After explicit selection, sync deploys the common constitution and task-specific
    written once where absent and are project-owned afterwards.
 9. **Skill names**: Development MUST preserve the SDD names `spec` and `spec-<procedure>` and the Adaptive
    names `adaptive-dev` and `steer` (`ADR-paired-development-installation`).
-10. **Planned direction reading**: WHEN an agent reads a `status: planned` document or a planned capability rule while
-    planning, reviewing or implementing work, it MUST treat it as intended direction to stay compatible with where
-    practical and never as live runtime behavior; an `active` non-`CAP` document body is read as current state. The
+10. **Planned direction reading**: WHEN an agent reads a `status: planned` document or a planned rule of a capability or
+    invariant document while planning, reviewing or implementing work, it MUST treat it as intended direction to stay
+    compatible with where practical and never as live runtime behavior; the body of an `active` document other than a
+    capability or invariant document is read as current state. The
     common development constitution directs agents to `.devkit/managed/development/context/sdd.md` or
     `.devkit/managed/development/context/adaptive-dev.md`. Both documents state this rule. The SDD document
     applies to `spec-plan`, `challenger` and `code-reviewer`. Test: `packages/devkit-development/tests/integration/bundles/spec/test_workflows.py`,
@@ -217,10 +218,10 @@ The SDD document contains the following sections.
 
 1. **Context**: read it once per agent context and each relevant instruction before the action it governs; a
    mandatory check wins over an instruction.
-2. **Living Spec and Scope**: `docs/` holds current behavior plus planned direction (`[planned]` capability rules and
-   `status: planned` documents), read as intended and never as live behavior, while an `active` non-capability body
-   is current state; a decision on whether behavior is live checks code, entrypoints or `devkit docs show`; feature
-   specs are `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/`;
+2. **Living Spec and Scope**: `docs/` holds current behavior plus planned direction (`[planned]` rules of capability and
+   invariant documents, and `status: planned` documents), read as intended and never as live behavior, while the body
+   of any other `active` document is current state; a decision on whether behavior is live checks code, entrypoints or
+   `devkit docs show`; feature specs are `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/`;
    shared document context loaded through docs; namespaces under
    `docs/packages/<name>/`; references by full ID; Non-Goals and `_Boundary:` are the expected scope.
 3. **Classification and Authority**: the three axes, the `sdd-<planning-depth>[-<task-kind>]` workflow names, raising

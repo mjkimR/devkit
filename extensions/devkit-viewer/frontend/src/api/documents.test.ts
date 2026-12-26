@@ -74,12 +74,13 @@ describe('renderDocument ID references', () => {
 			doc('specs/feedback/b.md', 'FB-b'),
 			doc('docs/work/roadmap/MS-c.md', 'MS-c'),
 			doc('docs/behavior/ux/a/UX-d.md', 'UX-d'),
-			doc('docs/decisions/records/2026-10/20261001-e.md', 'ADR-e')
+			doc('docs/decisions/records/2026-10/20261001-e.md', 'ADR-e'),
+			doc('docs/direction/invariants/a/INV-f.md', 'INV-f')
 		];
 		const page = doc(
 			'docs/page.md',
 			'CAP-P-page',
-			'See [UC-a], [FB-b], [MS-c], [UX-d] and [ADR-e].'
+			'See [UC-a], [FB-b], [MS-c], [UX-d], [ADR-e] and [INV-f].'
 		);
 		const wrapper = document.createElement('div');
 		wrapper.innerHTML = renderDocument(page, [page, ...targets]).html;
@@ -89,7 +90,8 @@ describe('renderDocument ID references', () => {
 			['[FB-b]', 'specs/feedback/b.md'],
 			['[MS-c]', 'docs/work/roadmap/MS-c.md'],
 			['[UX-d]', 'docs/behavior/ux/a/UX-d.md'],
-			['[ADR-e]', 'docs/decisions/records/2026-10/20261001-e.md']
+			['[ADR-e]', 'docs/decisions/records/2026-10/20261001-e.md'],
+			['[INV-f]', 'docs/direction/invariants/a/INV-f.md']
 		]);
 	});
 

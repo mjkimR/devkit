@@ -1,6 +1,6 @@
 # Proposal rejection
 
-Read when rejecting a proposal or removing a legacy `rejected` one from the base.
+Read when rejecting a proposal, removing a legacy `rejected` one from the base or doing a claimed draft as a session.
 
 Rejection discards the Planning branch. Never merge a rejected proposal's `plan-<slug>`, and never write `status: rejected` on the base. The Host that received the rejection ends Planning without a worker: from the base checkout it writes one Backlog commit on the base whose message carries the user's decision and its reason, rewritten as one English decision sentence naming `user` as the decider and never as a conversation quote, as every record is; then it discards the branch with `devkit worktree finish plan-<slug> --discard`. Read branch files with `git show <ref>:<path>`, `<ref>` being `plan-<slug>` or, when only the fetched remote branch exists, `origin/plan-<slug>`. If a prerequisite for the base commit fails (a feedback collision, an unresolved live dependency, an edge the user has not disposed of), write no base commit. If an unmerged `plan-<slug>` exists, commit `status: rejected` with the decision sentence there only. Otherwise preserve the draft. Report the blocker and finish once it is cleared.
 
@@ -22,3 +22,18 @@ Run these steps in this order. A draft without a Planning branch takes the same 
 6. Report the commit, the ADR or why none was written, the preservation paths and, if a branch was discarded, its tip as a recovery point.
 
 A `rejected` proposal on the base is legacy: never resume, accept or start it, never answer its `plan-accept` or set it back to `reviewing`; `devkit rules check -p hygiene` lists it as `SPEC_PROPOSAL_REJECTED_PENDING` until the same procedure removes it, that commit also reverting what the merged Planning branch changed outside the proposal directory (the `feedback-hygiene` playbook).
+
+## Session reclassification of a claimed draft
+
+Use this when the user wants a draft done as a `session` while `plan-<slug>` exists. Fetch within existing network
+authorization first. The conditions of [backlog](backlog.md) apply to the proposal on the base and on the branch: still
+`draft`, no `PADR-*.md` and no marker that excludes it. Otherwise keep its normal route.
+
+1. Show the user the task that claims the draft, the branch with its tip and the Planning work on it. Get one confirmation
+   that covers the deletion and the branch.
+2. Prepare the deletion commit as [backlog](backlog.md) says. [Feedback retirement](feedback-retirement.md) also moves the
+   open feedback that exists only on the branch. Copy research still useful into a `docs/decisions/materials/` document.
+3. Right before you publish the deletion, and again before you delete the branch, compare its tip with the one you showed. If
+   it moved, stop and ask again.
+4. Discard the branch by steps 2-4 of the rejection above.
+5. Name the deletion commit to the user, and the branch tip as a recovery point.

@@ -46,10 +46,11 @@ def test_the_id_grammar_keeps_its_values() -> None:
         ("DESIGN", Kind.DESIGN),
         ("DOMAIN", Kind.DOMAIN),
         ("OPS", Kind.OPERATIONS),
+        ("INV", Kind.INVARIANT),
     ]
     assert (
         ids.ID_SOURCE
-        == r"(?:CAP|UC|UX|ARCH|ADR|PROP|PADR|SPEC|PLAN|TASKS|REC|FB|MAT|MS|DESIGN|DOMAIN|OPS)-[A-Za-z0-9][A-Za-z0-9_-]*"
+        == r"(?:CAP|UC|UX|ARCH|ADR|PROP|PADR|SPEC|PLAN|TASKS|REC|FB|MAT|MS|DESIGN|DOMAIN|OPS|INV(?=-[0-9_]*[A-Za-z]))-[A-Za-z0-9][A-Za-z0-9_-]*"
     )
     assert kind_of("UX-login") is Kind.UX
     assert kind_of("MS-roadmap") is Kind.MILESTONE and kind_of("XX-a") is None and kind_of("MS-") is None
@@ -64,6 +65,7 @@ def test_the_id_grammar_keeps_its_values() -> None:
         Kind.DESIGN: frozenset({"retired"}),
         Kind.DOMAIN: frozenset({"retired"}),
         Kind.OPERATIONS: frozenset({"retired"}),
+        Kind.INVARIANT: frozenset({"retired"}),
     } == TERMINAL_STATUSES
 
 
@@ -79,6 +81,7 @@ def test_the_rows_keep_each_kind_fact() -> None:
         Kind.DESIGN,
         Kind.DOMAIN,
         Kind.OPERATIONS,
+        Kind.INVARIANT,
     }
     assert {row.kind: row.layout for row in definitions() if row.layout is not Layout.FLAT} == {
         Kind.CAPABILITY: Layout.AREA,
@@ -86,6 +89,7 @@ def test_the_rows_keep_each_kind_fact() -> None:
         Kind.UX: Layout.AREA,
         Kind.DESIGN: Layout.AREA_BUNDLE,
         Kind.DOMAIN: Layout.AREA,
+        Kind.INVARIANT: Layout.AREA,
     }
     assert {row.kind: row.layout_anchor for row in definitions() if row.layout_anchor} == {Kind.DESIGN: "design.md"}
     assert kinds_where(lambda row: row.area_scoped) == {
@@ -94,13 +98,15 @@ def test_the_rows_keep_each_kind_fact() -> None:
         Kind.UX,
         Kind.DESIGN,
         Kind.DOMAIN,
+        Kind.INVARIANT,
     }
+    assert kinds_where(lambda row: row.rules) == {Kind.CAPABILITY, Kind.INVARIANT}
     assert kinds_where(lambda row: row.entrypoints) == {Kind.CAPABILITY, Kind.USECASE, Kind.DESIGN}
     assert {row.prefix for row in definitions() if row.heading_token} == {
-        "SPEC", "PLAN", "TASKS", "REC", "ADR", "FB", "CAP", "UC", "UX", "ARCH", "MS", "DESIGN", "DOMAIN", "OPS",
+        "SPEC", "PLAN", "TASKS", "REC", "ADR", "FB", "CAP", "UC", "UX", "ARCH", "MS", "DESIGN", "DOMAIN", "OPS", "INV",
     }  # fmt: skip
     assert kinds_where(lambda row: row.summary is Summary.ALWAYS) == {
-        Kind.CAPABILITY, Kind.USECASE, Kind.UX, Kind.DECISION, Kind.ARCHITECTURE, Kind.MILESTONE, Kind.DESIGN, Kind.DOMAIN, Kind.OPERATIONS,
+        Kind.CAPABILITY, Kind.USECASE, Kind.UX, Kind.DECISION, Kind.ARCHITECTURE, Kind.MILESTONE, Kind.DESIGN, Kind.DOMAIN, Kind.OPERATIONS, Kind.INVARIANT,
     }  # fmt: skip
     assert {row.kind: row.anchor for row in definitions() if row.summary is Summary.ANCHOR} == {
         Kind.PROPOSAL: "proposal.md",
@@ -124,6 +130,7 @@ def test_the_rows_keep_each_kind_fact() -> None:
         "related_designs": "DESIGN-",
         "related_domains": "DOMAIN-",
         "related_operations": "OPS-",
+        "invariants": "INV-",
     }
 
 
@@ -151,7 +158,7 @@ def test_by_prefix_reads_the_prefix_before_the_first_dash() -> None:
 @pytest.mark.parametrize(
     ("rows", "fragment"),
     [
-        (ROWS[:-1], "missing: operations"),
+        (ROWS[:-1], "missing: invariant"),
         ((ROWS[1], ROWS[0], *ROWS[2:]), "enum order"),
         ((*ROWS, ROWS[-1]), "enum order"),
         ((replace(ROWS[0], prefix="UC"), *ROWS[1:]), "prefix 'UC'"),
@@ -186,8 +193,8 @@ def test_an_inconsistent_table_is_refused(rows, fragment: str) -> None:
 
 def test_a_kind_without_a_row_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(kinds, "_TABLE", ROWS[:-1])
-    with pytest.raises(KindTableError, match="operations has no row"):
-        definition(Kind.OPERATIONS)
+    with pytest.raises(KindTableError, match="invariant has no row"):
+        definition(Kind.INVARIANT)
 
 
 def test_the_parse_memo_fingerprint_covers_the_table() -> None:
@@ -198,7 +205,7 @@ def test_the_parse_memo_fingerprint_covers_the_table() -> None:
 def test_every_living_spec_kind_shares_one_status_vocabulary() -> None:
     living = [row for row in definitions() if row.living_spec]
     assert {row.kind for row in living} == {
-        Kind.CAPABILITY, Kind.USECASE, Kind.UX, Kind.ARCHITECTURE, Kind.DESIGN, Kind.DOMAIN, Kind.OPERATIONS,
+        Kind.CAPABILITY, Kind.USECASE, Kind.UX, Kind.ARCHITECTURE, Kind.DESIGN, Kind.DOMAIN, Kind.OPERATIONS, Kind.INVARIANT,
     }  # fmt: skip
     assert LIVING_SPEC_STATUSES == ("planned", "active", "retired")
     for row in living:

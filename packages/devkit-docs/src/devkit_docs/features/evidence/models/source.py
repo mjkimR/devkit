@@ -14,8 +14,9 @@ PYTEST = "pytest"
 class EvidenceSource:
     """One ``[[tool.docs.evidence.sources]]`` entry: ``command`` runs without a shell from the workspace-relative
     ``cwd`` (``None`` for the workspace root); ``setup`` names how to make it runnable; ``capabilities`` are the
-    canonical IDs of the capabilities its tests may name (``None``: any, and it runs for every selection;
-    ``ADR-scoped-evidence-sources``)."""
+    canonical IDs of the capabilities whose rules its tests may name (``None``: the rules of any document, and it runs
+    for every selection; ``ADR-scoped-evidence-sources``). The list holds capabilities only, so a source that has one
+    never runs for, covers or leaves uncollected a rule of an invariant document."""
 
     name: str
     command: tuple[str, ...]
@@ -23,11 +24,11 @@ class EvidenceSource:
     setup: str | None = None
     capabilities: tuple[str, ...] | None = None
 
-    def runs_for(self, capabilities: Collection[str] | None) -> bool:
-        """Whether a collection for a selection of ``capabilities`` runs this source (``None``: no selection, every
-        source runs)."""
-        return capabilities is None or self.capabilities is None or not set(self.capabilities).isdisjoint(capabilities)
+    def runs_for(self, documents: Collection[str] | None) -> bool:
+        """Whether a collection for a selection of the ``documents`` IDs runs this source (``None``: no selection,
+        every source runs)."""
+        return documents is None or self.capabilities is None or not set(self.capabilities).isdisjoint(documents)
 
-    def covers(self, capability: str) -> bool:
-        """Whether a rule of ``capability`` lies in this source's scope (every capability when it declares none)."""
-        return self.capabilities is None or capability in self.capabilities
+    def covers(self, document_id: str) -> bool:
+        """Whether a rule of ``document_id`` lies in this source's scope (every document when it declares none)."""
+        return self.capabilities is None or document_id in self.capabilities

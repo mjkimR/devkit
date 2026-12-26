@@ -95,8 +95,8 @@ Supersedes in part `ADR-discard-rejected-planning`: the independent materials de
 
 Supersedes in part `ADR-adaptive-development-and-research`: the retained investigation directory prefix.
 
-The reservation corrects only the location in `PROP-invariant-documents` and
-`PADR-invariant-documents` clause 1 and its archive extension. Its accepted reasoning about
+The reservation corrects only the location in `SPEC-invariant-documents` and
+`ADR-invariant-documents` clause 1 and its archive extension. Its accepted reasoning about
 one subject, gradual transfer and adjacent support stands. Apply the delivery-order procedure
 in the blueprint before implementing either interpretation of that location.
 

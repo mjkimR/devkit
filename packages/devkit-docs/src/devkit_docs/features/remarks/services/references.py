@@ -1,6 +1,6 @@
 """How a remark's IDs resolve against the document index (``CAP-DOCS-volatile-remarks#authored-resolution``).
 
-A target is a document ID or alias (``DocumentIndex.canonical``), a rule citation ``<CAP ID>#<slug>``
+A target is a document ID or alias (``DocumentIndex.canonical``), a rule citation ``<document ID>#<slug>``
 (``DocumentIndex.lookup_rule``) or a handed-off ``PROP-<slug>`` (``documents.services.handoff``); ``tracked_by`` is a
 document ID or a handed-off proposal. Body IDs are the single-backtick code spans holding exactly an ID or a rule
 citation, as ``RULE-document-reference`` reads them; they are checked for the ``unresolved`` signal only.

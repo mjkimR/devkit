@@ -8,7 +8,7 @@ target: docs/work/proposals/PROP-invariant-documents/target-docs.md
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-26
 ---
 
@@ -16,7 +16,7 @@ created_at: 2026-12-26
 
 ## 2. Suggestion / Change Request
 
-- **Current Procedure**: The accepted `PROP-invariant-documents` replaces
+- **Current Procedure**: The accepted `SPEC-invariant-documents` replaces
   `CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts` with a full text based on the wording before
   `SPEC-decision-context`. That text has no permission to record a lasting answer.
 - **Proposed Procedure**: Before its Development writes the draft, merge the sentence that starts "WHEN the user gives an
@@ -40,3 +40,11 @@ created_at: 2026-12-26
 Draft: "Removing a `[planned]` marker, a lasting design record, a contract change and any other Living Spec change
 raise the depth to `spec`". No sentence of the draft names an answer for later cases.
 ```
+
+## Disposition
+
+- **Verified disposition**: `SPEC-invariant-documents` wrote the replacement with the sentence that starts "WHEN the user gives an
+  answer for later cases" and the changed last sentence, both unchanged, into
+  `CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts`. `context/sdd.md` and the session workflow agree. A word
+  comparison with the base and an independent review found no lost permission, and
+  `packages/devkit-development/tests/integration/bundles` checks both session texts.

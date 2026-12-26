@@ -4,7 +4,7 @@ The index is the JSON object ``--contract-index PATH`` writes after a ``--collec
 (``CAP-DOCS-contract-evidence``)::
 
     {"version": 1, "collected": <items collected>,
-     "rules": {"<CAP ID>#<slug>": [{"node": ..., "counted": true, "reason": null, "conditional": false}, ...]},
+     "rules": {"<document ID>#<slug>": [{"node": ..., "counted": true, "reason": null, "conditional": false}, ...]},
      "invalid": [{"node": ..., "argument": ..., "code": ..., "message": ...}, ...]}
 
 Rule IDs are canonical (a marker written with a document alias is listed under the current document ID); each rule's
@@ -104,16 +104,16 @@ class InvalidLink:
 @dataclass(frozen=True)
 class UnavailableSource:
     """An evidence source that could not run on this host (``ADR-unavailable-evidence-source``): its name, the
-    canonical capability IDs of its scope (``None``: every capability) and its ``EVIDENCE_SOURCE_UNAVAILABLE``
+    canonical capability IDs of its scope (``None``: every document) and its ``EVIDENCE_SOURCE_UNAVAILABLE``
     warning."""
 
     name: str
     capabilities: tuple[str, ...] | None
     notice: AdvisoryError
 
-    def covers(self, capability: str) -> bool:
-        """Whether a rule of ``capability`` lies in the scope of this source."""
-        return self.capabilities is None or capability in self.capabilities
+    def covers(self, document_id: str) -> bool:
+        """Whether a rule of ``document_id`` lies in the scope of this source."""
+        return self.capabilities is None or document_id in self.capabilities
 
 
 @dataclass(frozen=True)
@@ -127,9 +127,9 @@ class EvidenceIndex:
     invalid: tuple[InvalidLink, ...] = ()
     unavailable: tuple[UnavailableSource, ...] = ()
 
-    def uncollected(self, capability: str) -> bool:
-        """Whether an unavailable source's scope holds ``capability``, so its untested rules have no status."""
-        return any(source.covers(capability) for source in self.unavailable)
+    def uncollected(self, document_id: str) -> bool:
+        """Whether an unavailable source's scope holds ``document_id``, so its untested rules have no status."""
+        return any(source.covers(document_id) for source in self.unavailable)
 
     def tests(self, rule_id: str) -> tuple[EvidenceTest, ...]:
         return self.rules.get(rule_id, ())

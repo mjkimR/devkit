@@ -11,7 +11,7 @@ Answer one question with evidence, keeping the search out of the caller's contex
 
 1. Restate the question from `task_goal` in one line; run `uv run devkit get-context development` and read `.devkit/managed/development/context/sdd.md` once per context and after context loss.
 2. Search from `relevant_files`. For documents use `uv run devkit docs search "<query>"` (`--kind <kind>`; `--history` for completed specs and terminal statuses), `devkit docs resolve <ID>` and `devkit docs refs <ID> --direction out|in`. If `devkit` cannot run, search `docs/` and `specs/` with `rg` and say so in `assumptions`.
-3. In `high` Planning, start from `devkit docs refs <ID> --direction in` for each capability and ADR the proposal touches; the `challenger` input cites your locations.
+3. In `high` Planning, start from `devkit docs refs <ID> --direction in` for each capability, invariant document and ADR the proposal touches; the `challenger` input cites your locations.
 4. Use external material only when `task_goal` asks for it: official and primary sources, a secondary source marked as such, and the version or date when behavior depends on it.
 5. When asked for alternatives, compare them in a table (option, evidence, cost, risk, open questions); recommend one only with its reasoning and the condition that would change it.
 

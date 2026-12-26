@@ -1,0 +1,51 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T03:16:48.456595Z'
+status: completed
+summary: 'Delivered the invariant document kind, its model command, record and check, the guidance, and request ownership as the first subject with 67 rules; .devkit/installation.json (sync output). For the repository-wide application: other subjects with rules in several documents (feedback lifecycle, override lifecycle, milestone closure, approvals and gates, worktree cleanup, archive placement) stay in their capabilities.'
+findings: []
+assumptions:
+- 'Settled from ADR-delivery-classification and the base text: a replaced rule keeps its name and ID; the archive rules keep their purpose groups although two blueprint drafts dropped them'
+- 'Settled from ADR-adaptive-host-discretion: the comparison of a moved subject by a separate reviewer binds in SDD and is a recommendation elsewhere'
+- 'Settled from ADR-request-ownership-cases: Planning claims a draft by its published branch, so the start of Planning names the claim commit'
+- 'Settled from CAP-DOCS-document-model at the base: a returned attempt''s own prerequisites are not live'
+- 'Left for the user: ADR-request-ownership-cases clause 5 and ADR-delivery-classification differ on session work for a claimed draft (FB-session-work-for-a-claimed-draft); nothing was changed for it'
+unverified_areas:
+- The download of scripts/fetch_tlc.py, the CI job on a runner and the viewer in a browser
+- Behaviour of an agent that reads only the shipped text
+checks:
+  sync_start: PASS exit=0
+  tests: PASS test-affected full mode 10799 passed 4 skipped; e2e 495 passed 13 skipped
+  lint: PASS just lint-check; just check; devkit rules check --ci
+  hygiene: PASS no error; five file-length warnings
+  model: PASS 54/54 in 98 s
+  viewer: PASS lint, check, 301 tests, build unchanged
+  generated: PASS stale=0
+diff_scope:
+  base: 2ce1b75d868e5134df3492dc3c463c07e8f12e95
+  head: 4b4b03d92ed36daa52fcd11cf842d35c98fbb820
+scope_extensions:
+- path: docs/behavior/ux/viewer/UX-formal-document-relations.md
+  task: 3
+  reason: restates CAP-VIEW-repository-viewer#support-inventory for the new kind
+  requirements:
+  - AC-01
+- path: docs/behavior/usecases/viewer/UC-read-formal-document.md
+  task: 3
+  reason: restates CAP-VIEW-repository-viewer#support-inventory for the new kind
+  requirements:
+  - AC-01
+- path: tools/devkit-dev/tests/integration/test_fetch_tlc_script.py
+  task: 7
+  reason: tests of repository scripts live beside test_handbook_script.py in this mirror
+  requirements:
+  - AC-07
+  - AC-14
+- path: docs/system/designs/documents/DESIGN-choice-identity/design.md
+  task: 8
+  reason: restates CAP-DOCS-document-lookup#choice-selection for a followed document without a choice
+  requirements:
+  - AC-11
+activity_effort: medium

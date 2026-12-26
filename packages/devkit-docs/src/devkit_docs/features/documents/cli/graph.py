@@ -229,7 +229,7 @@ def paths_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """Trace ID or CAP-X#slug. A rule filters the first hop only. Open a hop or route with graph detail HANDLE."""
+    """Trace ID or CAP-X#slug or INV-x#slug. A rule filters the first hop only. Open a hop or route with graph detail HANDLE."""
     root = resolve_root(workspace_root)
     view = View(namespace, history)
 

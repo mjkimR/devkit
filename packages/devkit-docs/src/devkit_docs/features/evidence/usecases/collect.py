@@ -1,5 +1,5 @@
 """The collected evidence index of a workspace: one ``pytest --collect-only`` run (``ADR-collected-rule-evidence``),
-then, in declaration order, every declared evidence source the selection's capabilities route to
+then, in declaration order, every declared evidence source the selection's documents route to
 (``ADR-external-evidence-sources``, ``ADR-scoped-evidence-sources``), merged.
 
 This is the library entry later lookups and reports reuse instead of reading markers themselves. The sources are read
@@ -86,14 +86,14 @@ def _unavailable(source: EvidenceSource, message: str) -> UnavailableSource:
 
 class CollectEvidenceUseCase(BaseUseCase):
     """CollectEvidence execution boundary: run the collection of ``root`` with the interpreter running devkit, then
-    every declared evidence source that has no ``capabilities`` or whose ``capabilities`` hold one of
-    ``capabilities`` (every source when ``capabilities`` is ``None``), and return the merged index with its
+    every declared evidence source that has no ``capabilities`` or whose ``capabilities`` hold one of ``selected``, the
+    document IDs of the selection (every source when ``selected`` is ``None``), and return the merged index with its
     unavailable sources. ``DOCS_CONFIG_INVALID`` for a malformed source entry before anything runs;
     ``EVIDENCE_COLLECTION_UNAVAILABLE`` when that interpreter has no pytest, ``EVIDENCE_PLUGIN_DISABLED`` when the
     project turned the plugin off (it is never re-enabled here), ``EVIDENCE_COLLECTION_FAILED`` for any exit other than
-    ``0`` or ``5`` or an unreadable index, and ``EVIDENCE_SOURCE_FAILED`` for the first source that is broken: it
-    cannot start while not unavailable, exits other than ``0`` and ``69``, or writes no valid index. ``index`` is the
-    project's document index when the caller has it loaded."""
+    ``0`` or ``5`` or an unreadable index, and ``EVIDENCE_SOURCE_FAILED`` for the first source that is broken: it cannot
+    start while not unavailable, exits other than ``0`` and ``69``, or writes no valid index. ``index`` is the project's
+    document index when the caller has it loaded."""
 
     def __init__(
         self,
@@ -108,7 +108,7 @@ class CollectEvidenceUseCase(BaseUseCase):
         self._run_source = run_source or _run_source
 
     def execute(
-        self, root: Path, index: DocumentIndex | None = None, capabilities: Collection[str] | None = None
+        self, root: Path, index: DocumentIndex | None = None, selected: Collection[str] | None = None
     ) -> EvidenceIndex:
         loaded: list[DocumentIndex] = [index] if index is not None else []
 
@@ -119,7 +119,7 @@ class CollectEvidenceUseCase(BaseUseCase):
 
         declared = parse_sources(root, read_docs_config(root).evidence_sources, documents)
         pytest = self._pytest(root)
-        sources = [source for source in declared if source.runs_for(capabilities)]
+        sources = [source for source in declared if source.runs_for(selected)]
         if not sources:
             return pytest
         unavailable: list[UnavailableSource] = []

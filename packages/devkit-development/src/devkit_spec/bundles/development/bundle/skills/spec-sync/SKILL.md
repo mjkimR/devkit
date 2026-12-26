@@ -1,6 +1,6 @@
 ---
 name: spec-sync
-description: Reconcile a completed spec into the Living Spec (docs/behavior/capabilities/, docs/behavior/usecases/) and its reconcile.md record.
+description: Reconcile a completed spec into the Living Spec (docs/behavior/capabilities/, docs/direction/invariants/, docs/behavior/usecases/) and its reconcile.md record.
 ---
 
 # spec-sync: Living Specification Reconciliation Workflow
@@ -16,7 +16,7 @@ The `spec` skill's references own the record and verification rules this skill a
 ## Steps
 
 1. **Impact**: find affected documents from `spec.md` and the diff (`devkit docs refs <ID> --direction in`,
-   `devkit docs search "<topic>"`). Update or create capabilities, use cases (templates in
+   `devkit docs search "<topic>"`). Update or create capabilities, invariant documents, use cases (templates in
    `.devkit/managed/docs/templates/`) and `docs/system/architecture/`; if the change did introduce or rename a domain term,
    update the owning `docs/reference/background/glossary.md` or `docs/packages/<name>/reference/background/glossary.md` where it exists.
    Add no index tables to directory `README.md` files.
@@ -31,8 +31,8 @@ The `spec` skill's references own the record and verification rules this skill a
      with the bounded reason; never both for one role. The body keeps the detailed assessment.
    - Screens: if `spec.md` has a `Screens` section, write its drafts and register rows by
      [screens](references/screens.md).
-   - Rule drafts: write each `target-docs.md` rule draft the change delivers into its owner capability document as a
-     current rule, or as a `[planned]` rule for a part the spec defers.
+   - Rule drafts: write each `target-docs.md` rule draft the change delivers into its owner document, capability or
+     invariant, as a current rule, or as a `[planned]` rule for a part the spec defers.
      - A draft a build task already wrote for its contract-marked tests stays: check it against the delivered
        behavior instead of writing it again.
      - In each ADR whose `proposal:` names this spec (one its handoff promoted), rewrite every citation of a draft you
@@ -44,8 +44,12 @@ The `spec` skill's references own the record and verification rules this skill a
      `devkit docs refs SPEC-<slug>` does not find them. For each one the change delivers, remove the marker, delete
      the rule a delivered replacement names, drop its `Replaces` sentence and give the replacement the replaced
      rule's name unless the change intends a new one (`capability-writing`), or set the document `status: active`.
+     Exception: a replacement that a model represents keeps its own name, and the citations of the old rule move to it.
      Record each outcome in the `reconcile.md` body. Leave one the change does not deliver as it is: never re-point
      or remove it.
+   - Modelled rules: if the change changes a rule that a model represents (the `model` list in the `model.toml` of the
+     invariant document's `model/` directory), carry the change into the model and run
+     `devkit docs model check <INV ID>` until it passes, before step 6 resolves the record.
    - Copy no user stories into `docs/` (they state the request, not the contract); fold the delivered behavior into
      the use cases it changes: steps, extensions with codes, postconditions, scenarios (`usecase-writing`).
 2. **Record**: create `reconcile.md` in the bundle with one target per changed Living Spec file, or no-impact

@@ -28,7 +28,7 @@ number the documents (`ARCH-<section>-<slug>`); C4 levels scope the diagrams.
   quality scenarios and risk in architecture; place a local mechanism in design unless it establishes one of those boundaries.
 - State strategy and building-block responsibilities in architecture, and keep alternatives/rationale in decisions
   and local algorithms in design.
-- Show system interactions in runtime views while keeping actor goals in use cases and observable guarantees in capabilities.
+- Show system interactions in runtime views while keeping actor goals in use cases and observable guarantees in capabilities and invariant documents.
 - Distinguish cross-cutting technical concepts from domain meaning, which supplies a conceptual basis alongside
   structure and contracts without a required authoring sequence.
 - Keep topology in deployment views; route operational symptoms/evidence through existing recovery owners to

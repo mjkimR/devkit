@@ -44,10 +44,10 @@ Record a choice that meets none of them in the work record the selected developm
 
 ## Decision Outcome Clauses
 
-Capabilities and architecture documents state the lasting rules; the ADR records what was decided and why.
+Capabilities, invariant documents and architecture documents state the lasting rules; the ADR records what was decided and why.
 
 - Write one list item per clause, as a declarative sentence without an RFC 2119 keyword.
-- End a clause that a capability or architecture document restates with its trace: the backticked ID, the section or
+- End a clause that a capability, invariant or architecture document restates with its trace: the backticked ID, the section or
   rule that holds it and the keyword that document uses: "Exports write UTF-8. → `CAP-<AREA>-<slug>#<rule-slug>` (MUST)."
 - If a proposal drafts the restating rule in an existing document, write the document's backticked ID followed by the
   draft's bold name: "Exports write UTF-8. → `CAP-<AREA>-<slug>` the **UTF-8 exports** draft (MUST)." Replace it with

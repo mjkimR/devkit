@@ -32,6 +32,8 @@ Read `ARCH-05-2-components` before adding a package, feature, layer or test tier
 
 - `docs/behavior/capabilities/<area>/` is canonical for behavior, `docs/system/architecture/` for structure; keep
   `docs/reference/development/reference/`, package READMEs, bundle guides and `guides/` in step with them.
+- `INV-request-ownership` is the counterpart of the docs bundle's `shared-backlog` instruction: when you edit either, compare
+  both.
 - Write in English, except a non-`en` release handbook under `handbook/<lang>/`.
 - Before editing a bundle's skill, playbook, instruction, guidance fragment or guide, run
   `uv run devkit get-context authoring` and apply `agent-asset-writing`.

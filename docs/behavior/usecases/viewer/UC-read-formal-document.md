@@ -1,7 +1,7 @@
 ---
 id: UC-read-formal-document
 title: Read a formal document and its supporting context
-summary: "A developer opens a design, domain or operations document in Files, or a bundle document in the Proposals or Specs tab, follows current or historical context and reads supporting files without losing the selected source."
+summary: "A developer opens a design, domain, operations or invariant document in Files, or a bundle document in the Proposals or Specs tab, follows current or historical context and reads supporting files without losing the selected source."
 area: viewer
 primary_actor: Developer reading repository
 supporting_actors: []
@@ -24,7 +24,7 @@ entrypoints:
 ## 2. Main Success Scenario
 
 1. The reader browses the repository tree in Files, or selects a bundle in the Proposals or Specs tab (`CAP-VIEW-repository-viewer`, `UX-browse-formal-documents`).
-2. The reader opens the needed design, domain or operations document, or a document declaring typed formal relations (`CAP-VIEW-repository-viewer`, `UX-browse-formal-documents`).
+2. The reader opens the needed design, domain, operations or invariant document, or a document declaring typed formal relations (`CAP-VIEW-repository-viewer`, `UX-browse-formal-documents`).
 3. The viewer displays the rendered document with its canonical identity, status and source context (`CAP-VIEW-repository-viewer`, `UX-browse-formal-documents`).
 4. The reader inspects current references and historical origin, following a useful target (`CAP-VIEW-repository-viewer`, `UX-formal-document-relations`, `UX-browse-formal-documents`).
 5. The reader opens an independent detail or selects a parent-linked supporting file from its inventory or body (`UX-formal-document-relations`, `CAP-VIEW-repository-viewer`, `UX-browse-formal-documents`, `UX-read-supporting-artifact`).

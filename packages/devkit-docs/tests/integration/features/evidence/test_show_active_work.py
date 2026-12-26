@@ -58,7 +58,7 @@ def test_a_document_lookup_shows_active_work_without_collection(
         "[RULE_SHOW: rules=0 documents=1 collected=- head=-]",
     ]
     data = json.loads(_show(project, "CAP-A-x", "--format", "json").stdout)
-    assert list(data) == ["head", "collected", "rules", "documents", "active_work", "notices"]
+    assert list(data) == ["head", "collected", "rules", "documents", "invariants", "active_work", "notices"]
     assert (data["collected"], data["rules"], data["notices"]) == (None, [], [])
     assert data["documents"] == [
         {"id": "CAP-A-x", "kind": "capability", "status": "active", "path": X, "title": "X", "alias": None}

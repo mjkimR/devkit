@@ -2,14 +2,14 @@
 
 ## 1. Overview
 
-Every capability, use case, UX, architecture, design, domain and operations document (the Living Spec kinds), proposal
+Every capability, invariant, use case, UX, architecture, design, domain and operations document (the Living Spec kinds), proposal
 and milestone starts with a YAML frontmatter block that sets `id`, `title` and `status`: without them a document cannot
 be indexed, searched or referenced. The rule checks that the fields are present, non-blank strings, and that a Living
 Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-convention`.
 
 - **Phase and severity**: `linter`, `error`.
 - **What is checked**: the targeted Markdown files under `docs/behavior/capabilities/`, `docs/behavior/usecases/`, `docs/behavior/ux/`,
-  `docs/system/architecture/`, `docs/system/designs/`, `docs/system/domain/`, `docs/reference/operations/`, `docs/work/proposals/` and `docs/work/roadmap/`,
+  `docs/system/architecture/`, `docs/system/designs/`, `docs/system/domain/`, `docs/reference/operations/`, `docs/direction/invariants/`, `docs/work/proposals/` and `docs/work/roadmap/`,
   and under the same directories (except `work/proposals/`) of each namespace docs root (`docs/packages/<name>/`,
   registered in `[[tool.docs.namespaces]]`), and under those Living Spec and roadmap directories of every docs root's
   `_archive/`, checked as their logical directory, even when they declare no ID. Architecture documents get the

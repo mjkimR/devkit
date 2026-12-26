@@ -9,11 +9,11 @@ may require the foundation libraries, devkit-dist, devkit-agt and the content bu
 
 ## Provides
 
-- The `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `graph`, `list`, `search`, `evidence`, `show` and
-  `remarks`.
+- The `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `graph`, `list`, `search`, `evidence`, `show`,
+  `model` and `remarks`.
 - The pytest plugin `devkit-contract` (`pytest11`), which validates `contract` markers at collection.
 - The auto-selected `docs` bundle: writing instructions, templates, the `doc-writer` role file and the document rules.
-- The `[tool.docs]` settings (document namespaces and evidence sources).
+- The `[tool.docs]` settings (document namespaces, evidence sources and the checker pin of models).
 - The `devkit.context_documents` provider and the `devkit.hygiene` extensions `docs-adr-traces` and `docs-remarks`.
 - The overlay entry point groups `devkit.docs.status_overlay`, `devkit.docs.active_work` and `devkit.docs.blockers`.
 
@@ -60,6 +60,7 @@ The `search` extra enables dense and hybrid `devkit docs search`. Release wheels
 - `features/governance/`: document rule implementations and the stale-trace hygiene extension.
 - `features/evidence/`: contract markers, the evidence index and sources, rule status, `evidence`, `show` and the area
   rollup use cases; `adapters/pytest_plugin.py` is its pytest transport.
+- `features/invariant_models/`: the manifest, run and record of an invariant document's TLA+ model;
 - `features/remarks/`: volatile remarks; `base/`: the `DOCS_` errors and the document layout vocabulary;
   `bundles/docs/bundle/`: the `docs` bundle.
 - Tests: `tests/{unit,integration,e2e}/`, helpers in `tests/support/`.
@@ -73,6 +74,6 @@ just test docs
 - Reference: [devkit_docs](../../docs/reference/development/reference/docs.md) (commands, plugin, configuration, codes, entry
   points, document placement, bundle and subagents).
 - Capabilities: `CAP-DOCS-document-model`, `CAP-DOCS-document-lookup`, `CAP-DOCS-contract-evidence`,
-  `CAP-DOCS-volatile-remarks`, `CAP-DOCS-namespaces`, `CAP-DOCS-docs-bundle`, `CAP-DIST-agent-projections`.
+  `CAP-DOCS-invariant-models`, `CAP-DOCS-volatile-remarks`, `CAP-DOCS-namespaces`, `CAP-DOCS-docs-bundle`, `CAP-DIST-agent-projections`.
 - Architecture: `ARCH-05-1-containers`, `ARCH-05-2-components`. Decision: `ADR-document-system`.
 - Repository documentation starts at [docs/README.md](../../docs/README.md).

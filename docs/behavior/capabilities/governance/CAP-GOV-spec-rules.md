@@ -7,6 +7,7 @@ status: active
 usecases:
   - UC-keep-the-living-spec-consistent
   - UC-adopt-in-an-existing-repository
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-development/src/devkit_spec/features/governance/
   - packages/devkit-docs/src/devkit_docs/features/governance/
@@ -51,7 +52,8 @@ commit.
 | Rule | Checks | Fix |
 | --- | --- | --- |
 | `RULE-document-reference` | Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve; rule citations name a valid slug their capability declares. | Bracket form to code-span form (a rule citation whole); a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
-| `RULE-capability-rule-ids` | Every bold-named rule of a capability has a valid ID, written as an explicit `{#<id>}` or derived from its name, and no two rules of one capability share one. | none |
+| `RULE-capability-rule-ids` | Every bold-named rule of a capability or invariant document has a valid ID, written as an explicit `{#<id>}` or derived from its name, and no two rules of one document share one. | none |
+| `RULE-invariant-model` | The model of an invariant document has a valid manifest and a run record for the present rules, model files and checker pin. | none |
 | `RULE-decision-supersession` | ADR whole and partial replacement status, metadata resolution and reciprocal partial pointers and partial-supersession statements agree; historical ADRs checked, materials excluded, PADRs checked for statements only. | none |
 | `RULE-id-convention` | Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; archive placement matching the status; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
 | `RULE-spec-format` | Living Spec documents (architecture included), proposals and milestones have a frontmatter block with string `id`, `title`, `status`; a Living Spec status is `planned`, `active` or `retired`; a proposal's `planning_effort` and `dev_effort` are `low`, `medium` or `high`; a proposal's or spec's `namespace` is `global` or registered. | Adds a missing block or missing fields; rewrites `deprecated` to `retired` and case variants of a Living Spec status to lower case. |
@@ -92,7 +94,7 @@ commit.
    files, and change only the bytes they own.
 8. **Kind facts**: the rules read each kind's Living Spec membership and directory, layout (`flat`, `area` or
    `area-bundle` with its anchor file name) and the area scoping derived from it, summary
-   requirement, entrypoint-bearing flag, `RULE-spec-format` scope, fix-time default status, heading-token prefix and
+   requirement, entrypoint-bearing flag, whether the kind has rules, `RULE-spec-format` scope, fix-time default status, heading-token prefix and
    relation-field prefixes from the kind definition table (`CAP-DOCS-document-model` section 3.2) when they run; rule
    codes, messages and remediations do not depend on where a fact is kept. A Living Spec kind without a path grammar
    in `RULE-id-convention`, an area-scoped kind whose grammar sets no area, or an identifier target without a path
@@ -103,11 +105,11 @@ commit.
    written, and `[rules.settings.RULE-document-summary] max_length`.
 
 10. **Workspace checks**: WHERE `CAP-DOCS-document-model#workspace-discrimination` confirms Adaptive ownership, checks and fixes MUST preserve shared identity, namespace, references and supplied-field validation. Skip formal heading, format, plan, coverage, progress, reconciliation, workflow and lifecycle requirements. A neutral proposal requires no formal boundaries or effort.
-11. **Uncertain ownership**: IF markers conflict or are malformed, THEN checks MUST report the conflict before applying history exemptions. Retain applicable formal checks. A fix MUST NOT invent binding or state.
+11. **Uncertain ownership**: IF markers conflict or are malformed, THEN checks MUST retain the applicable formal checks and follow `INV-request-ownership#visible-conflict` and `INV-request-ownership#no-invented-owner`.
 
 Apply these exceptions throughout the catalog below. For example, `devkit rules check` accepts a valid
 four-field Adaptive anchor with an empty body. `devkit rules fix` leaves its state and absent heading alone.
-Keep returned attempts out of live rewrites and check retained references separately from publication evidence.
+Keep returned attempts out of live rewrites (`INV-request-ownership#unchanged-history`) and check retained references separately from publication evidence.
 
 ### 3.3 `RULE-document-reference`
 
@@ -149,7 +151,7 @@ evaluates it. Plain-text IDs and feedback `target` fields are not checked. None 
 Owners, steering files, quick references) is indexed or adds graph edges.
 
 - MUST report: a relation field of the wrong shape, a value that is not a full ID, or an ID of the wrong kind
-  (`usecases`, `related_usecases` take `UC`; `capabilities`, `related_capabilities` take `CAP`; `spec` takes `SPEC`;
+  (`usecases`, `related_usecases` take `UC`; `capabilities`, `related_capabilities` take `CAP`; `invariants` takes `INV`; `spec` takes `SPEC`;
   `plan` takes `PLAN`; proposal `milestone` and milestone `depends_on` take `MS`; unit `depends_on` takes exact PROP/SPEC anchors).
 - MUST report a reference to an ID no document declares or several documents declare, except a missing `FB-*` ID in historical documents. Ambiguous historical feedback IDs remain errors. A reported ID is fixed by hand (the rule never guesses which document was meant).
 - MUST report a bracket reference in prose (fixable: converted to the code-span form).
@@ -158,7 +160,8 @@ Owners, steering files, quick references) is indexed or adds graph edges.
   so one fix pass converges). The fix never changes a spec's `proposal` provenance field and skips completed specs and returned Adaptive history
   and materials. In historical files such a reference, in prose or in a unit `depends_on`, was valid when written and
   resolves silently through that unique formal spec or its alias. Without a formal match, report the unresolved ID.
-  Adaptive transfer requires explicit disposition of live references. Pickup provenance cannot resolve the old ID.
+  Pickup provenance resolves no old ID (`INV-request-ownership#origin-is-history`), so an Adaptive transfer has to
+  repair or settle each live reference to it.
 - References resolve through the canonical mapping of `CAP-DOCS-document-model` (section 3.5). MUST report a
   reference written with another document's alias in a current document (fixable: rewritten to the canonical ID in
   frontmatter and prose); relation-field prefix typing applies to the ID as written. Decision records (ADRs and PADRs) are
@@ -173,31 +176,34 @@ Owners, steering files, quick references) is indexed or adds graph edges.
 - MUST report, as identity checks over every targeted document (materials and completed specs included), each
   malformed `aliases` item and each alias another document declares as its ID or several documents declare (on every
   document involved). The `depends_on` cycle checks follow alias edges to their documents.
-- Text inside a capability rule's marker bracket is no reference (`CAP-DOCS-document-model#marker-lookalikes`), so
+- Text inside a rule's marker bracket is no reference (`CAP-DOCS-document-model#marker-lookalikes`), so
   neither the check nor its fix reads or rewrites an ID a legacy `[planned: <ID>]` names; the planned-rule hygiene
   reports the malformed marker (`CAP-GOV-spec-rules#planned-rule-notices`).
 - Reference extraction follows `CAP-DOCS-document-model`: code, comments, escapes, link labels and
   `~~strikethrough~~` are not prose, so a historical mention of a removed document MAY stay in strikethrough.
 - **Rule citation fragments**: IF a rule citation (`CAP-DOCS-document-model` section 3.3) in a current document, a
-  steering file or a quick reference resolves to a capability but its fragment is not a valid slug or names no rule
-  of that capability, THEN the rule MUST report it, at the citation: `rule citation <CAP ID>#<fragment> has no valid
-  slug ([a-z0-9] words joined by '-')` or `<CAP ID> declares no rule <slug>`. Its document part is checked like any
+  steering file or a quick reference resolves to a capability or invariant document but its fragment is not a valid slug or
+  names no rule of that document, THEN the rule MUST report it, at the citation: `rule citation <document ID>#<fragment> has no valid
+  slug ([a-z0-9] words joined by '-')` or `<document ID> declares no rule <slug>`. Its document part is checked like any
   reference. A rule citation in historical files and materials is not checked for its fragment: a renamed rule's old
   ID stops resolving there without a report (`ADR-capability-rule-ids`). The bracket fix converts the whole
   citation, fragment included, and the alias fix rewrites only its document part.
 
+1. **Invariant relation**: `RULE-document-reference` MUST accept only `INV` IDs in `invariants` and report an ID that
+   does not resolve.
+
 ### 3.3a `RULE-capability-rule-ids`
 
-1. **Shared slug**: IF two or more rules of one capability (`CAP-DOCS-document-model` section 3.6) yield the same
-   slug, THEN the rule MUST report a non-fixable error at each of those rules' lines:
-   `rule ID <CAP ID>#<slug> is shared with the rule at line <n>`.
+1. **Shared slug**: IF two or more rules of one capability or invariant document (`CAP-DOCS-document-model` section
+   3.6) yield the same slug, THEN the rule MUST report a non-fixable error at each of those rules' lines:
+   `rule ID <document ID>#<slug> is shared with the rule at line <n>`.
 2. **Empty slug**: IF a rule without an explicit ID (`CAP-DOCS-document-model#explicit-rule-id`) has a bold name
    that yields no slug, THEN the rule MUST report a non-fixable error at its line, `rule name '<name>' yields no ASCII
    slug for a rule ID`, whose remediation names the edit `**<name>** {#<id>}` right after the bold name, the ID grammar
    (lower-case ASCII letters and digits joined by single `-`, unique in the document) and the citation
-   `<CAP ID>#<id>` it gives.
-3. **Scope**: the rule checks targeted current capability documents (history only when explicitly targeted); other
-   kinds have no rules. The same slug in two capabilities is not reported.
+   `<document ID>#<id>` it gives.
+3. **Scope**: The rule checks targeted current capability and invariant documents (history only when explicitly
+   targeted); other kinds have no rules. The same slug in two documents is not reported.
 4. **Malformed explicit ID**: IF a rule's explicit ID is not a valid slug, THEN the rule MUST report a non-fixable
    error at its line, `explicit rule ID '{#<declared>}' is not a valid slug ([a-z0-9] words joined by '-')`, whose
    remediation suggests `{#<suggestion>}`: the slug derived from the declared text, else from the name, else `<id>`.
@@ -224,7 +230,7 @@ sequence numbers are forbidden (they collide across parallel branches).
   upper-case letters and digits, `area: <area>`); `docs/behavior/usecases/<area>/UC-<slug>.md` (`area: <area>`; only
   `README.md` directly under `docs/behavior/usecases/`); `docs/behavior/ux/<area>/UX-<slug>.md` (`area: <area>`); `docs/system/architecture/ARCH-<slug>.md` or `ARCH-<NN>[-<n>]-<slug>.md` with
   `<NN>` an arc42 chapter (`01`-`11` except `09`, decisions, and `12`, the glossary) and `<n>` a sub-document `1`-`9`
-  (`05-1` containers, `05-2` components). The first slug segment MUST contain a letter. Namespace docs roots use the
+  (`05-1` containers, `05-2` components); `docs/direction/invariants/<area>/INV-<slug>.md` (`area: <area>`). The first slug segment MUST contain a letter. Namespace docs roots use the
   same layout.
 - MUST report: a path off the convention (nothing else is reported for that file until it moves; `README.md` files
   are not checked); no frontmatter; an `id`/`reconcile_id` or `area` other than the path requires (fixable); a first
@@ -258,14 +264,18 @@ sequence numbers are forbidden (they collide across parallel branches).
    milestone is historical: an exception to the explicit-targeting clause of
    `CAP-DOCS-document-model#historical-documents`, as `RULE-spec-lifecycle` is. A placement remediation names
    `<docs-root>/_archive/work/roadmap/MS-<slug>.md`.
+4. **Invariant path**: An invariant document MUST live at `<docs-root>/direction/invariants/<area>/INV-<slug>.md` with
+   `area: <area>`, and the first segment of its slug MUST contain a letter. A file under `<INV ID>/` beside an
+   existing invariant document of that ID is its support; a support directory without that document is an orphan. IF a
+   file under `direction/invariants/` fits neither, THEN `RULE-id-convention` MUST report it.
 
 ### 3.5 `RULE-spec-format`
 
-Every capability, use case, UX, architecture, design, domain and operations document, proposal and milestone starts
+Every capability, use case, UX, architecture, design, domain, operations and invariant document, proposal and milestone starts
 with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank strings.
 
 - **Scope**: Markdown files under `docs/behavior/capabilities/`, `docs/behavior/usecases/`, `docs/behavior/ux/`, `docs/system/architecture/`,
-  `docs/system/designs/`, `docs/system/domain/`, `docs/reference/operations/`, `docs/work/proposals/`, `docs/work/roadmap/`, the same Living Spec
+  `docs/system/designs/`, `docs/system/domain/`, `docs/reference/operations/`, `docs/direction/invariants/`, `docs/work/proposals/`, `docs/work/roadmap/`, the same Living Spec
   and roadmap directories of each namespace docs root, and those directories under the archive of every docs root
   (`CAP-GOV-spec-rules#archive-in-scope`), except `README.md`, templates, files and directories starting with `.` and
   `materials/`. Unlike the index, a file is checked even when it declares no ID.
@@ -284,7 +294,7 @@ with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank 
   `FB-<name>` for its direct `feedback/<name>.md`; any other file under `docs/work/proposals/` derives none, and its missing `id` is reported without a fix.
 
 1. **Living Spec status values**: IF the `status` of a capability, use
-   case, UX, architecture, design, domain or operations document is a non-blank string other than `planned`,
+   case, UX, architecture, design, domain, operations or invariant document is a non-blank string other than `planned`,
    `active` or `retired` in lower case, THEN `RULE-spec-format` MUST report it with a remediation naming the three
    values, and for `draft` or `proposed` (trimmed, any case) naming `planned` for unbuilt and `active` for built
    behavior (`CAP-DOCS-document-model` section 3.1).
@@ -434,7 +444,7 @@ A proposal's boundary is copied into its spec at handoff, so it names real paths
 
 `summary` is the main signal of `devkit docs search` (`CAP-DOCS-document-search`).
 
-- MUST report: a capability, use case, UX document, decision, architecture document, milestone, `proposal.md` or formal `spec.md` without `summary`
+- MUST report: a capability, invariant, use case, UX, architecture, design, domain or operations document, a decision, a milestone, `proposal.md` or formal `spec.md` without `summary`
   (a file still carrying the skeleton marker `<!-- devkit:skeleton -->` is exempt until written); a `summary` that is
   not a non-empty string; a letter outside the Latin script in any `summary` (digits, punctuation and symbols are
   allowed); a `summary` longer than `max_length` characters.
@@ -555,31 +565,49 @@ The rule is deployed with `docs:core`, phase linter and severity error. It has n
 Review determines whether the replacement actually covers all or part of an ADR; the rule checks recorded
 relationships. Tests: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/decision_supersession/tests/`.
 
+### 3.17a `RULE-invariant-model`
+
+The rule compares the record that `devkit docs model check` writes with the files (`CAP-DOCS-invariant-models`,
+`DESIGN-invariant-model-record`). A project without a `model/` directory gets no finding.
+
+1. **Model freshness**: IF an invariant document that is not retired has a `model/` directory and its run record is
+   missing, or the record's digest over all inputs differs from the one computed from the present inputs, THEN
+   `RULE-invariant-model` MUST report an error that names each input whose own digest differs and the command that
+   runs the model. IF only the digest over all inputs differs, THEN the error says that no single run covered the
+   present combination. The rule reads files only and starts no program.
+2. **Model manifest**: IF the manifest of a model of a document that is not retired is invalid by
+   `CAP-DOCS-invariant-models#invalid-manifest`, THEN `RULE-invariant-model` MUST
+   report an error naming the entry.
+3. **Model check targets**: WHEN a run targets a file under `<INV ID>/model/` but not the invariant document,
+   `RULE-invariant-model` MUST report at that file. WHEN a snapshot run deletes a file there, the rule MUST check the
+   document and report at it. WHEN a run targets `.devkit/config.toml`, it MUST check every document with a model and
+   report at the configuration.
+
 ### 3.18 Planned rule hygiene
 
-Planned and partial markers on capability rules (`CAP-DOCS-document-model` section 3.6) and Living Spec documents
+Planned and partial markers on rules of capability and invariant documents (`CAP-DOCS-document-model` section 3.6) and Living Spec documents
 with `status: planned` surface problems only as notices; nothing about planned direction blocks a commit, CI or
 integration (`ADR-rule-markers`, `ADR-bare-planned-markers`).
 
 1. **Planned rule notices**: devkit-development registers the `devkit.hygiene` extension `spec-planned-rules`, which a
-   whole-workspace `devkit rules check -p hygiene` runs; WHERE the project has the synchronized development bundle, it MUST load the
-   document index once, read no work document's status and return these `NOTICE` advisories
+   whole-workspace `devkit rules check -p hygiene` runs; WHERE the project has the synchronized development bundle, it
+   MUST load the document index once, read no work document's status and return these `NOTICE` advisories
    (`ADR-bare-planned-markers`):
-   - `SPEC_PLANNED_MALFORMED`: one per capability rule whose `planned` marker is malformed (an argument, a legacy
-     work ID included), its message naming `<CAP ID>#<slug>`, its `[TARGET]` the path and line and its `[FIX]`
-     reading, as fixed text: write a bare `[planned]`, except when the argument resolves through the canonical
-     mapping (a missing `PROP-<slug>` whose `SPEC-<slug>` exists counting as that spec) to an open proposal or spec,
-     whose `spec-sync` or close then settles the rule (`devkit docs resolve` the ID, or its `SPEC-<slug>` once the
-     proposal is handed off).
-   - `SPEC_PARTIAL_MALFORMED`: one per capability rule whose `partial` marker has an argument or another malformed
-     form, named and targeted the same way.
+   - `SPEC_PLANNED_MALFORMED`: one per rule whose `planned` marker is malformed (an argument, a legacy work ID
+     included), its message naming `<document ID>#<slug>`, its `[TARGET]` the path and line and its `[FIX]` reading,
+     as fixed text: write a bare `[planned]`, except when the argument resolves through the canonical mapping (a
+     missing `PROP-<slug>` whose `SPEC-<slug>` exists counting as that spec) to an open proposal or spec, whose
+     `spec-sync` or close then settles the rule (`devkit docs resolve` the ID, or its `SPEC-<slug>` once the proposal
+     is handed off).
+   - `SPEC_PARTIAL_MALFORMED`: one per rule whose `partial` marker has an argument or another malformed form, named
+     and targeted the same way.
    - `SPEC_PLANNED_DOCUMENT_LIVE`: one per Living Spec document that is neither historical nor of a terminal status,
      has frontmatter `status: planned` (compared trimmed and case-insensitively) and lists `entrypoints` that all
      exist as files or directories, its message naming the document ID, its `[TARGET]` the path and its `[FIX]`
      setting the status to `active` when the behavior is built or removing the entrypoints not built yet.
    - `SPEC_PLANNED_INVENTORY`: one per run when at least one `planned` or `partial` rule or such `status: planned`
      document exists, its message counting planned rules, partial rules and `status: planned` documents and its
-     `[TARGET]` the IDs of the capabilities that hold planned rules, sorted (none when no capability does).
+     `[TARGET]` the IDs of the documents that hold planned rules, sorted (none when no document does).
 2. **Never blocking**: the extension MUST NOT change files or fail the run; the `linter` phase, explicit targets, the
    commit gate and CI never run it, and a project without the synchronized development bundle gets none of these notices.
 
@@ -611,7 +639,7 @@ max_length = 300
 ### 4.3 Packaging
 
 Each rule is a class in a package (`ADR-document-system`). The document rules (`RULE-capability-rule-ids`,
-`RULE-code-entrypoints`, `RULE-document-reference`, `RULE-decision-supersession`, `RULE-document-summary`, `RULE-id-convention`, `RULE-spec-format`,
+`RULE-code-entrypoints`, `RULE-document-reference`, `RULE-decision-supersession`, `RULE-document-summary`, `RULE-id-convention`, `RULE-invariant-model`, `RULE-spec-format`,
 `RULE-steering-documents`, `RULE-traceability-link`, `RULE-ux-coverage`, `RULE-ux-links`) live in
 `devkit_docs.features.governance.usecases.<name>`, beside the document model they check (`ADR-document-system`);
 the lifecycle rules (`RULE-spec-lifecycle`, `RULE-spec-progress`, `RULE-task-coverage`, `RULE-reconcile-contract`,
@@ -628,6 +656,7 @@ prints its deployed path.
 - `docs:living-spec-writing` for reference, traceability, identifier and lifecycle rules
 - `docs:decision-writing` for `RULE-decision-supersession`
 - `docs:capability-writing` for `RULE-capability-rule-ids`
+- `docs:invariant-writing` for `RULE-invariant-model`
 - `docs:contract-authoring` for `RULE-task-coverage`
 - `docs:ux-writing` and `docs:usecase-writing` for `RULE-ux-links` and `RULE-ux-coverage`
 
@@ -715,7 +744,7 @@ prior ownership through the generic rule repository, without requiring installed
 
 ### Formal role validation
 
-RULE-id-convention checks the DESIGN/DOMAIN/OPS path/id/`area`/H1 grammar in global and registered roots, read
+RULE-id-convention checks the DESIGN/DOMAIN/OPS/INV path/id/`area`/H1 grammar in global and registered roots, read
 from each kind's layout (`ADR-area-scoped-design-bundles`): a design bundle
 `system/designs/<area>/DESIGN-<slug>/design.md` whose directory name is the ID, a domain file
 `system/domain/<area>/DOMAIN-<slug>.md` whose stem is the ID, both with `area` equal to the area directory, and a flat
@@ -726,7 +755,8 @@ depth, is support, and identified Markdown there, including a nested `DESIGN-*/d
 promote-to-peer-bundle remediation; a bundle without `design.md` is an orphan. Domain and operations support keeps
 the `<ID>/artifacts/` exception: same-root/same-kind canonical parent, ID-free supporting Markdown naming the parent,
 no stray nested independent Markdown. `README.md` stays exempt in area directories and bundles; under `<ID>/artifacts/`
-it is supporting Markdown. Binary support needs an owner but no fake ID, and a non-Markdown file under a role
+it is supporting Markdown. For an invariant document every file under `<INV ID>/` is such support
+(`CAP-GOV-spec-rules#invariant-path`). Binary support needs an owner but no fake ID, and a non-Markdown file under a role
 directory that fits no document or support path of its kind (dotfiles such as `.gitkeep` excepted), such as one left at a flat `system/domain/<ID>/artifacts/`
 path, is reported with a move to its area path. In a snapshot, deleting a canonical parent checks its unchanged dependent support
 too, while honoring explicit artifact exclusions. A fix repairs a stale `area` from the directory; these checks
@@ -735,7 +765,7 @@ never move files.
 RULE-spec-format requires nonempty string metadata, the Living Spec status of
 `CAP-GOV-spec-rules#living-spec-status-values`, double-quoted summary and
 rejects reserved/inapplicable role fields, including `area` on an operations document; parent-owned support, valid
-or not, is outside its scope and fix, so it never receives an ID. DOMAIN/OPS entrypoints are rejected; DESIGN paths receive the
+or not, is outside its scope and fix, so it never receives an ID. DOMAIN, OPS and INV entrypoints are rejected; DESIGN paths receive the
 liveness and snapshot deletion checks of other entrypoints. RULE-document-reference checks the three typed related_* role lists,
 including canonical-target duplicates and alias rewriting. RULE-document-summary applies its English and
 length checks. Retired role nodes remain checked; semantic ownership and ordinary artifact/source links are reviewed.

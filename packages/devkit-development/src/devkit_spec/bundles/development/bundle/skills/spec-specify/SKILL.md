@@ -42,7 +42,7 @@ for `sdd-spec-bugfix`.
   `devkit rules fix` rewrites a backticked alias to the new ID.
 - **Non-goals**: state **Scope Excluded**; add **Rationale** or **When to Reconsider** only when they help a later
   reader.
-- **Invariants**: if a `MUST` in `docs/system/architecture/` or an affected capability has to change, state that an ADR is
+- **Invariants**: if a `MUST` in `docs/system/architecture/` or an affected capability or invariant document has to change, state that an ADR is
   required before implementation.
 - **No questions**: resolve what is unclear from the agreed intent, issue, proposal and code with the recommended
   option, recording each inference as an assumption. If the goal, scope or contract must change, raise a problem for

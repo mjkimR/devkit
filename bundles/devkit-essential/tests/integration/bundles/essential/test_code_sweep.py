@@ -260,6 +260,7 @@ def test_docs_drift_applies_without_the_docs_or_spec_bundles() -> None:
     section = drift[installed : drift.index("## 4.")]
     assert_rule(section, "`[planned]`", "`status: planned`", "direction", "stale marker")
     assert_rule(section, "rule without a collected test", "neither a mismatch nor a coverage gap")
+    assert_rule(section, "capability or invariant document rule by rule")
 
 
 @pytest.mark.contract(f"{CAP}#cli-surface")

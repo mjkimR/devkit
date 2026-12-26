@@ -22,6 +22,7 @@ def test_archivable_directories_are_the_living_spec_kinds_and_the_roadmap() -> N
         "behavior/capabilities",
         "behavior/usecases",
         "behavior/ux",
+        "direction/invariants",
         "reference/operations",
         "system/architecture",
         "system/designs",

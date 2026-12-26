@@ -8,19 +8,19 @@
 
 ## Governing documents
 
-1. Before splitting work, find the documents that govern the goal: structure or architecture, glossary or steering, capability or use-case contracts and decisions.
+1. Before splitting work, find the documents that govern the goal: structure or architecture, glossary or steering, capability, invariant or use-case contracts and decisions.
 2. Name them to each agent whose work they constrain, by ID or by absolute path where a document has no ID. An agent returns a conflict with one instead of resolving it silently.
-3. Record an interface that outlives the work as a planned capability rule (`[planned]`) or in a `status: planned` document when later readers need it.
+3. Record an interface that outlives the work as a planned rule (`[planned]`) of a capability or invariant document or in a `status: planned` document when later readers need it.
 
 ## Document step
 
 1. Before you land work that changed retained behavior, structure or choices, take the document targets and uncovered paths from `uv run devkit adaptive plan --tier batch --base <batch base>`: each target is a current document whose `entrypoints` cover a changed path; each uncovered path is a changed path no document and no `docs.ignore` prefix covers.
 2. Update them yourself or give them to a `documenter`.
-3. Update the current-state documents the subject warrants: retained behavior in a capability or use case, structure and boundaries in architecture, and a retained choice in a decision when its reason or reopening condition matters later. A documenter returns `undocumented` for a path that warrants a document still missing.
+3. Update the current-state documents the subject warrants: retained behavior in a capability, an invariant document or a use case, structure and boundaries in architecture, and a retained choice in a decision when its reason or reopening condition matters later. A documenter returns `undocumented` for a path that warrants a document still missing.
 4. Describe the current state, not iteration history; write nothing for a discarded experiment.
-   - To record agreed direction before the code that delivers it is retained, write a `status: planned` document or a planned capability rule; no SDD proposal or spec is needed.
+   - To record agreed direction before the code that delivers it is retained, write a `status: planned` document or a planned rule of a capability or invariant document; no SDD proposal or spec is needed.
    - When the work delivers planned direction, remove the rule's `[planned]` marker or set the document `active` with it. When the direction is dropped, remove the planned rule, or delete or retire the planned document; retire by the retirement procedure of `living-spec-writing` (`status: retired`, moved to its docs root's `_archive/`).
-5. Compare a returned document with the implementation at its described source identity; a planned capability rule or a `status: planned` document is not a defect, and an unmarked statement of unimplemented behavior in an `active` document is one. Find it in this comparison: no check detects it.
+5. Compare a returned document with the implementation at its described source identity; a planned rule of a capability or invariant document, or a `status: planned` document, is not a defect, and an unmarked statement of unimplemented behavior in an `active` document is one. Find it in this comparison: no check detects it.
 6. Run `uv run devkit rules check` on changed documents, plus any document checks the project defines; report a check that could not run as unverified.
 7. In `.devkit/adaptive-dev.md`, map each retained behavior, structure or choice to its document ID, or its path where it has no ID, or mark it `undocumented`. Link the document, never copy its content; keep `undocumented` entries, since they show a later SDD adoption which retained items lack a document.
 8. Add no per-change record, SDD Unit, approval or envelope for document work.

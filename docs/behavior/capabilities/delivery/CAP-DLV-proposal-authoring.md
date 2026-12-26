@@ -7,6 +7,7 @@ status: active
 created_at: 2026-12-03
 usecases:
   - UC-plan-and-hand-off-a-proposal
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-development/src/devkit_spec/features/proposals/usecases/scaffold.py
@@ -31,6 +32,7 @@ proposal may still change. Each command validates its arguments before its first
   - The SDD approach precondition (`SPEC_LIFECYCLE_INACTIVE`): `CAP-DLV-delivery-workflows`, Adaptive development
     applicability.
   - Workflow evaluation: `CAP-DLV-workflow-orchestration`; generic spec scaffolding: `CAP-DLV-spec-bundles`.
+  - When a queued request may be adopted and what adoption preserves: `INV-request-ownership`.
 - **Non-Goals**: **Scope Excluded**: inferring approval, dispatching agents or granting publication authority.
 
 ## 3. Business Rules & Policies
@@ -38,9 +40,7 @@ proposal may still change. Each command validates its arguments before its first
 1. **Planning policy**: Authoring operations MUST retain the approval, eligibility, preservation and retirement
    policies in `CAP-DLV-proposal-planning` §3; the interfaces below define their execution.
 
-2. **Formal adoption**: WHEN adopting with `new --from-queue`, the command MUST require a matching SDD continuation and convert only the exact committed neutral proposal in place after normal creation checks. An unavailable formal workflow blocks adoption before mutation.
-3. **Neutral protection**: IF any other formal mutation targets a neutral or contradictory anchor, THEN the command MUST refuse without modifying that anchor.
-4. **Purpose prompt**: WHEN `new` scaffolds a proposal, the command MUST write the label `**Purpose.**` with its prompt
+2. **Purpose prompt**: WHEN `new` scaffolds a proposal, the command MUST write the label `**Purpose.**` with its prompt
    between the H1 and the first H2. The annotated proposal template carries the same prompts for the purpose and
    sections 1 to 3.
    Evidence: `packages/devkit-development/tests/integration/features/proposals/test_proposal_scaffold.py`.
@@ -59,9 +59,9 @@ Omission keeps project behavior. Task selection grants no approval.
 Adopt from `docs/work/proposals/PROP-<slug>/proposal.md` at the project root, with namespace in metadata.
 Exclude title, summary, area, milestone, namespace, effort, ancestry, decomposition and target-docs options.
 `CreateProposalUseCase.execute` accepts `from_queue=True` with `task_kind` and `task_context`. Success keeps the ordinary proposal output,
-preserves the body and supporting files, sets both efforts to medium and writes `materials/pickup.yaml` (`DESIGN-proposal-handoff`).
-The resulting bound draft still needs publication before Planning. Existing argument, missing proposal, invalid source,
-competition, collision and workflow errors apply. Check the published owner before retrying a refusal.
+sets both efforts to medium and writes `materials/pickup.yaml` (`DESIGN-proposal-handoff`).
+`INV-request-ownership#sdd-pickup` and `INV-request-ownership#refused-sdd-pickup` decide the result.
+Existing argument, missing proposal, invalid source, competition, collision and workflow errors apply. Check the published owner before retrying a refusal.
 
 
 Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and `--strict` (`CAP-HARN-command-mount`).

@@ -3,7 +3,7 @@
 Commands, configuration, codes and extension points of the `devkit-docs` distribution: the document model, the
 `devkit docs` command group, the `devkit-contract` pytest plugin and the `docs` bundle. `CAP-DOCS-document-model` owns
 the model, `CAP-DOCS-document-lookup` the lookup commands, `CAP-DOCS-contract-evidence` the evidence and
-`CAP-DOCS-volatile-remarks` the remarks; this page lists their surface.
+`CAP-DOCS-volatile-remarks` the remarks and `CAP-DOCS-invariant-models` the models; this page lists their surface.
 
 ## Usage
 
@@ -16,6 +16,7 @@ uv run devkit docs search "contract evidence"
 uv run devkit docs evidence CAP-DOCS-contract-evidence --status unlinked
 uv run devkit docs show CAP-DOCS-contract-evidence
 uv run devkit docs remarks list
+uv run devkit docs model check INV-request-ownership   # needs Java and the pinned checker
 ```
 
 Every command takes `-w/--workspace-root` (default: the devkit project containing the current directory),
@@ -23,18 +24,19 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 
 | Command | Effect |
 | --- | --- |
-| `devkit docs resolve <ID>...` | Path of each document ID; a capability rule ID `<CAP ID>#<slug>` also prints its line |
-| `devkit docs refs <ID>` | Documents the ID references (`--direction out`) or that reference it (`--direction in`); takes a rule ID `<CAP ID>#<slug>`; `--supersedes` lists a decision's supersession pairs with their replaced scope |
+| `devkit docs resolve <ID>...` | Path of each document ID; a rule ID `<document ID>#<slug>` also prints its line |
+| `devkit docs refs <ID>` | Documents the ID references (`--direction out`) or that reference it (`--direction in`); takes a rule ID `<document ID>#<slug>`; `--supersedes` lists a decision's supersession pairs with their replaced scope |
 | `devkit docs graph` | Discover the schema, trace paths, expand evidence, compare Git snapshots and run bounded read-only Cypher |
 | `devkit docs list [KIND]...` | Current documents, filtered by `--status`, `--area`, `--where`, `--file`, `--namespace`; `--history` adds historical ones; `--active-work` keeps the documents an active proposal or spec targets and adds their work IDs |
 | `devkit docs search <QUERY>...` | Ranked documents; the `search` extra (devkit's embedding runtime) enables the dense and hybrid `--mode` |
-| `devkit docs evidence [ID]...` | Per rule, the collected tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of the declared evidence sources its selection routes to, and the computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted per area |
-| `devkit docs show <ID>...` | One rule's status, cited decisions, entrypoints, tests and text, or a Living Spec document's metadata, with the active work of each document and rule capability |
+| `devkit docs evidence [ID]...` | Per rule, the collected tests marked `@pytest.mark.contract("<document ID>#<slug>")`, merged with the tests of the declared evidence sources its selection routes to, and the computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted per area |
+| `devkit docs show <ID>...` | One rule's status, cited decisions, entrypoints, tests and text, or a Living Spec document's metadata, with the active work of each document and the invariant documents a capability follows |
+| `devkit docs model check <INV ID>` | Run every configuration of the document's TLA+ model, or those `--only` names, compare each result and write `record.json` after a complete passing run; `--workers` sets the parallel processes |
 | `devkit docs remarks add\|list\|renew` | Write and read one Markdown file per transient fact under a docs root's `remarks/<area>/`, outside the document index, with non-blocking signals |
 
 The area rollup has no command: the library use cases `AreaRollupUseCase` and `AreaListUseCase`
 (`features/evidence/usecases/area.py`), which the repository viewer calls, roll up one capability area (its
-capabilities with rule-status counts, its other documents, the accepted decisions whose references or Decision
+capabilities and invariant documents with rule-status counts, its other documents, the accepted decisions whose references or Decision
 Outcome traces name them and the related operations guides) with the opt-in options `with_evidence`, `active_work`,
 `blockers` and `with_remarks`.
 
@@ -78,8 +80,9 @@ Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host.
   missing. Follow its `Applies` and `Refines` links. Check the reported files for duplicate
   IDs and aliases. A package can adopt its own choices and project choices. Repair the
   scope or target and retry.
-- In capability and use case frontmatter, `invariants: [INV-example]` adopts each listed
-  target in every declared mode. Without a declaration it applies in mode `all`.
+- In capability frontmatter, `invariants: [INV-example]` adopts each listed
+  target in every declared mode. Without a declaration it applies in mode `all`. An invariant document that
+  declares no choice is followed for its rules alone.
   `DESIGN-choice-identity` explains how overlapping locators identify one passage.
 - To explain a package refinement, link to the exact adopted choice with `Refines: CAP-ID#rule`
   and state the remaining discretion in `Within`. Each feature that adopts the refinement also
@@ -248,6 +251,7 @@ and need no action. After upgrading, run `uv sync` before testing.
 | `[[tool.docs.namespaces]]` `name`, `path` | string, string | none | A package with its own Living Spec under `docs/packages/<name>/`, its sources at `path` (`CAP-DOCS-namespaces`) |
 | `[[tool.docs.evidence.sources]]` `name`, `command` | string, argument list | none | A suite pytest does not collect (a frontend runner, for example) that counts as rule evidence |
 | `[[tool.docs.evidence.sources]]` `cwd`, `setup`, `capabilities` | optional | none | Working directory, the setup named as the fix when unavailable, and the capabilities whose selection runs the source |
+| `[tool.docs.models]` `path`, `version`, `sha256` | strings, all required | none | The TLA+ checker file for the models of invariant documents: workspace-relative or starting with `~/`, its version and the SHA-256 of its content (`CAP-DOCS-invariant-models`) |
 
 An evidence source's command writes the `--contract-index` JSON format to `DEVKIT_CONTRACT_INDEX`; devkit validates
 and canonicalizes its rule IDs and merges its tests after the pytest collection. A source with `capabilities` runs only
@@ -261,10 +265,15 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
 | `DOCS_CHOICES_INCOMPLETE` | warning | A declaration, authority trace, source, target, clause or local scope is missing, ambiguous or inconsistent | Check the reported source and links, resolve the conflict and repeat with `--strict` |
-| `CONTRACT_MARKER_INVALID` | warning (`ContractMarkerWarning`); error under `--contract-strict` | A `contract` marker argument is not a rule ID of the project's capabilities; a failed resolution names its `DOCS_ID_*` or `DOCS_RULE_*` code instead | Correct the marker to an existing `<CAP ID>#<slug>` |
+| `CONTRACT_MARKER_INVALID` | warning (`ContractMarkerWarning`); error under `--contract-strict` | A `contract` marker argument is not a rule ID of the project's documents; a failed resolution names its `DOCS_ID_*` or `DOCS_RULE_*` code instead | Correct the marker to an existing `<document ID>#<slug>` |
 | `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
 | `EVIDENCE_SOURCE_UNAVAILABLE` | warning; exit `1` only under `--strict` | An evidence source exits `69` or its bare command is not on `PATH`; the report continues | Run the source's `setup` |
 | `EVIDENCE_SOURCE_FAILED` | error, exit `2` | An evidence source fails in any other way | Fix the source command |
+| `MODEL_RESULT_UNEXPECTED` | error, exit `1` | `devkit docs model check`: a configuration gave another result than the manifest expects, an error or none in its time limit | Correct the rule, the model or the entry and run again |
+| `MODEL_INPUT_CHANGED` | error, exit `1` | An input of the run changed while it ran | Finish the edit and run again |
+| `MODEL_CHECKER_UNAVAILABLE` | error, exit `2` | Java does not start, or the checker file is missing or has another SHA-256 | Install Java 11 or newer and put the pinned file at its path |
+| `MODEL_CHECKER_UNDECLARED` | error, exit `2` | `[tool.docs.models]` is missing or malformed; `RULE-invariant-model` reports it when a document has a model | Declare `path`, `version` and `sha256` |
+| `MODEL_MANIFEST_INVALID` | error, exit `2` | `model.toml` is missing, malformed or does not fit the rules or files; `RULE-invariant-model` reports it too | Correct the entry the message names |
 | `DOCS_GRAPH_SNAPSHOT` | error | A Git or document input could not be captured, including unmerged or intent-to-add entries anywhere in the selected index | Restore access, resolve conflicts, then stage the intended content or remove the intent-to-add entry before retrying |
 | `DOCS_GRAPH_CHANGED` | error | An input changed during comparison | Let edits and Git operations finish and retry the comparison |
 | `DOCS_GRAPH_ENGINE` | error | The optional engine could not load or execute the read | Install `devkit-docs[graph]`, check SQLite, remove any embedded NUL and compare the statement with `docs graph schema` |
@@ -321,7 +330,7 @@ The skeleton and document writers refuse affected writes until the old files are
 
 The auto-selected `docs` bundle ships the shared writing instructions, the formal and reference page templates, the
 `doc-writer` role file and the document rules (`document-reference`, `capability-rule-ids`,
-`decision-supersession`, `id-convention`, `spec-format`, `traceability-link`, `document-summary`,
+`decision-supersession`, `id-convention`, `invariant-model`, `spec-format`, `traceability-link`, `document-summary`,
 `steering-documents`, `ux-links`, `ux-coverage`, `code-entrypoints`); `CAP-DOCS-docs-bundle` lists them. Run
 `uv run devkit get-context docs` before document work.
 

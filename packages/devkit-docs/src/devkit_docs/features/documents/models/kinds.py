@@ -5,7 +5,8 @@
 in enum order, holding the facts the index, the spec rules and the entrypoint paths read: the ID prefix, the
 directory under a docs root, Living Spec membership, the path layout under that directory (from which area scoping
 is derived), the ``RULE-spec-format`` scope, whether a first H1
-carries an ID token, the summary requirement, whether ``entrypoints`` may be declared, the terminal statuses, the
+carries an ID token, the summary requirement, whether ``entrypoints`` may be declared, whether its numbered items are
+rules with IDs, the terminal statuses, the
 fix-time default status and the relation fields that take the kind's IDs.
 
 Consumers read the rows through ``definitions()`` and ``definition(kind)`` when they run, never through constants
@@ -45,6 +46,7 @@ class Kind(StrEnum):
     DESIGN = "design"
     DOMAIN = "domain"
     OPERATIONS = "operations"
+    INVARIANT = "invariant"
 
 
 class Layout(StrEnum):
@@ -92,6 +94,7 @@ class KindDefinition:
     summary: Summary
     anchor: str  # the anchor file name of an ``ANCHOR`` summary, "" otherwise; independent of ``layout_anchor``
     entrypoints: bool  # documents of the kind may declare ``entrypoints``
+    rules: bool  # its bold-named numbered items are rules with the IDs ``<ID>#<slug>``
     terminal_statuses: frozenset[
         str
     ]  # lower-cased statuses that settle a document (``ADR-terminal-statuses-are-historical``)
@@ -136,6 +139,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=True,
+        rules=True,
         terminal_statuses=_RETIRED,
         default_status=PLANNED,
         relation_fields=("capabilities", "related_capabilities"),
@@ -152,6 +156,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=True,
+        rules=False,
         terminal_statuses=_RETIRED,
         default_status=PLANNED,
         relation_fields=("usecases", "related_usecases"),
@@ -168,6 +173,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_RETIRED,
         default_status=PLANNED,
         relation_fields=(),
@@ -184,6 +190,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_RETIRED,
         default_status=PLANNED,
         relation_fields=(),
@@ -200,6 +207,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=frozenset({"superseded"}),
         default_status="draft",
         relation_fields=(),
@@ -216,6 +224,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ANCHOR,
         anchor="proposal.md",
         entrypoints=False,
+        rules=False,
         terminal_statuses=frozenset({"rejected"}),
         default_status="draft",
         relation_fields=(),
@@ -232,6 +241,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.NEVER,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_NONE,
         default_status="draft",
         relation_fields=(),
@@ -248,6 +258,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ANCHOR,
         anchor="spec.md",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_NONE,
         default_status="draft",
         relation_fields=("spec",),
@@ -264,6 +275,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.NEVER,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_NONE,
         default_status="draft",
         relation_fields=("plan",),
@@ -280,6 +292,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.NEVER,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_NONE,
         default_status="draft",
         relation_fields=(),
@@ -296,6 +309,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.NEVER,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_NONE,
         default_status="draft",
         relation_fields=(),
@@ -312,6 +326,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.NEVER,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=frozenset({"resolved", "promoted", "dismissed", "forwarded"}),
         default_status="open",
         relation_fields=(),
@@ -328,6 +343,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.NEVER,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_NONE,
         default_status="draft",
         relation_fields=(),
@@ -344,6 +360,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_NONE,
         default_status="planned",
         relation_fields=("milestone", "depends_on"),
@@ -360,6 +377,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=True,
+        rules=False,
         terminal_statuses=_RETIRED,
         default_status=PLANNED,
         relation_fields=("related_designs",),
@@ -376,6 +394,7 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_RETIRED,
         default_status=PLANNED,
         relation_fields=("related_domains",),
@@ -392,9 +411,27 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=False,
+        rules=False,
         terminal_statuses=_RETIRED,
         default_status=PLANNED,
         relation_fields=("related_operations",),
+    ),
+    KindDefinition(
+        Kind.INVARIANT,
+        "INV",
+        "invariants",
+        living_spec=True,
+        layout=Layout.AREA,
+        layout_anchor="",
+        format_scope=FormatScope.EVERY_ROOT,
+        heading_token=True,
+        summary=Summary.ALWAYS,
+        anchor="",
+        entrypoints=False,
+        rules=True,
+        terminal_statuses=_RETIRED,
+        default_status=PLANNED,
+        relation_fields=("invariants",),
     ),
 )
 

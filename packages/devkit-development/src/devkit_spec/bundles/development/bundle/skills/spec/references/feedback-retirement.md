@@ -2,13 +2,13 @@
 
 Read before the Host deletes a proposal without handoff: rejection, authorized draft deletion, decomposition, supersede, abandon or the session reclassification of a queued draft. A handoff carries the feedback itself.
 
-For a rejection with a Planning branch, read the proposal's files from both the base and its Planning branch in steps 1 and 2 (`git show <ref>:<path>`, `<ref>` being `plan-<slug>` or, when only the fetched remote branch exists, `origin/plan-<slug>`); where a feedback file exists on both the branch and the base, the branch copy wins. In step 3, cite the rejection commit, never a branch revision, for a document that exists only on the branch.
+For a rejection with a Planning branch or a [claimed draft](proposal-rejection.md#session-reclassification-of-a-claimed-draft) done as a session, read the proposal's files from both the base and its Planning branch in steps 1 and 2 (`git show <ref>:<path>`, `<ref>` being `plan-<slug>` or, when only the fetched remote branch exists, `origin/plan-<slug>`); where a feedback file exists on both the branch and the base, the branch copy wins. In step 3, cite the rejection commit, never a branch revision, for a document that exists only on the branch.
 
 1. Run `devkit rules check` on the proposal's `feedback/*.md`. If a file fails or has an unknown status, keep it in place and report it; never assume it is settled.
 2. Check every destination path and ID; on a collision keep the proposal. Move each `status: open` file to `specs/<current-YYYY-MM>/feedback/<today-YYYYMMDD>-<name>.md`, keeping its ID, status and observation date; settled records stay in Git history. Never duplicate an observation across decomposed children.
 3. In retained documents, turn historical mentions of the proposal, its PADRs and settled feedback into `~~strikethrough~~` references with the source Git revision, and fix relative links of moved files. If a live dependency on the proposal cannot stay valid, keep the proposal and report it.
 4. Before deleting the whole proposal directory, verify the user decision, eligibility, incoming reference
-   disposition and open feedback, including branch-only items on rejection. If a step fails, restore the earlier
+   disposition and open feedback, including branch-only items when a Planning branch is discarded. If a step fails, restore the earlier
    moves and keep the proposal.
 5. Once `devkit rules check` passes on the retained files, stage only the agreed changes and commit the moves and deletion together.
    Under an Adaptive project default, supply one command-scope declaration per proposal to the staged check
@@ -28,6 +28,7 @@ The declaration grants no authorization.
 On rejection only, while the Planning branch exists, verify each overlapping feedback ID whose status differs.
 Append one space-separated `FB-<name>=<status>` per exception with the branch status (`open`, `promoted`,
 `resolved`, `dismissed` or `forwarded`). A reopened item requires a move. A branch-settled item needs none.
-Omit these tokens when there are no exceptions. Never persist `devkit.retirement` in Git configuration.
+Omit these tokens when there are no exceptions. The action `session` accepts no token: if the branch settled an item that is open on the base, move the base copy as open
+and name the branch's outcome in the report. Never persist `devkit.retirement` in Git configuration.
 
 Done when that commit exists and the cleanup report names the preservation paths.

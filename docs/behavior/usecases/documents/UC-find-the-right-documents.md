@@ -74,10 +74,10 @@ created_at: 2026-10-13
   `DOCS_ID_UNRESOLVED`; the agent searches by meaning; resumes at 1a.
 - **2b.** Several documents declare the ID: the system fails with `DOCS_ID_DUPLICATE` and lists them; the use case
   ends, because a duplicate ID is fixed by hand.
-- **2c.** The ID is a capability rule ID whose capability resolves but whose slug is invalid or names no rule (a rule
-  renamed since it was cited): the system fails with `DOCS_RULE_UNRESOLVED`; the agent resolves the capability ID
+- **2c.** The ID is a rule ID whose document resolves but whose slug is invalid or names no rule (a rule
+  renamed since it was cited): the system fails with `DOCS_RULE_UNRESOLVED`; the agent resolves the document ID
   alone and reads its rule names; resumes at step 2 (`CAP-DOCS-document-lookup`).
-- **2d.** Several rules of the capability share the slug: the system fails with `DOCS_RULE_DUPLICATE` and lists their
+- **2d.** Several rules of the document share the slug: the system fails with `DOCS_RULE_DUPLICATE` and lists their
   lines; the use case ends, because a duplicate rule name is fixed by hand (`RULE-capability-rule-ids`).
 
 - **3c.** A single hop leaves the review scope unclear. The agent traces paths to or from the seed, expands
@@ -86,6 +86,10 @@ created_at: 2026-10-13
   (`CAP-DOCS-document-lookup`).
 - **3b.** A role document links a needed source or parent-owned artifact: the agent follows only that ordinary
   destination or selected related full ID, then resumes at step 5 (`CAP-DOCS-document-model`).
+- **3d.** The document is a capability whose behavior the agent will change: `devkit docs show` names each invariant
+  document it follows with its path and number of rules; the agent reads the ones that concern the change, because the
+  behavior rules stand there and not in the capability; resumes at step 5
+  (`CAP-DOCS-contract-evidence#followed-invariants-in-the-lookup`).
 - **3a.** The document is a decision and the agent needs its replacements: it requests its supersession pairs; the system lists
   the earlier and later decisions with whole or partial scope and the replaced clauses; resumes at step 5
   (`CAP-DOCS-document-lookup`).

@@ -6,9 +6,9 @@ its ``id`` (or, for a reconcile file, ``reconcile_id``) is a well-formed ID;
 ``id``, ``reconcile_id`` and ``status`` must be strings. Body references are
 `` `ID` `` code spans and ``[ID]`` brackets in prose (``markdown.visible_lines``);
 a heading line ``# ... ID ...`` does not reference the document's own ID. A
-rule citation `` `<CAP ID>#<fragment>` `` (or in brackets) is a reference to the
+rule citation `` `<document ID>#<fragment>` `` (or in brackets) is a reference to the
 capability that keeps its fragment (``ADR-rule-references``), and a capability
-document lists its rules (``models.rules``). A capability rule's marker names
+document lists its rules (``models.rules``). A rule's marker names
 no work item: nothing inside its bracket is a reference, a legacy
 ``[planned: <ID>]`` included (``ADR-bare-planned-markers``).
 
@@ -32,11 +32,13 @@ from devkit_core.core.frontmatter import load_header, locate
 from devkit_dist.base.docs_layout import grouped_path
 
 from devkit_docs.features.documents.models.ids import CITATION_SOURCE, ID_SOURCE, Kind, is_id, is_legacy_id, kind_of
+from devkit_docs.features.documents.models.kinds import definition
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import (
     ALIASES,
     BODY,
     IDENTITY_FIELDS,
+    INVARIANTS,
     LIST_FIELDS,
     PROVENANCE_FIELDS,
     SCALAR_FIELDS,
@@ -97,6 +99,9 @@ def parse_document(path: str, text: str, *, pinned: bool = False) -> Document | 
                 Issue(header_line, "depends_on is valid only on milestones and proposal/spec anchors")
             )
             continue
+        if name == INVARIANTS and document.kind is not Kind.CAPABILITY:
+            document.issues.append(Issue(header_line, "invariants is valid only on capabilities"))
+            continue
         if name == "milestone" and document.kind is Kind.SPEC and is_unit_anchor(document):
             continue  # Historical SPEC metadata is not milestone membership.
         if name == "milestone" and not is_unit_anchor(document):
@@ -105,7 +110,7 @@ def parse_document(path: str, text: str, *, pinned: bool = False) -> Document | 
         refs = _field_references(document, name, data[name], _value(nodes.get(name)), line_starts, header_line)
         (document.provenance if name in PROVENANCE_FIELDS else document.references).extend(refs)
     body = body_references(text, path=document.path, source_id=document.id, start=block.end, first_line=block.body_line)
-    if kind is Kind.CAPABILITY:
+    if definition(kind).rules:
         document.rules, spans = rules_with_markers(text, start=block.end, first_line=block.body_line)
         if spans:
             body = [ref for ref in body if not any(span.start <= ref.start < span.end for span in spans)]
