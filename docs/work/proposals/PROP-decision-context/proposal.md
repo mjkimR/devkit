@@ -2,7 +2,7 @@
 id: PROP-decision-context
 title: Bring applicable decisions into each assignment
 summary: "Select decisions for the affected features and give the Host, delegates and reviewers the guidance they need before acting."
-status: draft
+status: reviewing
 created_at: 2026-12-25
 target_area: behavior/capabilities/delivery/
 priority: high
