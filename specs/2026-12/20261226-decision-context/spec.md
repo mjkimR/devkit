@@ -2,7 +2,7 @@
 id: SPEC-decision-context
 title: Act on settled decisions without asking again
 summary: Give the Host, delegates and reviewers the purpose and the settled decisions that bear on their work before they choose, let them act without asking again, and keep a lasting answer once.
-status: in-progress
+status: completed
 created: 2026-12-26
 depends_on:
   - SPEC-feature-intent
@@ -16,6 +16,7 @@ related_usecases:
   - UC-route-development-intent
   - UC-handle-delivery-problems-and-exceptions
   - UC-plan-and-hand-off-a-proposal
+  - UC-resolve-stale-activity-branches
 workflow: sdd-spec-feature
 ---
 # [SPEC-decision-context] Act on settled decisions without asking again
@@ -147,8 +148,8 @@ in the rules that cite them.
 
 - The two `Assumed:` marks of the purpose stay unconfirmed: the user was told of them and has not answered.
 - `UC-handle-delivery-problems-and-exceptions` extension 1c restates the rule on lasting records in a session, so it is
-  repaired too although the blueprint does not list it. The same holds for `UC-plan-and-hand-off-a-proposal` extension 5a
-  and the kept record of an answer.
+  repaired too although the blueprint does not list it. The same holds for the kept
+  record of an answer in `UC-plan-and-hand-off-a-proposal` extension 5a and `UC-resolve-stale-activity-branches` extension 5c.
 
 ## 6. Source feedback
 

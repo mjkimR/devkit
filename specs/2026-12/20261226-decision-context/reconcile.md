@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-decision-context
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
     resolution: modified
@@ -15,6 +15,8 @@ targets:
   - file: docs/behavior/usecases/delivery/UC-handle-delivery-problems-and-exceptions.md
     resolution: modified
   - file: docs/behavior/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
+    resolution: modified
+  - file: docs/behavior/usecases/delivery/UC-resolve-stale-activity-branches.md
     resolution: modified
   - file: docs/system/architecture/ARCH-04-delivery-strategy.md
     resolution: modified
@@ -41,7 +43,8 @@ formal_docs:
 - Two things go beyond the drafts, both from the code review and AC-07.
   `CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer` and
   `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch` state that dropped work keeps the record of an answer,
-  and `UC-plan-and-hand-off-a-proposal` extension 5a and `UC-handle-delivery-problems-and-exceptions` extension 1c follow.
+  and `UC-plan-and-hand-off-a-proposal` extension 5a, `UC-handle-delivery-problems-and-exceptions` extension 5c and
+  `UC-resolve-stale-activity-branches` extension 5c follow. Extension 1c of the second one follows the session exception.
 - `ADR-decision-context` cites the written rules by ID. Each clause names its scope and subject; the decision is unchanged.
   The pointer in `ADR-blueprint-held-direction` already repeats the supersession statement, so that file has no change.
 - Architecture: `session` depth in `ARCH-04-delivery-strategy` section 2.2 and `ARCH-04-2-delivery-policy` principle 4. The
@@ -74,4 +77,6 @@ blind. A blind run needs a separate session. After the run, only the Adaptive se
 
 - `FB-native-role-context-is-not-fresh` is resolved: both guidance texts stand, a test pins them, and the reader named the
   copied messages when asked.
+- `FB-invariant-documents-drops-lasting-answer` is new: the accepted `PROP-invariant-documents` replaces the session rule
+  from its old wording and must take over the new permission. Proposals lie outside the write scope of this Unit.
 - Nothing in the agreed scope is deferred. The comparison of cumulative changes stays with `PROP-decision-review`.

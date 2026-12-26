@@ -8,7 +8,7 @@ Run these steps in this order. A draft without a Planning branch takes the same 
 
 1. While `plan-<slug>` still exists, write the Backlog commit. It:
    1. writes a rejection ADR under `docs/decisions/records/` only when the rejection is a lasting decision expected to come up again (a direction deliberately not taken), restating the decision and reason and naming the proposal as a deleted document (`~~PROP-<slug>~~`), never a branch commit;
-   2. keeps each PADR whose decision the user gave for later cases as an ADR, with its Intent record;
+   2. keeps each PADR whose decision the user gave for later cases as an ADR that does not name the proposal, with its Intent record;
    3. copies research still useful into the rejection ADR's evidence or a `docs/decisions/materials/` document;
    4. moves the open proposal feedback per [feedback retirement](feedback-retirement.md);
    5. applies the prerequisite disposition ([backlog](backlog.md)) to every incoming `depends_on` edge;

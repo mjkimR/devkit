@@ -71,8 +71,9 @@ capabilities:
 - **5b.** The user keeps the branch as it is: nothing changes, and since nothing expires an activity branch, every later
   report warns about it again (`CAP-WT-task-worktrees`); the use case ends.
 - **5c.** The branch carries the Development of an accepted proposal that is still in the base: discarding it is a
-  close; the user decides a supersede or an abandon, and the agent commits the close to the base as Backlog work
-  (`CAP-HARN-agent-guidance`); resumes at step 6.
+  close; the user decides a supersede or an abandon, and the agent commits the close to the base as Backlog work,
+  with the ADR and Intent record of each answer the user gave for later cases (`CAP-HARN-agent-guidance`,
+  `CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`); resumes at step 6.
 - **6a.** The branch exists only on a remote: the warning names no local discard, and once its remote copies are
   deleted nothing is left to drop (`CAP-WT-task-worktrees`); the use case ends.
 - **7a.** The worktree holds uncommitted or untracked changes: the system refuses with `WORKTREE_DIRTY` and never
@@ -163,7 +164,8 @@ capabilities:
 
 ### Scenario 10: Discarding an accepted proposal's branch is a close
 - **Covers**: 5c
-- **Given**: a stale `dev-<slug>` whose accepted proposal is still in the base, which the user decided to abandon
+- **Given**: a stale `dev-<slug>` whose accepted proposal is still in the base, which the user decided to abandon, and
+  no answer of the user for later cases on the branch
 - **When**: the agent closes the task
 - **Then**: the rejection ADR is written and the accepted proposal deleted in one Backlog commit on the base, and only
   then are the pull request closed, the remote branch deleted and the branch dropped with
