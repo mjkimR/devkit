@@ -2,7 +2,7 @@
 id: PROP-decision-lookup-accuracy
 title: "Keep decision lookup accurate from file to governing rule"
 summary: "Prevent invalid invariant links from granting authority, make ownership discoverable from backlog guidance and check the sources cited by Intent records."
-status: draft
+status: accepted
 workflow: sdd-proposal
 created_at: 2026-12-26
 milestone: MS-decision-discovery

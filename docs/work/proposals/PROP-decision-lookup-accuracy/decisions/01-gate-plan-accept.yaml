@@ -1,0 +1,11 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-proposal
+stage: direction-handoff
+note: 'direct acceptance, Planning skipped: The selected fixes implement the existing
+  invariant and partial selection contracts, owner mapping and local citation checks.
+  The user requested delivery of the approved group. No design decision, spike or
+  supersession remains.; task_kind bugfix confirmed'
+by: user
+at: '2026-12-26T04:40:31.044465Z'
