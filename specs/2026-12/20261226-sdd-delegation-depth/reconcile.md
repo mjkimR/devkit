@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-sdd-delegation-depth
-status: pending
+status: resolved
 targets:
   - file: docs/system/architecture/ARCH-04-delivery-strategy.md
     resolution: modified

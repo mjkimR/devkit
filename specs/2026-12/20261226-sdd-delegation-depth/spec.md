@@ -2,7 +2,7 @@
 id: SPEC-sdd-delegation-depth
 title: Remove the fixed SDD delegation depth limit
 summary: "Let authorized SDD roles delegate without a fixed project depth cap while preserving role authority, accountability and verification."
-status: in-progress
+status: completed
 created: 2026-12-26
 related_capabilities: [CAP-DLV-delivery-roles, CAP-HARN-agent-guidance]
 related_usecases: [UC-plan-and-hand-off-a-proposal, UC-drive-development-to-integration]
