@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-proposal-purpose
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
     resolution: modified
