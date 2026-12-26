@@ -40,7 +40,8 @@ Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host and state
 
 A user hands a goal to the Host in adaptive development. The choice returns for each piece of work, when the Host
 decides how to do it. It also returns when a change to a rule, skill, template, command or shared text would make one
-way of working mandatory for the Host.
+way of working mandatory for the Host. If the user invokes `/orchestrate`, `global/intent/explicit-delegation` applies
+instead.
 
 ## Priority
 
@@ -53,6 +54,10 @@ section 1).
 
 Within those limits, the Host chooses the pattern, the subagents and their nesting, the worktrees, the boundary
 records, the reviews and the order of work. A recommendation stays a recommendation.
+
+This covers how the Host works, not what it may do. The user's goal, constraints and permissions, the verification the
+project requires and truthful reports stay binding (`CAP-DLV-adaptive-development#role-boundaries`,
+`CAP-DLV-adaptive-development#verified-landing`, `CAP-DLV-adaptive-development#truthful-verification`).
 
 ## Ask first
 
@@ -100,22 +105,22 @@ small task can take longer than inline work and that more subagents use more tok
 
 ## Left open
 
-The coordinator judges which quick lookups it needs to split the task, how long a repair goes on while it makes
-progress, which available subagent replaces a missing one and when deeper nesting has a clear benefit
-(`ADR-orchestrate-fewer-limits`).
+The coordinator judges which quick lookups it needs to split the task, whether a repair still makes progress, which
+available subagent replaces a missing one and when deeper nesting has a clear benefit (`ADR-orchestrate-fewer-limits`).
 
 ## Ask first
 
 Ask the project owner before a change that reverses the priority, passes the accepted cost or removes a choice left
-open. Examples: the coordinator keeps any fix below a size or time limit; a mode or level turns active delegation off;
-repairs or lookups get a fixed number; several smaller edits that together let a whole small fix stay with the coordinator.
+open. Examples: the coordinator keeps any fix below a size or time limit; the skill gets a mode or level; repairs or
+lookups get a fixed number; several smaller edits that together let a whole small fix stay with the coordinator.
 
 ## Examples
 
 - Ordinary: one subagent gets the cause, the fix and the test of a small defect as one unit
   (`CAP-DIST-essential-bundle#active-delegation`, `CAP-DIST-essential-bundle#unit-size`).
-- Boundary: the coordinator does a single trivial action itself when the brief would take longer than the action. A
-  small fix with its test is no such action (`CAP-DIST-essential-bundle#active-delegation`).
+- Boundary: the coordinator does a single trivial action itself when the brief would take longer than the action.
+  Several in a row are handed off together, and a small fix with its test is no such action
+  (`CAP-DIST-essential-bundle#active-delegation`).
 ````
 
 ## 2. Adoption

@@ -81,7 +81,8 @@ Every statement of a record traces to a human decision:
 | Adaptive | The Host reaches the goal freely; a fixed limit only where breaking it surely wastes work | The user's request in `SPEC-adaptive-shared-worktree` section 1; `ADR-adaptive-host-discretion` section 4 |
 | Adaptive | A possible risk or a tidier process is not enough; the decision names the loss | `ADR-adaptive-host-discretion` section 4 |
 | Adaptive | Accepted cost: less uniform runs | `ADR-adaptive-host-discretion` summary ("accepting less uniform runs") and section 3 |
-| Adaptive | Freedoms | `ADR-adaptive-host-discretion` section 4, first and sixth clause |
+| Adaptive | Freedoms, and what stays binding | `ADR-adaptive-host-discretion` section 4, first, fifth and sixth clause |
+| Adaptive | An explicit `/orchestrate` follows the other record | The user's constraints bind (same section, fifth clause); a pattern the user names is used (`SPEC-adaptive-shared-worktree` AC-01) |
 | Explicit | Hands-on work is handed off whatever its size; no mode | `ADR-active-orchestrate-delegation` section 4; `ADR-orchestrate-fewer-limits` section 4 lists it under "What the user chose stays" |
 | Explicit | Accepted cost: time on very small tasks, and tokens | `ADR-active-orchestrate-delegation` section 5 ("The owner accepts this") |
 | Explicit | Freedoms | `ADR-orchestrate-fewer-limits` section 4; the user's request in `SPEC-orchestrate-fewer-limits` section 1 |
@@ -122,8 +123,9 @@ reports a broken declaration, and `FB-direction-records-references-unchecked` tr
 
 - Two records, not one, for the reason in section 1.
 - No new ADR: both decisions exist and stay as they are.
-- No live agent run, neither as a test nor for acceptance. `SPEC-feature-intent` already had fresh readers act on such
-  records (`plan.md` section 7), and a run would show one agent's behavior, not protect the decision.
+- No live agent run, neither as a test nor for acceptance. A run would show one agent's behavior, not protect
+  the decision. The evidence from readers is thin: `SPEC-feature-intent` (`plan.md` section 7) had one reader act on an
+  `/orchestrate` record and rates that as weak evidence, and no reader has acted on an Adaptive record.
 - No change to shipped text. In another project an agent sees only the skills, which already carry both behaviors; the
   records serve agents that work in or on this repository.
 - `docs/README.md` gains the missing directory row, because these are the first files under `direction/`.

@@ -5,6 +5,8 @@ Both probes ran on copies of HEAD `c9af63921` in the ignored probe directory of 
 ## Lookup
 
 The copy held both records and both adoption blocks of `target-docs.md`. Each query ran with `--strict` and exited 0.
+The queries were repeated with the same result after the review findings changed the record bodies. `devkit rules check`
+reports nothing on the two record files.
 
 | Query | Passages returned |
 | --- | --- |
