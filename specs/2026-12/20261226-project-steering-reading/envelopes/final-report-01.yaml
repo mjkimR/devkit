@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T11:30:34.643109Z'
+status: completed
+summary: Read active project goals before design, preserving scoped choices and routine work. Independent review passed and the inventory finding is closed. The two-topic replay added 82 UTF-8 bytes for a fresh designer and zero for a typo. No host-decided questions.
+findings: []
+assumptions:
+- The existing shared context asset now contains project-steering.md to respect guidance size limits. Walkthroughs and controlled byte counts cover instructions and fixture inputs, not model telemetry or elapsed time.
+checks:
+  tests: PASS just test-affected --base main 5690 passed and just test-affected --base main --tier e2e 123 passed on tree 3e006be8c3d1920fed19f9dbc090ca67acbee51e. Source 9112e9c7d unchanged after the runs, only a checked inventory row and Unit records followed.
+  build: PASS just check and uv run devkit sync --check. No runtime package build needed.
+  lint: PASS just lint-check, git diff --check and uv run devkit rules check --ci --base main at 943e28f1a with 27 rules, no warnings or errors.
+diff_scope:
+  base: e48645c5a7a697543e3d2d72029d25a674e04130
+  head: 943e28f1aeedac3575183ccde72432effbfbc374
