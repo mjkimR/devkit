@@ -4,34 +4,35 @@ title: Keep author guidance concise and preserve proposal exclusions
 summary: Give authors room for essential guidance and show how to carry exclusions into a spec without changing handoff semantics.
 status: planned
 created: 2026-12-26
-related_capabilities: []
+related_capabilities: [CAP-DOCS-documentation-ownership, CAP-DLV-proposal-authoring, CAP-DLV-proposal-planning, CAP-DLV-proposal-handoff, CAP-HARN-agent-guidance]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-author-guidance-clarity] Keep author guidance concise and preserve proposal exclusions
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-author-guidance-clarity on 2026-12-26.
-- **Preserved Materials**: `docs/decisions/materials/2026-12/20261226-author-guidance-clarity`
-
 **Purpose.** An author can find essential instructions and carry explicit scope exclusions into a spec.
+
+The shared writing instruction has only 12 bytes free. A proposal author can also lose an exclusion from
+the spec's scope by nesting it under Proposed Design & Impact. Handoff keeps that text in notes.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Keep author guidance concise and preserve proposal exclusions so that system capabilities are extended.
+- **US-1** As a documentation maintainer I can add guidance without trimming unrelated instructions.
+- **US-2** As a proposal author I can see where to put exclusions that govern implementation.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+**Scope Excluded** Changing the size limit, reading conditions, required sections, parser or handoff rules.
+Decision sources for acceptance criteria remain with `PROP-decision-handoff`.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Keep the writing guidance within budget
 
-- **Given** the current guidance and its size limit
+- **Given** the 12,276-byte instruction and its 12,288-byte limit
 - **When** repeated instructions are shortened
 - **Then** required guidance and reading conditions remain intact. Report the measured headroom under the unchanged limit.
 
@@ -45,24 +46,9 @@ Handed off from proposal PROP-author-guidance-clarity on 2026-12-26.
 
 - **Given** a level-two exclusion, a nested exclusion and a proposal without exclusions
 - **When** each is handed off
-- **Then** the first reaches spec Non-Goals, the second remains in carried notes and the third succeeds. Keep the parser unchanged.
+- **Then** the first reaches spec Non-Goals, the second under Proposed Design & Impact remains in carried notes and the third succeeds. Keep the parser unchanged.
 
-## 5. Carried Proposal Notes
+## 5. Source feedback
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
-
-### Request
-
-Shorten repeated passages in `living-spec-writing.md` while retaining its existing size limit, required instructions and reading conditions. Check the writing guidance tests and report the resulting headroom.
-
-Show authors of `devkit spec proposal new` and readers of the annotated template how to use an optional level-two `## Non-Goals` section. Verify that an exclusion there reaches the spec's Non-Goals section, a nested heading stays in carried notes and a proposal without exclusions still works. Coordinate the shared template with `PROP-decision-handoff`. Keep the parser and the existing required sections unchanged.
-
-### Rationale
-
-Authors have had to shorten unrelated instructions to fit new guidance. A nested exclusion can also survive as a note while disappearing from the scope that governs implementation. Both problems can be addressed at the point of writing without introducing a new mandatory step.
-
-### Source feedback
-
-- `FB-living-spec-writing-at-size-limit`
-- `FB-nested-non-goals-miss-the-spec-section`
-
+- `FB-living-spec-writing-at-size-limit` covers redundant wording under the 12,288-byte limit.
+- `FB-nested-non-goals-miss-the-spec-section` covers the optional heading in the scaffold and template.
