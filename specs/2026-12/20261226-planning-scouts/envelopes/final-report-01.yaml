@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T08:53:20.482265Z'
+status: completed
+summary: Keep ordinary Planning under SPEC-planning-scouts §6. Three guided runs exceeded 120% elapsed and the fourth used 26 more Host tokens. Five repairs still lost both permissions. The audit and verification passed for this negative outcome. Resolved FB-planning-trial-repair-instructions with a separate checked example.
+findings: []
+assumptions:
+- Interpret counts against the pinned fixture key. Variable service latency, concurrent work and ambiguous mutation instructions preclude causal inference. No coordinator was tested.
+unverified_areas:
+- No model comparison using the corrected example. Underlying model calls within CLI turns, environmental influence and participant comprehension remain unverified.
+checks:
+  tests: PASS just test-affected --base main 18 passed and --tier e2e none selected. Replayed all 64 request records and eight sets of fixture checks.
+  build: PASS just check for all modules. Unit records only, no package changes.
+  lint: PASS just lint-check and uv run devkit rules check --ci --base main with 27 rules and no warnings or errors.
+diff_scope:
+  base: 62d3be7d35bc37dba22d4cf27902f06a2e745563
+  head: c332c1b08276d786e1dd853b2daac6c76fcdb9b2
