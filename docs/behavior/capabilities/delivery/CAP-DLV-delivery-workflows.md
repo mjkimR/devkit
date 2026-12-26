@@ -184,8 +184,8 @@ sequence.
     At `high`, code review, reconcile verification and Planning criticism run in rounds. Each round is a fresh
     reviewer given the earlier rounds' findings, the round's diff scope and the effort: round 1 covers the whole
     change, each later round every fix since the previous round, never a subset. The implementer fixes every finding
-    of a round together (a `P2` or `P3` may be waived with a reason; a `P2` omission whose purpose is unmet only by
-    a record `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names) and closes the round with `reverify` (for
+    of a round together (a `P2` or `P3` may be waived with a reason; a `P2` omission whose purpose is unmet,
+    or a `P2` result that misses its purpose, only by a record `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names) and closes the round with `reverify` (for
     Planning, a reverify of the `challenger-NN` round, written after each fold at `medium` too) or a new
     `reconcile-check`; a P1 the implementer holds invalid stays open
     there with its counter-evidence and sends the batch to the next round. The loop ends when a round finds nothing, or
@@ -431,6 +431,15 @@ sequence.
 46. **Matching faults follow scope**: WHEN a bugfix's cause is known, the implementer MUST search for the same fault
     elsewhere, fix matches inside the task's scope and report the others.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
+47. **Purpose kept in the spec**: WHEN `spec-specify` rewrites a spec whose problem statement carries a purpose paragraph,
+    the author MUST keep the paragraph's meaning at the start of the problem statement, with every `Assumed:` mark the
+    user has not confirmed.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
+48. **Result compared with the purpose**: WHEN a `spec-review` at `review-refine` reviews a Unit whose spec carries a
+    purpose, the reviewer MUST compare the delivered result as a whole with it. A result that meets every criterion and
+    misses the purpose is a finding at `P2`, disposed of only by a record that
+    `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 

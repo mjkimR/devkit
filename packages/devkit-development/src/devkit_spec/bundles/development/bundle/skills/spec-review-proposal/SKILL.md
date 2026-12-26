@@ -18,7 +18,7 @@ For review or refinement alone, stop after the requested work without invoking a
    Never edit beside a running worker. For a design change after acceptance, use a follow-up proposal.
    Change `plan-<slug>` through `devkit workflow next --unit <proposal-dir>`, commit and return the head and ownership.
    Review the updated head before presenting it for acceptance.
-4. When readiness holds, present the findings, committed source and prospective effects to the user.
+4. When readiness holds, present the [purpose](../spec/references/proposals-catalog.md#purpose) with its `Assumed:` marks, the findings, committed source and prospective effects to the user.
    Under `ask`, obtain conversational approval for those effects.
    Then the Host runs `devkit spec proposal accept-plan <slug> --by user|policy --mode accept_only|accept_and_handoff [--effort low|medium|high]`
    itself from the base checkout. Supply `--effort` for `accept_and_handoff`.

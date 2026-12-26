@@ -1,0 +1,39 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:35:37.644180Z'
+status: completed
+summary: 'code-reviewer (isolated native subagent): AC-01 to AC-05, AC-07 and AC-08 met by diff, guidance and tests; AC-06 not verified because the replay was not blind. No loosened check; the challenger item count goes from 6 to 7.'
+findings:
+- issue: AC-06 is not verified. It requires a fresh challenger that was not told the expected finding, but the replayed challenger had user messages in its context that came close to stating it.
+  evidence: specs/2026-12/20261226-proposal-purpose/materials/challenger-replay.md Verdict and Limits; spec.md AC-06
+  failure_condition: Item 7 does not lead a challenger without that background to the mismatch. The recorded run would look the same, so the revise branch of AC-06 is never taken.
+  suggested_action: Repeat the same prompt once in a session that carries none of these messages and record the result. If no such run is possible, ask the user to accept the non-blind replay for AC-06.
+  resolution: open
+  severity: P1
+- issue: The new purpose bullet in spec-specify sits between 'If the bundle already exists' and its 'Otherwise', so 'Otherwise' reads as 'if there is no purpose paragraph'.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md:22-27
+  failure_condition: A handed-off spec without a purpose paragraph sends the agent to devkit spec new for a bundle that already exists.
+  suggested_action: Move the purpose sentence into the 'bundle already exists' bullet and run devkit sync.
+  resolution: open
+  severity: P2
+- issue: spec-specify keeps every Assumed mark the user has not confirmed, but nothing says how a Development agent finds out which marks are confirmed.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md:24-25
+  failure_condition: A new Development agent keeps confirmed parts marked, or drops marks nobody confirmed after an acceptance by policy.
+  suggested_action: 'Name the source, for example a carried plan-accept record with by: user.'
+  resolution: open
+  severity: P3
+assumptions:
+- The reviewer's context also held copied user messages about PROP-feature-intent; its findings rest on the cited files
+unverified_areas:
+- Whether item 7 leads a blind challenger to the mismatch
+checks:
+  rules: PASS devkit rules check --ci --base ffcd2f128
+  sync: PASS devkit sync --check
+  generated: PASS devkit generated check
+  diff: PASS git diff --check
+  tests: PASS 74 tests of the scaffold, body and purpose guidance files
+diff_scope:
+  base: ffcd2f1285952d89d1785d61245bafedc0711bbd
+  head: 5e497156519a1589507e1cad4429c1edb9840507

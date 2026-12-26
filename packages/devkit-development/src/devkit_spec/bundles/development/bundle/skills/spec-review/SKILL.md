@@ -54,6 +54,9 @@ apply only to a Unit with `plan.md` and `tasks.md`; a `session` task reviews ite
 4. Read items 2, 4 and 5 of every `## Wave handoffs` attempt as claims to verify, never as evidence: each recorded
    deviation, deferral and remaining issue is resolved in the final state or disposed of by a record that section
    names.
+5. If the problem statement in `spec.md` carries a `**Purpose.**` paragraph, compare the delivered result as a whole
+   with it: would the people it names get the stated improvement? Report a result that meets every criterion and misses
+   the purpose, graded by the same section.
 
 ### Step 3: Checks
 

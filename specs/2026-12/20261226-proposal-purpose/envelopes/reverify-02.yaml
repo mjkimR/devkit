@@ -1,0 +1,36 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:42:20.593908Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified: a blind challenger, run by the Host in a separate process, reported that neither the spike questions nor the retirement condition tests the purpose. AC-06 is met without revising item 7. Findings 2 and 3 were closed by reverify-01.'
+findings:
+- issue: AC-06 is not verified. It requires a fresh challenger that was not told the expected finding, but the replayed challenger had user messages in its context that came close to stating it.
+  evidence: specs/2026-12/20261226-proposal-purpose/materials/challenger-replay.md Verdict and Limits; spec.md AC-06
+  failure_condition: Item 7 does not lead a challenger without that background to the mismatch. The recorded run would look the same, so the revise branch of AC-06 is never taken.
+  suggested_action: Repeat the same prompt once in a session that carries none of these messages and record the result. If no such run is possible, ask the user to accept the non-blind replay for AC-06.
+  resolution: resolved
+  severity: P1
+- issue: The new purpose bullet in spec-specify sits between 'If the bundle already exists' and its 'Otherwise', so 'Otherwise' reads as 'if there is no purpose paragraph'.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md:22-27
+  failure_condition: A handed-off spec without a purpose paragraph sends the agent to devkit spec new for a bundle that already exists.
+  suggested_action: Move the purpose sentence into the 'bundle already exists' bullet and run devkit sync.
+  resolution: resolved
+  severity: P2
+- issue: spec-specify keeps every Assumed mark the user has not confirmed, but nothing says how a Development agent finds out which marks are confirmed.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md:24-25
+  failure_condition: A new Development agent keeps confirmed parts marked, or drops marks nobody confirmed after an acceptance by policy.
+  suggested_action: 'Name the source, for example a carried plan-accept record with by: user.'
+  resolution: resolved
+  severity: P3
+assumptions:
+- The Host's description of how the blind run was started; the prompt, preparation script and answer were read
+unverified_areas:
+- 'Whether item 7 alone leads to the finding: the reader also read planning.md, which asks for the same comparison'
+checks: {}
+diff_scope:
+  base: ffcd2f1285952d89d1785d61245bafedc0711bbd
+  head: bdcde1675faf3efbca7d98b8dd946a83051273b4
+activity_effort: medium

@@ -25,8 +25,12 @@ dev_effort: medium                    # low | medium | high: Development activit
 
 # [PROP-<slug>] Proposal Title
 
+**Purpose.** <!-- Two to four plain sentences, written from the request before the rest: who should be better off, what
+improves for them, and what result would follow the text below and still miss the point. Leave the solution out unless
+the requester asked for it. Start each part the requester did not say or confirm with "Assumed:". -->
+
 ## 1. Background & Hypothesis
-<!-- Describe background, current challenges, and core hypothesis to address -->
+<!-- What goes wrong today, with evidence. Add a hypothesis only where the outcome is uncertain. -->
 
 ## Source feedback (when this proposal receives feedback)
 <!-- List full FB IDs and the scope this work receives; keep these references in the handed-off spec. Promotion
@@ -34,7 +38,7 @@ closes the feedback by handing it to follow-up work; the source stays promoted w
 Resolution closes a verified direct fix without promotion. Omit this section when there is no source. -->
 
 ## 2. Technical Spike Questions
-<!-- Define key uncertainties and technical questions to answer -->
+<!-- Only questions whose answers can change the design. -->
 - **Q1**: 
 - **Q2**: 
 

@@ -1,0 +1,31 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:35:38.084008Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified: the purpose sentence is part of the existing-bundle bullet and names the plan-accept record; 810 bundle guidance tests pass. Finding 1 stays open: this session cannot start a challenger without the copied messages.'
+findings:
+- issue: AC-06 is not verified. It requires a fresh challenger that was not told the expected finding, but the replayed challenger had user messages in its context that came close to stating it.
+  evidence: specs/2026-12/20261226-proposal-purpose/materials/challenger-replay.md Verdict and Limits; spec.md AC-06
+  failure_condition: Item 7 does not lead a challenger without that background to the mismatch. The recorded run would look the same, so the revise branch of AC-06 is never taken.
+  suggested_action: Repeat the same prompt once in a session that carries none of these messages and record the result. If no such run is possible, ask the user to accept the non-blind replay for AC-06.
+  resolution: open
+  severity: P1
+- issue: The new purpose bullet in spec-specify sits between 'If the bundle already exists' and its 'Otherwise', so 'Otherwise' reads as 'if there is no purpose paragraph'.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md:22-27
+  failure_condition: A handed-off spec without a purpose paragraph sends the agent to devkit spec new for a bundle that already exists.
+  suggested_action: Move the purpose sentence into the 'bundle already exists' bullet and run devkit sync.
+  resolution: resolved
+  severity: P2
+- issue: spec-specify keeps every Assumed mark the user has not confirmed, but nothing says how a Development agent finds out which marks are confirmed.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md:24-25
+  failure_condition: A new Development agent keeps confirmed parts marked, or drops marks nobody confirmed after an acceptance by policy.
+  suggested_action: 'Name the source, for example a carried plan-accept record with by: user.'
+  resolution: resolved
+  severity: P3
+checks: {}
+diff_scope:
+  base: ffcd2f1285952d89d1785d61245bafedc0711bbd
+  head: 743fdb3b3050c0f09085728162b2e94c1d380607

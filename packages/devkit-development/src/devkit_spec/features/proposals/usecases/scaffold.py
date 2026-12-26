@@ -350,11 +350,15 @@ size: M                               # advisory estimate, gates nothing: S | M 
 
 # [PROP-{slug}] {title}
 
+**Purpose.** <!-- Two to four plain sentences, written from the request before the rest: who should be better off, what
+improves for them, and what result would follow the text below and still miss the point. Leave the solution out unless
+the requester asked for it. Start each part the requester did not say or confirm with "Assumed:". -->
+
 ## 1. Background & Hypothesis
-<!-- Describe background, current challenges, and core hypothesis to address -->
+<!-- What goes wrong today, with evidence. Add a hypothesis only where the outcome is uncertain. -->
 
 ## 2. Technical Spike Questions
-<!-- Define key uncertainties and technical questions to answer -->
+<!-- Only questions whose answers can change the design. -->
 - **Q1**:
 - **Q2**:
 

@@ -1,0 +1,40 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:46:11.274678Z'
+status: completed
+summary: 'reconcile-reviewer (isolated native subagent): all 11 rule drafts and every other change of target-docs.md section 2 are reflected and agree with the bundle text and scaffold. One affected document, CAP-DLV-proposal-acceptance, is missing from the targets.'
+findings:
+- issue: CAP-DLV-proposal-acceptance section 4.5 lists what the Host presents before acceptance, and the list omits the purpose. The document is neither changed nor a reconcile.md target.
+  evidence: docs/behavior/capabilities/delivery/CAP-DLV-proposal-acceptance.md:125; compare CAP-DLV-proposal-planning.md:356 and step 4 of skills/spec-review-proposal/SKILL.md
+  failure_condition: An agent that builds the acceptance request from the acceptance capability leaves the purpose out, and the user confirms Assumed parts never shown (AC-07).
+  suggested_action: Name the purpose with its rule ID in section 4.5 and add the document to the targets of reconcile.md.
+  resolution: open
+  severity: P2
+- issue: The use case still says the agent presents only findings before acceptance, and the recorded no-impact reason does not cover what the step presents.
+  evidence: docs/behavior/usecases/delivery/UC-plan-and-hand-off-a-proposal.md:64, :90 and extension 2a; reconcile.md body, second bullet
+  failure_condition: A reader who follows the use case alone does not learn that the user sees the purpose at step 5 or 2a.
+  suggested_action: Add the purpose to step 5 and the diagram, or say in reconcile.md that CAP-DLV-proposal-planning owns the content of the request.
+  resolution: open
+  severity: P3
+- issue: The formal_docs.operations reason miscounts the scaffold change.
+  evidence: 'reconcile.md frontmatter: "only two prompt strings of the scaffold"; the scaffold.py diff changes three'
+  failure_condition: A later reader checks the reason against the diff and finds it inaccurate, though its conclusion holds.
+  suggested_action: 'Write "only the body prompts of the scaffold: one added, two reworded".'
+  resolution: open
+  severity: P3
+assumptions:
+- The reviewer's context also held copied user messages about the subject. It compared documents with code, so this does not disqualify the check; its findings rest on the cited files
+- The Purpose prompt rule differs from its draft as plan.md and reconcile.md record
+unverified_areas:
+- ADRs were searched by term for statements on a proposal's body, not read in full
+checks:
+  tests: SKIP not run; the caller runs them
+  rule_drafts: PASS 11 of 11 drafts compared with owner documents, bundle text and scaffold
+  planned_markers: PASS no delivered rule is left [planned]
+  formal_docs: PASS design and domain hold; operations holds in substance
+diff_scope:
+  base: ffcd2f1285952d89d1785d61245bafedc0711bbd
+  head: a84954855ad2baa460ac4c0ec97004314b144c19
+activity_effort: medium

@@ -1,0 +1,10 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:42:21.523253Z'
+status: completed
+summary: The Host repeated the replay in a separate process without the coordinator's messages; it reported the mismatch AC-06 names. The result is in materials/challenger-replay.md and reverify-02 closes the finding.
+findings: []
+checks: {}
+resolves: worker-01.yaml
