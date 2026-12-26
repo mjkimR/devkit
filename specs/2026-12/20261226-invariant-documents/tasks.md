@@ -21,7 +21,7 @@ Contract-marked tests name rules, so each task's capability documents land with 
   - _Depends-On: none_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/unit/features/evidence packages/devkit-docs/tests/integration/features/evidence packages/devkit-docs/tests/integration/adapters_
 - [x] [T-03] Listing and linking of the kind in the viewer
-  - **_Boundary**: `extensions/devkit-viewer/`, `docs/behavior/capabilities/viewer/CAP-VIEW-repository-viewer.md`
+  - **_Boundary**: `extensions/devkit-viewer/`, `docs/behavior/capabilities/viewer/CAP-VIEW-repository-viewer.md`, `docs/behavior/ux/viewer/UX-formal-document-relations.md` (scope extension: restates CAP-VIEW-repository-viewer#support-inventory for the new kind), `docs/behavior/usecases/viewer/UC-read-formal-document.md` (scope extension: restates CAP-VIEW-repository-viewer#support-inventory for the new kind)
   - _Requirements: AC-01_
   - _Depends-On: none_
   - _Exit-Check: just viewer check_
@@ -53,7 +53,7 @@ Contract-marked tests name rules, so each task's capability documents land with 
 ## Wave 3
 
 - [x] [T-08] `INV-request-ownership`, its model and the moved statements
-  - **_Boundary**: `docs/`, `packages/devkit-docs/tests/integration/package/`
+  - **_Boundary**: `docs/`, `packages/devkit-docs/tests/integration/package/`, `docs/system/designs/documents/DESIGN-choice-identity/design.md` (scope extension: restates CAP-DOCS-document-lookup#choice-selection for a followed document without a choice)
   - _Requirements: AC-11, AC-13, AC-14_
   - _Depends-On: T-01, T-02, T-04, T-05, T-06, T-07_
   - _Exit-Check: uv run devkit docs model check INV-request-ownership_
