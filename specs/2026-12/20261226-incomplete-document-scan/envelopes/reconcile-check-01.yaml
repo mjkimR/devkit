@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T13:41:02.553260Z'
+status: completed
+summary: Medium self-verification covers a single documents feature. CAP-DOCS-document-lookup §3.1 and both warning rows match the relative scan diagnostics, retained results and selection in c34dccd92. CAP-DOCS-namespaces §3.2 and UC-find-the-right-documents already cover membership and partial selection. No new interfaces, ambiguity or change across components.
+findings: []
+assumptions:
+- Compared the staged lookup capability and pending reconcile with reviewed sources. The Host separately assigned the same warning clarification in CAP-DOCS-document-model to the guide Unit.
+checks:
+  contract: PASS 12 CLI cases and staged rule checks. Entrypoint derivation found no missing files.
+diff_scope:
+  base: 2aebea026ce0e3a522cb8f072323fe8846711fff
+  head: 72abb9b45552c1770dfe82e6ece43b929e604355
