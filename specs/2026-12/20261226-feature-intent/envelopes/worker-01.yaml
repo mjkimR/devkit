@@ -1,0 +1,25 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:58:06.665143Z'
+status: completed
+summary: 'Ran Development from specify to the final change report. Review found two P2 and two P3, all resolved; the reconcile check found one P3, resolved. Reader check: three readers, no needless question; two items met the key in part and led to wording fixes. (sync output): .devkit/installation.json.'
+findings: []
+assumptions:
+- A third reader ran on the corrected text, because the fix after the first round changed the expected result; no further round followed.
+- An answer for later cases is a Living Spec change and raises an SDD session task to spec under the present workflow.
+unverified_areas:
+- No reader used the last sentences changed after reader C.
+- Whether agents load intent-writing by themselves and how often people are asked in practice; no feature has a record yet.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 5314 unit and integration, 123 e2e at d5cc1ddba
+  lint: PASS just lint-check, just check
+  rules: PASS devkit rules check --ci --base eacbf2d0526d43f29a934d6695ba7fa5e568db41
+  generated: PASS devkit generated check
+  diff: PASS git diff --check
+diff_scope:
+  base: 0a17dbcad49e7d7194d1777f79d00581d1cadec3
+  head: 3f3b38108515cd4873a984293534c6dca1b9f002
+activity_effort: medium
