@@ -2,7 +2,7 @@
 id: SPEC-decision-reading-guide
 title: Clarify how to find and apply governing decisions
 summary: Align upgrade instructions, decision lookup examples and agent guidance with current document paths and mode-specific authority.
-status: in-progress
+status: completed
 created: 2026-12-26
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-document-lookup, CAP-HARN-agent-guidance]
 related_usecases: []
