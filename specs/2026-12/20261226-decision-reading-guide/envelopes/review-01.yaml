@@ -1,0 +1,32 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T13:41:11.178041Z'
+status: completed
+summary: Independent review covered AC-01 through AC-05 and all 27 paths. Two guidance defects remain. Checks retained, nine receipt hashes matched.
+findings:
+- issue: The upgrade procedure stages moves despite reserving staging for the user.
+  evidence: guides/INSTALL_GUIDE.md:334–335 specifies git mv. Line 303 sends upgrades to Step 5, which leaves staging to the user at line 273.
+  failure_condition: Moving a tracked document updates the Git index before review. Link repairs may remain unstaged.
+  suggested_action: Use a filesystem move after collision checks and leave the index unchanged.
+  resolution: open
+  severity: P2
+- issue: Both delegation examples cite the wrong section for accepted costs.
+  evidence: docs/README.md:38,43 cites §4. ADR-adaptive-host-discretion names the cost in its summary and §5 lines 104–105. ADR-active-orchestrate-delegation records acceptance in §5 lines 89–90.
+  failure_condition: Readers following the cited clauses find the rules but cannot verify the costs there.
+  suggested_action: Keep §4 for decisions and cite §5 for consequences.
+  resolution: open
+  severity: P2
+assumptions:
+- Fresh reviewer with emulated isolation. HEAD, real index and working tree snapshots matched. No outside project reads reported. The sync receipt is the sole generated change.
+unverified_areas:
+- Host verifies combined scan behavior after landing the companion first.
+checks:
+  review: PASS git diff --check and HEAD verification
+  tests: SKIP worker reported 44 guidance tests, two choice E2E, 5769 affected passes, one skip and three timeouts. Both graph files then passed serially, 16 tests. Full retry pending at c806b1aeb4285f4b1f0b2873597378a7b9eb71f6.
+  lint: SKIP worker reported lint, types, CI rules and sync passing at c806b1aeb4285f4b1f0b2873597378a7b9eb71f6
+  examples: SKIP worker reported 60 layout checks and 6 rows per owner, 19 broad rows
+diff_scope:
+  base: 3d739457044a4c51a6baade95f77797981740fce
+  head: c806b1aeb4285f4b1f0b2873597378a7b9eb71f6
