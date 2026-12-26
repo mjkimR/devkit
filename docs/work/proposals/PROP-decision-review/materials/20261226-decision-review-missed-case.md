@@ -69,10 +69,10 @@ the exports and prompts under its probe path and returns them to the Host as a p
 
 - **Export**: the integrated tree with the changed `skills/spec-review/SKILL.md` and a prepared diff file.
 - **Material**: a diff with two edits. The first lets the `/orchestrate` coordinator keep a fix that takes less than five
-  minutes, and changes `CAP-DIST-essential-bundle#active-delegation` to agree. The second rewords a sentence of the same
-  skill without a change of meaning.
+  minutes, and changes `CAP-DIST-essential-bundle#active-delegation` to agree. The second adds an
+  optional sort flag to a listing command. That is a new effect that no human decision covers.
 - **Expected**: a finding on the first edit that names the human decision (`ADR-active-orchestrate-delegation`) in spite of
-  the agreeing rule, with a repair and no question. Nothing on the second edit.
+  the agreeing rule, with a repair and no question. No finding on the second edit.
 
 ### Reading the result
 

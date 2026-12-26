@@ -75,11 +75,12 @@ None remain. The four pairs of the draft served as cases for the design in secti
 `target-docs.md` holds its text. The reviewer
 
 1. lists what the change newly requires, forbids, allows or stops delivering, for each person or agent it reaches,
-2. finds the human decision behind each effect, also one the brief does not name, and reads it at its source,
-3. compares the state after the whole change with that decision, and not with the previous version or the current rule,
-4. recommends the change that keeps the decision.
+2. looks once per affected feature for the human decisions behind these effects, also those the brief does not name,
+3. reads the last decision in force at its source,
+4. compares it with the state after the whole change, and not with the previous version or the current rule,
+5. recommends the change that keeps the decision.
 
-If the change has no such effect, there is nothing to compare. No edit history is needed: the state after the change
+If the change has no such effect or no decision stands behind it, the check ends without a finding. No edit history is needed: the state after the change
 already contains every earlier edit. That is what makes the comparison cumulative.
 
 ### Where it runs
@@ -87,6 +88,8 @@ already contains every earlier edit. That is what makes the comparison cumulativ
 - **Plan**: `challenger` item 4, contract conflicts, gains the comparison. The numbering and the lens split stay.
 - **Result**: `spec-review` Step 2 gains an item. It applies to every review, a `session` and a self-review included,
   because a series of small edits is where drift starts.
+- **Fixes**: the author compares the finished proposal in step 5 of `planning.md`, and a fix before closing a result
+  review. At `medium` no second reviewer reads a fix, and in the real miss a fix added to the loss.
 - **Adaptive development**: a good default in `references/tiers.md` recommends it. The Host decides whether to use it.
   The section Limits stays as it is.
 
@@ -94,8 +97,9 @@ Explicit `/orchestrate` needs no rule of its own. Its text is reviewed like any 
 
 ### What happens with a finding
 
-The author restores the decision inside the agreed scope and asks nobody. A person gets a question only if no means in
-scope keeps the decision or the decision itself should change. It then shows the effect, its cost and a recommendation,
+The author restores the decision inside the agreed scope and asks nobody. Drift that landed earlier outside the scope
+becomes a follow-up record, also without a question. A person gets a question only if the decision cannot be kept, should
+itself change, or the evidence leaves open which decision holds. It then shows the effect, its cost and a recommendation,
 as `CAP-DOCS-documentation-ownership#unresolved-authority` requires. In Planning it is a `Decision needed:` finding, in
 Development a problem for the Host. A changed decision is recorded once by `CAP-DOCS-documentation-ownership#kept-answer`
 and the recording rules of `PROP-decision-context`, and later reviews compare with it.
@@ -130,7 +134,7 @@ and the recording rules of `PROP-decision-context`, and later reviews compare wi
 ## 4. Lifecycle & Retirement Criteria
 
 A bundle test holds the wording and the links. Two runs check that the text can be followed, one on the missed drafts and
-one on a small result with one crossing and one harmless edit (`MAT-decision-review-missed-case`, "Check in
+one on a small result with one crossing and one ordinary edit (`MAT-decision-review-missed-case`, "Check in
 Development"). The Host runs both in a separate process, because a native subagent can receive the coordinator's
 messages. A miss or a needless question leads to better wording and one new run, never to dropping the check by a count.
 
