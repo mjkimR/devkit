@@ -9,7 +9,7 @@ in another language.
 
 - **Phase and severity**: `linter`, `error`.
 - **What is checked**: the targeted documents, Markdown files under `docs/` and `specs/` whose frontmatter `id` (or
-  `reconcile_id`) is a well-formed document ID. A summary is required on capabilities (`CAP-`), use cases (`UC-`),
+  `reconcile_id`) is a well-formed document ID. A summary is required on capabilities (`CAP-`), invariant documents (`INV-`), use cases (`UC-`),
   UX documents (`UX-`), decisions (`ADR-`), architecture documents (`ARCH-`), milestones (`MS-`), design (`DESIGN-`),
   domain (`DOMAIN-`) and operations (`OPS-`) documents, including `retired` ones, `proposal.md` and formal `spec.md`.
   Only a valid Adaptive workspace may omit its spec summary. Search then embeds the ID alone.

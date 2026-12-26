@@ -97,8 +97,7 @@ instructions take precedence. Never end the user's session on your own.
   verification and remaining constraints. A needed Living Spec change raises it to `spec`, except two cases. Doc-first
   lane: with no production code change, a `session` task MAY add, edit or delete `[planned]` rules of
   capability and invariant documents (`Replaces` replacements included) and create or edit `status: planned` documents,
-  changing nothing but `[planned]` rules in a document of another status. A planned rule that the manifest of a model
-  lists is excluded. Lasting answer: when the user settles something for later cases, a `session`
+  changing nothing but `[planned]` rules in a document of another status. A planned rule in the `model` list of a model's manifest is excluded. Lasting answer: when the user settles something for later cases, a `session`
   task MAY, in a commit of its own, add the ADR and add or widen the Intent record that cites it; one that supersedes an
   ADR or changes a current rule raises it. Removing a `[planned]` marker or any other Living Spec change raises it.
 - Completion, commit, integration and ending the session are separate events.

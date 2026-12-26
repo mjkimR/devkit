@@ -154,6 +154,10 @@ The change extends `UC-find-the-right-documents` and `UC-keep-the-living-spec-co
 - **When** the docs commands and rules run
 - **Then** they report no new finding, and no wheel contains the checker
 
+## Source feedback
+
+- `FB-invariant-documents-drops-lasting-answer`: the delivered session rule keeps the permission to record a lasting answer.
+
 ## 5. Carried Proposal Notes
 
 The agreed design and its reasons, carried from the proposal. The acceptance criteria above are the contract.

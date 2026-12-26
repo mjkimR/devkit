@@ -2,7 +2,7 @@
 
 TLC v1.7.4 exits ``0`` with "Model checking completed. No error has been found.", ``12`` with "Error: Invariant <Name> is
 violated." (or "... is violated by the initial state:") and ``13`` with "Error: Temporal properties were violated." or
-"Error: Action property <Name> is violated.". Code
+"Error: Action property <Name> is violated." (or "Error: Property <position> is violated by the initial state:"). Code
 and message must agree and no second verdict may stand beside it; everything else, an evaluation or parse error
 included, is an error.
 """
@@ -22,7 +22,9 @@ TAIL_LINES = 12
 _LINE_LIMIT = 300
 
 _HOLDS = "Model checking completed. No error has been found."
-_TEMPORAL = re.compile(r"Error: (?:Temporal properties were|Action property \S+ is) violated\.")
+_TEMPORAL = re.compile(
+    r"Error: (?:Temporal properties were violated\.|Action property \S+ is violated\.|Property .+ is violated by the initial state[.:])"
+)
 _INVARIANT = re.compile(r"Error: Invariant (\S+) is violated(?: by the initial state)?[.:]")
 _EXIT_HOLDS, _EXIT_INVARIANT, _EXIT_TEMPORAL = 0, 12, 13
 

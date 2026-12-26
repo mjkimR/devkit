@@ -93,6 +93,11 @@ def test_a_missing_or_malformed_pin_is_undeclared(raw: dict[str, object] | None)
         ),
         (12, "Error: Invariant InitBad is violated by the initial state:\nx = 0", "invariant:InitBad"),
         (13, "Error: Temporal properties were violated.\n\nError: The following behavior", "temporal"),
+        (
+            13,
+            "Error: Property line 9, col 10 to line 9, col 14 of module M is violated by the initial state:",
+            "temporal",
+        ),
         (13, "Error: Action property NoReopening is violated.\nError: The behavior up to this point is:", "temporal"),
         (75, "Error: The second argument of < should be an integer, but instead it is:", "error"),
         (150, "Error: Parsing or semantic analysis failed.", "error"),

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from devkit_core.core import FrontmatterError
 from devkit_core.core.files import atomic_write_text
+from devkit_core.core.git import GitError, run_git
 
 from devkit_docs.features.documents import DocumentIndex, parse_document
 from devkit_docs.features.invariant_models.models.record import RunRecord, render_record
@@ -32,6 +33,16 @@ def has_model(root: Path, document_path: str) -> bool:
     return directory.is_dir() and directory.resolve() == directory
 
 
+def _ignored(root: Path, directory: str) -> frozenset[str]:
+    """The untracked files of ``directory`` that Git ignores, such as a trace module of a run by hand. A rules run does
+    not see them, so they are no part of the model here either. Outside a Git work tree there are none."""
+    try:
+        listed = run_git(root, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "--", directory)
+    except GitError:
+        return frozenset()
+    return frozenset(name.rsplit("/", 1)[-1] for name in listed.decode("utf-8", errors="surrogateescape").split("\0"))
+
+
 def load_source(root: Path, document_path: str) -> ModelSource:
     """The document at ``document_path`` and the files of its model as they are now; ``ModelUnreadableError`` when one
     cannot be read."""
@@ -42,8 +53,9 @@ def load_source(root: Path, document_path: str) -> ModelSource:
         # Decoded from the bytes: universal newlines would shift the offsets of the references.
         text = (root / document_path).read_bytes().decode("utf-8")
         document = parse_document(document_path, text)
+        ignored = _ignored(root, directory)
         for entry in sorted((root / directory).iterdir()):
-            if not is_model_file(entry.name):
+            if not is_model_file(entry.name) or entry.name in ignored:
                 continue
             if entry.is_symlink():
                 links.add(entry.name)

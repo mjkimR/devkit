@@ -116,6 +116,16 @@ def test_a_rule_a_modelled_planned_rule_replaces_stays_uncovered() -> None:
 
 
 @pytest.mark.contract(f"{CAP}#listed-rules")
+def test_a_modelled_planned_rule_replaces_one_rule() -> None:
+    rules = (
+        RULES + "3. **Known owner**: [planned] Replaces **Named owner** and **One owner**. An owner MUST be known.\n"
+    )
+    manifest = MANIFEST.replace('#one-owner"]', '#one-owner", "INV-order-owner#known-owner"]')
+    (problem,) = _problems(manifest, rules, **{"Orders.tla": '{"one-owner", "known-owner"}'})
+    assert problem.startswith("[rules] INV-order-owner#known-owner: its first sentence must be exactly")
+
+
+@pytest.mark.contract(f"{CAP}#listed-rules")
 def test_rules_without_an_own_id_are_named() -> None:
     assert any("share this ID" in found for found in _problems(rules=RULES + "3. **One owner**: Again.\n"))
     assert any("has no valid rule ID" in found for found in _problems(rules=RULES + "3. **장비**: Again.\n"))

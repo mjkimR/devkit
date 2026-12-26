@@ -5,7 +5,7 @@
 Documents refer to each other by full ID, never by Markdown path: `` `ADR-example` `` in prose, the bare ID in a
 relation field. An ID survives moves and renames and resolves with one lookup; a path breaks silently and a partial or
 ambiguous ID sends an agent to the wrong document. `usecases` and `related_usecases` take `UC` IDs, `capabilities` and
-`related_capabilities` `CAP` IDs, `spec` a `SPEC` ID and `plan` a `PLAN` ID. Set `milestone` on a proposal anchor
+`related_capabilities` `CAP` IDs, `invariants` (only on a capability) `INV` IDs, `spec` a `SPEC` ID and `plan` a `PLAN` ID. Set `milestone` on a proposal anchor
 to one `MS` ID. A spec retains placement as evidence only. Use `depends_on` for an acyclic list of `MS` IDs on
 milestones or `PROP-` and `SPEC-` anchor IDs on proposals and specs. Completed and returned attempts have no
 live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
@@ -50,11 +50,11 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 - **Declarations**: the duplicate-ID, shared-slug and alias checks (shape and collisions) cover every targeted
   document, materials and completed specs included.
 - **Rule citations**: a rule of a capability or invariant document is cited as `` `<document ID>#<slug>` `` (or in brackets): a reference to the
-  capability that also names one of its rules, the slug written in the rule's explicit `{#<id>}` or else computed
+  document that also names one of its rules, the slug written in the rule's explicit `{#<id>}` or else computed
   from its bold name. In documents, steering files and quick references the fragment must be a valid slug (`[a-z0-9]`
-  words joined by `-`) of a rule the resolved capability declares. A rename changes a rule's ID and no alias keeps the old one, so a stale citation in a
+  words joined by `-`) of a rule the resolved document declares. A rename changes a rule's ID and no alias keeps the old one, so a stale citation in a
   completed spec or a material is not reported; one in a bundle asset, a source comment or a docstring is outside the
-  rule. Only the `CAP` prefix takes a fragment.
+  rule. Only the `CAP` and `INV` prefixes take a fragment.
 - **Planned markers**: a rule's `[planned]` marker names no document. Text after the keyword of a
   malformed `[planned: <ID>]` is no reference, so this rule neither reports nor rewrites it; where a hygiene
   extension is installed, `devkit rules check -p hygiene` shows the malformed marker as a notice.
@@ -65,7 +65,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   (`spec`, `plan`, `milestone` and the provenance fields `proposal`, `decomposed_from`, `supersedes`) or `<field>
   must contain string IDs`.
 - A relation field on the wrong document: `milestone is valid only on proposal/spec anchors`, `depends_on is valid
-  only on milestones and proposal/spec anchors`.
+  only on milestones and proposal/spec anchors`, `invariants is valid only on capabilities`.
 - A value that is not a full ID: `<field> must contain a full document ID, got '<value>'`.
 - An ID of the wrong kind: `<field> takes <PREFIX>- IDs, got <ID>` (`decomposed_from` and `supersedes`: `<field>
   takes PROP- IDs, got '<value>'`).

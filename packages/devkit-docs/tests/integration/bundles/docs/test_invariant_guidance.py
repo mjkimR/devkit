@@ -102,11 +102,16 @@ def test_the_constitution_sends_agents_to_the_followed_documents() -> None:
 def test_the_instruction_sorts_statements_and_moves_a_subject_completely() -> None:
     guide = raw(GUIDE)
     assert_rule(guide, "which states or results are allowed", "invariant document", "how the result is presented")
-    assert_rule(guide, "without a document needs no migration")
+    assert_rule(
+        guide,
+        "only changes a rule of a subject without a document",
+        "change the rule in its capability",
+        "Move no subject",
+    )
     assert_rule(guide, "domain document owns what a state means", "which changes are allowed")
     assert_rule(guide, "move all rules of the subject in one change")
     assert_rule(guide, "list each difference")
-    assert_rule(guide, "separate reviewer", "with the sources")
+    assert_rule(guide, "with every source", "in SDD a separate reviewer", "elsewhere it is a recommendation")
     assert_rule(guide, "remove the previous statements")
     assert_rule(guide, "update every citation", "no alias", "completed specs", "old and new ids in the work record")
     assert_rule(guide, "`invariants:`", "name no follower and no `entrypoints`")
@@ -134,8 +139,17 @@ def test_the_model_section_states_the_run_its_limits_and_a_valid_manifest() -> N
     assert_rule(guide, "several sessions change the state", "resumes after an interruption")
     assert_rule(guide, "no lean or other checker")
     assert_rule(guide, "carry the change into the model first")
-    assert_rule(guide, "`uv run devkit docs model check <inv id>`", "report that the model has not run")
-    assert_rule(guide, "proves neither that they agree nor that the code follows the rules", "separate reviewer")
+    assert_rule(
+        guide,
+        "`uv run devkit docs model check <inv id>`",
+        "pins no checker",
+        "without `model/`",
+        "report that the subject has no model yet",
+    )
+    assert_rule(guide, "java is missing", "do not commit the change to a modelled rule", "report it")
+    assert_rule(
+        guide, "proves neither that they agree nor that the code follows the rules", "compare the model with the rules"
+    )
     assert_rule(guide, "replacement keeps its own name", "citations of the old rule move to it")
 
 

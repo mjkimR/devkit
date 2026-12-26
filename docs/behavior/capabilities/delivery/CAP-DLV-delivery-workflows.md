@@ -142,8 +142,7 @@ sequence.
     verification and remaining constraints in the final response or PR body. A session MAY author planned direction:
     add, edit or delete `[planned]` rules of capability and invariant documents, a `Replaces **<current name>**.`
     replacement included, and create or edit documents with frontmatter `status: planned`, when it changes no
-    production code and, in a document of another status, nothing but `[planned]` rules. A planned rule that the
-    manifest of a model lists is excluded. WHEN the user gives an answer for later cases during a
+    production code and, in a document of another status, nothing but `[planned]` rules. A planned rule in the `model` list of a model's manifest is excluded. WHEN the user gives an answer for later cases during a
     session, the session MAY also add, in a commit of its own, an ADR that states it and an Intent record that cites the
     ADR, or widen one, beside production code or not. Removing a `[planned]` marker, an answer that supersedes an ADR or
     changes a current rule, any other lasting design record, a contract change and any other Living Spec change raise

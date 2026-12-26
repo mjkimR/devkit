@@ -458,7 +458,7 @@ the subjects it owns. A package area includes the exact project passage a local 
 even when the project owner and consumer belong to other areas. A subject key belongs to one
 root. A matching key in another root implies no adoption. A subject link selects shared choices.
 A narrower choice needs a scoped link.
-List reverse consumers separately. A capability or use case can supply typed adoptions in
+List reverse consumers separately. A capability can supply typed adoptions in
 its `invariants` list. An invariant document that declares no choice adds none and is no gap. See `DESIGN-choice-identity` for record keys and passage identity.
 
 A malformed declaration can identify the selected subject through a direct or transitive

@@ -558,7 +558,7 @@ def test_a_session_may_author_planned_direction_in_the_doc_first_lane() -> None:
         "`replaces` replacements included",
         "create or edit `status: planned` documents",
         "nothing but `[planned]` rules in a document of another status",
-        "a planned rule that the manifest of a model lists is excluded",
+        "a planned rule in the `model` list of a model's manifest is excluded",
         "removing a `[planned]` marker",
     )
     assert_rule(raw("context/sdd.md"), "a needed living spec change raises it to `spec`", *tokens)

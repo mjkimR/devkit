@@ -11,7 +11,7 @@ writer coordination and result acceptance; direct mode follows this procedure.
 
 ## 1. Start (in `<base>`, before any bundle or edit)
 
-- `proposal` Planning: `devkit worktree start plan-<slug>` and the printed `cd`; the proposal bundle is the unit.
+- `proposal` Planning: `devkit worktree start plan-<slug>` and the printed `cd`; the proposal bundle is the unit. This claims the draft: first follow "Who may act" in `shared-backlog` (`devkit get-context docs`), which has the branch start with a commit that names the task. Where several clones share the base, publish the branch with that commit.
 - `proposal` Development: run `devkit spec proposal handoff <slug> --effort low|medium|high` from the retained base at the step the [acceptance sequence](../../spec-review-proposal/SKILL.md) names. Under `auto`, the command reads `proposal-handoff` from the base and uses the declared `dev_effort`.
   - The handoff commits its own transaction (`commit=`); continue in the returned worktree path at the selected effort, run the post-handoff link check, commit its fixes there as a later commit before a worker starts, then `devkit workflow next --unit <dir>`.
   - On a partial result, inspect `devkit worktree status` and keep the created worktree for recovery. On `SPEC_HANDOFF_COMMIT_REFUSED` the writes stay staged in that worktree: fix the cause its `[DETAIL]` shows and commit there; a rerun refuses the dirty worktree.
@@ -27,7 +27,7 @@ writer coordination and result acceptance; direct mode follows this procedure.
 
 ## 2. Work (in the worktree)
 
-Run the workflow's stages; at every boundary check with `devkit workflow next --unit <dir>` and commit on `<branch>`. Push nothing and merge nothing into the base before `dev-integration`.
+Run the workflow's stages; at every boundary check with `devkit workflow next --unit <dir>` and commit on `<branch>`. Push nothing, apart from the claim of a draft (§1), and merge nothing into the base before `dev-integration`.
 
 ## 3. Integrate and finish (in `<base>`)
 

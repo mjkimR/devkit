@@ -35,7 +35,7 @@ for a package.
 - At `direction/invariants/<area>/<file>`, use the `INV-` filename stem directly.
   Reading the declaration there requires no additional indexed kind.
 
-A subject is the pair of root and declared subject key. A feature's `invariants` frontmatter
+A subject is the pair of root and declared subject key. A capability's `invariants` frontmatter
 list contributes its strings as additional `Applies` targets on every declaration. With no
 declaration, create an in-memory adoption in mode `all`. A malformed list contributes an
 empty link so the reader reports a gap. An invariant document without a declaration adds nothing. Each feature and mode collects its own adoptions.

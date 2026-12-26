@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import signal
 import subprocess
 import sys
@@ -30,6 +31,7 @@ from .conftest import (
 )
 
 CAP = "CAP-DOCS-invariant-models"
+GIT = shutil.which("git") or "git"  # found before the fixture narrows PATH
 
 
 def _code(result: Result) -> str:
@@ -394,3 +396,14 @@ def test_a_project_without_models_needs_nothing(project: Project, monkeypatch: p
     for arguments in (["list"], ["resolve", "INV-order-owner"], ["refs", "INV-order-owner"]):
         result = CliRunner().invoke(cli, ["docs", *arguments, "-w", str(project.root)])
         assert (result.exit_code, result.stderr) == (0, ""), arguments
+
+
+@pytest.mark.contract(f"{CAP}#inputs")
+def test_a_file_that_git_ignores_is_no_part_of_the_model(project: Project, monkeypatch: pytest.MonkeyPatch) -> None:
+    git = Path(GIT).parent
+    monkeypatch.setenv("PATH", f"{project.root.parent / 'bin'}{os.pathsep}{git}")
+    subprocess.run([GIT, "init", "-q", str(project.root)], check=True)
+    (project.root / ".gitignore").write_text("*_TTrace_*\n")
+    (project.root / MODEL / "Orders_TTrace_1.tla").write_text("a trace of a run by hand")
+    assert project.check().exit_code == 0
+    assert "file:Orders_TTrace_1.tla" not in json.loads(project.record.read_text(encoding="utf-8"))["inputs"]

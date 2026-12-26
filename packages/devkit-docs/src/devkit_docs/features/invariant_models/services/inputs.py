@@ -35,8 +35,10 @@ _ITEM_NUMBER = re.compile(r"[0-9]+\. +")
 # The item line up to the marker's bracket (``documents.models.rules``): bold name, explicit ID, one colon or none.
 _BEFORE_MARKER = re.compile(r"[0-9]+\. +\*\*.+?\*\*(?:[ \t]*\{#[^}\n]*\})?:?[ \t]+(?=\[(?:planned|partial)[\]: \t])")
 # On normalized text: the head of a rule, then the sentence naming the rule it replaces.
-_HEAD = r"\*\*.+?\*\*(?: ?\{#[^}]*\})?:?"
-_REPLACES = re.compile(rf"(?P<head>{_HEAD}) ?Replaces \*\*(?P<name>.+?)\*\*\.")
+_BOLD = r"\*\*(?:(?!\*\*).)+\*\*"
+_HEAD = rf"{_BOLD}(?: ?\{{#[^}}]*\}})?:?"
+_REPLACES = re.compile(rf"^(?P<head>{_HEAD}) ?Replaces \*\*(?P<name>(?:(?!\*\*).)+)\*\*\.")
+_REPLACES_OPENING = re.compile(rf"^{_HEAD} ?Replaces \*\*")
 
 
 def sha256(data: bytes) -> str:
@@ -102,6 +104,12 @@ def replaced_name(document: Document, rule: Rule, text: str) -> str | None:
     """The bold name in the leading ``Replaces **<name>**.`` sentence of ``rule``, or ``None`` without one."""
     match = _REPLACES.match(rule_text(document, rule, text))
     return match.group("name") if match is not None else None
+
+
+def names_no_single_rule(document: Document, rule: Rule, text: str) -> bool:
+    """Whether ``rule`` opens with a ``Replaces`` sentence that is not exactly ``Replaces **<name>**.``."""
+    normalized = rule_text(document, rule, text)
+    return _REPLACES_OPENING.match(normalized) is not None and _REPLACES.match(normalized) is None
 
 
 def subject_text(document: Document, text: str) -> str | None:

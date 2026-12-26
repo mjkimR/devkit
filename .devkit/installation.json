@@ -1781,7 +1781,7 @@
     },
     ".agents/skills/spec/references/worktree.md": {
       "mode": 420,
-      "sha256": "87cb7f2249ff1fa2a0c41ccffd01bc44f20c81755973e1b2132763bb50c1a16b"
+      "sha256": "3122d8e701995546196bfd84e1376b95018757997514a05c252b6cfb169b70fb"
     },
     ".agents/skills/steer/SKILL.md": {
       "mode": 420,
@@ -2237,7 +2237,7 @@
     },
     ".claude/skills/spec/references/worktree.md": {
       "mode": 420,
-      "sha256": "87cb7f2249ff1fa2a0c41ccffd01bc44f20c81755973e1b2132763bb50c1a16b"
+      "sha256": "3122d8e701995546196bfd84e1376b95018757997514a05c252b6cfb169b70fb"
     },
     ".claude/skills/steer/SKILL.md": {
       "mode": 420,
@@ -2557,7 +2557,7 @@
     },
     ".devkit/managed/development/context/sdd.md": {
       "mode": 420,
-      "sha256": "712b2fb06cea3833c7ce4f44ec4587c12fb26c1c0856bf98286717e20860a5f3"
+      "sha256": "0e1becc9346b95d4777ed43920822912d625b3e033216adaba09234df1fb7c89"
     },
     ".devkit/managed/development/context/settled-decisions.md": {
       "mode": 420,
@@ -2977,7 +2977,7 @@
     },
     ".devkit/managed/development/skills/spec/references/worktree.md": {
       "mode": 420,
-      "sha256": "87cb7f2249ff1fa2a0c41ccffd01bc44f20c81755973e1b2132763bb50c1a16b"
+      "sha256": "3122d8e701995546196bfd84e1376b95018757997514a05c252b6cfb169b70fb"
     },
     ".devkit/managed/development/skills/steer/SKILL.md": {
       "mode": 420,
@@ -3017,7 +3017,7 @@
     },
     ".devkit/managed/development/workflows/sdd-session-feature.md": {
       "mode": 420,
-      "sha256": "33c8121ba36b4f2bcbce157eb306cc8f012797e958de1a3ea00a1356a6d1e574"
+      "sha256": "e25afb0388300a986406dd274d36bfdabc08baa0f6bd30f84bbf4cebb91498fb"
     },
     ".devkit/managed/development/workflows/sdd-spec-bugfix.md": {
       "mode": 420,
@@ -3149,7 +3149,7 @@
     },
     ".devkit/managed/docs/instructions/invariant-writing.md": {
       "mode": 420,
-      "sha256": "f7e7339f1e3f31ac412e02e0faa9f731554db750eff268effc7c2dbc12ebc5c0"
+      "sha256": "af5979c447fdbf28116a196ef5de3dc936ceb6072d7d80c7f6734f87f1275d74"
     },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,
@@ -3161,7 +3161,7 @@
     },
     ".devkit/managed/docs/instructions/shared-backlog.md": {
       "mode": 420,
-      "sha256": "b5082ae8c91a61ca3c250253a17535af3d2b37408ae0eccfb5adf56d13e66b5e"
+      "sha256": "09a99a03092b582ce604e9b2b1fe8b9a46a5acce5cc66d9caf8e93fd726f6392"
     },
     ".devkit/managed/docs/instructions/usecase-writing.md": {
       "mode": 420,
@@ -3213,7 +3213,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,
-      "sha256": "aa42585427670ec4f74b86a9f34c22a8fa2f4f0cfdfb0f5e100a97fcbdf9ae3f"
+      "sha256": "5bd66d7efc4d3a91f4f9379fba85330eda5a98e632f04b1e7f29f7a79705d2c5"
     },
     ".devkit/managed/docs/rules/document_reference/rule.py": {
       "mode": 420,
@@ -3225,7 +3225,7 @@
     },
     ".devkit/managed/docs/rules/document_summary/guide.md": {
       "mode": 420,
-      "sha256": "d963c7785c10516536e58a3c2f8be1eba435d7f02151b6d55027be89e0c4dcf3"
+      "sha256": "538869f618d02ab4b4f80b5eb1785813814624cb5541d08f12b60c7c1bdb1537"
     },
     ".devkit/managed/docs/rules/document_summary/rule.py": {
       "mode": 420,
@@ -3237,7 +3237,7 @@
     },
     ".devkit/managed/docs/rules/id_convention/guide.md": {
       "mode": 420,
-      "sha256": "9226a61dde32f397ab0cfe0dbd96670eede1d44b6d53fb4d6279c18500dcb3a6"
+      "sha256": "9a6c102a58dd3612e063324e03ba87de3bd269011a3a3ea2d79f2348ce91cc55"
     },
     ".devkit/managed/docs/rules/id_convention/rule.py": {
       "mode": 420,
@@ -3261,7 +3261,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/guide.md": {
       "mode": 420,
-      "sha256": "192cad30d9c13ed7419790b6966c17b38a79a60c01c78b5d07be40546ea24a00"
+      "sha256": "b1780b755ca63ceec1b85e19721051db177f9474d5b5f31cf3577ab73a8e64d7"
     },
     ".devkit/managed/docs/rules/spec_format/rule.py": {
       "mode": 420,

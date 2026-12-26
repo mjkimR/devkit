@@ -127,13 +127,14 @@ become graph edges.
     trimmed and case-insensitively (`ADR-living-spec-lifecycle-status`, `RULE-spec-format`).
 11. **Archive placement**: WHILE a document of a Living Spec kind has `status: retired`, the document MUST live at
     `<docs-root>/_archive/<directory>/<remainder>`. Here `<docs-root>` is `docs/` or a registered namespace's
-    `docs/packages/<name>/`, `<directory>` is its kind directory and `<remainder>` its path below that directory
+    `docs/packages/<name>/`, `<directory>` is its purpose and kind pair and `<remainder>` its path below that pair
     (`ADR-docs-root-archive-placement`). `RULE-id-convention`
 12. **Current placement**: WHILE a document of a Living Spec kind or a milestone has `status: planned` or `active`,
     the document MUST NOT live under an archive. `RULE-id-convention`
-13. **Archive directories**: An archive MUST hold only the archivable directories: the Living Spec kind directories
-    (`capabilities`, `invariants`, `usecases`, `ux`, `architecture`, `designs`, `domain`, `operations`) and `roadmap`.
-    Any indexed document elsewhere under an archive is misplaced. `RULE-id-convention`
+13. **Archive directories**: An archive MUST hold only the archivable directories: the purpose and kind pairs of the
+    Living Spec kinds (`behavior/capabilities`, `behavior/usecases`, `behavior/ux`, `system/architecture`,
+    `system/designs`, `system/domain`, `reference/operations`, `direction/invariants`) and `work/roadmap`. Any indexed
+    document elsewhere under an archive is misplaced. `RULE-id-convention`
 14. **Logical path**: WHEN a path lies under `<docs-root>/_archive/<directory>/` for an archivable `<directory>`, its
     logical path MUST be that path with the `_archive/` segment removed. Every other path is its own logical path, so
     `docs/_archive/packages/...` never maps into a namespace. These judgments MUST use the logical path: layout, kind

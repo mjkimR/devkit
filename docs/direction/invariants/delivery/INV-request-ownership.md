@@ -183,7 +183,7 @@ Other documents own these neighbours:
 3. **No reopening**: The Host MUST NOT reopen a returned or completed attempt. IF its outcome later proves wrong, THEN
    the follow-up MUST run as new work that links the attempt.
 4. **Returned is inactive**: A returned attempt MUST NOT satisfy a prerequisite, be recommended or count as work in
-   progress.
+   progress. Its own prerequisites are no longer live.
 5. **Independent successor**: A queued successor MUST rank and count through its own metadata only.
 6. **Retained outcome**: WHEN completing a workspace, the Host MUST retain the verified outcome and its evidence
    independently of the replaceable checkpoint.

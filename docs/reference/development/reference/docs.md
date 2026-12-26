@@ -80,7 +80,7 @@ Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host.
   missing. Follow its `Applies` and `Refines` links. Check the reported files for duplicate
   IDs and aliases. A package can adopt its own choices and project choices. Repair the
   scope or target and retry.
-- In capability and use case frontmatter, `invariants: [INV-example]` adopts each listed
+- In capability frontmatter, `invariants: [INV-example]` adopts each listed
   target in every declared mode. Without a declaration it applies in mode `all`. An invariant document that
   declares no choice is followed for its rules alone.
   `DESIGN-choice-identity` explains how overlapping locators identify one passage.
@@ -251,6 +251,7 @@ and need no action. After upgrading, run `uv sync` before testing.
 | `[[tool.docs.namespaces]]` `name`, `path` | string, string | none | A package with its own Living Spec under `docs/packages/<name>/`, its sources at `path` (`CAP-DOCS-namespaces`) |
 | `[[tool.docs.evidence.sources]]` `name`, `command` | string, argument list | none | A suite pytest does not collect (a frontend runner, for example) that counts as rule evidence |
 | `[[tool.docs.evidence.sources]]` `cwd`, `setup`, `capabilities` | optional | none | Working directory, the setup named as the fix when unavailable, and the capabilities whose selection runs the source |
+| `[tool.docs.models]` `path`, `version`, `sha256` | strings, all required | none | The TLA+ checker file for the models of invariant documents: workspace-relative or starting with `~/`, its version and the SHA-256 of its content (`CAP-DOCS-invariant-models`) |
 
 An evidence source's command writes the `--contract-index` JSON format to `DEVKIT_CONTRACT_INDEX`; devkit validates
 and canonicalizes its rule IDs and merges its tests after the pytest collection. A source with `capabilities` runs only
@@ -264,10 +265,15 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
 | `DOCS_CHOICES_INCOMPLETE` | warning | A declaration, authority trace, source, target, clause or local scope is missing, ambiguous or inconsistent | Check the reported source and links, resolve the conflict and repeat with `--strict` |
-| `CONTRACT_MARKER_INVALID` | warning (`ContractMarkerWarning`); error under `--contract-strict` | A `contract` marker argument is not a rule ID of the project's capabilities; a failed resolution names its `DOCS_ID_*` or `DOCS_RULE_*` code instead | Correct the marker to an existing `<CAP ID>#<slug>` |
+| `CONTRACT_MARKER_INVALID` | warning (`ContractMarkerWarning`); error under `--contract-strict` | A `contract` marker argument is not a rule ID of the project's documents; a failed resolution names its `DOCS_ID_*` or `DOCS_RULE_*` code instead | Correct the marker to an existing `<document ID>#<slug>` |
 | `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
 | `EVIDENCE_SOURCE_UNAVAILABLE` | warning; exit `1` only under `--strict` | An evidence source exits `69` or its bare command is not on `PATH`; the report continues | Run the source's `setup` |
 | `EVIDENCE_SOURCE_FAILED` | error, exit `2` | An evidence source fails in any other way | Fix the source command |
+| `MODEL_RESULT_UNEXPECTED` | error, exit `1` | `devkit docs model check`: a configuration gave another result than the manifest expects, an error or none in its time limit | Correct the rule, the model or the entry and run again |
+| `MODEL_INPUT_CHANGED` | error, exit `1` | An input of the run changed while it ran | Finish the edit and run again |
+| `MODEL_CHECKER_UNAVAILABLE` | error, exit `2` | Java does not start, or the checker file is missing or has another SHA-256 | Install Java 11 or newer and put the pinned file at its path |
+| `MODEL_CHECKER_UNDECLARED` | error, exit `2` | `[tool.docs.models]` is missing or malformed; `RULE-invariant-model` reports it when a document has a model | Declare `path`, `version` and `sha256` |
+| `MODEL_MANIFEST_INVALID` | error, exit `2` | `model.toml` is missing, malformed or does not fit the rules or files; `RULE-invariant-model` reports it too | Correct the entry the message names |
 | `DOCS_GRAPH_SNAPSHOT` | error | A Git or document input could not be captured, including unmerged or intent-to-add entries anywhere in the selected index | Restore access, resolve conflicts, then stage the intended content or remove the intent-to-add entry before retrying |
 | `DOCS_GRAPH_CHANGED` | error | An input changed during comparison | Let edits and Git operations finish and retry the comparison |
 | `DOCS_GRAPH_ENGINE` | error | The optional engine could not load or execute the read | Install `devkit-docs[graph]`, check SQLite, remove any embedded NUL and compare the statement with `docs graph schema` |
@@ -324,7 +330,7 @@ The skeleton and document writers refuse affected writes until the old files are
 
 The auto-selected `docs` bundle ships the shared writing instructions, the formal and reference page templates, the
 `doc-writer` role file and the document rules (`document-reference`, `capability-rule-ids`,
-`decision-supersession`, `id-convention`, `spec-format`, `traceability-link`, `document-summary`,
+`decision-supersession`, `id-convention`, `invariant-model`, `spec-format`, `traceability-link`, `document-summary`,
 `steering-documents`, `ux-links`, `ux-coverage`, `code-entrypoints`); `CAP-DOCS-docs-bundle` lists them. Run
 `uv run devkit get-context docs` before document work.
 

@@ -57,6 +57,24 @@ def test_the_digest_of_a_rule_follows_its_statement(rule: str, same: bool) -> No
 
 
 @pytest.mark.contract(INPUTS)
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("Replaces **Single owner** for paid orders, which MUST NOT have **two owners**.", "which MAY have"),
+        ("Replaces **Single owner** and **Named owner**. An order MUST have one owner.", "An order MAY have"),
+        ("An order, see **owner**: Replaces **A**, MUST wait **long**.", "MAY go"),
+    ],
+)
+def test_only_an_exact_leading_sentence_is_left_out(before: str, after: str) -> None:
+    changed = (
+        before.replace("which MUST NOT have", after).replace("An order MUST have", after).replace("MUST wait", after)
+    )
+    assert changed != before
+    one, two = (_inputs(f"1. **One owner**: {text}\n") for text in (before, changed))
+    assert changed_inputs(one, two) == ["rule:one-owner"]
+
+
+@pytest.mark.contract(INPUTS)
 def test_a_marker_after_an_explicit_id_is_ignored() -> None:
     delivered = "1. **장비** {#one-owner}: An order MUST have one owner.\n"
     planned = "1. **장비** {#one-owner}: [planned] An order MUST have one owner.\n"

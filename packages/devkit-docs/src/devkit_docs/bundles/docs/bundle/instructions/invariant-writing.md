@@ -10,9 +10,11 @@ result.
 
 ## When a subject gets a document
 
-- Write one when several features decide or depend on the same state or result, when its rules stand in more than one
-  place, or when its states need a model.
-- Otherwise keep the rules in the capability. A subject without a document needs no migration.
+- Write one for a new subject, or for the subject your task is about, if several features depend on the same state or
+  result, its rules stand in more than one place, several sessions change its state or its work resumes after an
+  interruption.
+- If your task only changes a rule of a subject without a document, change the rule in its capability. Move no subject
+  on the side.
 - Decide this yourself, under the project's development approach.
 
 ## Which document owns a statement
@@ -46,7 +48,8 @@ Move all rules of the subject in one change, the simple ones included. A part of
    difference between the sources and between them and your text.
 2. Judge each difference by its effect: a mistake, an open case or a disagreement.
 3. Correct the mistakes and settle the rest as below.
-4. Have a separate reviewer compare the corrected rules with the sources.
+4. Compare the corrected rules with every source. In SDD a separate reviewer does this; elsewhere it is a
+   recommendation.
 5. Remove the previous statements. If a capability keeps only purpose and scope, merge it into the nearest one.
 6. Update every citation of a moved rule in current documents, accepted ADRs, tests, instructions and source comments;
    no alias keeps an old ID. Leave completed specs and materials as written. List the old and new IDs in the work
@@ -94,9 +97,11 @@ Use `expect = "temporal"` for a configuration whose single temporal property mus
 1. When a modelled rule changes, carry the change into the model first. A run on the old model proves nothing about the
    new text.
 2. Run `uv run devkit docs model check <INV ID>`. It needs Java and the checker file that `[tool.docs.models]` of
-   `.devkit/config.toml` pins. If either is missing, report that the model has not run.
+   `.devkit/config.toml` pins. If the project pins no checker, commit the document without `model/` and its `Model`
+   section and report that the subject has no model yet. If a pinned checker or Java is missing, do not commit the change
+   to a modelled rule, because `RULE-invariant-model` refuses it; report it. Ask nobody to skip the check.
 3. Commit the `record.json` that a passing run writes. Never edit it by hand.
-4. Have a separate reviewer compare the model with the rules. A record proves neither that they agree nor that the code
+4. Compare the model with the rules; the reviewer is chosen as in step 4 of "Move a subject". A record proves neither that they agree nor that the code
    follows the rules.
 
 | Change | New run |

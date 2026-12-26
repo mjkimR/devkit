@@ -15,7 +15,7 @@ from devkit_docs.features.invariant_models.models.manifest import (
     parse_manifest,
 )
 from devkit_docs.features.invariant_models.models.source import CONFIG_SUFFIX, MANIFEST, MODULE_SUFFIX, ModelSource
-from devkit_docs.features.invariant_models.services.inputs import replaced_name, subject_text
+from devkit_docs.features.invariant_models.services.inputs import names_no_single_rule, replaced_name, subject_text
 
 # A TLC configuration is a sequence of sections, each opened by one of these words.
 _SECTIONS = frozenset(
@@ -123,6 +123,11 @@ def _rule_problems(source: ModelSource, manifest: Manifest) -> list[str]:
         for rule in rules.get(written, [])[:1]:
             if not any(_occurs(rule.slug, module) for module in modules):
                 problems.append(f"[rules] {written}: its slug occurs in no {MODULE_SUFFIX} file, but model lists it")
+            if rule.marker == PLANNED and names_no_single_rule(document, rule, source.text):
+                problems.append(
+                    f"[rules] {written}: its first sentence must be exactly 'Replaces **<current name>**.'; a planned "
+                    "rule replaces one rule"
+                )
             for replaced in _replaced(source, rule):
                 target = rule_id(document.id, replaced.slug)
                 if replaced.slug and target not in uncovered:

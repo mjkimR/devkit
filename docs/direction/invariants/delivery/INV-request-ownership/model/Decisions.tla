@@ -134,7 +134,7 @@ Row(e) == CASE
  [] e = "pickup_usedTask" -> [All(M("adaptivePickup")) EXCEPT ![1] = Refuse({"fresh-task"})]
  [] e = "pickup_ownerTask" -> [All(M("adaptivePickup")) EXCEPT ![1] = NT, ![4] = Refuse({"fresh-task"}),
         ![5] = Refuse({"fresh-task"})]
- [] e = "sddPickup" -> <<Allow({"DraftWaiting"}, {"sdd-pickup","sdd-depth","fresh-task","draft-claim"}),
+ [] e = "sddPickup" -> <<Allow({"DraftWaiting"}, {"sdd-pickup","fresh-task","draft-claim"}),
         Refuse({"refused-sdd-pickup"}), Refuse({"refused-sdd-pickup","competing-claim"}),
         Refuse({"refused-sdd-pickup","competing-claim"}), Refuse({"refused-sdd-pickup","competing-claim"}),
         RO, RO, ST, CB>>
@@ -294,7 +294,7 @@ UsedInOwnership == {
  "approved-repair","sessions-of-one-task","disputed-end","leftover-branch","unclaimed-before-change"}
 Static == {"neutral-record","formal-by-default","standalone-workspace","outgoing-prerequisites",
  "incoming-prerequisites","projected-graph","milestone-membership","placement-on-return",
- "origin-is-history","independent-successor","reserved-identities"}
+ "origin-is-history","independent-successor","reserved-identities","sdd-depth"}
 Judgment == {"queue-on-decision","immediate-work","request-content","explicit-waiver"}
 Cited == UNION {O(c).rules : c \in Cells}
 Modelled == Cited \cup UsedInOwnership

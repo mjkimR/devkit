@@ -158,4 +158,4 @@ def test_both_session_texts_state_the_same_lane_for_planned_rules_of_either_kind
     first, second = (lane.search(entry) for entry in texts)
     assert first and second and first[0] == second[0]
     assert "`[planned]` rules of capability and invariant documents (`Replaces` replacements included)" in first[0]
-    assert first[0].endswith("A planned rule that the manifest of a model lists is excluded.")
+    assert first[0].endswith("A planned rule in the `model` list of a model's manifest is excluded.")

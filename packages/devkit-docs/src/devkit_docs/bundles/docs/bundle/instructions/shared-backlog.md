@@ -206,7 +206,7 @@ For every transition below, including queue edits, follow these steps.
    that links it.
 5. Taken Adaptive work stops only by pause, completion, return or drop. A deferral without a return is a pause.
    When the user drops it, set `status: returned`, record the reason and publish no successor.
-   Before a split, a replacement or doing it as a session, return or drop it.
+   Before a split or a replacement, return or drop it. Before doing it as a session, drop it.
 6. For authorized drop, split or replacement of an untaken request record decision, reason, original ID
    and successor IDs in the commit. Move materials and feedback and settle live edges before deletion.
 7. At milestone review compare agreed scope and exit condition to verified outcomes, including former members.

@@ -21,7 +21,6 @@ model = [
     "INV-request-ownership#fresh-task",
     "INV-request-ownership#adaptive-pickup",
     "INV-request-ownership#sdd-pickup",
-    "INV-request-ownership#sdd-depth",
     "INV-request-ownership#refused-sdd-pickup",
     "INV-request-ownership#no-fallback-binding",
     "INV-request-ownership#protected-records",
@@ -55,6 +54,7 @@ model = [
     "INV-request-ownership#ways-out",
 ]
 uncovered = [
+    "INV-request-ownership#sdd-depth",
     "INV-request-ownership#neutral-record",
     "INV-request-ownership#formal-by-default",
     "INV-request-ownership#queue-on-decision",
