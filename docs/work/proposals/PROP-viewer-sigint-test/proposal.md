@@ -2,9 +2,12 @@
 id: PROP-viewer-sigint-test
 title: "Make the Viewer shutdown test independent of inherited SIGINT handling"
 summary: "Exercise clean Viewer shutdown even when the test runner ignores SIGINT."
-status: queued
-approach: unassigned
+status: draft
+workflow: sdd-proposal
 created_at: 2026-12-26
+task_kind: bugfix
+planning_effort: medium
+dev_effort: medium
 ---
 
 # [PROP-viewer-sigint-test] Make the Viewer shutdown test independent of inherited SIGINT handling

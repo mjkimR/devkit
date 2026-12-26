@@ -1,0 +1,22 @@
+proposal: PROP-viewer-sigint-test
+aliases: []
+source: 3670782e25bc9298ec6fb05ebc57961d4931692d
+namespace: global
+task:
+  approach: sdd
+  origin: default
+  task_id: feedback-followups-3670782e2
+project: be3d1c64b2d95ab935fa202cbd144452d9be4bcf
+goal: Give the test child in `extensions/devkit-viewer/tests/integration/features/browse/test_cli.py`
+  the normal Python interrupt handler before it runs the Viewer CLI. Check the same
+  clean shutdown and zero exit status from a regular caller and from a caller that
+  ignores SIGINT. Preserve the timeout, parent signal disposition and production CLI
+  behavior.
+rationale: An ignored interrupt can survive process launch. A background test runner
+  can therefore time out even when the Viewer handles an ordinary keyboard interrupt
+  correctly. The test should exercise the intended shutdown path in either environment.
+links: []
+priority: null
+milestone: null
+paths:
+  proposal.md: proposal.md

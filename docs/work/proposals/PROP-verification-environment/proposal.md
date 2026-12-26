@@ -2,9 +2,12 @@
 id: PROP-verification-environment
 title: "Make local verification prerequisites and temporary directories explicit"
 summary: "Help contributors reproduce release and isolated test runs with a capable Git, the pinned tools and temporary projects outside the repository."
-status: queued
-approach: unassigned
+status: draft
+workflow: sdd-proposal
 created_at: 2026-12-26
+task_kind: feature
+planning_effort: medium
+dev_effort: medium
 ---
 
 # [PROP-verification-environment] Make local verification prerequisites and temporary directories explicit

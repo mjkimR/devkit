@@ -2,9 +2,12 @@
 id: PROP-author-guidance-clarity
 title: "Keep author guidance concise and preserve proposal exclusions"
 summary: "Give authors room for essential guidance and show how to carry exclusions into a spec without changing handoff semantics."
-status: queued
-approach: unassigned
+status: draft
+workflow: sdd-proposal
 created_at: 2026-12-26
+task_kind: feature
+planning_effort: medium
+dev_effort: medium
 ---
 
 # [PROP-author-guidance-clarity] Keep author guidance concise and preserve proposal exclusions

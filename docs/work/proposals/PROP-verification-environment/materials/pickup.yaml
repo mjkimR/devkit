@@ -1,0 +1,35 @@
+proposal: PROP-verification-environment
+aliases: []
+source: 3670782e25bc9298ec6fb05ebc57961d4931692d
+namespace: global
+task:
+  approach: sdd
+  origin: default
+  task_id: feedback-followups-3670782e2
+project: be3d1c64b2d95ab935fa202cbd144452d9be4bcf
+goal: 'Document and exercise these checks in the setup and verification guidance.
+
+
+  - Run `git --no-lazy-fetch rev-parse HEAD` from a checkout with a commit using the
+  Git on the test process''s PATH. Explain the remedy when the option is unavailable.
+
+  - When the selected tests exercise release preparation, compare the running Python
+  and uv versions with `scripts/releases/recipe.json`. Keep fixture environments independent.
+  Avoid making the release pins a prerequisite for unrelated selections.
+
+  - For root-sensitive pytest fixtures under `devkit exec start`, show how to allocate
+  a fresh temporary directory outside the repository and use it for the child process
+  and pytest''s `--basetemp`. Verify that a plain fixture directory stays outside
+  the enclosing project.
+
+
+  Start with guidance and reproducible checks. Preserve automatic full-suite fallback
+  and the existing release checks.'
+rationale: Missing Git support, mismatched release tools and a fixture that inherits
+  a parent project can each produce misleading failures. A contributor needs to distinguish
+  these causes without changing the user's normal environment or weakening the tests.
+links: []
+priority: null
+milestone: null
+paths:
+  proposal.md: proposal.md
