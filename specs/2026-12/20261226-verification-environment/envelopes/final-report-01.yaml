@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T05:06:55.203952Z'
+status: completed
+summary: Both guides now cover the Git feature probe, conditional release recipe check and external pytest directories. The three runnable checks were absent at handoff and each was exercised. Existing checks and selection remain intact.
+findings: []
+checks:
+  tests: PASS 16 affected tests across all tiers and 1 targeted plain fixture
+  build: PASS just check and sync --check for documentation-only change
+  lint: PASS just lint-check and rules check --ci --base 13dfe4cf1
+diff_scope:
+  base: 13dfe4cf1e25e21f27f8add11b5f97eeb69ac8cd
+  head: 4b8d95b120f25ed45ab63c6efef275b583d554bd
