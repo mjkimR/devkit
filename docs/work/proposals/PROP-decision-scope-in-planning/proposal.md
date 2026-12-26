@@ -13,6 +13,8 @@ dev_effort: medium
 
 # [PROP-decision-scope-in-planning] Distinguish protected decisions from current design choices
 
+**Purpose.** Planners can assess a plausible alternative without losing a human commitment or treating a revisable design as a veto. A fresh developer and reviewer can distinguish what must be preserved, what governs execution today and what can change.
+
 ## Request
 
 Preserve both what people decided and the choices they left open. Extend the work in
