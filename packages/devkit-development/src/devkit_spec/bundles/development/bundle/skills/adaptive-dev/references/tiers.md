@@ -29,6 +29,8 @@ Good defaults:
 3. Update the documents that describe what you kept, by `documents.md`.
 4. After a repair, rerun what the repair could affect.
 5. After landing, run the project's post-landing verification on the landed target.
+6. When a change newly requires, forbids, allows or stops delivering something, compare the combined result with the human
+   decision behind it by "Check a change" in `.devkit/managed/development/context/settled-decisions.md`.
 
 ## Failure and interruption
 

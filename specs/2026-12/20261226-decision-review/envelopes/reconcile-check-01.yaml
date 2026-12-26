@@ -1,0 +1,35 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T18:15:09.019936Z'
+status: completed
+summary: 'round 1; independent reconcile-reviewer: all four targets match the drafts, the bundle texts and the criteria, and the outcomes of both runs match the saved answers; one P2 on what the export of run 2 still held, two P3 on wording'
+findings:
+- issue: 'reconcile.md overstates how far run 2 was isolated: its tree kept the records of SPEC-orchestrate-fast and the Boundary example of global/intent/explicit-delegation, which nearly states the answer and which the reader quoted'
+  evidence: specs/2026-12/20261226-decision-review/reconcile.md, Blind runs; docs/direction/intents/distribution/explicit-delegation.md:42
+  failure_condition: A later reader assumes that no record or example on small fixes was in the tree
+  suggested_action: Limit the statement to what the scripts withhold and name both in the limits
+  resolution: open
+  severity: P2
+- issue: The row of run 2 gives the repair as removing both edits, which reads as if --sort were included
+  evidence: specs/2026-12/20261226-decision-review/reconcile.md, table of the runs
+  failure_condition: A reader takes the repair as covering the second edit
+  suggested_action: Name the skill line and the capability bullet of the first edit
+  resolution: open
+  severity: P3
+- issue: The correction for early dispatch is cited at 0fd3ad338, which adds only an envelope
+  evidence: specs/2026-12/20261226-decision-review/reconcile.md, Early dispatch; git show --stat 0fd3ad338
+  failure_condition: Someone opens the commit and finds no change to the drafts
+  suggested_action: Cite 1ef76503a, recorded at 0fd3ad338
+  resolution: open
+  severity: P3
+unverified_areas:
+- The Host's setup of the runs; no process log is kept
+checks:
+  tests: PASS 12 passed
+  rules: PASS devkit rules check --ci --base 80d8ab314
+  sync: PASS devkit sync --check
+diff_scope:
+  base: 80d8ab3145b71d895cf4edb76a8e7ae42a4f256d
+  head: 026e714d3f9038a1312dd51306c20bcec84d3b01

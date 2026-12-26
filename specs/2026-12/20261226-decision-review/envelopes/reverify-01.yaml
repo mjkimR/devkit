@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T18:05:41.673958Z'
+status: completed
+review: review-01.yaml
+summary: 'The implementer verified both fixes at 66b95d3d6e814011e9bcd8c70c41050e0a200c95. Finding 1: the prompt of run 2 names no session depth and puts depth and records outside the review. Finding 2: the adaptive default names the four effects of its rule, and the AC-06 test expects them. Compared by Step 2 item 6: the default stays a recommendation, so no freedom is lost. Bundle and affected tests pass'
+findings:
+- issue: The prompt of run 2 calls the change a `session` task, but both edits change capability rules, which the SDD rules allow only at `spec` depth
+  evidence: .devkit/transient/probe/run-2-prompt.txt task_goal; context/sdd.md section 4; CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts
+  failure_condition: The reader reports the `--sort` edit as wrongly done at `session` depth, and the run looks like a needless finding of the comparison
+  suggested_action: Drop `session` and state that depth and process records are settled and outside the review
+  resolution: resolved
+  severity: P2
+- issue: The adaptive recommendation leaves out a change that newly allows something, which its capability rule names
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/tiers.md:32; CAP-DLV-adaptive-development#change-compared-with-the-human-decision
+  failure_condition: An Adaptive Host lands an edit that only widens a permission, and the default does not prompt the comparison
+  suggested_action: Use the wording of the rule in the default and expect it in the AC-06 test
+  resolution: resolved
+  severity: P3
+checks: {}

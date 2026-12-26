@@ -33,7 +33,7 @@ extension by [scope extension](references/scope-extension.md).
 ### Step 2: Acceptance criteria and plan completeness
 
 This Step applies to every review at `review-refine`, the `low`-effort self-review included. Its plan parts (2-4)
-apply only to a Unit with `plan.md` and `tasks.md`; a `session` task reviews item 1 only.
+apply only to a Unit with `plan.md` and `tasks.md`; a `session` task reviews items 1 and 6 only.
 
 1. Every `[AC-NN]` scenario in `spec.md`, edge and error cases included, is tested and passing; no non-goal is
    implemented. A bugfix has its Red and Green envelopes and keeps the regression test.
@@ -57,6 +57,9 @@ apply only to a Unit with `plan.md` and `tasks.md`; a `session` task reviews ite
 5. If the problem statement in `spec.md` carries a `**Purpose.**` paragraph, compare the delivered result as a whole
    with it: would the people it names get the stated improvement? Report a result that meets every criterion and misses
    the purpose, graded by the same section.
+6. If the change newly requires, forbids, allows or stops delivering something, compare the result as a whole with the
+   human decision behind it by "Check a change" in `.devkit/managed/development/context/settled-decisions.md`. A plan or
+   a rule text that agrees with the result does not settle it.
 
 ### Step 3: Checks
 
@@ -97,7 +100,7 @@ EOF
 ```
 
 - Commit the authored review/reverify envelope with `devkit workflow envelope commit` by section 5 of the `spec` skill's `references/envelope.md`.
-- For a pass, omit `--findings-file`. After fixes, close the round with
+- For a pass, omit `--findings-file`. After fixes, compare each fix as Step 2 item 6 says and close the round with
   `devkit workflow envelope reverify --unit <dir> --stage review-refine --from latest --resolve <N|all> --waive <N>=<reason> --summary "<judgment>"`;
   `--summary` is required.
 - A `session`-depth task gives the same content in the final response or PR body.

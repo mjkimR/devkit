@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T18:25:40.793177Z'
+status: completed
+review: review-02.yaml
+summary: 'The implementer verified the fix at 927f515201b9f6c17a3a9d38113ba80abf81d91b: step 2 of Check a change says that a rule text does not end the lookup and that the decision search follows; the test expects both and plan.md is corrected. Compared by Step 2 item 6: the search applies to a listed effect only and stays a recommendation in adaptive development, so no decided freedom is lost. Affected 2988 and e2e 108 pass'
+findings:
+- issue: Step 4 runs the decision search only while the owner's rules leave a choice open. A reviewer who follows Check a change reuses these steps, and a rule that agents adapted seems to settle the choice
+  evidence: context/settled-decisions.md, Find what bears on the work step 4 against Check a change step 2; plan.md, Added after the runs of AC-07 item 1
+  failure_condition: A change adapts an owner's rule that cites no fitting ADR, and the decision is no declared choice of that owner. The reviewer finds no decision and stops without a finding
+  suggested_action: Say in Check a change step 2 that a rule text does not end the lookup and the decision search follows; expect it in the test and correct the plan sentence
+  resolution: resolved
+  severity: P2
+checks: {}

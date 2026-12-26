@@ -22,6 +22,8 @@ carry. Classification axes, workflow/stage IDs, `plan-accept`, `dev-integration`
 Superseded in part by `ADR-remove-overall-refactor`: the Overall refactor kind, workflow, mode, records and integration
 clauses, formerly the separate overall-refactor workflow decision.
 
+Superseded in part by `ADR-decision-context`: the raise of a reclassified session to `spec` for a lasting design record or a Living Spec change, so far as the session only records a lasting answer.
+
 ## 1. Context & Problem Statement
 
 Routes 1 to 4 mixed two questions in one name: what the work does (only `bugfix` said that) and what must be settled

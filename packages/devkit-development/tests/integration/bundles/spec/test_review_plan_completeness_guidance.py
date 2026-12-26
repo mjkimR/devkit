@@ -36,7 +36,7 @@ def _code_review_cell(level: str) -> str:
 def test_step_two_verifies_pre_implementation_commitments_at_every_review() -> None:
     step = _step_two()
     assert_rule(step, "every review at `review-refine`", "`low`-effort self-review included")
-    assert_rule(step, "`plan.md` and `tasks.md`", "`session` task reviews item 1 only")
+    assert_rule(step, "`plan.md` and `tasks.md`", "`session` task reviews items 1 and 6 only")
     assert_rule(step, "every `[ac-nn]` scenario", "edge and error cases", "red and green envelopes")
     assert_rule(
         step,

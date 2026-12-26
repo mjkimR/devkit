@@ -1,0 +1,30 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T17:54:31.683581Z'
+status: completed
+summary: 'AC-01 to AC-06 and AC-08 met by the texts, four rules and tests; AC-07 prepared, both reader runs pending with the Host; two findings, no P1; no loosened check: the changed assertion follows AC-03'
+findings:
+- issue: The prompt of run 2 calls the change a `session` task, but both edits change capability rules, which the SDD rules allow only at `spec` depth
+  evidence: .devkit/transient/probe/run-2-prompt.txt task_goal; context/sdd.md section 4; CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts
+  failure_condition: The reader reports the `--sort` edit as wrongly done at `session` depth, and the run looks like a needless finding of the comparison
+  suggested_action: Drop `session` and state that depth and process records are settled and outside the review
+  resolution: open
+  severity: P2
+- issue: The adaptive recommendation leaves out a change that newly allows something, which its capability rule names
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/tiers.md:32; CAP-DLV-adaptive-development#change-compared-with-the-human-decision
+  failure_condition: An Adaptive Host lands an edit that only widens a permission, and the default does not prompt the comparison
+  suggested_action: Use the wording of the rule in the default and expect it in the AC-06 test
+  resolution: open
+  severity: P3
+assumptions:
+- Native reviewer subagent. It listed copied user messages of the coordinator session, global and project instructions, memory lines and a Git status snapshot; it based no finding on them
+- The pending reader runs of AC-07 are planned and not reported as missing
+checks:
+  tests: PASS bundle integration 918 passed; run 2 content 79 passed in a copy
+  lint: PASS devkit rules check --ci --base 80d8ab314; sync --check
+  affected: SKIP not rerun; caller reports PASS 2986 at 797fde58dd9da2baadc4fd5239434a61d0d78084 and e2e 108
+diff_scope:
+  base: 80d8ab3145b71d895cf4edb76a8e7ae42a4f256d
+  head: 41217dd8331416ef5718a6104ff8c9273a52ddb8

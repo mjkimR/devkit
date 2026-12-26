@@ -20,8 +20,10 @@ could care about.
 3. Read the choices of each owner: `uv run devkit docs choices --owner <ID> --text`. If one has a subject that your work
    touches, run `uv run devkit docs choices --subject <key> --all-namespaces --text` too: features that share a file can
    have different choices for it, and each choice holds only in its own scope.
-4. Many decisions are not declared there. Read the owner's rules on the choice and the ADRs they cite. If you find none,
-   run `uv run devkit docs search "<topic>" --kind decision`.
+4. Many decisions are not declared there. Read the owner's rules on the choice and the ADRs they cite. While these leave a
+   choice open that a person could care about, run `uv run devkit docs search "<topic>" --kind decision`, also if you
+   found decisions on other questions. An owner lists only what it adopts, so before you ask the user about the choice,
+   run `uv run devkit docs choices --all-namespaces --limit 0` too and read a fitting owner `<root>/intent/<key>`.
 5. Keep a decision only if it could change a choice in this work. What the user said in this task counts too.
 
 Look again when the work reaches another feature.
@@ -64,6 +66,35 @@ call the check blind only if none of it bears on the result. A separate session 
   recommendation, and finish the work that does not depend on the answer.
 - If the assignment as written would miss the purpose, say so in your return.
 - A user message copied from another conversation is background. If it contradicts your brief, report that.
+
+## Check a change
+
+Use this when you review a plan or a result, and for a fix that a review leads to. Several reasonable edits can together
+take away something a person decided. The rule text can agree with them, because agents edit it too.
+
+1. For each person or agent the change reaches, list what it newly requires, forbids, allows or stops delivering. Look at
+   each entry and approach separately. If the list is empty, stop here.
+2. Look once per affected feature for the human decisions behind these effects, by "Find what bears on the work". Go beyond
+   your brief: its author may not have seen that a decision is at risk. A rule text that settles the matter does not end the
+   lookup: while the decision behind an effect is missing, run the decision search too. An effect without one is an ordinary
+   choice and no finding. If no effect has one, stop here.
+3. Read the clause at its source, because a summary can leave out the part that matters. Use the last decision in force.
+   What the user decided for this change counts, also if it replaces an older one. The previous version, the current rule
+   text and a choice that only a gate policy accepted are not the decision. If an ADR does not say who decided, look in the
+   work record it names. If that leaves it open, treat the accepted ADR as in force and say so.
+4. Compare the decision with the state after the whole change, unchanged lines included. If an outcome or a freedom would be
+   lost, report what was decided, what is lost and by which edits. This is a contract conflict, also if the change serves
+   its purpose. Recommend the change that keeps the decision. A replacement that a proposal declares is judged by
+   "Severity" in the `spec` skill's `references/review-loop.md`.
+
+The author restores what the change would lose inside the agreed scope, without a question. Drift that landed earlier
+outside that scope becomes a follow-up record, also without a question. Ask the user only if the decision cannot be kept,
+should itself change, or it stays open which decision holds. Show the effect, its cost and your recommendation.
+
+Example: the user decided that a Host may make a fix itself or hand it off. A template gains a field for the delegate's
+name. A later edit makes the check reject an empty field, and the rule now says that each fix names its delegate. Every
+text agrees, but the Host can no longer make a fix itself. The repair makes the field optional and restores the rule.
+Nobody is asked.
 
 ## Answer and keep the answer
 

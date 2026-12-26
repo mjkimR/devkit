@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T18:15:08.743973Z'
+status: completed
+summary: 'Second range: AC-09 met for a Host that chooses, both ADR texts match and change no decision, Task 3 inside its boundary; one P2 on a reviewer who reuses the lookup; no loosened check'
+findings:
+- issue: Step 4 runs the decision search only while the owner's rules leave a choice open. A reviewer who follows Check a change reuses these steps, and a rule that agents adapted seems to settle the choice
+  evidence: context/settled-decisions.md, Find what bears on the work step 4 against Check a change step 2; plan.md, Added after the runs of AC-07 item 1
+  failure_condition: A change adapts an owner's rule that cites no fitting ADR, and the decision is no declared choice of that owner. The reviewer finds no decision and stops without a finding
+  suggested_action: Say in Check a change step 2 that a rule text does not end the lookup and the decision search follows; expect it in the test and correct the plan sentence
+  resolution: open
+  severity: P2
+assumptions:
+- 'Native reviewer subagent; not blind: it listed copied user messages of the coordinator session, instructions, memory lines and a Git status snapshot. The finding rests on the cited files'
+unverified_areas:
+- Whether a real reader skips the search in the case of the finding
+checks:
+  tests: PASS test_settled_decisions_lookup.py 2 passed
+  lint: PASS devkit rules check docs/decisions/records; git diff --check
+  affected: SKIP not rerun; the caller runs it after the fixes
+diff_scope:
+  base: e71ec4ea4f45ab1c2880efcbbba9cb6008ced91b
+  head: 026e714d3f9038a1312dd51306c20bcec84d3b01

@@ -3,7 +3,7 @@ id: ADR-decision-context
 title: Carry settled decisions in briefs and keep each lasting answer once
 summary: For delegated and session work, we put the purpose and applicable settled decisions into SDD briefs, recommend it for Adaptive work and let a session record a lasting answer, to spare people repeated questions, accepting longer briefs and an ADR without a spec Unit.
 proposal: SPEC-decision-context
-supersedes: [ADR-blueprint-held-direction]
+supersedes: [ADR-blueprint-held-direction, ADR-delivery-classification]
 status: accepted
 created_at: 2026-12-26
 ---
@@ -62,6 +62,8 @@ development and keep a lasting answer where it is given, because this spares peo
 context.
 
 Supersedes in part `ADR-blueprint-held-direction`: clause 3, so far as it raises a session that only records a lasting answer.
+
+Supersedes in part `ADR-delivery-classification`: the raise of a reclassified session to `spec` for a lasting design record or a Living Spec change, so far as the session only records a lasting answer.
 
 - In SDD the Host looks for the purpose and the settled decisions before it briefs a role. →
   `CAP-HARN-agent-guidance#decisions-before-choices` (MUST)

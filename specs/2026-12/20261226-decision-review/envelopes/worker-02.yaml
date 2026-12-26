@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T18:27:14.870450Z'
+status: completed
+summary: 'Recorded both passed blind runs (AC-07), repaired the lookup of an unadopted record and the missing partial supersession that run 1 exposed (AC-09), and finished review, reconcile, sweep and final change report. (sync output): .devkit/installation.json'
+findings: []
+assumptions:
+- 'Corrects final-report-01.yaml: its devkit checks were first run successfully at 13500bca7ee086115b42fdbedf8c56bdf18899d9, after the report was written, because a shell loop had failed to start them; the report is the only difference to the commit it names'
+- The Assumed mark of the purpose stays unconfirmed
+unverified_areas:
+- No reader has run the lookup text changed after the blind runs
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 2988 passed and its e2e tier 108 passed in five parts at 927f515201b9f6c17a3a9d38113ba80abf81d91b; later commits change only records of the Unit
+  build: PASS just check at 927f515201b9f6c17a3a9d38113ba80abf81d91b
+  lint: PASS just lint-check at dfefeb628; devkit rules check --ci --base 80d8ab314, sync --check, generated check, workflow validate, envelope check and git diff --check at 13500bca7ee086115b42fdbedf8c56bdf18899d9
+diff_scope:
+  base: e71ec4ea4f45ab1c2880efcbbba9cb6008ced91b
+  head: 13500bca7ee086115b42fdbedf8c56bdf18899d9
+activity_effort: medium

@@ -448,6 +448,25 @@ sequence.
     records are a PADR and a draft in `target-docs.md`. IF the proposal is rejected or the Unit is closed, THEN the
     commit that drops the work MUST carry the ADR and the Intent record of such an answer to the base.
     Evidence: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+50. **Change compared with the human decision**: WHEN a `challenger` reviews a design or a `spec-review` reviews a result,
+    at every effort and depth, and the change newly requires, forbids, allows or stops delivering something, the reviewer
+    MUST compare the state after the whole change with the last human decision in force behind that effect
+    (`CAP-DOCS-documentation-ownership#protected-changes`). The previous version, a rule text that agents adapted and a
+    choice that only a gate policy accepted do not count as that decision. An effect without such a decision is an ordinary
+    choice (`CAP-DOCS-documentation-ownership#ordinary-choices`) and no finding.
+    Evidence: `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`
+51. **Review fixes compared too**: WHEN a Planning turn ends or a fix closes a `spec-review` finding, the author MUST make the
+    same comparison for the finished proposal or for the fix.
+    Evidence: `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md`
+52. **Drift repaired without a question**: IF the comparison finds that the change would lose a decided outcome or freedom,
+    THEN the author MUST restore it inside the agreed scope without asking the user. The user is asked only if the decision
+    cannot be kept, should itself change, or the evidence leaves open which decision holds
+    (`CAP-DOCS-documentation-ownership#unresolved-authority`). Drift that landed earlier outside the scope is recorded as a
+    follow-up and prompts no question.
+    Evidence: `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`
 
 ## 4. Interfaces & Data Contracts
 

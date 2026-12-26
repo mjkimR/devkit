@@ -1,0 +1,23 @@
+kind: worker
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T18:06:27.311188Z'
+status: completed
+summary: 'Specified, planned and built the comparison of a change with the human decision behind it, with rules, tests and a closed code review. Pending: the Host runs the two readers of AC-07 with .devkit/transient/probe/run-1-missed-plan.sh and run-2-small-result.sh and their prompts; a later turn records both in reconcile.md, then runs the reconcile check, the feedback sweep and the final change report. (sync output): .devkit/installation.json'
+findings: []
+assumptions:
+- The export of run 2 withholds and changes more than the material says, because the full reference and one Intent record name its answer; plan.md section 2 lists it
+- The Assumed mark of the purpose stays unconfirmed
+unverified_areas:
+- Whether independent readers find the drift with this text (AC-07)
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 2986 passed and its e2e tier 108 passed in five parts, both at 66b95d3d6e814011e9bcd8c70c41050e0a200c95
+  build: PASS just check at 66b95d3d6e814011e9bcd8c70c41050e0a200c95
+  lint: PASS just lint-check, devkit rules check --ci --base 80d8ab314, sync --check, generated check, workflow validate, git diff --check at 50f344e9e16dac242c673495d152d0e57f2f1139
+  readers: SKIP both runs of AC-07 wait for the Host
+diff_scope:
+  base: 55033f12bbb8055a71afc7b70b508771108ed398
+  head: 50f344e9e16dac242c673495d152d0e57f2f1139
+activity_effort: medium

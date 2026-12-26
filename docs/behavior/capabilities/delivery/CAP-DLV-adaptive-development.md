@@ -298,6 +298,11 @@ When the method is uncertain, it tests local predictions and protects the strong
 88. **Reuse decisions**: WHEN work adds a function, class or component or merges copies, the Host SHOULD read the shared code map or search the
     repository, name the reuse decisions of `CAP-HARN-shared-code` to the task they concern and finish an `extend` move before the work that uses
     it. Test: `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
+89. **Change compared with the human decision**: WHEN a retained change newly requires, forbids, allows or stops delivering
+    something, the Host SHOULD compare the combined result with the human decision behind that effect, and MAY choose
+    whether, when and by whom (`CAP-DLV-adaptive-development#host-discretion`). What binds stays as it is
+    (`CAP-DOCS-documentation-ownership#protected-changes`). Test:
+    `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.

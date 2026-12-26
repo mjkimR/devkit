@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T18:26:30.835647Z'
+status: completed
+summary: Reviews of a plan or result now compare its whole effect with the last human decision, by one section that ends early for an ordinary change. Agents repair drift without a question. Both blind readers found the crossed decision with a repair and asked nobody. A lasting answer that no feature adopts is found before the user is asked again, and ADR-decision-context declares its partial supersession of ADR-delivery-classification
+findings: []
+assumptions:
+- The Assumed mark of the purpose stays unconfirmed
+- The blind runs used the text before the lookup changes of AC-09
+checks:
+  tests: PASS just test-affected 2988 passed and its e2e tier 108 passed at 927f515201b9f6c17a3a9d38113ba80abf81d91b; later commits change only records of the Unit
+  build: PASS just check at 927f515201b9f6c17a3a9d38113ba80abf81d91b
+  lint: PASS just lint-check, devkit rules check --ci --base 80d8ab3145b71d895cf4edb76a8e7ae42a4f256d, sync --check, generated check, workflow validate, git diff --check at dfefeb628f4a25293b796f39791f2b8493f1cb16
+diff_scope:
+  base: 80d8ab3145b71d895cf4edb76a8e7ae42a4f256d
+  head: dfefeb628f4a25293b796f39791f2b8493f1cb16
