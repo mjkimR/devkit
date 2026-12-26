@@ -96,7 +96,7 @@ class ChoicesUseCase(BaseUseCase):
         registered = {GLOBAL, *(entry.name for entry in scope.namespaces)}
         visible = {name for name in registered if scope.selection.matches(name)}
         documents = {doc.path: doc for doc in index.documents}
-        problems = visible_problems(index, visible, paths)
+        problems = visible_problems(scope.problems(index), visible, paths)
         sources = []
         for path, text in texts.items():
             if (path in problems and len(problems[path].target_files) == 1) or location(path)[0] not in visible:

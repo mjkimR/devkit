@@ -20,6 +20,9 @@ Use `repositories/index.py#_files` and `repositories/index.py#is_document_path` 
 Use `utils/paths.py#covers` for directory membership. Keep supplied file lists independent. Collect traversal failures on the same index as unreadable files.
 Use `repositories/choices.py#visible_problems` to select failures for choice warnings, including the docs root.
 Keep the list command's existing file warnings and exclude scan failures confined to a hidden package.
+For AC-04, share the namespace filter in `usecases/owners.py#NamespaceScope` between list and choices.
+The registered docs root alone cannot identify a hidden bundle. Use the readable anchor's existing
+membership for subdirectories of proposals and specs per `CAP-DOCS-namespaces` §3.2.
 An entry inspection failure can skip just that entry. An iterator failure can end enumeration but must preserve
 the entries already seen. Avoid raw exception paths in diagnostics.
 

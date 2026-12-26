@@ -37,13 +37,13 @@ def location(path: str) -> tuple[str, list[str]]:
 
 
 def visible_problems(
-    index: DocumentIndex, visible: set[str], paths: tuple[str, ...]
+    problems: list[DocumentInvalidWarning], visible: set[str], paths: tuple[str, ...]
 ) -> dict[str, DocumentInvalidWarning]:
     """Keep problems even when a read failed before capture, including the anchors that decide membership."""
     anchors = {anchor for path in paths if (anchor := anchor_of(path))}
     return {
         path: issue
-        for issue in index.problems
+        for issue in problems
         for path in issue.target_files
         if path == "docs"
         or (path == PACKAGES_DIR and visible != {GLOBAL})

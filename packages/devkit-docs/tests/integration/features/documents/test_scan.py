@@ -117,3 +117,26 @@ def test_hidden_package(workspace: Path, write: Write, monkeypatch: pytest.Monke
     assert data["total"] == 0 and not data["notices"]
     visible = _query(workspace, *args, "--namespace", "mobile", "--strict", exit_code=1)
     assert hidden in visible["notices"][0]["message"]
+
+
+@pytest.mark.parametrize(
+    ("args", "anchor", "identity"),
+    [
+        (WRITING, "docs/work/proposals/PROP-mobile/proposal.md", "PROP-mobile"),
+        (DECISIONS, "docs/work/proposals/PROP-mobile/proposal.md", "PROP-mobile"),
+        (DECISIONS, "specs/2026-12/20261221-mobile/spec.md", "SPEC-mobile"),
+    ],
+)
+def test_bundle_scan_follows_readable_anchor(
+    workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch, args: tuple[str, ...], anchor: str, identity: str
+) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname="mobile"\npath="apps/mobile"\n')
+    private = (workspace / anchor).parent / "private"
+    private.mkdir(parents=True)
+    _fail_scan(monkeypatch, private)
+    global_args = (*args, "--namespace", "global", "--strict")
+    assert "private" in _query(workspace, *global_args, exit_code=1)["notices"][0]["message"]
+    write(anchor, f"---\nid: {identity}\nnamespace: mobile\n---\n")
+    assert not _query(workspace, *global_args)["notices"]
+    mobile = _query(workspace, *args, "--namespace", "mobile", "--strict", exit_code=1)
+    assert "private" in mobile["notices"][0]["message"]
