@@ -10,6 +10,7 @@ usecases:
   - UC-route-development-intent
 invariants: [INV-request-ownership]
 entrypoints:
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/shared-backlog.md
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/backlog.md.jinja
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/milestone-completion.md
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/roadmap-catalog.md

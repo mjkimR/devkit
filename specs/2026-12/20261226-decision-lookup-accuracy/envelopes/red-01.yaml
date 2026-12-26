@@ -1,0 +1,13 @@
+kind: red
+stage: reproduce
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T04:49:54.704612Z'
+status: completed
+summary: Strict lookup grants invalid links and loses mixed siblings. Guide owners and Intent references are missing.
+findings: []
+checks:
+  reproduced: 'PASS pytest test_choices.py test_bundle_citations.py -k "typed_invariant_links or explicit_adoption_and_path or backlog_guide or project_intent": 8 failed as characterized, 1 alias control passed. Wrong target and follower exited 0, mixed list lost INV-right, no relevant owner or reference findings.'
+diff_scope:
+  base: 90b0e5ede9cffea1fedefffc31ebf7b0c42ad500
+  head: 0c456e7ae1bac4208b63d02199917bdf3521aa70

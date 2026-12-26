@@ -411,6 +411,9 @@ class ChoiceReader:
         adoption.add(item, block, fragment)
         if fragment:
             return
+        for invalid, reason in item.invariant_problems:
+            if seeds is None or local or self._reaches([invalid], adoption.mode, seeds):
+                self.warn(item.path, reason)
         for target in dict.fromkeys(block.fields.get("Applies", [])):
             if not target:
                 continue  # Already reported at its declaration.

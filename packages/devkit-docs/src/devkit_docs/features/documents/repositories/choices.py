@@ -8,7 +8,8 @@ from devkit_core.core.frontmatter import parse
 
 from devkit_docs.base.layout import unnamespaced
 from devkit_docs.features.documents.models.choices import Declaration, Source
-from devkit_docs.features.documents.models.model import Document
+from devkit_docs.features.documents.models.ids import Kind, is_rule_slug, kind_of
+from devkit_docs.features.documents.models.model import INVARIANTS, Document
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.models.rules import rules_with_markers
 from devkit_docs.features.documents.repositories.index import DocumentIndex, is_document_path
@@ -60,11 +61,33 @@ def source(path: str, text: str, document: Document | None) -> Source | None:
         return None
     item = Source(name, namespace, path, area, feature, status, text.split("\n"), rules)
     item.scan(text)
-    if feature and "invariants" in header:
-        links = header["invariants"]
-        targets = links if isinstance(links, list) and all(isinstance(s, str) for s in links) else [""]
+    if feature and document and INVARIANTS in header:
+        targets = _invariant_targets(item, document)
         if not item.declarations:
             item.declarations.append(Declaration(1, "all"))
         for block in item.declarations:
             block.fields.setdefault("Applies", []).extend(targets)
     return item
+
+
+def _invariant_targets(item: Source, document: Document) -> list[str]:
+    """Validate typed links before they can take the more permissive Applies routes."""
+    links = document.frontmatter[INVARIANTS]
+    if not isinstance(links, list):
+        item.invariant_problems.append(("", "invariants must be a list of invariant document IDs"))
+        return []
+    if document.kind is not Kind.CAPABILITY:
+        reason = "invariants is valid only on capabilities"
+        item.invariant_problems.extend((link if isinstance(link, str) else "", reason) for link in links or [""])
+        return []
+    targets = []
+    for index, link in enumerate(links):
+        if isinstance(link, str) and (
+            kind_of(link) is Kind.INVARIANT or (link.startswith("INV-") and is_rule_slug(link[4:]))
+        ):
+            targets.append(link)
+        else:
+            target = link if isinstance(link, str) else ""
+            reason = f"invariants[{index}] must name an invariant document, got {link!r}"
+            item.invariant_problems.append((target, reason))
+    return targets
