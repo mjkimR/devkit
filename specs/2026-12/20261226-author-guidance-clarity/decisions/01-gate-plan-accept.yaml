@@ -1,0 +1,10 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: 'PROP-author-guidance-clarity: direct acceptance, Planning skipped: The user
+  selected these four follow-ups and requested implementation. The request fixes the
+  scope and checks without a further design choice or spike.; task_kind feature confirmed'
+by: user
+at: '2026-12-26T04:48:44.948352Z'

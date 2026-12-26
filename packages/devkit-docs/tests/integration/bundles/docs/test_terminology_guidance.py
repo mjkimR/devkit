@@ -27,6 +27,7 @@ def test_the_glossary_section_carries_six_rules_and_the_code_boundary() -> None:
 def test_the_glossary_section_names_the_project_list_the_synonyms_and_the_fallback() -> None:
     section = _glossary_section()
     assert_rule(section, "project additions and exceptions", "`docs/reference/background/glossary.md`")
+    assert_rule(section, "only if", "`glossary.yaml` beside this glossary", "each Avoid entry", "cluster")
     assert_rule(section, "`docs/reference/background/glossary.yaml`", "Avoid entry", "synonym", "cluster")
     assert_rule(section, "glossary without the `Owner`, `Avoid` and `Code identifiers` columns")
 

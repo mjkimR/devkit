@@ -165,6 +165,24 @@ def test_scaffold_and_template_ask_for_the_purpose_first_with_equal_prompts(work
     assert scaffolded == prompts(raw("templates/proposal.md"))
 
 
+def test_scaffold_and_template_show_optional_non_goals_without_adding_a_section(workspace: Path) -> None:
+    created = CreateProposalUseCase().execute(workspace, "new")
+    proposal = (workspace / created.path).read_text(encoding="utf-8")
+    template = raw("templates/proposal.md")
+    for text in (proposal, template):
+        assert "optional level-two `## Non-Goals`" in text
+        assert not re.search(r"^## .*Non-Goals", text, re.MULTILINE)
+    headings = [
+        "1. Background & Hypothesis",
+        "2. Technical Spike Questions",
+        "3. Proposed Design & Impact",
+        "4. Lifecycle & Retirement Criteria",
+    ]
+    assert re.findall(r"^## (.+)$", proposal, re.MULTILINE) == headings
+    headings.insert(1, "Source feedback (when this proposal receives feedback)")
+    assert re.findall(r"^## (.+)$", template, re.MULTILINE) == headings
+
+
 def test_create_proposal_writes_the_task_kind_effort_and_close_fields_when_given(workspace: Path) -> None:
     accept(workspace / CreateProposalUseCase().execute(workspace, "old-fix").path)
     created = CreateProposalUseCase().execute(

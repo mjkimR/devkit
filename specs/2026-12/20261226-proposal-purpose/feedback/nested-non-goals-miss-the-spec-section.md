@@ -43,4 +43,4 @@ created_at: 2026-12-26
 205 delivered proposals with a spec: 61 have a non-goals H3 in the carried notes and an empty non_goals part.
 ```
 
-- **Disposition**: `PROP-author-guidance-clarity` — Show the optional level-two heading that carries exclusions into the spec.
+- **Disposition**: `SPEC-author-guidance-clarity` — Show the optional level-two heading that carries exclusions into the spec.

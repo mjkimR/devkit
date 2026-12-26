@@ -40,4 +40,4 @@ assert len(guide.encode()) <= 12288
 AssertionError: assert 12485 <= 12288
 ```
 
-- **Disposition**: `PROP-author-guidance-clarity` — Recover space in the writing guidance while preserving its instructions and size limit.
+- **Disposition**: `SPEC-author-guidance-clarity` — Recover space in the writing guidance while preserving its instructions and size limit.

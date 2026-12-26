@@ -7,12 +7,10 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 
 ## Current State and History
 
-- Give capabilities, invariant documents, use cases, UX, architecture, designs, domain and operations one
-  lowercase `status`.
-- In `active` documents state only current behavior or structure. Review this yourself.
-- Describe unbuilt behavior only in a `[planned]` rule of a capability or invariant document
-  (`capability-writing`) or a separate `status: planned` document. Omit future-tense prose, open issues and
-  "not implemented" notes.
+- Use one lowercase `status` for capabilities, invariant documents, use cases, UX, architecture, designs,
+  domain and operations. Check that `active` documents describe only current behavior or structure.
+- Describe unbuilt behavior only in a capability or invariant document's `[planned]` rule
+  (`capability-writing`) or a `status: planned` document. Omit future tense, open issues and "not implemented" notes.
 - Keep work unit drafts in `target-docs.md` or `spec.md`. Reserve planned documents in `docs/` for
   Doc-first authoring outside work units. Set them `active` when built.
 - To retire a document, keep it with `status: retired`. Its ID still resolves but default lists, search
@@ -27,15 +25,14 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   4. Run `devkit rules check` and fix `RULE-id-convention` and `RULE-markdown-link` findings until it passes.
 - To restore a retired document, set `status: planned` or `active` and move it back out of the archive
   by the same steps.
-- Rewrite changed behavior or decisions in place. Cite the source ID (ADR, MAT, SPEC) where reasons matter.
-  Omit dated headings, correction notes and history sections.
-- Keep checklists and task lists in the approach's work records.
+- Update behavior and decisions in place. Omit dated headings, correction notes and history sections.
+- Keep checklists and tasks in the approach's work records.
 
 ## Decision Placement
 
-- Record decisions and reasons in ADRs. Link by ID elsewhere.
+- Record decisions and reasons in ADRs. Link by ID elsewhere. Cite sources (ADR, MAT, SPEC) where reasons matter.
 - Keep decisions and ADR links out of always-loaded guidance (constitutions, guidance blocks).
-  Include only a minimum operational rule needed before decision search to avoid a named failure.
+  Include only the minimum operational rule needed before decision search to prevent a named failure.
 
 ## Who can change a commitment?
 
@@ -68,8 +65,7 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 
 ## Responsibility and design navigation
 
-- Assign each normative statement one owner. Route each fact by its type to the owner in this table; a fact with two
-  parts splits between the owners named:
+- Give each normative statement one owner by fact type. Split mixed facts between owners.
 
   | Fact type | Owner |
   | --- | --- |
@@ -91,36 +87,34 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   | Executable recovery steps and permissions | The existing instruction, playbook, advisory or executable owner |
   | Contributor development activity | Development guide |
 
-- Keep domain meaning, implementation design and operations distinct with no fixed authoring order.
-- On transfer (`invariant-writing`), move a subject's rules with their bases, replace the old normative text
-  in the same change, name the receiving owner and repair references. Elsewhere use a brief summary citing the owner.
-- Put usage examples in the README or guide. Link the capability for guarantees and reference for syntax.
-- Choose by responsibility, not length or numerical detail.
+- Choose by responsibility, regardless of length or detail. Keep domain, design and operations distinct in any order.
+- On transfer (`invariant-writing`), move rules with their bases, replace the old rules, name the new owner
+  and repair references in one change. Elsewhere summarize briefly and cite the owner.
+- Put usage examples in the README or guide. Link to the capability for guarantees and the reference for syntax.
 
 For design, domain or operations, read the corresponding `design-writing.md`, `domain-writing.md` or
 `operations-writing.md` and use its template in `../templates/`.
 
 1. Settle one reader question before writing. Split multiple questions and drop documents with none.
-2. Open under the H1 with an unheaded lead containing at most one question. Omit question labels and sections.
-3. Use full-ID links or typed `related_*` lists where useful. Require no reciprocal links, whole-layer
-   reading or reading order. Reserve `aliases` for same-prefix identity.
-4. Give independently maintained Markdown detail its own formal peer ID; give parent-owned support no ID, link it
-   from the parent and name the parent in it. Regenerate a support artifact only when its actual source changed.
+2. Open below the H1 with an unheaded lead of at most one question. Omit question labels and sections.
+3. Use full-ID links or typed `related_*` lists where useful. Require no reciprocal links, whole-layer reading
+   or reading order. Reserve `aliases` for same-prefix identity.
+4. Give independently maintained Markdown detail its own formal peer ID. Give parent-owned support no ID,
+   link it from its parent and name the parent in it. Regenerate a support artifact only when its actual source changed.
    Before moving or removing a support file, inspect its other users; keep every retained artifact under one live
    or retired canonical parent, or in historical materials with its provenance.
-5. On a rename or root move, move the document with its support and repair ordinary links; on a rename, also keep
-   the old ID in `aliases`. On an area move, keep the ID and update `area`. On a split or reclassification, give each artifact one
-   canonical parent and keep a cross-kind predecessor retired with its successor named. On a retirement, keep the
-   source provenance and write removed source coordinates only in explicitly historical prose with the source commit.
-6. To fold a document into another of the same kind, move the sentences only it holds into the receiving document,
-   delete the folded document and add its ID to the receiving document's `aliases`.
-7. Run `devkit rules check` and fix what it reports; review owner uniqueness, source agreement and link
-   destinations yourself.
+5. On a rename or root move, move support with the document and repair links. Keep the old ID in `aliases` on rename.
+   On an area move, keep the ID and update `area`. On split or reclassification, give each artifact one
+   canonical parent. Retire a cross-kind predecessor and name its successor. On a retirement, keep
+   source provenance and cite removed source coordinates only in explicitly historical prose with the source commit.
+6. To fold same-kind documents, move unique statements to the receiving document. Delete the folded document
+   and add its ID to the receiving document's `aliases`.
+7. Run `devkit rules check` and fix findings. Check owner uniqueness, source agreement and link destinations yourself.
 
 ## Completed Specs and Traceability
 
-- Link each use case and the capabilities it relies on both ways by full ID in YAML `capabilities:`
-  and `usecases:`. Keep the documents separate.
+- Keep use cases and capabilities separate. Link each use case and the capabilities it relies on
+  both ways by full ID in YAML `capabilities:` and `usecases:`.
 
 ## Summaries
 
@@ -136,31 +130,29 @@ For design, domain or operations, read the corresponding `design-writing.md`, `d
 
 ## Steering documents
 
-- Put project-wide background in `docs/reference/background/` and a registered namespace's package background in
-  `docs/packages/<name>/reference/background/`: one Markdown file per topic with only `title` and a one-sentence English
-  `summary` saying when an agent reads it, and no `id`; `devkit rules explain RULE-steering-documents` gives the
-  placement, caps and checks.
+- Put project background in `docs/reference/background/` and package background for a registered namespace in
+  `docs/packages/<name>/reference/background/`. Use one Markdown file per topic with only `title` and a one-sentence
+  English `summary` saying when to read it, no `id`. See `devkit rules explain RULE-steering-documents`.
 
 ## Glossary
 
-- Terms are defined in `docs/reference/background/glossary.md`. A package's documents (`docs/packages/<name>/`) may keep
-  `docs/packages/<name>/reference/background/glossary.md`, read together with the root glossary. A package redefinition applies
-  to that package's documents only; keep shared definitions in the root glossary.
-- If the package still has `docs/packages/<name>/glossary.md`, move its content into `reference/background/glossary.md` before
-  using it; merge with an existing canonical file and preserve `title` and an English `summary` frontmatter.
-- Create a package glossary only when it has local terms; never copy the global glossary.
+- Define shared terms in `docs/reference/background/glossary.md`. For local terms only, optionally add
+  `docs/packages/<name>/reference/background/glossary.md`, read together with the root glossary.
+  A package redefinition applies to that package's documents only. Never copy the global glossary.
+- Before using `docs/packages/<name>/glossary.md`, move its content into `reference/background/glossary.md`.
+  Merge with any existing file and preserve `title` and an English `summary` in frontmatter.
 
-1. Do not name a new domain concept with a bare generic noun (target, resource, scope, context, state, status,
-   revision, data, item); add a qualifier that shows what it applies to, who owns it or where it ends. Project
-   additions and exceptions live in a section of `docs/reference/background/glossary.md`.
-2. Use the full registered term in titles, headings, table cells and sentences meant to stand alone.
-3. One concept, one term. Record rejected synonyms in the Avoid column; where the owning synonyms file (`docs/reference/background/glossary.yaml` or the namespace's
-   `reference/background/glossary.yaml`) exists, also add each Avoid entry as a synonym of the term's cluster.
-4. Register the same spelling with a different owner or meaning separately, with its owner; never bulk-replace a word
-   across contexts.
-5. Quote existing API fields, types, paths and JSON exactly and map them to the term ("approval subject (`target`
-   field)"). This guidance does not authorize renaming code, APIs or schemas; a rename is its own spec.
-6. Before registering a term, check overlap with existing rows and record its owner and what it excludes.
+1. Qualify generic nouns (target, resource, scope, context, state, status, revision, data, item) when naming a domain concept
+   by subject, owner or boundary. Keep project additions and exceptions in a section of
+   `docs/reference/background/glossary.md`.
+2. Use full registered terms in titles, headings, table cells and standalone sentences.
+3. Use one term per concept. List rejected synonyms in the Avoid column.
+   Only if `glossary.yaml` beside this glossary exists, add each Avoid entry as a synonym of its term's cluster
+   there (`docs/reference/background/glossary.yaml` or the namespace's `reference/background/glossary.yaml`).
+4. Register the same spelling separately for different owners or meanings. Never bulk-replace across contexts.
+5. Quote API fields, types, paths and JSON exactly and map them to the term ("approval subject (`target` field)").
+   This does not authorize renaming code, APIs or schemas. A rename needs its own spec.
+6. Before registering a term, check for overlap and record its owner and exclusions.
 
 A glossary without the `Owner`, `Avoid` and `Code identifiers` columns records them in its remarks or
 definition cells.

@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T05:41:56.742955Z'
+status: completed
+summary: The writing guide leaves 584 bytes under the unchanged 12,288-byte limit. Optional proposal comments explain which exclusions reach the spec. Handoff and required sections remain unchanged. The review correction keeps package synonyms local. FB-formal-lifecycle-line-wrap records an existing fixture sensitivity.
+findings: []
+checks:
+  tests: PASS just test-affected --base 13dfe4cf1 --tier all at f0d15cd8f (5765 passed, 1 skipped), then --base f0d15cd8f --tier all on the corrected source (5735 passed, 1 skipped)
+  build: PASS just check and uv run devkit sync --check
+  lint: PASS just lint-check and uv run devkit rules check --ci --base 13dfe4cf1
+diff_scope:
+  base: d9182c73a30a667566dbd47a61ea7400d996e52f
+  head: cac8a902b7102635d7778a9d9181ce8d89e9b8a4

@@ -365,6 +365,9 @@ the requester asked for it. Start each part the requester did not say or confirm
 ## 3. Proposed Design & Impact
 <!-- Describe expected architectural design, CLI commands, and structural impact -->
 
+<!-- Add the optional level-two `## Non-Goals` section here to carry exclusions into the spec's Non-Goals.
+Exclusions nested under Proposed Design & Impact stay in Carried Proposal Notes. -->
+
 ## 4. Lifecycle & Retirement Criteria
 <!--
 - Preliminary decisions: devkit spec proposal padr {slug} "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.

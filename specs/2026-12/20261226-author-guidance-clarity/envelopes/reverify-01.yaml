@@ -1,0 +1,23 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T05:33:26.985897Z'
+status: completed
+review: review-01.yaml
+summary: Implementer reverified review-01 finding 1. Only the YAML beside the owning glossary receives rejected synonyms, preserving ADR-namespace-steering-registers §4 for packages without local YAML. The new regression failed on the shortened wording and passes after restoring that condition. The instruction now leaves 584 bytes free.
+findings:
+- issue: The shorter synonym instruction permits a local Avoid entry in the global glossary.
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md:149-151 loses the owning file condition of ADR-namespace-steering-registers §4. CAP-DOCS-document-search#glossary-expansion reads global synonyms in all namespaces.
+  failure_condition: Only the global YAML exists with a cluster for a locally redefined term, so adding the local synonym affects searches outside its namespace.
+  suggested_action: Add Avoid entries only to an existing glossary.yaml beside the owning glossary. Retain both example paths.
+  resolution: resolved
+  severity: P1
+assumptions:
+- Medium effort self-verification of a localized wording correction and a stronger assertion in the originally assigned docs test directory.
+checks:
+  tests: PASS 3 terminology guidance tests after a demonstrated failure
+  lint: PASS just lint-check, just check and rules check --ci --base 13dfe4cf1
+diff_scope:
+  base: f0d15cd8f15e3a8a14c2e45cfe8963441a040c34
+  head: cbbfd94c4d9edec857cbbe49b6bd538549cdb3b8
