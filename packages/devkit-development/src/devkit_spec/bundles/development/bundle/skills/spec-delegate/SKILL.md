@@ -17,6 +17,11 @@ Route by what you delegate:
 
 ## Constraints
 
+- In Planning and Development, assess each handoff by its benefit, with no fixed SDD delegation depth.
+  Delegate only when the assignment and role contract authorize it and host limits allow it. Use leads only on user request.
+  For document discovery, compare direct scout calls with an authorized read-only specialist coordinating scouts.
+  Keep one activity owner responsible for assignments, evidence and verification.
+  Have the specialist wait for all scouts and pass each return to that owner for the usual checks and records.
 - Resolve the role first. `[DELEGATE: ... contract=<path> subagent=<name>]` names a role file and the subagent that carries it; without `subagent=`, `contract=` is the role's own subagent contract. Without a `[DELEGATE]` line, the role file is `.devkit/managed/development/roles/<role>.md`, or its override under `.devkit/overrides/development/roles/`, when one exists; otherwise the role is an SDD subagent of that name.
 - Read the subagent's contract frontmatter first: `x-git-actions` and `hosts.<host>.status` decide how you call the role. For a role file, read them from the contract of the subagent it names (the `Role contract:` line of that subagent's projection), spawn that subagent and pass the role file's absolute path with the per-call payload.
 - Fill `allowed_boundaries` with the task's initial declared paths and explicit denies; validate Development Tier B evidence by [worker](references/worker.md). The post-run diff, not the prompt, checks admitted scope.

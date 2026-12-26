@@ -206,9 +206,10 @@ def test_a_code_review_lens_keeps_its_probes_to_itself() -> None:
 
 # AC-10
 @pytest.mark.parametrize("worker", ["development-worker", "planning-worker"])
-def test_worker_contracts_wait_for_lens_leaves_at_leaf_depth(worker: str) -> None:
+def test_worker_contracts_keep_lens_leaves_as_siblings(worker: str) -> None:
     body = raw(f"subagents/{worker}.md")
-    assert_rule(body, "lens leaves", "lens-fan-out.md", "Host → worker → leaf", "snapshot pair", "wait for every leaf")
+    assert_rule(body, "lens leaves", "lens-fan-out.md", "siblings", "for example", "Host → worker → leaf")
+    assert_rule(body, "lens leaves", "one `spec-delegate` snapshot pair", "wait for every leaf", "one merged")
 
 
 # AC-10

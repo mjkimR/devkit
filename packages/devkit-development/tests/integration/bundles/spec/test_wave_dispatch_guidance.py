@@ -22,7 +22,11 @@ def test_activity_and_leaf_authorities_reach_both_modes() -> None:
     assert_rule(
         orchestrate, "activity worker", "`orchestrated` mode", "`direct`", "Host", "share the activity checkout"
     )
-    assert_rule(orchestrate, "Host → activity worker → leaf")
+    assert_rule(orchestrate, "For example", "Host → activity worker → leaf")
+    assert_rule(orchestrate, "spec-delegate", "each handoff", "implementer never delegates or writes to Git")
+    implementer = raw("roles/implementer.md")
+    assert_rule(implementer, "Perform the assignment yourself", "Do not delegate")
+    assert_rule(implementer, "Leave Git writes", "Unit records", "to the orchestrator")
     assert_rule(orchestrate, "nested leaf invocation is unavailable", "direct Host delegation", "serially")
     assert_rule(orchestrate, "sole owner of Unit records and checkboxes", "`green` or `red` handoff", "verified source")
     development = raw("subagents/development-worker.md")
