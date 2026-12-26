@@ -5,19 +5,14 @@ summary: Explain each applicable choice and its sources separately from the wide
 status: planned
 created: 2026-12-26
 decomposed_from: PROP-steering-and-intent-hierarchy
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-document-lookup, CAP-DOCS-namespaces]
+related_usecases: [UC-find-the-right-documents]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-intent-applicability-and-purpose] Find applicable Intent and trace broader purposes
 
 ## 1. Problem Statement & Motivation
-
-Handed off from proposal PROP-intent-applicability-and-purpose on 2026-12-26.
-- **Preserved Materials**: `docs/decisions/materials/2026-12/20261226-intent-applicability-and-purpose`
-- Target Docs Blueprint: `PROP-intent-applicability-and-purpose-target` (Living Spec targets for this plan and reconcile.md)
 
 **Purpose.** A planner can find every applicable trade-off, explain why it applies and follow it to wider goals. A link to a goal grants no additional authority.
 
@@ -29,17 +24,23 @@ which wider goals either serves. A directory move should change neither answer.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Find applicable Intent and trace broader purposes so that system capabilities are extended.
+- **US-1**. As a planner following `UC-find-the-right-documents`, I want to compare a feature's declared choices
+  with the records covering a change, even before the affected source and test exist.
+- **US-2**. As an Intent author, I want to explain the wider goals of a decision without making the consumer adopt them.
 
 ## 3. Non-Goals
 
-Steering placement, reading triggers and migration of scoped values belong to `SPEC-project-steering-reading`.
+**Scope Excluded**. Steering placement, reading triggers and migration of scoped values belong to `SPEC-project-steering-reading`.
 This work can proceed independently. Exclude inferred adoption, automated interpretation of natural
 language, a persistent choice index, a graph schema change and changes to literal entrypoint lookup.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Find the overlap and account for each match
+
+Given project, shop and cart Intent, with cart also adopted by the shop feature,
+When an adaptive planner requests the source twice and its test with `--mode adaptive`,
+Then the three Priority passages have six path reasons and one adoption reason in shop/adaptive.
 
 Given the cart fixture in the spike, query as an adaptive planner with the source, test and repeated
 source. Expect the three records, each selected passage once in `shop/adaptive`, all six distinct
@@ -53,7 +54,12 @@ and bases at the cost of tracking every reason. Internal matching and storage re
 
 ### [AC-02] Find choices without a filename
 
-Run the three no-file selectors above with and without `--mode`. Show an adoption without patterns,
+Given the shop feature, a shared passage and an independent subject,
+When a planner queries by owner, subject or namespace with and without a mode,
+Then only the explained form adds reasons and purposes, with exact prose only under `--text`.
+Invalid mode, path or path and seed combinations exit 2 with `ARGUMENT_INVALID` before lookup.
+
+Run the three no-file selectors in §5 with and without `--mode`. Show an adoption without patterns,
 a subject-only discovery, a shared Steering passage and package and area Steering. Check the old
 JSON and text fixtures, reverse consumers, notices and next commands. Confirm a literal file still
 resolves and a glob still fails under `docs list --file` with `DOCS_ENTRYPOINTS_PATH_INVALID`.
@@ -61,6 +67,11 @@ Read `ADR-steering-documents` §4 with `ADR-purpose-grouped-docs` §4 and `ADR-g
 Keep existing grouped homes and background limits. Accept separate queries and leave their order open.
 
 ### [AC-03] Preserve commitments and package limits
+
+Given two shop features and a local refinement of an exact project passage,
+When a planner asks for either feature with a matching path,
+Then only the feature adopting that passage in this mode qualifies the refinement.
+Unverified sources yield `DOCS_CHOICES_INCOMPLETE`, exit 0 or exit 1 under `--strict`.
 
 Read `ADR-intent-records` §4 and `ADR-human-decision-authority` §4. In a package feature, try a valid
 refinement, one relying on a sibling adoption and one relying on a path or parent alone.
@@ -75,6 +86,10 @@ at the cost of reading originals. The planner can choose reversible means within
 
 ### [AC-04] Trace a purpose without changing selection
 
+Given a seven-record diamond and chain with distinct owners,
+When the planner requests the cart passage in a page of one,
+Then the page reports all seven purpose edges and zero additional consumers.
+
 Read `ADR-document-graph-projection` §4 and `CAP-DOCS-document-model#intent-record-form`.
 With and without GraphQLite, compare the seven-node fixture across pages, then inject the faulty
 links from the spike. Across link-only edits, require the same owner, fragment, selected text,
@@ -87,6 +102,10 @@ Accept validation on read and leave the traversal implementation open.
 
 ### [AC-05] Keep the discovery process in the caller's hands
 
+Given an SDD planner looking for a missing source,
+When the planner reads the discovery example,
+Then it offers the combined path query and preserves direct Scout discovery and original-source checks.
+
 Review the guidance against `ADR-direct-scout-discovery` §4, `ADR-decision-context` §4 and
 `ADR-adaptive-host-discretion` §4. In SDD the Host or current worker can ask Scouts directly with an
 open question and verifies the originals before a substantive brief. Test a missing link by following
@@ -94,9 +113,7 @@ entry, owner, subject and citations before paging through metadata as a last res
 or embedding fallback and intermediary discovery. Adaptive keeps the method optional. Accept the
 extra reads when evidence has gaps. No fixed search order across independent effects is needed.
 
-## 5. Carried Proposal Notes
-
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+## 5. Controls and worked examples
 
 ### 2. Technical Spike Questions
 
@@ -156,17 +173,8 @@ An ordinary mention remains prose. See `ADR-intent-coverage-and-purpose`.
    costs and reversal options. Preserve protected outcomes and continue independent work.
    Refer only an unresolved effect to the responsible person. A successful query grants no authority.
 
-### 4. Lifecycle & Retirement Criteria
+### 4. Delivery checks
 
 Keep Development at medium effort. The declarations and query are opt-in. No persisted data conversion
 or release is required. Retire this direction into the implemented contracts after the controls pass,
 the planner can explain the cart example from the original decisions and no prior invocation changes.
-
-### Evidence
-
-The user chose to split ~~PROP-steering-and-intent-hierarchy~~ at `b03b4ae3e229fcb0b4e6ab47d5f2bde8f607d169`.
-Read the original request in `docs/work/proposals/PROP-steering-and-intent-hierarchy/materials/pickup.yaml` and the Scout findings in
-`envelopes/scout-02.yaml` under that proposal at the same revision.
-The local copies in `materials/` preserve the comparisons and an unreviewed design candidate.
-The controls above recheck that evidence. The split settled no design choice.
-
