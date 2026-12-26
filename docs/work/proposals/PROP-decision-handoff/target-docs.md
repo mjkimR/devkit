@@ -26,7 +26,7 @@ An acceptance criterion points to the decision in force. It grants no authority 
 ### `CAP-DLV-delivery-workflows`
 
 1. **Decision readings in the spec**: WHEN drafting an SDD spec, the author MUST verify that §4 preserves each
-   applicable reading and condition from the proposal.
+   applicable criterion ID, reading, condition and check through the rewrite.
 2. **Missing inputs**: IF a direct spec or incomplete transfer leaves a choice uncovered, THEN the spec author MUST
    perform the missing discovery and supply the same criterion for each applicable decision.
 3. **Reading and check by task**: WHEN planning implementation, the author MUST link each affected task through its
@@ -34,24 +34,33 @@ An acceptance criterion points to the decision in force. It grants no authority 
 
 ### `CAP-HARN-agent-guidance`
 
-1. **Assigned readings**: WHEN briefing an SDD implementer, the caller MUST include the applicable required readings
-   with the decisions under **Do not re-ask**.
-2. **Original before edit**: WHEN an edit triggers a required reading, the developer MUST read the original clause
-   in force before making that edit.
-3. **Reuse of discovery**: WHILE the verified sources, scope and effects hold, an SDD developer MAY reuse Planning's
-   discovery for implementation.
-4. **Unresolved reading**: IF a source is missing, stale or conflicting, THEN the developer MUST refer the affected
+1. **Assigned readings**: WHEN briefing a developer on an SDD Unit edit, the caller MUST give the applicable
+   original readings and checks under **Do not re-ask** within the developer’s permitted read scope.
+2. **Original before edit**: WHEN starting or resuming an affected SDD Unit edit, the developer MUST read
+   the governing clause in force before that edit.
+3. **Reuse of discovery**: WHILE the verified sources, scope and effects still apply, an SDD Unit developer
+   MAY reuse discovery for the covered implementation choices.
+4. **Unresolved reading**: IF a required source is missing, stale or conflicting, THEN the SDD Unit developer MUST refer the affected
    choice to the Host for targeted verification before proceeding with that choice.
+5. **Coverage of new effects**: IF an edit would reach an uncovered entry, person, agent or outcome within the
+   agreed scope, THEN the SDD developer MUST obtain verified coverage for that effect before the affected edit.
 
 ## 2. Verification and maintenance
 
-At `1aaef714d`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-plan/SKILL.md:14`
+Use the proposal template and Planning reference for the criterion. Keep the condition for reuse in the
+settled decisions context. Apply it in `spec-specify`, `spec-plan`, `spec-tasks` and the `spec-delegate` payload.
+A missing check, a changed effect or a clause outside the assignment's read scope leaves a gap. The caller
+repairs the assignment through the existing authority chain. Never expand a leaf’s access by inference.
+
+At `28596e6c7`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-plan/SKILL.md:14`
 calls for decision search. Narrow that instruction for implementation under the reuse rule.
 Keep `CAP-DLV-delivery-workflows#change-compared-with-the-human-decision` independent and check actual diff impact
 (`packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-sync/SKILL.md:18`).
 
-Test the shipped guidance and replay the scenarios with real edits. Trace one criterion through handoff, spec rewrite,
-plan, task, brief and observed check. Repeat after removing the planner's conversation.
+Extend `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`
+to check the shipped guidance and replay the scenarios with real edits. Trace one criterion through handoff, spec rewrite,
+plan, task, brief and observed check. Repeat without the planner's conversation. Record inputs, observed source opens, edit order,
+decision effects and check results. A text assertion alone cannot establish what a developer read.
 Verify the special cases against `CAP-DIST-essential-bundle#active-delegation`,
 `CAP-DIST-essential-bundle#early-dispatch` and `CAP-DLV-proposal-planning#moonshot-brief`.
 
@@ -62,3 +71,7 @@ Verify the special cases against `CAP-DIST-essential-bundle#active-delegation`,
 | Operations | The Host handles a gap under `CAP-HARN-agent-guidance#answers-from-settled-decisions`. No stage reversal or new recovery command is needed. |
 
 Keep the handoff steps in `UC-plan-and-hand-off-a-proposal` and the existing architecture, screens and CLI unchanged.
+
+Architecture review at `28596e6c7` found no change to the stage, gate or delegation boundaries in
+`ARCH-04-delivery-strategy` §§4–5 and `ARCH-04-2-delivery-policy`. Check the feature and bugfix stage order
+and verify that the implementer returns a gap to its caller without further delegation.
