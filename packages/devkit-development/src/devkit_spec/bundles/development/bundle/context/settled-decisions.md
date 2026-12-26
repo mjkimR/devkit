@@ -2,7 +2,8 @@
 
 Apply settled decisions without asking again.
 
-- In SDD, use `spec-delegate` for early Scout evidence.
+- In SDD the Host or current activity worker may ask Scouts directly with an open question.
+  Use no intermediary for lookup. Reconcile evidence before decisions and substantive briefs.
 - In adaptive development these steps are recommendations except for “Read project Steering” in `.devkit/managed/development/context/project-steering.md`. One line can be enough.
   Keep the `adaptive-dev` limits in `references/delegation.md`, the user's goal, constraints and decisions, and truthful reports.
 - Explicit `/orchestrate` keeps its own rules. Hand off a longer lookup.
@@ -11,36 +12,38 @@ Apply settled decisions without asking again.
 ## Find what bears on the work
 
 1. State the purpose and beneficiary from the `**Purpose.**` paragraph or the user's request.
-2. Start at the entry the user invoked. Name what each actor gains or loses at each entry.
-   Use `uv run devkit docs list --file <path>` for a source or `uv run devkit docs list capability --area <area> --format json` for summaries.
+2. At the entry the user invoked, name what each actor gains or loses.
+   Use `uv run devkit docs list --file <path>` or `uv run devkit docs list capability --area <area> --format json`.
    Follow shared consumers. For another package add `--namespace <name>` to list and choice queries.
    Use no keyword or embedding search, even on retry.
 3. Compare `uv run devkit docs choices --owner <ID>` with `uv run devkit docs choices --subject <key>`.
+   For files you can use `uv run devkit docs choices --owner <ID> --mode adaptive --path src/cart.py --path tests/test_cart.py`.
+   Repeat per relevant mode. Paths aid discovery. Purposes explain goals. Neither grants authority or adoption.
    Each choice holds only in its own scope. Check exceptions at each consumer, including the assigned role.
-   Even without declared choices, inspect relevant rules and invariants with `uv run devkit docs show <ID>#<slug>`.
-4. Follow citations one hop with `uv run devkit docs graph paths <ID>#<slug> --direction in --depth 1`
-   and `--direction out`. Use `uv run devkit docs graph detail <handle>` with a fresh handle.
-5. Before briefing on substantive work, check `uv run devkit docs choices --area <area>` and relevant
+   Even without choices, check rules and invariants with `uv run devkit docs show <ID>#<slug>`.
+4. Trace citations with `uv run devkit docs graph paths <ID>#<slug> --direction in --depth 1`
+   and `--direction out`. Repeat as needed. Use `uv run devkit docs graph detail <handle>` with a fresh handle.
+5. Before briefing on substantive work check `uv run devkit docs choices --area <area>` and relevant
    `direction/intents/` summaries for undeclared subjects and area-free records even without a pending question.
-   Open matching Situation and Basis. Skip only step 6 when every effect is covered. Always check originals and exceptions in steps 7–8.
-   An owner lists only what it adopts. Check each effect before you ask the user.
-6. If rules and the ADRs they cite leave a choice open or a link is missing, page through `uv run devkit docs list decision --format json`
-   in the affected namespace. Only as a last resort for gaps or verifying absence, finish the metadata listing,
-   including `uv run devkit docs choices --all-namespaces` within scope. Follow `--offset` and open only relevant sources.
-   Check fitting owners `<root>/intent/<key>`. For unlinked decisions and missing owners, page through
-   decision and capability summaries across permitted namespaces. Use `--history` if status may hide a source.
-7. Read the original clause for the actor, entry and effect. Check who decided, the protected outcome, accepted cost,
-   exceptions and freedoms. Check Steering values against the project grant and package limits.
+   Verify Situation and Basis. Explain exclusions. If all effects are covered, skip only step 6. Always check originals and exceptions.
+   An owner alone adds only what it adopts. Check each effect before you ask the user.
+6. If rules and the ADRs they cite leave a choice open or links are missing, page through
+   `uv run devkit docs list decision --format json` in the affected namespace. Check fitting owners `<root>/intent/<key>`.
+   As a last resort for gaps or verifying absence, finish the metadata listing across allowed namespaces
+   (decision and capability summaries, `uv run devkit docs choices --all-namespaces`).
+   Follow `--offset`. Open only relevant sources. Use `--history` as needed.
+7. Read the original clause for the actor, entry and effect. Check who decided, protected outcomes, accepted cost,
+   exceptions and freedoms. Check Steering against the project grant and package limits.
    Follow `uv run devkit docs refs <ID> --supersedes --direction in` through each replacement. Keep clauses outside
    a partial replacement. Apply explicit decisions in this task within their scope.
-   If an ADR leaves attribution unclear, check its work record. If still unclear, follow the accepted ADR in force
-   and report the gap. Gate policy alone supplies no human decision.
-8. Finish relevant pages and check hidden history where it can change the result. Retry stale citations or incomplete
-   queries or read the source directly. If an owner, source, replacement or page remains unchecked, or sources
-   conflict, name the affected choice and missing evidence. Preserve the commitment and continue independent work.
-   Report no applicable decision only for verified scope and name the sources checked.
+   If attribution is unclear, check the work record. If unresolved, follow the accepted ADR in force
+   and report the gap. Gate policy alone proves no human decision.
+8. Finish relevant pages and check hidden history as needed. Retry stale citations or incomplete
+   queries or read the source directly. For an unchecked owner, source, replacement or page or a conflict,
+   name the choice and evidence gap or both sources. Preserve the commitment and continue independent work.
+   Limit negative findings to verified scope and name the sources checked.
 
-Recheck changed scope and stale sources. Reuse verified clauses for unchanged work.
+Reuse verified clauses unless scope or sources change.
 
 ## Assess an alternative
 

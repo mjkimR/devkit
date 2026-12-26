@@ -16,6 +16,9 @@ yourself whether a record is worth writing.
    Start with `uv run devkit docs choices --owner <ID>`. Compare the scope with
    `uv run devkit docs choices --subject <key>` and `uv run devkit docs choices --area <area>`.
    Check relevant `direction/intents/` summaries for area-free or unadopted records.
+   For an explanation, add `--mode <key>` for each concrete mode. With a feature or no selector,
+   you can add `--path <file>` per workspace-relative file, even before it exists.
+   Use matches for discovery and follow purposes for context. Neither grants authority or implies adoption.
    Open the matching Situation and Basis, including incomplete records. Check the original clause in force,
    actor, entry, exceptions and partial replacements. Use no keyword or embedding search, even on retry.
 2. If no record covers the choice, follow relevant rules and their citations. For a missing link,
@@ -81,6 +84,26 @@ decision changes, change its record and examples in the same change. Set `status
 trade-off no longer comes up or one rule answers it everywhere, leave the file in place and remove the `Applies` lines
 that name it.
 
+## Optional associations
+
+For each path or purpose, check that the named human decision in `Basis` covers the association.
+Omit unsupported associations. Keep all five required sections and the record's `Scope`.
+
+- For file coverage, add a nonempty `paths` list to the frontmatter. Quote patterns such as
+  `"packages/shop/src/cart/**"` and `"packages/shop/tests/cart/test_*.py"`.
+  Match the whole workspace-relative path case-sensitively, including dotfiles.
+  Use `*` within a segment and a whole `**` for zero or more segments.
+  Use single forward slashes between segments. Omit drive prefixes, absolute paths, `.` and `..` segments,
+  control characters, backslashes, `?` and brackets.
+- For broader goals, add one `## Purpose` section. Put one visible, unindented declaration per line directly
+  under it, for example `Advances: global/intent/accessible-checkout`.
+  Name a different whole record in the same root or `global`, without an area or fragment.
+  Check both keys are unique and follow every branch to rule out cycles.
+  Treat planned parents as planned evidence only. Replace or remove links to retired parents.
+- For a package refinement, check the same consumer adopts the exact project passage for that subject
+  and mode. Verify `Within` against the project grant. A sibling's adoption, path match or purpose link
+  cannot supply it. Preserve protected freedoms even when a narrower pattern matches.
+
 ## Check
 
 Run `uv run devkit docs choices --subject <subject-key> --namespace <root> --text`. It lists the declared sections of
@@ -91,3 +114,8 @@ follows the record adopts all of it with two consecutive lines in its own docume
 Scope: <mode-key or all>
 Applies: <root>/intent/<key>
 ```
+
+For associations, rerun the subject query with `--mode <key>` and check each purpose against its source.
+Check coverage separately with `uv run devkit docs choices --namespace <root> --mode <key> --path <file>`.
+After an area move, keep the same `<root>/intent/<key>` and verify the new source locations.
+Fix each `DOCS_CHOICES_INCOMPLETE` warning and repeat until the expected matches and links appear without warnings.

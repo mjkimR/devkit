@@ -142,6 +142,30 @@ def test_full_metadata_is_only_a_last_resort_and_not_a_text_dump() -> None:
     assert section.index("docs list --file") < section.index("docs show") < section.index("docs list decision")
 
 
+def test_optional_file_discovery_keeps_authority_and_source_checks_with_the_caller() -> None:
+    guide = raw("context/settled-decisions.md")
+    lookup = guide.split("## Find what bears on the work")[1].split("\n## ", 1)[0]
+    combined = next(command for command in _commands() if "--path" in command)
+    assert shlex.split(combined) == [
+        "docs",
+        "choices",
+        "--owner",
+        "<ID>",
+        "--mode",
+        "adaptive",
+        "--path",
+        "src/cart.py",
+        "--path",
+        "tests/test_cart.py",
+    ]
+    assert_rule(lookup, "you can use", combined, "per relevant mode", "neither grants authority or adoption")
+    assert_rule(lookup, "Situation", "Basis", "exclusions", "originals and exceptions")
+    assert_rule(guide, "Host or current activity worker", "Scouts directly", "open question", "no intermediary")
+    assert_rule(guide, "adaptive development", "recommendations", "except for", "Read project Steering")
+    assert lookup.index("choices --subject") < lookup.index(combined) < lookup.index("graph paths")
+    assert lookup.index("graph paths") < lookup.index("list decision")
+
+
 @pytest.mark.contract("CAP-HARN-agent-guidance#supplementary-search")
 @pytest.mark.parametrize("asset", ["context/settled-decisions.md", "skills/spec-plan/SKILL.md", "roles/scout.md"])
 @pytest.mark.parametrize("available", [False, True])

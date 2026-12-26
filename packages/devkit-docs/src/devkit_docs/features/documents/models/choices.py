@@ -11,6 +11,7 @@ from devkit_docs.features.documents.models.markdown import body_start, visible_l
 from devkit_docs.features.documents.models.model import Rule
 
 _FIELDS = {"Subject", "Owning area", "Choice", "Scope", "Applies", "Basis", "Refines", "Within", "Premise", "Reasoning"}
+PURPOSE_HEADING = re.compile(r" {0,3}##\s+Purpose(?:\s+#+)?\s*")
 _HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
 
 
@@ -57,11 +58,45 @@ class Passage:
         return self.extent.end
 
 
+type Step = tuple[str, str, str, int]
+type Trail = tuple[Step, ...]
+
+
+@dataclass(frozen=True, order=True)
+class Reason:
+    """Physical provenance, ordered by numeric positions before rendering the route."""
+
+    kind: str
+    path: str
+    position: int
+    route: Trail
+    pattern: str = ""
+    file: str = ""
+    basis: str = ""
+    status: str = "active"
+
+    def fields(self) -> dict[str, object]:
+        route = []
+        for name, path, field_name, position in self.route:
+            location = f"invariants[{position}]" if field_name == "invariants" else f"L{position}"
+            route.append(f"{name}@{path}#{location}")
+        return {
+            "kind": self.kind,
+            "path": self.path,
+            "index" if self.kind == "path" else "line": self.position,
+            "route": " -> ".join(route),
+            "basis": self.basis,
+            "status": self.status,
+            **({"pattern": self.pattern, "file": self.file} if self.kind == "path" else {}),
+        }
+
+
 @dataclass
 class Declaration:
     line: int
     heading: str
     fields: dict[str, list[str]] = field(default_factory=dict)
+    links: list[tuple[str, int, str]] = field(default_factory=list)
 
     def one(self, name: str) -> str:
         values = self.fields.get(name, [])
@@ -126,7 +161,8 @@ class Source:
         block = None
         last = 0
         for line in visible_lines(text, start=start, first_line=first):
-            if match := _HEADING.fullmatch(line.text):
+            heading_text = line.text.lstrip() if PURPOSE_HEADING.fullmatch(line.text) else line.text
+            if match := _HEADING.fullmatch(heading_text):
                 heading = rule_slug(match[1])
                 self.headings.append((line.number, heading))
             key, colon, _ = line.text.partition(":")
@@ -135,7 +171,10 @@ class Source:
             if block is None or last + 1 != line.number:
                 block = Declaration(line.number, heading)
                 self.declarations.append(block)
-            block.fields.setdefault(key, []).append(self.lines[line.number - 1].partition(":")[2].strip())
+            value = self.lines[line.number - 1].partition(":")[2].strip()
+            block.fields.setdefault(key, []).append(value)
+            if key == "Applies":
+                block.links.append((key, line.number, value))
             last = line.number
         self.declarations = [
             block

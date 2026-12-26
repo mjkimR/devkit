@@ -1,7 +1,7 @@
 ---
 id: UC-find-the-right-documents
 title: Find the Right Documents
-summary: "An AI coding agent finds the Living Spec documents relevant to a task, by ID, subject, reference, code path or meaning, within the right monorepo package, before it changes anything."
+summary: "An AI coding agent finds the Living Spec documents relevant to a task, by ID, declared choice, purpose, reference, code path or meaning, within the right monorepo package, before it changes anything."
 area: documents
 primary_actor: AI coding agent
 supporting_actors: []
@@ -11,6 +11,8 @@ capabilities:
   - CAP-DOCS-document-lookup
   - CAP-DOCS-document-search
   - CAP-DOCS-namespaces
+entrypoints:
+  - packages/devkit-docs/src/devkit_docs/features/documents/cli/choices.py
 created_at: 2026-10-13
 ---
 
@@ -65,11 +67,16 @@ created_at: 2026-10-13
 - **1f.** The desired Living Spec document is retired: the agent includes history or selects its retired status when
   browsing; its direct ID and aliases still resolve; resumes at step 2 (`CAP-DOCS-document-lookup`).
 - **1g.** The agent knows a feature, subject, area or package. It asks for the choices that apply.
-  The system lists the applicable passages and their consumers separately. The agent resumes at step 5
-  with the sources and their limits (`CAP-DOCS-document-lookup#choice-selection`).
+  When it knows the files, it can compare coverage with the feature's adoptions for one mode.
+  The system lists the applicable passages separately from consumers and broader purposes.
+  The agent checks Situation and Basis against the original clauses and exceptions, then resumes
+  at step 5 (`CAP-DOCS-document-lookup#choice-selection`, `CAP-DOCS-document-lookup#match-evidence`).
 - **1h.** A source or relationship in 1g cannot be verified. The system reports
   `DOCS_CHOICES_INCOMPLETE` and returns the usable passages. The agent checks the reported
   declaration before relying on it and retries 1g (`CAP-DOCS-document-lookup#partial-selection`).
+  For conflicting priorities without precedence, the agent refers only the unresolved effect
+  to the responsible person and continues independent work
+  (`CAP-DOCS-documentation-ownership#unresolved-authority`).
 - **2a.** No document declares the ID: the system reports the resolved IDs first, then fails with
   `DOCS_ID_UNRESOLVED`; the agent searches by meaning; resumes at 1a.
 - **2b.** Several documents declare the ID: the system fails with `DOCS_ID_DUPLICATE` and lists them; the use case
@@ -103,7 +110,7 @@ created_at: 2026-10-13
   terminal-status feedback, decisions, proposals and role documents) stayed out of the results unless the agent asked for history or
   named their status, and `list` reported how many it left out (`hidden=` with a `[HISTORY_CMD: ...]` line).
 - For scoped choices, the agent can distinguish project commitments from package refinements and
-  planned direction. A partial selection identifies the gap and preserves independently usable results.
+  planned direction. It can trace each match and its declared purposes separately. A partial selection identifies the gap and preserves independently usable results.
 - **Minimal guarantee**: every lookup reads only and changes no file. The index omits unreadable
   files with `DOCS_DOCUMENT_INVALID`. A scoped choice lookup reports a visible source problem as
   `DOCS_CHOICES_INCOMPLETE`. Other documents stay usable. The system reports unresolved or
@@ -202,3 +209,22 @@ created_at: 2026-10-13
 - **When** the agent requests the subject
 - **Then** the project choice remains visible and the result identifies the missing adoption.
   The second feature appears as a local consumer only after it also adopts the project choice.
+
+### Scenario 14. Explain the checkout total
+
+- **Covers** 1g
+- **Given** a shop feature adopting the cart placement and three decisions covering the source and test
+- **When** the agent compares feature and subject results and then requests both files for checkout
+- **Then** it sees the keyboard requirement, the requirement to show the total before payment and
+  the placement above the button. Each has two file matches. Only the placement has a feature link.
+  It traces that choice to access and price clarity. Staff exports from the same file fall outside
+  the customer checkout Situations.
+
+### Scenario 15. Check a broken purpose and a conflict
+
+- **Covers** 1h
+- **Given** the price clarity link breaks and two governing decisions require opposite focus orders
+- **When** the agent checks the original clauses and finds no precedence
+- **Then** the access branch and placement remain visible. Repairing the link clears its warning.
+  The conflicting clauses still need the checkout owner's decision. The agent explains the effect
+  on keyboard users, review cost and how to restore the prior order, and proceeds with unrelated copy.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shlex
 from pathlib import Path
 from typing import Any
 
@@ -1453,3 +1454,260 @@ def test_project_goals_leave_scoped_choices_intact(workspace: Path, write: Write
     assert {row["path"] for query in before[2:] for row in query["items"]} == expected
     write("docs/direction/steering/access.md", "Keep checkout usable with a keyboard.")
     assert [_json(workspace, *q, "--namespace", "mobile", "--text") for q in queries] == before
+
+
+_CART = "CAP-SHOP-cart"
+_SHOP = "docs/packages/shop"
+_SOURCE = "packages/shop/src/cart/total.py"
+_TEST = "packages/shop/tests/cart/total.py"
+_MODE = ("--mode", "adaptive")
+_FILES = ("--path", _SOURCE, "--path", _TEST, "--path", _SOURCE)
+_OWNER = ("--owner", _CART, "--namespace", "shop")
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("--path", _SOURCE),
+        _MODE,
+        ("--mode", "all", "--owner", _CART),
+        ("--mode", "two words", "--all-namespaces"),
+        (*_MODE, "--mode", "explicit", "--all-namespaces"),
+        (*_MODE, *_FILES, "--area", "sales"),
+        (*_MODE, *_FILES, "--subject", "cart"),
+        (*_MODE, *_FILES, "--owner", "INV-sales"),
+        (*_MODE, *_FILES, "--owner", "INV-sales", "--owner", _CART),
+        (*_MODE, *_FILES, "--owner", _CART, "--owner", "CAP-SHOP-other"),
+        (*_MODE, *_FILES, "--owner", "ADR-cart"),
+        (*_MODE, *_FILES, "--owner", "shop/intent/cart"),
+        *((*_MODE, "--path", path) for path in ("", "/src/x", "a//b", "../cart", "src/*", "a?b", "a\\b")),
+    ],
+)
+def test_invalid_explanation_before_snapshot(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch, args: tuple[str, ...]
+) -> None:
+    def unexpected(root: Path) -> None:
+        pytest.fail(f"read documents under {root} for invalid arguments")
+
+    monkeypatch.setattr("devkit_docs.features.documents.usecases.choices.snapshot", unexpected)
+    assert _json(workspace, *args, code=2)["error"]["code"] == "ARGUMENT_INVALID"
+
+
+def _checkout_intent(
+    write: Write, name: str, priority: str, *patterns: str, root: str = _SHOP, mode: str = "all"
+) -> Path:
+    paths = f"paths: {json.dumps(patterns)}\n" if patterns else ""
+    write(
+        f"{root}/decisions/records/2026-12/20261226-{name}.md",
+        _doc(f"ADR-{name}", f"## 4. Decision Outcome\n{priority}", "status: accepted\n"),
+    )
+    return write(
+        f"{root}/direction/intents/sales/{name}.md",
+        f"---\ntitle: {name}\nsummary: Customer checkout\n{paths}---\n"
+        f"Subject: {name}\nOwning area: none\nScope: {mode}\nChoice: #priority\nBasis: ADR-{name}\n\n"
+        f"## Situation\nCustomer checkout, excluding staff exports.\n\n## Priority\n{priority}\n\n"
+        "## Left open\nWording\n\n## Ask first\nExceptions\n\n## Examples\nCustomer payment\n",
+    )
+
+
+def _checkout(write: Write) -> Path:
+    write(
+        ".devkit/config.toml",
+        '[[tool.docs.namespaces]]\nname="shop"\npath="packages/shop"\n'
+        '[[tool.docs.namespaces]]\nname="books"\npath="packages/books"\n',
+    )
+    write(
+        f"{_SHOP}/behavior/capabilities/sales/{_CART}.md",
+        _doc(_CART, "Scope: adaptive\nApplies: shop/intent/cart", f"entrypoints: [{_SOURCE}]\n"),
+    )
+    _checkout_intent(write, "base", "Keep checkout keyboard accessible.", "**", root="docs")
+    _checkout_intent(write, "shop", "Show the total before payment.", "packages/shop/**")
+    _checkout_intent(write, "control", "Verify the price.", "**", mode="explicit")
+    return _checkout_intent(
+        write,
+        "cart",
+        "Place the total above the payment button.",
+        "packages/shop/src/cart/**",
+        "packages/shop/tests/cart/**",
+        mode="adaptive",
+    )
+
+
+def test_checkout_explains_the_union_and_replays_the_page(workspace: Path, write: Write) -> None:
+    _checkout(write)
+    legacy = _json(workspace, *_OWNER)
+    assert _json(workspace, "--owner", "INV-sales", *_OWNER) == legacy
+    (adopted,) = legacy["items"]
+    assert adopted["owner"] == "shop/intent/cart#priority"
+    assert "reasons" not in adopted and "purposes" not in legacy
+    args = (*_OWNER, *_MODE, *_FILES)
+    result = _json(workspace, *args)
+    assert result["total"] == 3 and not result["notices"] and not result["purposes"]
+    assert result["consumers"] == legacy["consumers"]
+    assert [row["subject"] for row in result["items"]] == ["base", "cart", "shop"]
+    for row in result["items"]:
+        assert row["applicable_scope"] == "shop/adaptive" and "text" not in row
+        reasons = row["reasons"]
+        if row["subject"] == "cart":
+            adoption, *reasons = reasons
+            assert adoption["kind"] == "adoption" and _CART in adoption["route"]
+            assert adoption["line"] == 6
+        assert [reason["file"] for reason in reasons] == [_SOURCE, _TEST]
+        assert [reason["index"] for reason in reasons] == ([0, 1] if row["subject"] == "cart" else [0, 0])
+        for reason in reasons:
+            assert reason["kind"] == "path" and reason["path"] == row["path"]
+            assert reason["pattern"] and reason["basis"] == row["basis"] and "ADR-" in reason["basis"]
+    text = _run(workspace, *args, "--limit", "2")
+    assert text.exit_code == 0 and not text.stderr
+    assert "Place the total" not in text.stdout and "reasons=" not in text.stdout
+    assert [line for line in text.stdout.splitlines() if line.startswith("[MATCH:")] == [
+        fields_line("MATCH", row=position, **reason)
+        for position, row in enumerate(result["items"][:2], 1)
+        for reason in row["reasons"]
+    ]
+    command = shlex.split(text.stdout.splitlines()[-1].removeprefix("[NEXT_CMD: ").removesuffix("]"))
+    assert command.count("--path") == 3 and "--mode" in command and "--owner" in command and "--namespace" in command
+    replay = CliRunner().invoke(devkit_cli, [*command[command.index("docs") :], "--format", "json"])
+    assert json.loads(replay.stdout)["items"] == result["items"][2:]
+    assert {r["subject"] for r in _json(workspace, "--mode", "explicit", *_FILES)["items"]} == {
+        "base",
+        "shop",
+        "control",
+    }
+    assert {r["subject"] for r in _json(workspace, *_MODE, "--path", _SOURCE.replace("cart", "stock"))["items"]} == {
+        "base",
+        "shop",
+    }
+    listed = ["docs", "list", "-w", str(workspace), "--format", "json", "--file"]
+    literal = CliRunner().invoke(devkit_cli, [*listed, _SOURCE])
+    assert [doc["id"] for doc in json.loads(literal.stdout)["documents"]] == [_CART]
+    glob = CliRunner().invoke(devkit_cli, [*listed, "packages/shop/src/cart/**"])
+    assert glob.exit_code == 2 and json.loads(glob.stdout)["error"]["code"] == "DOCS_ENTRYPOINTS_PATH_INVALID"
+
+
+def test_no_file_discovery_includes_only_the_requested_mode(workspace: Path, write: Write) -> None:
+    _checkout(write)
+    _checkout_intent(write, "checkout", "Read the total aloud.")
+    _checkout_intent(write, "receipt", "Offer a receipt.")
+    write(
+        f"{_SHOP}/behavior/capabilities/sales/{_CART}.md",
+        _doc(_CART, "Scope: all\nApplies: shop/intent/receipt"),
+    )
+    for args, subjects in (
+        (_OWNER, {"receipt"}),
+        (("--subject", "checkout", "--namespace", "shop"), {"checkout"}),
+        (("--namespace", "shop"), {"cart", "checkout", "receipt", "shop"}),
+    ):
+        old = _json(workspace, *args)
+        explained = _json(workspace, *args, *_MODE, "--text")
+        assert not old["notices"] and not explained["notices"]
+        assert "purposes" not in old and explained["purposes"] == []
+        assert all("reasons" not in item and "text" not in item for item in old["items"])
+        legacy_subjects = subjects | {"control"} if args == ("--namespace", "shop") else subjects
+        assert {row["subject"] for row in old["items"]} == legacy_subjects
+        assert {row["subject"] for row in explained["items"]} == subjects
+        assert all(row["applicable_scope"] == "shop/adaptive" for row in explained["items"])
+        if args == _OWNER:
+            assert explained["items"][0]["reasons"][0]["kind"] == "adoption"
+        if "checkout" in subjects:
+            choice = next(row for row in explained["items"] if row["subject"] == "checkout")
+            assert choice["text"] == "Read the total aloud." and choice["reasons"][0]["kind"] == "selector"
+            assert all(item["subject"] != "checkout" for item in explained["consumers"])
+
+
+def test_steering_explanations_keep_shared_area_and_package_values(workspace: Path, write: Write) -> None:
+    _trial(write, 0)
+    write("docs/direction/steering/delivery/local.md", S.replace("delegation", "local"))
+    write("docs/reference/background/other.md", S.replace("delegation", "background"))
+    data = _json(workspace, "--area", "delivery", "--namespace", "mobile", "--mode", "explicit", "--text")
+    assert not data["notices"]
+    assert {row["owner"] for row in data["items"] if "/steering/" in row["owner"]} == {
+        "global/steering/delegation#value",
+        "global/steering/local#value",
+        "mobile/steering/delegation#review",
+    }
+    assert all(row["reasons"] and row["subject"] != "background" for row in data["items"])
+
+
+def test_explanation_warnings_survive_partial_reads_and_empty_pages(workspace: Path, write: Write) -> None:
+    _checkout(write)
+    broken = "docs/direction/intents/sales/invalid.md"
+    unreadable = f"{_SHOP}/direction/intents/sales/corrupt.md"
+    anchor = "specs/2026-12/20261226-cart/spec.md"
+    write(broken, "---\npaths: [\n---\n")
+    write(unreadable, "").write_bytes(b"\xff")
+    write(anchor, "").write_bytes(b"\xff")
+    write("docs/packages/books/direction/intents/sales/hidden.md", "").write_bytes(b"\xff")
+    write("specs/2026-12/20261226-other/spec.md", "").write_bytes(b"\xff")
+    invalid = _checkout_intent(write, "lost", "Unavailable", "**")
+    invalid.write_text(invalid.read_text().replace("Basis: ADR-lost", "Basis:"))
+    args = (*_OWNER, *_MODE, *_FILES, "--path", anchor.replace("spec.md", "notes.txt"))
+    result = _json(workspace, *args)
+    assert {row["subject"] for row in result["items"]} == {"base", "cart", "shop"}
+    notices = result["notices"]
+    assert len(notices) == 4
+    assert all(item["code"] == "DOCS_CHOICES_INCOMPLETE" and item["advisory"]["fix"] for item in notices)
+    for path in (broken, unreadable, anchor, "lost.md"):
+        assert any(path in item["message"] for item in notices)
+    empty = _json(workspace, *args, "--offset", "99", "--strict", code=1)
+    assert not empty["items"] and not empty["purposes"] and empty["notices"] == notices
+
+
+def test_purpose_ancestry_tracks_page_and_current_sources(workspace: Path, write: Write) -> None:
+    cart = _checkout(write)
+    args = (*_OWNER, *_MODE, *_FILES, "--limit", "1", "--text")
+    before = _json(workspace, *args, "--offset", "1")
+    (original,) = before["items"]
+    assert original["owner"] == "shop/intent/cart#priority" and not before["purposes"]
+    graph = {
+        "cart": ("access", "price"),
+        "access": ("common",),
+        "price": ("common",),
+        "common": ("d",),
+        "d": ("e",),
+        "e": ("f",),
+        "f": (),
+    }
+    for name, targets in graph.items():
+        record = cart if name == "cart" else _checkout_intent(write, name, f"Goal {name}", mode="explicit")
+        links = "".join(f"Advances: shop/intent/{target}\n" for target in targets)
+        if links:
+            record.write_text(record.read_text().replace("## Priority", f"## Purpose\n{links}\n## Priority"))
+    full = _json(workspace, *args, "--offset", "1")
+    assert not full["notices"] and full["consumers"] == before["consumers"]
+    assert not _json(workspace, *args)["purposes"] and not _json(workspace, *args, "--offset", "2")["purposes"]
+    assert [(edge["child"], edge["parent"]) for edge in full["purposes"]] == sorted(
+        (f"shop/intent/{child}", f"shop/intent/{parent}") for child, targets in graph.items() for parent in targets
+    )
+    for edge in full["purposes"]:
+        assert (workspace / edge["path"]).read_text().splitlines()[edge["line"] - 1] == f"Advances: {edge['parent']}"
+        assert (workspace / edge["parent_path"]).is_file() and edge["status"] == "active"
+    text = _run(workspace, *args, "--offset", "1")
+    assert [line for line in text.stdout.splitlines() if line.startswith("[PURPOSE:")] == [
+        fields_line("PURPOSE", **edge) for edge in full["purposes"]
+    ]
+    (shifted,) = full["items"]
+    assert shifted["start_line"] == original["start_line"] + 4
+    stable = ("owner", "subject", "text", "source_scope", "applicable_scope", "status")
+    assert all(shifted[key] == original[key] for key in stable)
+    moved = cart.parent.parent / "checkout" / cart.name
+    moved.parent.mkdir()
+    cart.rename(moved)
+    moved.write_text(moved.read_text() + "\nSee shop/intent/other.\n")
+    refreshed = _json(workspace, *args, "--offset", "1")
+    (current,) = refreshed["items"]
+    assert all(current[key] == original[key] for key in stable)
+    assert current["path"] == moved.relative_to(workspace).as_posix()
+    assert len(refreshed["purposes"]) == 7 and refreshed["consumers"] == before["consumers"]
+    assert all(edge["path"] == current["path"] for edge in refreshed["purposes"] if edge["child"] == "shop/intent/cart")
+    moved.write_text(
+        moved.read_text()
+        .replace(original["text"], "New wording.")
+        .replace("Advances: shop/intent/price", "Advances: shop/intent/missing")
+    )
+    broken = _json(workspace, *args, "--offset", "1")
+    assert broken["items"][0]["text"] == "New wording." and len(broken["purposes"]) == 5
+    (notice,) = broken["notices"]
+    assert notice["code"] == "DOCS_CHOICES_INCOMPLETE" and "shop/intent/missing" in notice["message"]
+    empty = _json(workspace, *args, "--offset", "99", "--strict", code=1)
+    assert not empty["purposes"] and empty["notices"] == broken["notices"]

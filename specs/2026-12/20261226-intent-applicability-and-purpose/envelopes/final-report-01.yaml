@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T12:09:01.953670Z'
+status: completed
+summary: The checkout fixture finds one adopted passage with the original invocation. Adding mode and two paths finds three passages, six file reasons and one adoption. Broader purposes explain the choices without changing their authority. All review findings resolved.
+findings: []
+assumptions:
+- Engine absence simulated by blocking imports. Planner decisions use worked controls, with no live user session.
+checks:
+  tests: PASS just test-affected --base main 5772, --tier e2e 124, document suite 1436 at ab0aac87d3f2de45f5abb150bf947b379f685c94. just test-affected --base ab0aac87d passed 20 additional documentation checks at f42fcf94b, no additional E2E selected.
+  build: PASS just check, CLI E2E and uv run devkit sync --check
+  lint: PASS just lint-check and uv run devkit rules check --ci --base main, 27 rules
+diff_scope:
+  base: f3ffe3ccf2f7f4e8170b09a884e4f489f9d5d635
+  head: a995ebc03dddde83664a8dfc13e61b2d8dcea9a0

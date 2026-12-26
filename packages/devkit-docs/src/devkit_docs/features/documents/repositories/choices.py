@@ -6,7 +6,8 @@ from pathlib import Path
 
 from devkit_core.core.frontmatter import parse
 
-from devkit_docs.base.layout import unnamespaced
+from devkit_docs.base.errors import DocumentInvalidWarning
+from devkit_docs.base.layout import anchor_of, unnamespaced
 from devkit_docs.features.documents.models.choices import Declaration, Source
 from devkit_docs.features.documents.models.ids import Kind, kind_of
 from devkit_docs.features.documents.models.model import INVARIANTS, Document
@@ -32,6 +33,19 @@ def location(path: str) -> tuple[str, list[str]]:
     mirrored = unnamespaced(path)
     namespace = path.split("/")[2] if path.startswith("docs/packages/") else GLOBAL
     return namespace, mirrored.split("/")[1:]
+
+
+def visible_problems(
+    index: DocumentIndex, visible: set[str], paths: tuple[str, ...]
+) -> dict[str, DocumentInvalidWarning]:
+    """Keep problems even when a read failed before capture, including the anchors that decide membership."""
+    anchors = {anchor_of(path) for path in paths}
+    return {
+        path: issue
+        for issue in index.problems
+        for path in issue.target_files
+        if path in anchors or (path.startswith("docs/") and location(path)[0] in visible)
+    }
 
 
 def source(path: str, text: str, document: Document | None) -> Source | None:

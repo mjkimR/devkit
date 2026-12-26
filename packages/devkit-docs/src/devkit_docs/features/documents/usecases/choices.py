@@ -9,10 +9,12 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 
 from devkit_docs.base.errors import ChoicesIncompleteWarning
-from devkit_docs.features.documents.models.ids import is_id, is_rule_slug
+from devkit_docs.features.documents.models.ids import Kind, is_id, is_rule_slug, kind_of
 from devkit_docs.features.documents.models.namespace import GLOBAL
-from devkit_docs.features.documents.repositories.choices import location, snapshot, source
+from devkit_docs.features.documents.repositories.choices import location, snapshot, source, visible_problems
+from devkit_docs.features.documents.services.choice_paths import valid_path
 from devkit_docs.features.documents.services.choices import Choice, ChoiceReader, Consumer
+from devkit_docs.features.documents.services.purposes import Purpose, purposes
 from devkit_docs.features.documents.usecases.owners import NamespaceScope
 from devkit_docs.utils.paging import check_page, page
 
@@ -23,6 +25,7 @@ class ChoicesResult:
     items: list[Choice]
     consumers: list[Consumer]
     notices: list[ChoicesIncompleteWarning]
+    purposes: list[Purpose]
 
 
 def _owner_key(value: str) -> bool:
@@ -43,16 +46,42 @@ class ChoicesUseCase(BaseUseCase):
         owner: str | None = None,
         subject: str | None = None,
         area: str | None = None,
+        mode: str | None = None,
+        paths: tuple[str, ...] = (),
         namespace: str | None = None,
         all_namespaces: bool = False,
         limit: int = 20,
         offset: int = 0,
     ) -> ChoicesResult:
         check_page(limit, offset, item="choice")
+        if mode is not None and (mode == "all" or not is_rule_slug(mode)):
+            raise ArgumentError(
+                "Expected a concrete mode",
+                target_files=["--mode"],
+                fix="Pass a lowercase scope key such as --mode adaptive, excluding all",
+            )
+        if paths and (
+            mode is None
+            or area is not None
+            or subject is not None
+            or (owner is not None and kind_of(owner) not in {Kind.CAPABILITY, Kind.USECASE})
+        ):
+            raise ArgumentError(
+                "File selection requires a mode and accepts only a feature as an optional seed",
+                target_files=["--path", "--mode", "--owner", "--subject", "--area"],
+                fix="Pass --mode KEY with --path FILE and optionally --owner CAP-... or --owner UC-...",
+            )
+        for path in paths:
+            if not valid_path(path):
+                raise ArgumentError(
+                    f"Invalid workspace-relative file {path!r}",
+                    target_files=["--path"],
+                    fix="Pass a literal file path such as --path src/cart.py without wildcards or relative segments",
+                )
         seeds = [seed for seed in (owner, subject, area) if seed is not None]
         if (
             len(seeds) > 1
-            or (not seeds and not namespace and not all_namespaces)
+            or (not seeds and not paths and not namespace and not all_namespaces)
             or any(not seed.strip() for seed in seeds)
             or (owner is not None and not _owner_key(owner))
             or any(not is_rule_slug(key) for key in (subject, area) if key is not None)
@@ -67,7 +96,7 @@ class ChoicesUseCase(BaseUseCase):
         registered = {GLOBAL, *(entry.name for entry in scope.namespaces)}
         visible = {name for name in registered if scope.selection.matches(name)}
         documents = {doc.path: doc for doc in index.documents}
-        problems = {path: issue for issue in index.problems for path in issue.target_files}
+        problems = visible_problems(index, visible, paths)
         sources = []
         for path, text in texts.items():
             if (path in problems and len(problems[path].target_files) == 1) or location(path)[0] not in visible:
@@ -76,10 +105,9 @@ class ChoicesUseCase(BaseUseCase):
                 sources.append(item)
         reader = ChoiceReader(index, texts, sources)
         for path, issue in problems.items():
-            if path.startswith("docs/") and location(path)[0] in visible:
-                reader.warn(path, issue.message)
-        reader.select(owner, subject, area, scope.selection.name)
+            reader.warn(path, issue.message)
+        reader.select(owner, subject, area, scope.selection.name, mode=mode, paths=paths, namespaces=scope.namespaces)
         rows = sorted(reader.rows, key=Choice.key)
-        return ChoicesResult(
-            len(rows), page(rows, offset, limit), sorted(reader.consumers), list(reader.problems.values())
-        )
+        items = page(rows, offset, limit)
+        edges = purposes(reader, items) if mode is not None else []
+        return ChoicesResult(len(rows), items, sorted(reader.consumers), list(reader.problems.values()), edges)

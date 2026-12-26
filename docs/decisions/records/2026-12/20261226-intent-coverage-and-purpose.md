@@ -1,13 +1,13 @@
 ---
-id: PADR-intent-coverage-and-purpose
+id: ADR-intent-coverage-and-purpose
 title: Explain matching Intent separately from purpose
 summary: For planners tracing a recurring trade-off, we select sourced passages by declared paths and follow explicit purpose links separately, to preserve every reason without extending authority, accepting validation of both declarations.
-proposal: PROP-intent-applicability-and-purpose
-status: draft
+proposal: SPEC-intent-applicability-and-purpose
+status: accepted
 created_at: 2026-12-26
 ---
 
-# [PADR-intent-coverage-and-purpose] Explain matching Intent separately from purpose
+# [ADR-intent-coverage-and-purpose] Explain matching Intent separately from purpose
 
 ## 1. Context & Problem Statement
 
@@ -35,12 +35,12 @@ does not say that one decision advances another.
 Keep selection and explanation separate in the existing reader. This permits one source per
 decision and preserves the limits in `ADR-human-decision-authority` §4.
 
-- Authors can declare file coverage independently of operating mode. → `CAP-DOCS-document-model` the **Intent path declarations** draft (MAY).
-- Explicit links identify broader purposes. → `CAP-DOCS-document-model` the **Declared purposes** draft (MUST).
-- Purposes form a directed acyclic graph. → `CAP-DOCS-document-model` the **Purpose ancestry** draft (MUST).
-- A passage retains each reason for its selection. → `CAP-DOCS-document-lookup` the **Match evidence** draft (MUST).
-- Neither association extends a grant. → `CAP-DOCS-document-lookup` the **Adoption boundary** draft (MUST).
-- The reader explains all reachable purposes without Cypher. → `CAP-DOCS-document-lookup` the **Purpose explanation** draft (MUST).
+- Authors can declare file coverage independently of operating mode. → `CAP-DOCS-document-model#intent-path-declarations` (MAY).
+- Explicit links identify broader purposes. → `CAP-DOCS-document-model#declared-purposes` (MUST).
+- Purposes form a directed acyclic graph. → `CAP-DOCS-document-model#purpose-ancestry` (MUST).
+- A passage retains each reason for its selection. → `CAP-DOCS-document-lookup#match-evidence` (MUST).
+- Neither association extends a grant. → `CAP-DOCS-document-lookup#adoption-boundary` (MUST).
+- The reader explains all reachable purposes without Cypher. → `CAP-DOCS-document-lookup#purpose-explanation` (MUST).
 
 ## 5. Consequences
 

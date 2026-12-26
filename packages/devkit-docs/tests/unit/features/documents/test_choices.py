@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from devkit_docs.features.documents.models.choices import Source
+from devkit_docs.features.documents.models.choices import Reason, Source
 from devkit_docs.features.documents.models.rules import rules_with_markers
 
 
@@ -25,6 +25,20 @@ def test_only_visible_scoped_adoptions() -> None:
     (block,) = item.declarations
     assert block.scope == "explicit-orchestration"
     assert block.fields == {"Applies": ["global/delegation", "global/intent/delegation#coordinator"]}
+    assert block.links == [("Applies", 5, "global/delegation"), ("Applies", 6, "global/intent/delegation#coordinator")]
+
+
+def test_reasons_sort_by_numeric_locations_including_route_positions() -> None:
+    reasons = [
+        Reason("adoption", "a", line, (("CAP-A", "f", "Applies", link),)) for line in (10, 2) for link in (11, 9)
+    ]
+    fields = [reason.fields() for reason in sorted(reasons)]
+    assert [(item["line"], item["route"]) for item in fields] == [
+        (2, "CAP-A@f#L9"),
+        (2, "CAP-A@f#L11"),
+        (10, "CAP-A@f#L9"),
+        (10, "CAP-A@f#L11"),
+    ]
 
 
 def test_locator_keeps_exact_clause_and_recomputes_extent() -> None:

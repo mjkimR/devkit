@@ -1,0 +1,36 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T11:58:33.123875Z'
+status: completed
+summary: Independent review confirmed the overlap, membership, ancestry, optional discovery and literal lookup controls. It found three edge cases. The template test checks visible sections and separately verifies the commented Purpose example.
+findings:
+- issue: A planned feature qualifies an active package refinement in path lookup.
+  evidence: services/choices.py:253–259,572–580,627–652. A planned shop adopter returned an active refinement and consumer without diagnostics in the in-memory case.
+  failure_condition: The only route to a live project parent uses a planned feature.
+  suggested_action: Preserve route status and require a current adoption for current refinements. Test mixed and planned-only routes.
+  resolution: open
+  severity: P1
+- issue: An indented Purpose heading changes the selected Priority text.
+  evidence: services/purposes.py:33–40 and models/choices.py:14,160–194. The reader included the heading and Advances line after Keyboard access.
+  failure_condition: An indented level-two Purpose heading follows a selected section.
+  suggested_action: Align visible heading boundaries and compare selected text after link edits.
+  resolution: open
+  severity: P1
+- issue: Repeated owners with paths silently discard all but the last seed.
+  evidence: cli/choices.py:27,58–68. CLI with INV-request-ownership then CAP-DLV-adaptive-development returned six rows and retained only the latter owner.
+  failure_condition: Two owners are supplied with a path, including an invalid first owner.
+  suggested_action: Reject multiple owners before snapshot for paths. Keep legacy invocation behavior.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated fresh context, absolute reads, matching tree, index and HEAD snapshots. No outside reads or probe files reported.
+checks:
+  tests: SKIP reviewer reused caller results at tree 263e14375743b86b69700ad6d6067b06a1b65106 in tasks.md attempt 2 at ab523c7f7f34a48043fb92eb823f13c03854ad94. Only Unit records changed.
+  lint: SKIP same verified source, CI rules passed at reviewed head
+  independent: PASS reviewer reproduced all three cases in memory and at CLI
+diff_scope:
+  base: f3ffe3ccf2f7f4e8170b09a884e4f489f9d5d635
+  head: ab523c7f7f34a48043fb92eb823f13c03854ad94
+activity_effort: medium

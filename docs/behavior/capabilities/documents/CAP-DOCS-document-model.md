@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-model
 title: Document Model
-summary: "Markdown identity, grouped placement, free-form project Steering and scoped values, references, UX interactions, rule IDs and markers, indexing, ADR supersession, traces and archive placement."
+summary: "Markdown identity, grouped placement, project Steering, scoped values, Intent paths and purposes, references, UX interactions, rule IDs and markers, indexing, ADR supersession, traces and archive placement."
 area: documents
 status: active
 usecases:
@@ -319,6 +319,23 @@ traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related
     their sources and scope under `CAP-DOCS-document-model#direction-placement` and
     `CAP-DOCS-document-model#direction-identity`.
     Test: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`.
+
+11. **Intent path declarations**: An Intent author MAY declare workspace-relative file patterns in a
+    nonempty `paths` sequence independently of `Scope`.
+    Test: `packages/devkit-docs/tests/unit/features/documents/test_choice_paths.py`.
+12. **Declared purposes**: WHEN declaring a broader purpose, the author MUST name a distinct Intent
+    record on a visible `Advances: <root>/intent/<stem>` line directly under `## Purpose`.
+    Test: `packages/devkit-docs/tests/unit/features/documents/test_purposes.py`.
+13. **Purpose ancestry**: The declared links MUST form a directed acyclic graph.
+    Test: `packages/devkit-docs/tests/unit/features/documents/test_purposes.py`.
+14. **Association basis**: Authors MUST ground each path and purpose association in the human decision
+    named in the record's `Basis` (`ADR-intent-records`). Review only.
+
+Keep a single optional Purpose section separate from the five required sections. Write one
+unindented link per line to a unique current owner in the same root or `global`. The key names
+a whole record across areas. Code, comments, struck text, ordinary mentions and other sections
+declare no link. A repeated line has its own location. See `DESIGN-choice-identity` for the
+file layout and `ADR-intent-coverage-and-purpose` for the distinction between the associations.
 
 Project goals can guide a design even without a declaration. For example, `access.md` can contain only
 “Keep checkout usable with a keyboard.” Background summaries cover separate files

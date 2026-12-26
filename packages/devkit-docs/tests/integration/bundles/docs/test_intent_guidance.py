@@ -25,7 +25,7 @@ RECORD = "global/intent/export-completeness"
 
 def _record() -> str:
     """The shipped template, filled the way an author fills it."""
-    text = raw("templates/intent.md")
+    text = re.sub(r"<!--.*?-->", "", raw("templates/intent.md"), flags=re.DOTALL)
     for placeholder, value in {
         "<Trade-off in a few words>": "Completeness of exports",
         "<the choice>": "trading completeness of an export against time",
@@ -57,11 +57,31 @@ def _choices(root: Path, *args: str) -> dict[str, Any]:
 
 @pytest.mark.contract("CAP-DOCS-document-model#intent-record-form")
 def test_the_template_has_no_id_and_the_five_sections() -> None:
-    template = raw("templates/intent.md")
+    template = _record()
     data = parse(template).data
     assert data is not None and set(data) == {"title", "summary"}
     assert [line[3:] for line in template.splitlines() if line.startswith("## ")] == list(SECTIONS)
     assert template.count("\nSubject: ") == 1
+
+
+def test_authors_can_enable_sourced_patterns_and_two_whole_record_purposes() -> None:
+    template = raw("templates/intent.md")
+    enabled = template.replace("# paths:", "paths:").replace("#   - ", "  - ")
+    header = parse(enabled).data
+    assert header and header["paths"] == ["packages/shop/src/cart/**", "packages/shop/tests/cart/test_*.py"]
+    example = template.split("<!--", 1)[1].split("-->", 1)[0]
+    assert example.splitlines()[1:] == [
+        "## Purpose",
+        "",
+        "Advances: global/intent/accessible-checkout",
+        "Advances: shop/intent/clear-prices",
+    ]
+    assert "Choice: #purpose" not in template
+    guide = raw("instructions/intent-writing.md")
+    assert_rule(guide, "each path or purpose", "human decision", "Basis", "omit unsupported")
+    assert_rule(guide, "whole record", "same root", "global", "cycles", "planned", "retired")
+    assert_rule(guide, "same consumer", "exact project passage", "mode", "Within", "protected freedoms")
+    assert_rule(guide, "area move", "<root>/intent/<key>", "source locations", "DOCS_CHOICES_INCOMPLETE")
 
 
 @pytest.mark.contract("CAP-DOCS-docs-bundle#intent-writing")

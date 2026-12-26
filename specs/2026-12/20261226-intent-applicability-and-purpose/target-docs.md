@@ -2,7 +2,7 @@
 id: PROP-intent-applicability-and-purpose-target
 title: Target Living Spec Structure for PROP-intent-applicability-and-purpose
 status: draft
-proposal: PROP-intent-applicability-and-purpose
+proposal: SPEC-intent-applicability-and-purpose
 created_at: 2026-12-26
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-model.md
@@ -122,7 +122,7 @@ conflicting priority. Keep 1b and 1c literal. Exercise AC-01 through AC-04 as wo
 Add the scoped choice reader and `docs choices` to the existing documents row in
 `ARCH-05-2-components`. Keep `ARCH-05-1-containers`' optional graph extra and the existing
 entrypoint owner for Adaptive planning. No added feature edge, package or engine dependency.
-Promote `PADR-intent-coverage-and-purpose` at handoff and repair draft traces on delivery.
+Promote `ADR-intent-coverage-and-purpose` at handoff and repair draft traces on delivery.
 
 ## 4. Development Conventions and Governance
 

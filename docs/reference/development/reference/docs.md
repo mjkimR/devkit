@@ -49,10 +49,25 @@ uv run devkit docs choices --area delivery --all-namespaces
 uv run devkit docs choices --namespace mobile
 ```
 
-Pass one seed (`--owner`, `--subject` or `--area`) or select a namespace explicitly.
+Without files, pass one seed (`--owner`, `--subject` or `--area`) or select a namespace explicitly.
 An owner can be a canonical ID, alias or scoped direction record. Namespace selection and
 `--offset` and `--limit` follow `list`. Use `--limit 0` for every row. See
 `CAP-DOCS-document-lookup#choice-selection` for selection and authority limits.
+
+Add one `--mode KEY` to explain a selection. Use a lowercase scope slug other than `all`.
+To include files, use one or more `--path FILE` with that mode. Supply either no seed or one
+feature `--owner` (capability or use case). For example, from the workspace root run
+
+```sh
+uv run devkit docs choices --mode adaptive --path src/cart.py --path tests/test_cart.py --text
+```
+
+Use canonical workspace-relative file names. Do not include an absolute path, drive prefix,
+backslash, control character, empty segment, `.` or `..` segment, `?`, bracket or star.
+Files need not exist. The Intent header's nonempty `paths` list follows the same grammar
+with stars allowed. Use `*` within a segment or a whole `**` segment. Other characters are
+literal. See `DESIGN-choice-identity` for a complete example. Request a hidden package
+with `--namespace NAME` or span packages with `--all-namespaces`.
 
 Declare the source in one paragraph of consecutive lines outside code. Leave a blank line between
 declarations. A stable record key is the file stem. Moving its area keeps that key.
@@ -103,6 +118,16 @@ Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host.
   Paging limits passages and leaves the consumer list complete.
   Add `--text` for the exact passage. Text mode prints `CHOICE`, `CONSUMER` and `PAGE` records.
   Invalid arguments exit 2. Incomplete results exit 0, or 1 under `--strict`.
+- With `--mode`, each item adds `reasons`. Each reason has `kind` (selector, adoption,
+  refinement or path), source `path`, one-based `line` or zero-based `index`, `route`,
+  `basis` and `status`. A reason through a planned source has status `planned` even for an active passage.
+  A path reason adds `pattern` and `file`. A route joins source locations
+  with ` -> `, for example `shop/intent/cart@docs/packages/shop/direction/intents/sales/cart.md#L6`.
+  Text prints a `MATCH` per reason with the one-based `row` on the page.
+- The explained page also adds `purposes` (`PURPOSE` in text). Each link names `child`,
+  `parent`, the declaring `path` and `line`, the parent's `parent_path` and its `status`.
+  Follow a parent with a separate owner query. For a cycle, check every reported line and
+  remove the unsupported links. Rerun after repairing the declaration.
 
 ## Follow a citation
 
@@ -264,7 +289,7 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
-| `DOCS_CHOICES_INCOMPLETE` | warning | A declaration, authority trace, source, target, clause or local scope is missing, ambiguous or inconsistent | Check the reported source and links, resolve the conflict and repeat with `--strict` |
+| `DOCS_CHOICES_INCOMPLETE` | warning | A declaration, source, target, clause, scope, coverage pattern or purpose link is missing, ambiguous, cyclic or inconsistent | Check the reported source and links, resolve the conflict and repeat with `--strict` |
 | `CONTRACT_MARKER_INVALID` | warning (`ContractMarkerWarning`); error under `--contract-strict` | A `contract` marker argument is not a rule ID of the project's documents; a failed resolution names its `DOCS_ID_*` or `DOCS_RULE_*` code instead | Correct the marker to an existing `<document ID>#<slug>` |
 | `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
 | `EVIDENCE_SOURCE_UNAVAILABLE` | warning; exit `1` only under `--strict` | An evidence source exits `69` or its bare command is not on `PATH`; the report continues | Run the source's `setup` |
