@@ -1393,3 +1393,26 @@ def test_explicit_adoption_and_path_only_invariant_survive_a_bad_typed_link(work
         data = _json(workspace, "--owner", ADAPTIVE, "--strict", code=int(EXPLICIT in links))
         assert {item["owner"] for item in data["items"]} == {"INV-right#host", f"{EXPLICIT}#host"}
         assert data["total"] == 2
+
+
+@pytest.mark.parametrize(
+    ("stem", "declared"),
+    [("INV-wrong", "CAP-X-other"), ("INV-wrong", "INV-other"), ("INV-1001", None)],
+)
+@pytest.mark.contract("CAP-DOCS-document-lookup#partial-selection")
+def test_typed_links_check_the_document_behind_the_filename(
+    workspace: Path, write: Write, stem: str, declared: str | None
+) -> None:
+    body = "Owning area: none\nScope: all\nChoice: #host\nBasis: Local discretion\n\n1. **Host**: Host chooses."
+    folder = "docs/direction/invariants/delivery"
+    bad = "Subject: other\n" + body
+    write(f"{folder}/{stem}.md", _doc(declared, bad) if declared else bad)
+    write(f"{folder}/INV-right.md", "Subject: acting\n" + body)
+    write(f"{FEATURE}/delivery/{ADAPTIVE}.md", _doc(ADAPTIVE, "", f"invariants: [{stem}, INV-right]\n"))
+    shown = CliRunner().invoke(devkit_cli, ["docs", "show", ADAPTIVE, "--format", "json", "-w", str(workspace)])
+    assert shown.exit_code == 0, shown.output
+    assert all(row["status"] == "unresolved" for row in json.loads(shown.stdout)["invariants"])
+    data = _json(workspace, "--owner", ADAPTIVE, "--strict", code=1)
+    assert [item["owner"] for item in data["items"]] == ["INV-right#host"]
+    (issue,) = data["notices"]
+    assert issue["code"] == "DOCS_CHOICES_INCOMPLETE" and stem in issue["message"]
