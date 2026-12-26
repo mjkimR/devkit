@@ -36,6 +36,14 @@ Design decisions carried from Planning:
 3. No CLI change: the lookup commands exist, and what bears on an assignment is a judgment.
 4. A question keeps its channel: the `worker` envelope for a worker, the role's own return for every other delegate.
 
+Deviations from the drafted texts in `target-docs.md`:
+
+1. The brief example names its sources as `ADR-<slug>` instead of two decisions of this repository, because a consuming
+   project cannot resolve their IDs (`agent-asset-writing`, Self-Containment). Its subject, one shared text with a
+   different decision per entry, and the headings of the reference stay.
+2. The first constitution bullet says "before you decide how to do it" instead of "before you choose an approach", because
+   that constitution uses "approach" for `sdd` and `adaptive-dev`.
+
 Formal responsibilities: domain, design and operations are unaffected for the reasons in section 5 of `target-docs.md`.
 Architecture changes only on `session` depth, in `ARCH-04-delivery-strategy` section 2.2 and `ARCH-04-2-delivery-policy`
 principle 4.
