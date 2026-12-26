@@ -12,10 +12,10 @@ the rule and write no record. Decide yourself whether a record is worth writing.
 ## Act on a record
 
 1. Before you ask about a trade-off, look for a record: `uv run devkit docs choices --area <area> --text`, or
-   `--subject <subject-key>` or `--owner <feature ID>`. An owner lists only what it adopts, and an area leaves out area-free
-   records. If these show no record, run `uv run devkit docs choices --all-namespaces --limit 0` and look for an owner
-   `<root>/intent/<key>`, where `<root>` is `global` for `docs/` or the package namespace. Read the record, also when a warning
-   names it as incomplete.
+   `--subject <subject-key>` or `--owner <feature ID>`. An owner lists only what it adopts, and an area leaves out
+   area-free records. If these show no record, run `uv run devkit docs choices --all-namespaces --limit 0` and look for
+   an owner `<root>/intent/<key>`, where `<root>` is `global` for `docs/` or the package namespace. Read the record,
+   also when a warning names it as incomplete.
 2. If there is no record, look for a decision of the person: `uv run devkit docs search "<topic>" --kind decision`.
    If one settles the choice, act on it without asking, and add a record by the next section if the choice can come
    back.
@@ -33,10 +33,11 @@ the rule and write no record. Decide yourself whether a record is worth writing.
 ## Record what is already settled
 
 1. Collect the decisions of the responsible person: an ADR that says the owner chose or accepted it, or that a person
-   accepted, or an explicit instruction. From an ADR take the decision outcome and the accepted downside. Drivers explain
-   them and set no priority of their own. A habit, a passing check, an agent's note and a choice that only a gate policy
-   accepted are no sources; leave the last in its ADR. `status: accepted` does not show who accepted an ADR. If neither
-   its text nor the records of its work name the person, follow the ADR, write no record from it and report the gap.
+   accepted, or an explicit instruction. From an ADR take the decision outcome and the accepted downside. Drivers
+   explain them and set no priority of their own. A habit, a passing check, an agent's note and a choice that only a
+   gate policy accepted are no sources; leave the last in its ADR. `status: accepted` does not show who accepted an
+   ADR. If neither its text nor the records of its work name the person, follow the ADR, write no record from it and
+   report the gap.
 2. Write only what a source says. Name in `Basis` the ADR that holds the decision, never the record itself. If only a
    work record or an instruction holds it, write the ADR first: when a cited work record completes, the lookup drops
    the Intent record.
@@ -68,16 +69,17 @@ its ID.
   typical changes that cross it and any further case that a source reserves for the person.
 - `Examples`: one ordinary case and one boundary case, each with the governing rule.
 
-If priorities differ between two situations, write two records with the same `Subject` and different `Scope`. Delete the
-`Owning area` line when another source of the subject declares it, because a subject has one per docs root. When a
+If priorities differ between two situations, write two records with the same `Subject` and different `Scope`. Delete
+the `Owning area` line when another source of the subject declares it, because a subject has one per docs root. When a
 decision changes, change its record and examples in the same change. Set `status: retired` in the frontmatter when the
-trade-off no longer comes up or one rule answers it everywhere, leave the file in place and remove the `Applies` lines that name it.
+trade-off no longer comes up or one rule answers it everywhere, leave the file in place and remove the `Applies` lines
+that name it.
 
 ## Check
 
-Run `uv run devkit docs choices --subject <subject-key> --namespace <root> --text`. It lists the declared sections of the record
-and reports an ID in `Basis` that does not resolve. Check the rule IDs in the body yourself. A feature that follows the
-record adopts all of it with two consecutive lines in its own document:
+Run `uv run devkit docs choices --subject <subject-key> --namespace <root> --text`. It lists the declared sections of
+the record and reports an ID in `Basis` that does not resolve. Check the rule IDs in the body yourself. A feature that
+follows the record adopts all of it with two consecutive lines in its own document:
 
 ```text
 Scope: <mode-key or all>

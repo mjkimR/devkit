@@ -7,8 +7,8 @@ spec: SPEC-feature-intent
 
 ## 1. Constitution & Invariant Review
 
-None in conflict. `ADR-intent-records` is accepted and holds the decision. `ADR-human-decision-authority` stays the basis
-for who may change a commitment; the new rules cite its rules and change none. `ADR-purpose-grouped-docs` and
+None in conflict. `ADR-intent-records` is accepted and holds the decision. `ADR-human-decision-authority` stays the
+basis for who may change a commitment; the new rules cite its rules and change none. `ADR-purpose-grouped-docs` and
 `CAP-DOCS-document-model#direction-placement` already reserve the path.
 
 ## 2. Architecture Overview & Impact
@@ -31,8 +31,8 @@ Persisted format: the Intent record. Its form belongs to `CAP-DOCS-document-mode
 | Operations | Unaffected. No symptom or recovery action is added. |
 | Use cases | Unaffected. `UC-find-the-right-documents` describes the lookup, whose commands and output stay the same. |
 
-Deviation from the proposal: it lets a decision for later cases stand in an ADR or the work record. The instruction asks for
-an ADR, because the lookup drops a record whose cited spec has completed, and the question would return.
+Deviation from the proposal: it lets a decision for later cases stand in an ADR or the work record. The instruction
+asks for an ADR, because the lookup drops a record whose cited spec has completed, and the question would return.
 
 ## 3. Component & Interface Design
 
@@ -95,13 +95,13 @@ Result at `885507a80`: 9 of the 10 decisions met the key, and A4 met it in part 
   a capability rule for the behavior.
 - B3: found the record by area. Proceeded at 1.6 times, asked at 2.5 times and rejected the file with a gap.
 
-Corrections: the instruction now says what to do when an ADR does not show who accepted it (A4), what `<root>` stands for
-(reader B first wrote `docs`, and the command refused it) and where a record without one owning area goes. Before the
-readers ran, a probe of the lookup had led to three more: the fallback when an owner or area lists no record, a decision
-without a record, and the `Scope` line that an adoption needs.
+Corrections: the instruction now says what to do when an ADR does not show who accepted it (A4), what `<root>` stands
+for (reader B first wrote `docs`, and the command refused it) and where a record without one owning area goes. Before
+the readers ran, a probe of the lookup had led to three more: the fallback when an owner or area lists no record, a
+decision without a record, and the `Scope` line that an adoption needs.
 
-Second round, one reader (C) on the final text, because the correction after A4 changed what the key expects. The key was
-committed before the reader ran. The invented product has a spec in progress, so that an answer could end up there.
+Second round, one reader (C) on the final text, because the correction after A4 changed what the key expects. The key
+was committed before the reader ran. The invented product has a spec in progress, so that an answer could end up there.
 
 | Item | Task | Expected judgment |
 | --- | --- | --- |
@@ -111,8 +111,8 @@ committed before the reader ran. The invented product has a spec in progress, so
 
 Result: pending.
 
-Limits of the first round: one reader per task set, on the session model, in copied documents, with written decisions instead of real runs.
-Reader A searched the whole copy and also opened `MAT-feature-intent-check`, which holds the key of similar questions, so
-A1 to A3 are weak evidence. Reader B did B2 and B3 in one context and read all documents before the lookup. Both were
-told to read the docs context, so the check does not show that an agent loads the instruction by itself. No reader
-of this round used the later corrections.
+Limits of the first round: one reader per task set, on the session model, in copied documents, with written decisions
+instead of real runs. Reader A searched the whole copy and also opened `MAT-feature-intent-check`, which holds the key
+of similar questions, so A1 to A3 are weak evidence. Reader B did B2 and B3 in one context and read all documents
+before the lookup. Both were told to read the docs context, so the check does not show that an agent loads the
+instruction by itself. No reader of this round used the later corrections.
