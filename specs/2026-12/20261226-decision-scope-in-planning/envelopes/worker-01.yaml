@@ -1,0 +1,21 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T11:07:04.102599Z'
+status: completed
+summary: Completed six scenarios, shared guidance, three capability rules, ADR traces, tests and .devkit/installation.json (sync output). Independent code and reconciliation checks passed. Ready for Host integration.
+findings: []
+assumptions:
+- Fresh agents used emulated read limits and paired Git snapshots. No reported reads outside the checkout. Hypothetical replay only. Baseline uses Planning source sizes and the two previous review exits.
+checks:
+  sync_start: PASS exit=0
+  sync: PASS uv run devkit sync --check
+  lint: PASS just lint-check and uv run devkit rules check --ci --base main
+  types: PASS just check
+  tests: PASS 947 bundle tests, just test-affected --base main 3020 and --tier e2e 108 at 12d1515599bf2c3c5f2f2f0c3af1cb73d9cc198f against 0e51a57ff6d80437ce677a493c38f4de10379cda. Docs and records follow-up 18 at 6bd490589eaacf1531d672fe968c08ff1178842f
+  replay: PASS Planning, transfer and fresh developer 18/18 each with zero missed protections, exclusions or other errors and 3/3 controls
+diff_scope:
+  base: f780a569f12cb69e23f97e91d87d644ee52c20d7
+  head: 981127731e8f4edf7f3068e124eb16ba04c3c955
+activity_effort: medium
