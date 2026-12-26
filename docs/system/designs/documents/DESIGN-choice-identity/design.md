@@ -35,10 +35,16 @@ for a package.
 - At `direction/invariants/<area>/<file>`, use the `INV-` filename stem directly.
   Reading the declaration there requires no additional indexed kind.
 
-A subject is the pair of root and declared subject key. A capability's `invariants` frontmatter
-list contributes its strings as additional `Applies` targets on every declaration. With no
-declaration, create an in-memory adoption in mode `all`. A malformed list contributes an
-empty link so the reader reports a gap. An invariant document without a declaration adds nothing. Each feature and mode collects its own adoptions.
+A subject is the pair of root and declared subject key. Only a capability can supply
+`invariants` links. The reader checks each list entry independently before adding an
+invariant document ID to the `Applies` targets of every declaration. A typed link requires
+a valid invariant ID. If the index knows the target ID or file, the resolved ID and path
+must agree. A path alone suffices for an unindexed invariant. With no declaration,
+it creates an in-memory adoption in mode `all`. A malformed field or entry contributes a
+diagnostic. Valid siblings and explicit `Applies` links stay usable. An invariant document
+without a declaration adds nothing.
+
+Each feature and mode collects its own adoptions.
 The path and first line of a declaration identify it on the route, so revisiting it reveals
 a cycle. An exact passage link stops at its target.
 
@@ -79,5 +85,5 @@ the result identity of `ChoicesUseCase` changes. Run the worked example and the 
 case with the following command.
 
 ```bash
-uv run pytest packages/devkit-docs/tests/integration/features/documents/test_choices.py -k 'one_physical_identity or typed_adoption'
+uv run pytest packages/devkit-docs/tests/integration/features/documents/test_choices.py -k 'one_physical_identity or typed_adoption or typed_invariant_links or typed_links_check_the_document'
 ```
