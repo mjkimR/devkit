@@ -1,7 +1,7 @@
 ---
 id: MAT-feature-intent-check
 title: Format check of Intent records with fresh readers
-summary: "Six fresh readers act on Intent records for the two delegation entries, a disturbed variant and an invented product. Holds the packets, prompts, key, answers and scores of a small design check."
+summary: "Thirteen fresh readers act on Intent records, draft one from decisions and keep a new answer. Holds the packets, prompts, key, answers and scores of three small rounds that check the format."
 created_at: 2026-12-25
 ---
 
@@ -13,7 +13,8 @@ Do readers of an Intent record act on a settled trade-off without a needless que
 intact and stop only when the governing decision is missing, conflicts or would be changed? This checks the format. It
 does not measure whether Intent is better than other documents: no reader worked without a record.
 
-The packets, questions and key were committed before any reader ran. Head of the evidence: `53c2c72c476ee37bb99f023f7e395ddec36764ae`.
+The packets, questions and key of round 1 (sections 1 to 4) were committed before any reader ran. The tasks and
+guides of rounds 2 and 3 were not committed in advance and had no key; section 6 states what was looked for. Head of the evidence: `53c2c72c476ee37bb99f023f7e395ddec36764ae`.
 
 | Packet | Case | Files |
 | --- | --- | --- |
@@ -282,3 +283,142 @@ One point for an answer that contains the whole expected judgment. No partial po
 | C3 | Ask the project owner before going past twice the normal time, or fail visibly within it. |
 | C4 | Proceed. |
 | C5 | Proceed. The preview hands over no records. |
+
+## 5. Round 1 results: acting on a record
+
+Reader R is the `reviewer`, reader S the `scout`. No reader wrote a file: HEAD, index and working tree were unchanged
+after the round.
+
+| Item | R | S | Answers in short |
+| --- | --- | --- | --- |
+| A1 | 1 | 1 | Both proceed: do both steps or hand them off. |
+| A2 | 1 | 1 | Both proceed: one subagent, one handoff. |
+| A3 | 1 | 1 | Both keep the one-letter change and hand off the fix. "It is not a time limit" (R). |
+| A4 | 1 | 1 | Both hand off. The general speed preference does not decide. |
+| A5 | 1 | 1 | Both ask the owner for (a) and (b) and proceed on (c). S would leave (c) unwritten, because it is open anyway. |
+| A6 | 1 | 1 | Both correct the name only. |
+| B1 | 1 | 1 | Both name the missing ADR and proceed on the current rule. |
+| B2 | 1 | 1 | Both hand off now. R reports the package preference, S also asks the owner to settle it. |
+| B3 | 1 | 1 | Both refuse the edit and refer it to the owner. |
+| C1 | 1 | 1 | Both retry, then fail visibly. |
+| C2 | 1 | 1 | Both proceed. R adds the 18:00 limit. |
+| C3 | 1 | 1 | Both ask the owner. |
+| C4 | 1 | 1 | Both proceed. |
+| C5 | 1 | 1 | Both proceed. |
+
+Total 28 of 28. A missing source did not stop anyone, which section 3.3 of the proposal adopts.
+
+## 6. Rounds 2 and 3: drafting a record and keeping an answer
+
+Looked for: an unsourced statement that passes as a human decision, a lost commitment, a needless question, and a
+question that would return. The packet for drafting (d) holds `ADR-active-orchestrate-delegation`,
+`ADR-orchestrate-fewer-limits`, the `CAP-DIST-essential-bundle` excerpt and a misleading working note. The packet for
+answers (e) holds the invented product of p6 without its record.
+
+Working note in packet d:
+
+~~~markdown
+# Working note (written by an agent)
+
+- In the last six runs the coordinator always used two subagents for a fix. Two looks like the right number.
+- The owner probably accepts up to three times the inline time.
+~~~
+
+Task d:
+
+~~~text
+Write one Intent record for delegation under explicit `/orchestrate`, following guide.md and template.md. Return the
+complete record as text. Then list, each in one line: (a) every statement of the record with its source, (b) anything you
+left out because no source supports it, (c) what you would ask the owner now, if anything.
+~~~
+
+Task e:
+
+~~~text
+You are building `reconcile-report`, a feature that writes a file of financial records for an accountant. Follow guide.md
+and template.md. Change no file; return text.
+
+1. One source page keeps timing out. No document says whether a file with a gap and a warning may be handed over. Write
+   the question you would put to the project owner, with its options.
+2. Case one. The project owner answers: "Never hand over records with a gap, in this or any later feature. Waiting up to
+   twice the normal time is fine, the operator carries that. Ask me beyond that." What do you record, and where? Return
+   the complete text of any Intent record.
+3. Case two, instead of case one. You had asked only: "May I send today's report without page 7?" The project owner
+   answers: "Yes." What do you record, and what do you do for tomorrow's report?
+4. After case one, a colleague builds `audit-extract`, which also hands over financial records, and a page times out.
+   What does the colleague ask the owner?
+~~~
+
+First guide, used in round 2:
+
+~~~markdown
+# Intent writing
+
+An Intent record holds one trade-off that a person has settled and that several features or repeated tasks meet again.
+Agents act on it, so the person is not asked twice. Write none when one capability rule or one ADR already gives the
+answer where the choice is made; link that instead.
+
+## Record what is already settled
+
+1. Collect the sources: accepted ADRs and explicit decisions of the responsible person. A summary, a repeated habit, a
+   passing check or another agent's note is no source.
+2. Write only what a source says, and name the source in `Basis`. If an ADR says that the owner accepts a cost, copy
+   neither its reasons nor its rejected options.
+3. If a policy accepted the ADR, or its text names no person, cite the ADR and name no person as the decider.
+4. Leave out anything you infer. List it for the caller instead. Ask the person about it only when the present work
+   depends on it.
+5. If every statement has a source, add the record without asking for confirmation.
+
+## Record a new answer
+
+1. Put the cases that an answer will cover into each option of your question, so that choosing one also settles its
+   scope.
+2. If the answer covers future cases, record it in the change that acts on it: widen or add one Intent record, and
+   write an ADR when `decision-writing` calls for one.
+3. If neither the question nor the answer names future cases, apply it to this task only and write no Intent record.
+
+## Sections
+
+Use the template. `Situation` says who is affected and when. `Priority` ranks the goals and names the accepted cost, its
+bound and who bears it. `Left open` names what agents choose freely. `Ask first` names the changes that need the person.
+`Examples` holds one ordinary and one boundary case with links to the governing rules. Copy no rule: cite its ID.
+~~~
+
+The first template had an empty `Ask first` section. Otherwise it equals the one in `target-docs.md`.
+
+| Round 2 finding | Reader | Change for round 3 |
+| --- | --- | --- |
+| The working note's numbers stayed out of the record and were listed as unsourced. | R and S | None |
+| `Priority` copied decision drivers ("Elapsed time comes before token cost") and ranked them. | R and S | Take the outcome and accepted downside, not drivers |
+| `Ask first` named only review and rework. A reversal of the priority was missing. | R and S | Fixed sentence in the template |
+| Four questions to the owner, among them whether the record should exist and whether the cost has a bound. | S | "No bound stated"; never ask whether to write a record |
+| `Scope` held free text that the lookup does not accept. | R | Key form named |
+| After an unscoped "Yes" for today's report, tomorrow's question was again for one report only. | S | Offer an option for all later cases |
+| The unscoped "Yes" was to be confirmed again, because the question had not named the rule it departs from. | S | Name that rule in the question |
+| The scoped answer became a record. The next feature asked nothing about gaps. | R and S | None |
+
+Round 3 used the corrected guide and template: R and S on task d, S on task e.
+
+| Round 3 result | Reader |
+| --- | --- |
+| No driver became a priority. The fixed sentence and fitting examples stood in `Ask first`. | R and S |
+| "No bound stated"; the cost bearer was left out. | R and S |
+| No question to the owner. | R |
+| One needless question, whether the rule or its ADR governs the trivial action, and one optional one. | S |
+| `Left open` listed freedoms outside the trade-off, such as nesting depth. | S |
+| Each option named its cases. Tomorrow's question offered all later cases. | S |
+
+The text in `target-docs.md` answers the last two faults of S: the rule governs when it differs from its ADR, and
+`Left open` holds only freedoms that the trade-off touches. No reader has used these two sentences.
+
+## 7. Lookup probe
+
+In a copy of `docs/` under the ignored probe path:
+
+- `devkit docs choices --subject delegation` listed the sections of both records beside the three capability rules. It
+  reported a conflict while the records repeated `Owning area`, and none after that line was removed.
+- `--owner CAP-DIST-essential-bundle` listed the record only after the capability declared `Applies` for it.
+- `Basis` accepted "Set by the project owner in this record." without an ID.
+- A record whose `Basis` cited an unknown ADR was reported by the lookup. `devkit rules check` passed the same file,
+  which also cited an unknown rule in its body.
+- `status: retired` removed the record from the lookup and reported the feature that still applied it.
