@@ -5,17 +5,16 @@ summary: Add an INV document kind that owns every behavior rule of one subject, 
 status: planned
 created: 2026-12-26
 namespace: global
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-documentation-ownership, CAP-DOCS-contract-evidence, CAP-DOCS-document-lookup, CAP-DOCS-namespaces, CAP-DOCS-docs-bundle, CAP-GOV-spec-rules, CAP-DLV-backlog-and-milestones, CAP-DLV-proposal-handoff]
+related_usecases: [UC-find-the-right-documents, UC-keep-the-living-spec-consistent]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-invariant-documents] Collect behavior rules in invariant documents
 
 **Purpose.** People decide once which behavior is a durable commitment, and agents find all rules of one subject in one
-place, so that they need not ask again or work from a part of the rules. Assumed: maintainers of this repository benefit
-first, projects that install the bundles later. Assumed: a result that adds documents but leaves the same rules in
+place, so that they need not ask again or work from a part of the rules. Maintainers of this repository benefit
+first, projects that install the bundles later. A result that adds documents but leaves the same rules in
 several places, or that sends more questions to the user than before, misses the point.
 
 ## 1. Problem Statement & Motivation
@@ -47,22 +46,117 @@ event an outcome, missing and conflicting rules are found by a check and not by 
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Collect behavior rules in invariant documents so that system capabilities are extended.
+- **US-1**: As an agent that changes behavior, I open one document and find every rule of its subject, so that I do not work
+  from a part of the rules.
+- **US-2**: As a maintainer, I decide an open case once. The check names a missing or conflicting decision, and a settled one is
+  not asked again.
+- **US-3**: As an author of a modelled rule, I learn at the commit that the model has not passed for the present text.
+- **US-4**: As a project that writes no invariant document, I keep my documents, checks and tools as they are.
+
+The change extends `UC-find-the-right-documents` and `UC-keep-the-living-spec-consistent`.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: applying the changed system to other existing content of the repository. **Rationale**: the user
+   decided on 2026-12-26 that this follows as separate work after the integration.
+2. **Scope Excluded**: a checker inside a devkit wheel, or a download by a devkit command.
+3. **Scope Excluded**: support for Alloy, Z3 or Lean, and invariant documents below a capability.
+4. **Scope Excluded**: a changed delivery command for a request ownership rule, and the pickup retry defect.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+`PROP-invariant-documents-target` holds the full rule texts; a criterion here names what a run shows.
+
+### [AC-01] The kind is a document like the others
+- **Given** `docs/direction/invariants/delivery/INV-sample.md` with two rules and a capability with `invariants: [INV-sample]`
+- **When** `devkit docs resolve`, `list`, `search` and `refs` run with the document ID or a rule ID `INV-sample#<slug>`
+- **Then** each finds the document, `resolve` prints a `[CAP_RULE: INV-sample#<slug> ...]` line for a rule and
+  `refs INV-sample --direction in` lists the capability
+
+### [AC-02] A number after the prefix stays plain text
+- **Given** a document with the code span `INV-1001`
+- **When** `devkit rules check` runs
+- **Then** it reports no reference and no identity error for that span
+
+### [AC-03] Misplaced and malformed documents are reported
+- **Given** an invariant document outside `direction/invariants/<area>/`, a support directory without its document, a kind other
+  than a capability that declares `invariants`, an entry of `invariants` that is no `INV` ID or does not resolve, or two rules
+  with one slug
+- **When** `devkit rules check` runs
+- **Then** it exits `1` with `RULE-id-convention`, `RULE-document-reference` or `RULE-capability-rule-ids` at the file
+
+### [AC-04] Evidence covers rules of both kinds
+- **Given** a test marked `@pytest.mark.contract("INV-sample#<slug>")`
+- **When** `devkit docs evidence INV-sample` runs
+- **Then** the rule is reported as linked, and without `ID` the selection holds capabilities and invariant documents
+
+### [AC-05] A capability names what it follows and prints no followed rule
+- **Given** a capability that follows an existing and a missing invariant document
+- **When** `devkit docs show` runs for the capability or one of its rules
+- **Then** one `[INVARIANT_SHOW: <CAP ID> document=<INV ID> status= rules= path=]` line per followed document appears, the
+  missing one as unresolved, and no text of a followed rule
+
+### [AC-06] A model run gives one verdict per configuration
+- **Given** a valid manifest and pin
+- **When** `devkit docs model check <INV ID>` runs
+- **Then** it exits `0` and writes `record.json` only if every configuration gives its expected result; an unexpected result,
+  another violated invariant or a timeout exits `1` with `MODEL_RESULT_UNEXPECTED` and writes no record
+
+### [AC-07] A missing tool never looks like a pass
+- **Given** no Java, no checker file, another SHA-256, no pin or an invalid manifest
+- **When** the command runs
+- **Then** it starts no configuration, exits `2` with `MODEL_CHECKER_UNAVAILABLE`, `MODEL_CHECKER_UNDECLARED` or
+  `MODEL_MANIFEST_INVALID`, and reports no entry as passed or skipped
+
+### [AC-08] The run leaves the workspace alone
+- **Given** a passing run
+- **When** it ends
+- **Then** the workspace holds no new file but `record.json`; a changed input during the run exits `1` with
+  `MODEL_INPUT_CHANGED` and writes no record; `--only` writes no record
+
+### [AC-09] A stale model fails the rules check
+- **Given** a recorded model
+- **When** a modelled rule, the subject, a model file or the pin changes and `devkit rules check` runs
+- **Then** `RULE-invariant-model` reports an error naming each changed input and the command to run, without starting a program;
+  a changed line break, a removed `[planned]` marker with its `Replaces` sentence or another document's ID reports nothing
+
+### [AC-10] Authors get the split and the procedure
+- **Given** a project with the `docs` bundle
+- **When** an agent reads the `docs` context
+- **Then** it finds the `invariant-writing` instruction, the `invariant` template, the ownership table with separate rows for
+  allowed results and for the interface, and the order to read the followed documents before it changes behavior
+
+### [AC-11] Request ownership has one place
+- **Given** the delivered repository
+- **When** a reader looks for a rule of request ownership
+- **Then** `INV-request-ownership` holds all 67 rules, the 14 moved rules no longer stand in a capability, every current
+  citation of a moved rule resolves, and no newer statement of the current sources is lost
+
+### [AC-12] Agents of every project follow the settled cases
+- **Given** the `shared-backlog` instruction
+- **When** an agent publishes, retries, claims, resumes, returns, drops or repairs
+- **Then** the instruction states the 23 rules that it lacked, with the `Request-Change: <id>` trailer, and cites no document of
+  this repository
+
+### [AC-13] Freedoms and permissions stay
+- **Given** the rules before the change
+- **When** the delivered text is compared with the human decisions behind them
+- **Then** a session may still record a lasting answer, the Adaptive Host may still fix or delegate, and no moved text turns an
+  Adaptive recommendation into a duty
+
+### [AC-14] The real model passes for the delivered text
+- **Given** the pinned checker v1.7.4
+- **When** `devkit docs model check INV-request-ownership` runs
+- **Then** all configurations give their expected result and the committed `record.json` satisfies `RULE-invariant-model`
+
+### [AC-15] Projects without models need nothing new
+- **Given** a workspace without invariant documents and without Java
+- **When** the docs commands and rules run
+- **Then** they report no new finding, and no wheel contains the checker
 
 ## 5. Carried Proposal Notes
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+The agreed design and its reasons, carried from the proposal. The acceptance criteria above are the contract.
 
 ### 2. Technical Spike Questions
 
