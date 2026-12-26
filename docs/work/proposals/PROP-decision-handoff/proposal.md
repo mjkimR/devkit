@@ -2,7 +2,7 @@
 id: PROP-decision-handoff
 title: Carry required decision sources into development
 summary: "Carry the original clauses behind settled decisions from SDD acceptance criteria to the developer who must apply them, even after a restart."
-status: draft
+status: reviewing
 created_at: 2026-12-26
 target_area: behavior/capabilities/delivery/
 priority: high
@@ -38,7 +38,7 @@ original planner would miss that goal.
 
 ## 1. Background & Hypothesis
 
-At `1aaef714d`, bundle handoff puts Acceptance Criteria in `spec.md` §4. Proposed Design & Impact becomes nonbinding
+At `28596e6c7`, bundle handoff puts Acceptance Criteria in `spec.md` §4. Proposed Design & Impact becomes nonbinding
 Carried Proposal Notes (`CAP-DLV-proposal-handoff` §4.2).
 See `packages/devkit-development/src/devkit_spec/features/proposals/services/body.py:148` and
 `packages/devkit-development/src/devkit_spec/features/proposals/usecases/specs.py:139–172`.
