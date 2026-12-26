@@ -1,0 +1,18 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T11:23:44.532187Z'
+status: completed
+summary: Independent medium review found no defects. AC-01 compares grouped lookup, invalid links and background context. AC-02 through AC-04 trace both Planning roles, specification, repair, transfer and Adaptive entry. Both active fixture topics (82 bytes) informed keyboard checkout with visible price, retired and nested topics stayed out, and settled fixes added no read. The fifth timing limit and tests follow ADR-project-steering-reading §4. Other orchestration, early Scouts, brief-only alternatives and verification remain intact.
+findings: []
+assumptions:
+- Fresh emulated reviewer with read-only scope. Matched tree 601dc443f300, real index b3e96e67bdcc and HEAD, empty diff, no reported outside reads or probes. No native confinement.
+- Shared context split for size budget. Installation receipt from sync. Walkthrough checked instructions and fixture contents, not separate user sessions. Living Spec follows review.
+checks:
+  tests: SKIP caller reported 4 compatibility and 184 focused tests at 2572667dc56f69b75841d88e996591712775e4f9, affected tiers pending
+  lint: PASS reviewer git diff --check. Caller reported lint, types, sync and CI rules passing.
+  task: PASS original SDD task confirmed via policy
+diff_scope:
+  base: e48645c5a7a697543e3d2d72029d25a674e04130
+  head: 2572667dc56f69b75841d88e996591712775e4f9
