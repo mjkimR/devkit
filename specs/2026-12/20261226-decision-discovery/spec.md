@@ -2,7 +2,7 @@
 id: SPEC-decision-discovery
 title: Find the decisions that govern a change
 summary: Trace affected features to the human decisions and exceptions in force, even when a word search misses or a request names no file.
-status: planned
+status: in-progress
 created: 2026-12-26
 related_capabilities: [CAP-HARN-agent-guidance, CAP-DOCS-documentation-ownership]
 related_usecases: []

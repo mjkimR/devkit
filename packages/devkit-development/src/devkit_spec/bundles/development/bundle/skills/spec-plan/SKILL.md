@@ -11,8 +11,10 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
 
 ## Procedure
 
-1. **Invariants**: check the design against accepted ADRs (`devkit docs search "<topic>" --kind decision`),
-   `docs/system/architecture/` and the capabilities and invariant documents it touches (`devkit docs refs <ID> --direction in`). If an
+1. **Invariants**: follow “Find what bears on the work” in `.devkit/managed/development/context/settled-decisions.md`
+   for choices a person could care about. Keep its supplementary search lexical on every retry
+   (`uv run devkit docs search "<topic>" --kind decision --mode lexical`). Check the design against accepted ADRs,
+   `docs/system/architecture/` and affected capabilities and invariant documents (`devkit docs refs <ID> --direction in`). If an
    architectural invariant must change, propose an ADR (`docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, template
    `.devkit/managed/docs/templates/decision.md`). Read planned rules and `status: planned` documents as the
    SDD context's Living Spec and Scope section directs.
