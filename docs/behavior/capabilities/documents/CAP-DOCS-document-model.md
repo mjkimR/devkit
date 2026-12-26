@@ -305,6 +305,9 @@ traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related
    project choice it refines.
 7. **Subject ownership**: WHERE a subject participates in area lookup, its owner MUST declare one owning area
    or explicit area-free applicability per root.
+8. **Intent record form**: An Intent record MUST be a Markdown file without an `id`, with `title` and an English
+   `summary` in its frontmatter, one subject declaration and the sections `Situation`, `Priority`, `Left open`,
+   `Ask first` and `Examples` (`CAP-DOCS-document-model#direction-placement`).
 
 These placement rules reserve direction paths. They register no additional indexed kind and transfer no rule.
 The live index excludes prior kind directories. Old files cannot own IDs, shadow grouped documents

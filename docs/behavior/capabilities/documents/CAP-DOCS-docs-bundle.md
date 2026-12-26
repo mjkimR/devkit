@@ -91,6 +91,9 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
   `ADR-writing-and-terminology-guidance`.
 
 1. **Content authoring example**: The UX writing instruction SHOULD show how to associate a repeated action with its source content item using an optional local key.
+2. **Intent writing**: The `docs` bundle MUST ship an `intent-writing` instruction and an `intent` template that cover
+   drafting from sources, acting on a record and keeping a new answer.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_intent_guidance.py`.
 
 ### 3.3 Installed layout
 
@@ -116,10 +119,11 @@ pinned release inputs keep their source paths.
 
 ### 4.1 Templates
 
-`.devkit/managed/docs/templates/{capability,usecase,ux,decision,milestone,design,domain,operations}.md` and
+`.devkit/managed/docs/templates/{capability,usecase,ux,decision,intent,milestone,design,domain,operations}.md` and
 `.devkit/managed/development/templates/proposal.md`: frontmatter with a required English
 `summary`, the H1 `# [<ID>] <Title>` convention and the section skeleton of each document kind (`devkit spec proposal
-new` and `padr` write the proposal and PADR shapes themselves; `CAP-DLV-proposal-planning`).
+new` and `padr` write the proposal and PADR shapes themselves; `CAP-DLV-proposal-planning`). The `intent` template has
+no ID, because an Intent record has none (`CAP-DOCS-document-model#intent-record-form`).
 `.devkit/managed/docs/templates/reference.md` shapes a reference page without frontmatter or ID (section 3.1).
 
 ### 4.2 Docs Skeleton

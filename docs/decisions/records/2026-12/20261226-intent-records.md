@@ -39,25 +39,25 @@ We keep a settled recurring trade-off in an Intent record, because the lookup fi
 person need not repeat it.
 
 - The record states situation, priority, open choices, when to ask and examples. →
-  `CAP-DOCS-document-model` the **Intent record form** draft (MUST)
+  `CAP-DOCS-document-model#intent-record-form` (MUST)
 - Agents act on it without asking for the same decision again. →
-  `CAP-DOCS-documentation-ownership` the **Settled trade-off** draft (MUST)
+  `CAP-DOCS-documentation-ownership#settled-trade-off` (MUST)
 - They ask about it only for a change to the commitment, an unresolved conflict or an uncovered choice beyond their
-  discretion. → `CAP-DOCS-documentation-ownership` the **Reasons to ask** draft (MUST)
+  discretion. → `CAP-DOCS-documentation-ownership#reasons-to-ask` (MUST)
 - The human decision wins over a record that differs from it. →
-  `CAP-DOCS-documentation-ownership` the **Source before record** draft (MUST)
+  `CAP-DOCS-documentation-ownership#source-before-record` (MUST)
 - A missing source changes neither the current rules nor the commitment. →
-  `CAP-DOCS-documentation-ownership` the **Missing source** draft (MUST)
+  `CAP-DOCS-documentation-ownership#missing-source` (MUST)
 - Every statement of a record comes from a named human decision. An inference and a choice that only a gate policy
   accepted stay out. →
-  `CAP-DOCS-documentation-ownership` the **Sourced statements** draft (MUST)
+  `CAP-DOCS-documentation-ownership#sourced-statements` (MUST)
 - A fully sourced record needs no confirmation. →
-  `CAP-DOCS-documentation-ownership` the **No repeated confirmation** draft (MAY)
+  `CAP-DOCS-documentation-ownership#no-repeated-confirmation` (MAY)
 - An answer for later cases is recorded before the task ends. →
-  `CAP-DOCS-documentation-ownership` the **Kept answer** draft (MUST)
+  `CAP-DOCS-documentation-ownership#kept-answer` (MUST)
 - A question names the cases that each option covers. →
-  `CAP-DOCS-documentation-ownership` the **Scope in the question** draft (SHOULD)
-- The docs bundle ships the instruction and template. → `CAP-DOCS-docs-bundle` the **Intent writing** draft (MUST)
+  `CAP-DOCS-documentation-ownership#scope-in-the-question` (SHOULD)
+- The docs bundle ships the instruction and template. → `CAP-DOCS-docs-bundle#intent-writing` (MUST)
 
 ## 5. Consequences
 

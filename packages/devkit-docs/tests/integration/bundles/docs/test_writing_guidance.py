@@ -15,6 +15,7 @@ INSTRUCTIONS = {
     "living-spec-writing",
     "document-writing",
     "decision-writing",
+    "intent-writing",
     "capability-writing",
     "usecase-writing",
     "ux-writing",
