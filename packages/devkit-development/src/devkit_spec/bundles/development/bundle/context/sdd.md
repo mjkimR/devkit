@@ -93,10 +93,12 @@ instructions take precedence. Never end the user's session on your own.
 - Before reporting completion, compare the final diff, agreed requirements, check results and Living Spec impact
   (`spec-review`, `spec-sync`). Fix implementation defects; never rewrite documentation to endorse them.
 - A `session` task writes no Unit or records; its final response or PR body reports the change, effort, review result,
-  verification and remaining constraints. A needed Living Spec change raises it to `spec`, except the Doc-first
+  verification and remaining constraints. A needed Living Spec change raises it to `spec`, except two cases. Doc-first
   lane: with no production code change, a `session` task MAY add, edit or delete `[planned]` capability rules
   (`Replaces` replacements included) and create or edit `status: planned` documents, changing nothing but `[planned]`
-  rules in a document of another status. Removing a `[planned]` marker or any other Living Spec change raises it.
+  rules in a document of another status. Lasting answer: when the user settles something for later cases, a `session`
+  task MAY, in a commit of its own, add the ADR and add or widen the Intent record that cites it; one that supersedes an
+  ADR or changes a current rule raises it. Removing a `[planned]` marker or any other Living Spec change raises it.
 - Completion, commit, integration and ending the session are separate events.
 
 ## 5. Managed Files

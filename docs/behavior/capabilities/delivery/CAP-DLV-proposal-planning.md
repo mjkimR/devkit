@@ -329,7 +329,10 @@ removes it.
     `Direction tradeoff: <subject>`, stating each option's immediate cost, later cost, reversibility and affected rules
     with one recommended option. Only the user answers it: its `answer` record MUST carry `by: user`, except the
     `choice: null` closure that ends Planning on a return to Backlog for decomposition, and while it is open it holds
-    `plan-accept`, also under `plan-accept = "auto"`.
+    `plan-accept`, also under `plan-accept = "auto"`. IF a settled decision that the runner missed ranks the options,
+    THEN the Host MUST close the question with `choice: null` and `by: host`, naming that decision, and the runner
+    records the choice under `CAP-DLV-proposal-planning#ranked-tradeoff-decision`.
+    `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`
     `packages/devkit-development/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/direction-axes.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/worker-records.md`
 33. **Ranked tradeoff decision**: WHEN two viable options of a Planning turn, neither of which a rule forces or

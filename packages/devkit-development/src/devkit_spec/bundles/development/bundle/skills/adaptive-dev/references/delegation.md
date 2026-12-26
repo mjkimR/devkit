@@ -38,6 +38,9 @@ Give each agent what it needs to finish without asking back:
 - the checks to run, the governing documents and user constraints that apply, and any agreed interface it depends on;
 - the unchanged `task` (`task_id`, `approach`, `origin`).
 
+Recommended when a decision could change the assignment: give the purpose and the settled decisions as
+`.devkit/managed/development/context/settled-decisions.md` shows. This is no further limit.
+
 In a shared worktree, also tell each writer to avoid commands that write outside its paths, such as a repository-wide
 formatter, and to report a failure outside them instead of fixing it.
 

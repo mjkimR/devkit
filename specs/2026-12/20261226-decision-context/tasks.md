@@ -8,15 +8,15 @@ plan: PLAN-decision-context
 
 Contract-marked tests name rules, so each task writes the capability rules its tests check.
 
-- [ ] **Task 1**: The reference, the two constitution bullets and the Adaptive recommendation, with rules and tests
-  - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/delegation.md`, `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`, `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`, `docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md`
+- [x] **Task 1**: The reference, the two constitution bullets and the Adaptive recommendation, with rules and tests
+  - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/delegation.md`, `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`, `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`, `docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md`, `.devkit/installation.json` (sync output)
   - _Requirements: AC-01, AC-02, AC-04, AC-05, AC-08_
   - **Verification**: `uv run pytest packages/devkit-development/tests/integration/bundles`
-- [ ] **Task 2**: SDD briefs, answers and dropped work, with rules and tests
+- [x] **Task 2**: SDD briefs, answers and dropped work, with rules and tests
   - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/SKILL.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/worker-records.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/proposal-rejection.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/depth-and-close.md`, `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`, `docs/behavior/capabilities/delivery/CAP-DLV-delivery-roles.md`, `docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md`, `docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md`
   - _Requirements: AC-03, AC-07, AC-08_
   - **Verification**: `uv run pytest packages/devkit-development/tests/integration/bundles`
-- [ ] **Task 3**: The session exception, with its rule, tests and the probe of a recorded answer
+- [x] **Task 3**: The session exception, with its rule, tests and the probe of a recorded answer
   - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/sdd.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/workflows/sdd-session-feature.md`, `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`, `docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md`
   - _Requirements: AC-06_
   - **Verification**: `uv run pytest packages/devkit-development/tests/integration/bundles`; `devkit rules check --staged` and `--ci` in the probe copy

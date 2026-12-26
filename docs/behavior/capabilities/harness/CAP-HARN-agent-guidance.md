@@ -142,6 +142,44 @@ After explicit selection, sync deploys the common constitution and task-specific
 19. **Reuse before planning**: WHEN an SDD task adds a function, class or component or merges copies, the planner MUST read the shared code map for the target directory or, without it,
     search the repository, and MUST record the reuse decisions of `CAP-HARN-shared-code` in `plan.md` or, for a session, in its stated approach. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
+20. **Decisions before choices**: WHILE the task is SDD, WHEN the work leaves a choice that a person could care about, the
+    Host MUST establish the purpose of the work and the settled decisions of the features it affects before it briefs a
+    worker or support role, and SHOULD do so before it chooses an approach or asks the user about a trade-off.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+21. **Purpose and decisions in a brief**: WHILE the task is SDD, WHEN briefing a worker or support role other than
+    `moonshot`, the caller MUST give the purpose of the work and, under **Do not re-ask**, each settled decision that could
+    change the assignment with the cases it covers, what stays open and its source, and MUST leave out decisions that
+    cannot change it.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+22. **Acting on a brief**: WHILE working on such a brief in SDD, a delegate MUST apply those decisions as the user's in
+    every case they cover without asking again, choose reversible means itself and report when the assignment as written
+    would miss the purpose.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+23. **Questions from a delegate**: WHILE the task is SDD, a delegate MUST return a question about such a decision only if
+    going on would change it, two decisions conflict, or an open choice would set a new value, a lasting cost or a
+    protected freedom, and MUST finish the work that does not depend on the answer.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+24. **Answers from settled decisions**: WHILE the task is SDD, WHEN a returned question falls within a settled decision, the
+    Host MUST answer it from that decision instead of passing it to the user. A `Direction tradeoff:` question is closed by
+    `CAP-DLV-proposal-planning#direction-tradeoff-question`.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+25. **No assumed isolation**: WHILE the task is SDD, the caller MUST write a brief that stands without the caller's
+    conversation, and WHERE a check depends on what a role does not know, MUST ask it for every other input it received.
+    In either approach a report MUST NOT call a check blind if such an input bears on the result.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+26. **Recommended in adaptive development**: WHILE the task is Adaptive, the Host and its delegates SHOULD work by the
+    rules on settled decisions above where that helps, and MAY choose another way without giving a reason
+    (`CAP-DLV-adaptive-development#host-discretion`). What binds there stays as it is: the user's goal, constraints and
+    decisions, passed on when delegating (`CAP-DLV-adaptive-development#role-boundaries`), the authority to change a
+    commitment (`CAP-DOCS-documentation-ownership#protected-changes`) and truthful reports
+    (`CAP-DLV-adaptive-development#truthful-verification`). A lasting answer is kept as
+    `CAP-DOCS-documentation-ownership#kept-answer` already requires.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+27. **Explicit orchestration unchanged**: WHERE the user invoked `/orchestrate`, the guidance on settled decisions MUST leave
+    its rules for splitting, early dispatch and handoff as they are. The lines this guidance adds to a brief do not count
+    when the coordinator weighs a trivial action against its brief, and a longer lookup is exploration to hand off
+    (`CAP-DIST-essential-bundle#active-delegation`, `CAP-DIST-essential-bundle#early-dispatch`).
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 
@@ -168,7 +206,7 @@ A project opts out of the bundle with `[presets] development = false` in `.devki
 | `workflow` | `sdd-session-feature`, `sdd-session-bugfix`, `sdd-spec-feature`, `sdd-spec-bugfix`, `sdd-proposal` |
 | `subagent` | `planning-worker`, `development-worker`, `git-operator`, `triage`, `decomposer` |
 | `playbook` | `brownfield-adoption`, `sdd-baseline`, `feedback-hygiene`, `adr-consolidation`, `feedback-consolidation` |
-| `document` | `context` holds both approach documents. `adaptive-roles` and `current-context-template` supply the kernel overlays and template. `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the `essential` bundle's generic subagents. docs owns the shared templates and the optional skeleton; `essential` owns the generic subagents (`CAP-DIST-essential-bundle`). |
+| `document` | `context` holds both approach documents and the shared references `shared-code.md` and `settled-decisions.md`. `adaptive-roles` and `current-context-template` supply the kernel overlays and template. `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the `essential` bundle's generic subagents. docs owns the shared templates and the optional skeleton; `essential` owns the generic subagents (`CAP-DIST-essential-bundle`). |
 
 ### 4.2 Constitution
 

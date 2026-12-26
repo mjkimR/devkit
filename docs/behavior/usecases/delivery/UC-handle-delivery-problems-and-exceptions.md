@@ -62,7 +62,7 @@ capabilities:
   or as a follow-up draft proposal (`CAP-DLV-delivery-workflows`); the use case ends and the work continues.
 - **1c.** The task is `session` depth: the agent reports the problem in the conversation, writes no record and does
   not integrate the change (`CAP-DLV-delivery-workflows`); the use case ends. A `session` task that needs a lasting
-  record instead raises its depth (`UC-route-development-intent`, extension \*a).
+  record beyond that of a lasting answer instead raises its depth (`UC-route-development-intent`, extension \*a).
 - **3a.** The envelope or the emergency commit itself cannot be written (a denied approval or record): the executor
   stops, preserves the state and returns `failed` with the cause, the commands tried, the recovery, the actual last
   commit, the dirty paths and the missing records, never an invented committed result; the agent blocks that return

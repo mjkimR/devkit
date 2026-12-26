@@ -8,11 +8,12 @@ Run these steps in this order. A draft without a Planning branch takes the same 
 
 1. While `plan-<slug>` still exists, write the Backlog commit. It:
    1. writes a rejection ADR under `docs/decisions/records/` only when the rejection is a lasting decision expected to come up again (a direction deliberately not taken), restating the decision and reason and naming the proposal as a deleted document (`~~PROP-<slug>~~`), never a branch commit;
-   2. copies research still useful into that ADR's evidence or a `docs/decisions/materials/` document;
-   3. moves the open proposal feedback per [feedback retirement](feedback-retirement.md);
-   4. applies the prerequisite disposition ([backlog](backlog.md)) to every incoming `depends_on` edge;
-   5. deletes the base's draft of the proposal directory;
-   6. carries the decision sentence in its message.
+   2. keeps each PADR whose decision the user gave for later cases as an ADR, with its Intent record;
+   3. copies research still useful into that ADR's evidence or a `docs/decisions/materials/` document;
+   4. moves the open proposal feedback per [feedback retirement](feedback-retirement.md);
+   5. applies the prerequisite disposition ([backlog](backlog.md)) to every incoming `depends_on` edge;
+   6. deletes the base's draft of the proposal directory;
+   7. carries the decision sentence in its message.
 2. Close the Planning pull request.
 3. Delete a pushed remote branch within existing network authorization, or report it left.
 4. When a local branch or worktree exists, run `devkit worktree finish plan-<slug> --discard` from the base checkout. A dirty Planning worktree is refused; never force it.

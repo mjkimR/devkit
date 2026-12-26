@@ -57,33 +57,33 @@ A lasting answer in a `session` task:
 
 ## 4. Decision Outcome
 
-We put the purpose and the applicable settled decisions into the briefs of SDD, recommend the same in adaptive development and keep a lasting answer where it is given,
-because this spares people repeated questions at the least added context.
+We put the purpose and the applicable settled decisions into the briefs of SDD, recommend the same in adaptive
+development and keep a lasting answer where it is given, because this spares people repeated questions at the least added
+context.
 
 Supersedes in part `ADR-blueprint-held-direction`: clause 3, so far as it raises a session that only records a lasting answer.
 
 - In SDD the Host looks for the purpose and the settled decisions before it briefs a role. →
-  `CAP-HARN-agent-guidance` the **Decisions before choices** draft (MUST)
-- An SDD brief carries the purpose and only those decisions that could change the assignment. → `CAP-HARN-agent-guidance` the
-  **Purpose and decisions in a brief** draft (MUST)
-- A delegate acts on them as the user's decisions. → `CAP-HARN-agent-guidance` the **Acting on a brief** draft (MUST)
-- It returns a question only for a changed commitment, a conflict or an open choice beyond its discretion. →
-  `CAP-HARN-agent-guidance` the **Questions from a delegate** draft (MUST)
-- The Host answers from a settled decision where one covers the question. → `CAP-HARN-agent-guidance` the
-  **Answers from settled decisions** draft (MUST)
+  `CAP-HARN-agent-guidance#decisions-before-choices` (MUST)
+- An SDD brief carries the purpose and only those decisions that could change the assignment. →
+  `CAP-HARN-agent-guidance#purpose-and-decisions-in-a-brief` (MUST)
+- In SDD a delegate acts on the decisions in its brief as the user's decisions. → `CAP-HARN-agent-guidance#acting-on-a-brief` (MUST)
+- In SDD a delegate returns a question only for a changed commitment, a conflict or an open choice beyond its discretion.
+  → `CAP-HARN-agent-guidance#questions-from-a-delegate` (MUST)
+- In SDD the Host answers a returned question from a settled decision where one covers it. →
+  `CAP-HARN-agent-guidance#answers-from-settled-decisions` (MUST)
 - A direction tradeoff that a settled decision ranks is closed by the Host with that decision. It was no open question, so
-  `ADR-bidirectional-planning-criticism` stands. → `CAP-DLV-proposal-planning` the **Direction tradeoff question and its
-  closure** draft (MUST)
+  `ADR-bidirectional-planning-criticism` stands. → `CAP-DLV-proposal-planning#direction-tradeoff-question` (MUST)
 - In adaptive development these steps are recommendations and add no fixed limit. The user's goal, constraints and
-  decisions and truthful reports bind there as before. → `CAP-HARN-agent-guidance` the **Recommended in adaptive
-  development** draft (SHOULD)
-- Under explicit `/orchestrate` its own rules on splitting and handoff stay in force. → `CAP-HARN-agent-guidance` the
-  **Explicit orchestration unchanged** draft (MUST)
-- One run records a lasting answer. → `CAP-DLV-delivery-workflows` the **One recorder for a lasting answer** draft (MUST)
-- A session may add the ADR and the Intent record of such an answer. An answer that supersedes an ADR or changes a
-  current rule raises it. → `CAP-DLV-delivery-workflows` the **What a session may write** draft (MAY)
-- A brief stands alone, and isolation is not assumed where a check depends on it. → `CAP-HARN-agent-guidance` the
-  **No assumed isolation** draft (MUST)
+  decisions and truthful reports bind there as before. → `CAP-HARN-agent-guidance#recommended-in-adaptive-development` (SHOULD)
+- Under explicit `/orchestrate` its own rules on splitting and handoff stay in force. →
+  `CAP-HARN-agent-guidance#explicit-orchestration-unchanged` (MUST)
+- In a proposal or spec Unit one run records a lasting answer: the run that folds it. →
+  `CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer` (MUST)
+- A session may add the ADR and the Intent record of a lasting answer. An answer that supersedes an ADR or changes a
+  current rule raises the session to `spec`. → `CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts` (MAY)
+- An SDD brief stands alone, and isolation is not assumed where a check depends on it. In either approach a report calls no
+  check blind if another input bears on its result. → `CAP-HARN-agent-guidance#no-assumed-isolation` (MUST)
 
 ## 5. Consequences
 

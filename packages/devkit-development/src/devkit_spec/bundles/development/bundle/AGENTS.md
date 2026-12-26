@@ -7,4 +7,6 @@
 - Before work, including direct skill and playbook execution and delegated roles, read the document for `task.approach` once per agent context and again after context loss.
   - `sdd` → `.devkit/managed/development/context/sdd.md`. For each new task intake, follow the `spec` skill's intake step first.
   - `adaptive-dev` → `.devkit/managed/development/context/adaptive-dev.md`. Use the `adaptive-dev` skill with independent checks and without implicit SDD records.
+- If the work leaves a choice that a person could care about, read `.devkit/managed/development/context/settled-decisions.md` before you decide how to do it, brief an agent or ask the user. Work without such a choice, like fixing a typo, needs no read. In adaptive development its steps are recommendations.
+- As a delegate, take the decisions under **Do not re-ask** in your brief as the user's and serve its **Purpose**. Say in your return if the assignment as written would miss it. Before you return a question, read "Act on a brief" there.
 - Loading another entry for inspection grants no authority. If evidence or prerequisites are missing, stop and report how to restore them. Check `devkit-development`, bundle selection and sync.
