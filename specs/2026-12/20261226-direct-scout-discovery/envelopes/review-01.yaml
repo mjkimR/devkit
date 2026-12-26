@@ -1,0 +1,24 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T09:33:38.104732Z'
+status: completed
+summary: Direct dispatch, progressive lookup and verified exceptions covered. Authorized replacements of coordinator and lexical tests match the revised decisions. Revision check incomplete.
+findings:
+- issue: Early evidence can be attributed to HEAD despite a pre-existing edit to a governing decision.
+  evidence: CAP-DLV-delivery-roles#early-scout-evidence requires the assigned revision. roles/scout.md:13,45 checks HEAD, while packages/devkit-docs/src/devkit_docs/features/documents/repositories/choices.py:18-28 reads the filesystem and skills/spec-delegate/SKILL.md:46-53,66-71 includes pre-existing edits in both snapshots.
+  failure_condition: An uncommitted ADR exception remains unchanged throughout discovery, so both snapshots match despite the discrepancy with HEAD.
+  suggested_action: Check relevant input revisions, read committed sources within bounds or name the gap and cover a dirty source at unchanged HEAD.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh emulated reviewer with identical HEAD, index and worktree snapshots. Scope revised by the user at 5bde99dc6.
+checks:
+  tests: SKIP caller reports 5677 affected and 123 E2E passed at 4d2eb8ac0cd09a272b7b6f956bf315d5f5a614a5
+  lint: SKIP caller reports lint, types, CI and sync passed at 4d2eb8ac0cd09a272b7b6f956bf315d5f5a614a5
+  discovery: PASS both Scout owners and both Intent records
+  diff: PASS git diff --check and HEAD
+diff_scope:
+  base: 8400f834808427315d5121af86753b975509a4aa
+  head: 4d2eb8ac0cd09a272b7b6f956bf315d5f5a614a5
