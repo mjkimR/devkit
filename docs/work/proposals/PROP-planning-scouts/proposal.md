@@ -2,7 +2,7 @@
 id: PROP-planning-scouts
 title: Delegate decision discovery during Planning
 summary: "Test whether guided Scouts can find governing decisions and exceptions during Planning while reducing Host context and preserving correct, timely delivery."
-status: draft
+status: reviewing
 created_at: 2026-12-26
 target_area: behavior/capabilities/delivery/
 priority: high
