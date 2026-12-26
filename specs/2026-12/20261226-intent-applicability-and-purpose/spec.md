@@ -2,7 +2,7 @@
 id: SPEC-intent-applicability-and-purpose
 title: Find applicable Intent and trace broader purposes
 summary: Explain each applicable choice and its sources separately from the wider purposes it serves.
-status: planned
+status: in-progress
 created: 2026-12-26
 decomposed_from: PROP-steering-and-intent-hierarchy
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-document-lookup, CAP-DOCS-namespaces]
@@ -178,3 +178,46 @@ An ordinary mention remains prose. See `ADR-intent-coverage-and-purpose`.
 Keep Development at medium effort. The declarations and query are opt-in. No persisted data conversion
 or release is required. Retire this direction into the implemented contracts after the controls pass,
 the planner can explain the cart example from the original decisions and no prior invocation changes.
+
+## 6. Worked verification
+
+These are fixture decisions. The commands read metadata. The planner compares the customer,
+entry, effect and exceptions with the original clauses.
+
+### Checkout
+
+In `test_checkout_explains_the_union_and_replays_the_page`, the adaptive feature alone finds cart.
+Adding the source and test, with the source repeated, gives three Priority passages in shop/adaptive.
+Each has two file reasons. Cart also has the direct feature adoption. The reverse consumer list
+stays identical. The same file names need no files on disk.
+
+The project decision ADR-base §4 protects keyboard access. ADR-shop §4 requires a visible total
+before payment. ADR-cart §4 puts it above the payment button. Their Situations cover customer
+checkout and exclude staff exports. Keep the total above the button and use reversible button
+wording that preserves keyboard operation. The export actor gets none of these constraints even
+if the file matches all three records. A purpose link to price clarity explains the placement.
+It does not make every price preference a checkout requirement.
+
+### Limits and conflicts
+
+- Under the controls' project grant, ordering the total is local discretion. An otherwise identical
+  local refinement that requires a pointer removes keyboard access. Reject that requirement even
+  with a matching pattern and a `Within` line. Keep keyboard access without asking for it again.
+- For a separate conflict control, fixture decisions A §4 and B §4 respectively require the total
+  immediately before and immediately after the same button in focus order. Both cover these customers.
+  Neither has precedence. Keep the current order while referring just this conflict to the checkout
+  owner. Changing it affects keyboard users and the shop team, costs another focus-order review and
+  regression run, and can be reversed by restoring the original markup. Continue unrelated copy edits.
+- Omit an unsupported path or purpose. Where a basis cannot be checked, preserve existing commitments,
+  repair the source and rerun. A replacement of a phone requirement changes no post-dispatch fee.
+  The partial replacement fixture in `test_settled_decisions_lookup.py` verifies that distinction.
+
+### Missing adoption
+
+For the unlinked cancellation record, the source entry reaches the order feature. Its owner and
+declared subject lead only to the form. Check cited rules and decisions, then relevant area and
+area-free records. For a remaining gap, page through decision summaries. Use complete metadata
+only to finish that gap or verify absence. The standalone commands in the guidance tests find
+the cancellation record without text search or an embedding model. An SDD worker may send an
+open question directly to a Scout, but still verifies originals before a substantive brief.
+In Adaptive the discovery method stays optional. The existing design reading triggers still apply.

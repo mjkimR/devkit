@@ -27,3 +27,57 @@ def test_choices_module(workspace: Path, write: Write) -> None:
     payload = json.loads(result.stdout)
     assert payload["items"][0]["owner"] == "CAP-C-x#keep"
     assert payload["notices"][0]["code"] == "DOCS_CHOICES_INCOMPLETE"
+
+
+def test_choice_pages_and_graph_schema_are_independent_of_graphqlite(workspace: Path, write: Write) -> None:
+    parents = {
+        "cart": ("access", "price"),
+        "access": ("common",),
+        "price": ("common",),
+        "common": ("d",),
+        "d": ("e",),
+        "e": ("f",),
+        "f": (),
+        "stock": (),
+    }
+    for name, targets in parents.items():
+        paths = 'paths: ["src/**"]\n' if name in {"cart", "stock"} else ""
+        links = "".join(f"Advances: global/intent/{target}\n" for target in targets)
+        write(
+            f"docs/direction/intents/sales/{name}.md",
+            f"---\ntitle: {name}\nsummary: Sales\n{paths}---\n"
+            f"Subject: {name}\nOwning area: none\nScope: all\nChoice: #priority\nBasis: Owner\n\n"
+            f"## Situation\nCheckout\n\n## Priority\n{name}\n\n## Left open\nMeans\n\n"
+            f"## Ask first\nExceptions\n\n## Examples\nCustomer\n\n## Purpose\n{links}",
+        )
+    script = """
+import sys
+if sys.argv[1] == "present":
+    import graphqlite
+else:
+    sys.modules["graphqlite"] = None
+from devkit_dist.cli import cli
+for offset in ("0", "1"):
+    cli.main(["docs", "choices", "--mode", "adaptive", "--path", "src/cart.py",
+              "--limit", "1", "--offset", offset, "--format", "json"], standalone_mode=False)
+cli.main(["docs", "graph", "schema", "--format", "json"], standalone_mode=False)
+"""
+    outputs = []
+    for state in ("present", "absent"):
+        result = subprocess.run(
+            [sys.executable, "-c", script, state], cwd=workspace, text=True, capture_output=True, check=True
+        )
+        assert not result.stderr
+        outputs.append(result.stdout)
+    assert outputs[0] == outputs[1]
+    cart, stock, schema = map(json.loads, outputs[0].splitlines())
+    assert cart["total"] == 2 and cart["items"][0]["subject"] == "cart"
+    assert not cart["consumers"] and not cart["notices"]
+    assert [(edge["child"], edge["parent"]) for edge in cart["purposes"]] == sorted(
+        (f"global/intent/{child}", f"global/intent/{parent}")
+        for child, targets in parents.items()
+        for parent in targets
+    )
+    assert stock["items"][0]["subject"] == "stock" and not stock["purposes"]
+    assert schema["labels"] == ["Document", "Unresolved", "Interaction", "ContentItem", "Step"]
+    assert "ADVANCES" not in schema["relationships"]

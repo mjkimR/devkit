@@ -2566,7 +2566,7 @@
     },
     ".devkit/managed/development/context/settled-decisions.md": {
       "mode": 420,
-      "sha256": "790108ba6696653cfc60c25c628ec09fe12a280dca0a224ffc267da669671595"
+      "sha256": "a82e829ebcc10a706d7dc48f6f1cc823aedc91f013b0d0968592a54b1dcd84e8"
     },
     ".devkit/managed/development/context/shared-code.md": {
       "mode": 420,
@@ -3150,7 +3150,7 @@
     },
     ".devkit/managed/docs/instructions/intent-writing.md": {
       "mode": 420,
-      "sha256": "abd4920d256e97186609ce075942b4ea394ec8697b5f98f6e7b2d5c6b6d65050"
+      "sha256": "b2cf9391b32ee0b0506b2601f669749c12a751584e86e49b8c8548c6cd072e9d"
     },
     ".devkit/managed/docs/instructions/invariant-writing.md": {
       "mode": 420,
@@ -3346,7 +3346,7 @@
     },
     ".devkit/managed/docs/templates/intent.md": {
       "mode": 420,
-      "sha256": "6b4b9fbb65346e90dee2c4dde2579bebe1be4982e75a42c6b3336bf9636246da"
+      "sha256": "9935845a735e263315c6ea8a89b2b7ac59d1d9dab06e9158f1d11c7e006dea67"
     },
     ".devkit/managed/docs/templates/invariant.md": {
       "mode": 420,
