@@ -31,11 +31,11 @@ with no declared choices. Word matches vary by language, and automatic ranking c
 We start from the effects of a change because the words of a request and the files it names can vary independently
 of the choice a person settled.
 
-- Claims of authority rest on applicable original clauses. → `CAP-DOCS-documentation-ownership` the **Evidence for applicability** draft (MUST).
-- Negative findings cover only verified scope. → `CAP-DOCS-documentation-ownership` the **Limits of a negative finding** draft (MUST).
-- SDD guidance leads from each affected feature to its decisions and exceptions. → `CAP-HARN-agent-guidance` the **Discovery by effect** draft (MUST).
-- Word searches in this procedure use lexical mode even after a miss. → `CAP-HARN-agent-guidance` the **Supplementary search** draft (MUST).
-- SDD guidance distinguishes an unresolved effect from a completed check. → `CAP-HARN-agent-guidance` the **Incomplete discovery** draft (MUST).
+- Claims of authority rest on applicable original clauses. → `CAP-DOCS-documentation-ownership#evidence-for-applicability` (MUST).
+- Negative findings cover only verified scope. → `CAP-DOCS-documentation-ownership#limits-of-a-negative-finding` (MUST).
+- SDD guidance leads from each affected feature to its decisions and exceptions. → `CAP-HARN-agent-guidance#discovery-by-effect` (MUST).
+- Word searches in this procedure use lexical mode even after a miss. → `CAP-HARN-agent-guidance#supplementary-search` (MUST).
+- SDD guidance distinguishes an unresolved effect from a completed check. → `CAP-HARN-agent-guidance#incomplete-discovery` (MUST).
 
 ## 5. Consequences
 

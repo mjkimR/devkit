@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-documentation-ownership
 title: Documentation ownership and linked entries
-summary: "Assigns one owner per normative statement and distinguishes who may change a commitment from where authors record it. Routes readers to observable contracts, formal design, domain and operations documents and their supporting detail."
+summary: "Assigns one owner per normative statement and distinguishes who may change a commitment from where authors record it. It limits claims about applicable decisions to verified evidence. Routes readers to observable contracts, formal design, domain and operations documents and their supporting detail."
 area: documents
 status: active
 usecases: []
@@ -134,6 +134,10 @@ entry or UX register can point to that decision. Its location confers no authori
     MUST record it before its task ends, also when the answer leads to no other change.
 17. **Scope in the question**: WHEN asking a person to settle a trade-off that can come back, agents SHOULD name in each
     option the cases it covers.
+18. **Evidence for applicability**: WHEN citing a human decision as authority for an effect, agents MUST
+    ground the claim in the original clause in force for the affected actor, entry and scope.
+19. **Limits of a negative finding**: WHEN reporting that no decision applies, agents MUST limit the
+    conclusion to the scope whose owners, sources and relevant exceptions they verified.
 
 A clear clause reference suffices. When a subject transfers, its rules and their bases travel together.
 An existing decision can authorize a particular effect. A plan approval, gate policy or passing model
