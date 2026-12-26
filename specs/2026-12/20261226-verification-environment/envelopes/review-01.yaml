@@ -1,0 +1,15 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T05:04:50.639946Z'
+status: completed
+summary: Low-effort self-review found no gaps. AC-01 covers both Git outcomes and exact release tool matches. AC-02 passed with a plain fixture outside the project. Host exec run 06c827fd18db4510a67f8fa026724369 at f68bb4c3918ca301634c7688f69188b7fcea2110 confirmed one pass and no project ancestor. The guide-only diff preserves all checks.
+findings: []
+checks:
+  tests: PASS just test-affected --base 13dfe4cf1 --tier all (16 passed), native plain fixture (1 passed)
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base 13dfe4cf1 and sync --check
+  tools: PASS Git 2.43.0 rejected the option (129), Git 2.56.1 printed HEAD (0), Python 3.12.8 and uv 0.12.8 matched prepare.recipe
+diff_scope:
+  base: 13dfe4cf1e25e21f27f8add11b5f97eeb69ac8cd
+  head: 4b8d95b120f25ed45ab63c6efef275b583d554bd

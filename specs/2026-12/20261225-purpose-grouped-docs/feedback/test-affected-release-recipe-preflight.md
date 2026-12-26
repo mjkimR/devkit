@@ -41,4 +41,4 @@ The initial run had 36 failures, including 27 in the release cycle and selective
 After the version and path corrections the selected retry finished with 247 passes and one skip.
 ```
 
-- **Disposition**: `PROP-verification-environment` — Explain how to match the release recipe only when the selection needs it.
+- **Disposition**: `SPEC-verification-environment` — Explain how to match the release recipe only when the selection needs it.

@@ -50,4 +50,4 @@ Temporary paths inside the repository     21 failed, 10938 passed, 24 skipped
 Temporary paths outside the repository                10959 passed, 24 skipped
 ```
 
-- **Disposition**: `PROP-verification-environment` — Keep root-sensitive fixture directories outside the repository in isolated verification.
+- **Disposition**: `SPEC-verification-environment` — Keep root-sensitive fixture directories outside the repository in isolated verification.

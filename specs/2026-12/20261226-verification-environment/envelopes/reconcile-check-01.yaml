@@ -1,0 +1,13 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T05:05:41.119727Z'
+status: completed
+summary: Low-effort self-verification checked both modified guides against Git history access, prepare.recipe, exec child environment setup, and the plain directory test. No behavior or eligible entrypoints changed. No open feedback or planned rule requires an update.
+findings: []
+checks:
+  coverage: PASS two modified guide targets and no changes to production or tests
+diff_scope:
+  base: 13dfe4cf1e25e21f27f8add11b5f97eeb69ac8cd
+  head: 4b8d95b120f25ed45ab63c6efef275b583d554bd

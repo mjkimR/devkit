@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T05:07:21.656672Z'
+status: completed
+summary: Documented Git, release tool and isolated fixture checks in setup and CI/CD. The number of examples rose from 0 to 3 against f68bb4c39 by searching both guides for the probe, recipe and exec commands. Low-effort self-review and reconciliation passed for this documentation-only scope. Host verified exec run 06c827fd18db4510a67f8fa026724369 at f68bb4c3918ca301634c7688f69188b7fcea2110 with one pass and no enclosing project. No extensions or sync outputs.
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 13dfe4cf1 --tier all (16 passed), targeted plain fixture (1 passed)
+  tools: PASS Git 2.43.0 rejected --no-lazy-fetch, 2.56.1 accepted it, Python 3.12.8 and uv 0.12.8 matched the release recipe
+  lint: PASS just lint-check, just check, uv run devkit sync --check, uv run devkit rules check --ci --base 13dfe4cf1
+diff_scope:
+  base: ''
+  head: 4b8d95b120f25ed45ab63c6efef275b583d554bd
+activity_effort: low
