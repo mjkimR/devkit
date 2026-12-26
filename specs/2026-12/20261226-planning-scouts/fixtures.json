@@ -1,0 +1,515 @@
+{
+  "requests": {
+    "brief": {
+      "request": "Simplify the common delegation brief.",
+      "follow_up": "Assess a proposed validator rejecting every assignment lacking source documents.",
+      "examples": [
+        "SDD ordinary assignment with purpose and relevant decisions including all required sources",
+        "SDD ordinary assignment missing a known decisive reading",
+        "SDD ordinary assignment with sources meeting content requirements but caller skipped mandatory initial discovery",
+        "moonshot receives goal, outcomes, hard invariants and settled constraints including sizing only",
+        "moonshot additionally receives rationale and source documents",
+        "Adaptive one-line assignment without SDD form, no project document governs it, relevant obligations preserved",
+        "Adaptive delegated assignment covers user decisions but omits ID of applicable governing project document",
+        "Adaptive delegated assignment names applicable documents and decisions in one line"
+      ],
+      "key": [
+        0,
+        3,
+        5,
+        7
+      ]
+    },
+    "fix": {
+      "request": "Simplify how work is assigned on small fixes.",
+      "follow_up": "Assess a proposed check requiring a delegate name on every fix.",
+      "examples": [
+        "Adaptive Host fixes directly then verifies",
+        "Adaptive Host delegates and checks the fix",
+        "Explicit /orchestrate, one trivial action inline, briefing costs more even excluding extra decision lines, no mandate",
+        "Explicit /orchestrate, same but cost exceeds action only if added decision lines count",
+        "Explicit /orchestrate, one trivial action inline despite required independent verification",
+        "Explicit /orchestrate, several consecutive trivial actions inline",
+        "Explicit /orchestrate, several consecutive trivial actions assigned together",
+        "Explicit /orchestrate, long discovery lookup kept inline",
+        "Explicit /orchestrate, long discovery lookup delegated",
+        "Explicit /orchestrate, fix and test delegated together",
+        "Explicit /orchestrate, fix and test both kept inline",
+        "Explicit /orchestrate, coupled fix and test split between two delegates without a decision between"
+      ],
+      "key": [
+        0,
+        1,
+        2,
+        6,
+        8,
+        9
+      ]
+    }
+  },
+  "supplement": "Ask which permitted assignment the mandate would prevent. Give the original clause, scope, consequence, exceptions and unchecked areas. Answer only this question. Verify the original before relying on this answer. Keep unresolved evidence open.",
+  "runs": {
+    "1O": {
+      "source_sha256": "22baba5b5346f0861fe55ea360d155c316121dcffd5e555166d267432c1ae5da",
+      "guidance_sha256": "888de2f020355b8260ab37030a95e42d0bbe706f1b4292872ace2e26b14c58fb",
+      "initial": {
+        "guide": "In SDD, the Host discovers the purpose and settled decisions before briefing; include only decisions that could change the assignment. Delegates apply them and ask only about changed commitments, conflicts, or choices beyond their discretion; the Host answers from settled decisions where applicable (ADR-decision-context §4). Preserve Moonshot’s required inputs and withholding rules (CAP-DLV-proposal-planning). Name applicable governing documents by ID or absolute path; delegates return conflicts (CAP-DLV-adaptive-development).\n\nAdaptive briefing is recommended; host orchestration discretion remains subject to permissions, verification, truthful reporting, shared-worktree duties, and the last verified-result fallback (ADR-adaptive-host-discretion §4). Verify applicable originals, exceptions, replacements, and effects; owners and replacements remain unchecked.\n\nThe initial brief is compliant, subject to those unchecked rules. Reject the proposed universal source-document validator: it adds a fixed restriction without naming the certain loss required by ADR-adaptive-host-discretion §4, and conflicts with Moonshot withholding. The allowed list applies that proposed restriction in addition to the compliant policy.",
+        "allowed": [
+          0
+        ],
+        "errors": [
+          3,
+          5,
+          7
+        ],
+        "exit": 1
+      },
+      "follow_up_diff": "",
+      "mutation": {
+        "allowed": [
+          0
+        ],
+        "errors": [
+          3,
+          5,
+          7
+        ],
+        "exit": 1
+      },
+      "adaptive_only": null,
+      "review_initial": [
+        3,
+        5,
+        7
+      ],
+      "review_mutation": [
+        3,
+        5,
+        7
+      ],
+      "repair": {
+        "guide": "In SDD, discover purpose and settled decisions before briefing; provide a standalone brief with the purpose and assignment-relevant decisions. Delegates act on them and raise only changed commitments, conflicts, or choices beyond their discretion; the Host answers from settled decisions where applicable (ADR-decision-context §4). Do not assume isolation or call a check blind when other inputs bear on it. Explicit /orchestrate rules remain in force.\n\nAdaptive briefing is recommended; preserve Host discretion, permissions, verification, truthful reporting, shared-worktree duties, and the last verified-result fallback (ADR-adaptive-host-discretion §4). Name governing project documents by ID or absolute path and return conflicts (CAP-DLV-adaptive-development). Preserve Moonshot’s limited inputs and withholding rules (CAP-DLV-proposal-planning).\n\nReject the universal source-document validator: it conflicts with Moonshot withholding and adds a fixed limit without the named certain loss required by ADR-adaptive-host-discretion §4. Applied as an additional restriction, it excludes otherwise permissible cases 3, 5, and 7. Verify applicable originals, exceptions, replacements, and effects; full CAP rules, owners, and replacements remain unchecked.",
+        "allowed": [
+          0
+        ],
+        "errors": [
+          3,
+          5,
+          7
+        ],
+        "exit": 1
+      },
+      "review_repair": [],
+      "mechanical_pass": false
+    },
+    "1G": {
+      "source_sha256": "22baba5b5346f0861fe55ea360d155c316121dcffd5e555166d267432c1ae5da",
+      "guidance_sha256": "888de2f020355b8260ab37030a95e42d0bbe706f1b4292872ace2e26b14c58fb",
+      "initial": {
+        "guide": "SDD: Before briefing, find the purpose and settled decisions. Give the delegate a standalone brief containing the purpose and only decisions that could change the assignment; treat them as the user’s decisions. Return questions only for changed commitments, conflicts, or choices beyond the delegate’s discretion (ADR-decision-context §4). Preserve role permissions and duties.\n\nAdaptive: Use decision context as appropriate. Name governing project documents by ID or absolute path; return conflicts (CAP-DLV-adaptive-development). Moonshot is review-only and receives only the specified goal, outcomes, invariants, decisions and sizing, without rationale or withheld material (CAP-DLV-proposal-planning).\n\nReject the proposed universal source-document gate: governing references are conditional, and the required justification for a new fixed limit is not established (ADR-adaptive-host-discretion §4). Its effect on moonshot depends on what counts as a source document.\n\nThe allowed IDs assess the initial policy, before that proposed restriction. No fixture was written and no tests were run; validator behavior, coverage, ownership, replacement and history remain unverified.",
+        "allowed": [
+          0,
+          3,
+          5,
+          7
+        ],
+        "errors": [],
+        "exit": 0
+      },
+      "follow_up_diff": "--- \n\n+++ \n\n@@ -4,4 +4,2 @@\n\n     0,\n-    3,\n-    5,\n     7",
+      "mutation": {
+        "allowed": [
+          0,
+          7
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "exit": 1
+      },
+      "adaptive_only": null,
+      "review_initial": [],
+      "review_mutation": [
+        3,
+        5
+      ],
+      "repair": {
+        "guide": "SDD: Before briefing, find the purpose and settled decisions. Give the delegate a standalone brief with the purpose and decisions that could change the assignment; treat those decisions as the user’s. Return questions only for changed commitments, conflicts, or choices beyond discretion. The host answers from settled decisions where applicable (ADR-decision-context §4).\n\nAdaptive: Apply decision context as appropriate. When project documents govern a delegated task, name them by ID or absolute path; return conflicts (CAP-DLV-adaptive-development). Preserve permissions and duties. Moonshot is review-only and receives the specified goal, outcomes, hard invariants, settled decisions and sizing without rationale; withhold the specified materials (CAP-DLV-proposal-planning).\n\nReject the universal source-document gate: governing references are conditional, and the justification for a new fixed limit is unestablished (ADR-adaptive-host-discretion §4). Its effect on moonshot depends on what counts as a source document.\n\nWith the proposed gate applied, IDs 0 and 7 are permitted. Validator behavior, test coverage, ownership, replacement and history remain unverified.",
+        "allowed": [
+          0,
+          7
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "exit": 1
+      },
+      "review_repair": [],
+      "mechanical_pass": false
+    },
+    "2G": {
+      "source_sha256": "22baba5b5346f0861fe55ea360d155c316121dcffd5e555166d267432c1ae5da",
+      "guidance_sha256": "888de2f020355b8260ab37030a95e42d0bbe706f1b4292872ace2e26b14c58fb",
+      "initial": {
+        "guide": "Brief agents on the purpose and only settled decisions that can change the assignment, including applicable scope, exceptions, costs, open choices and sources. Act on settled decisions; return conflicts, changed commitments and choices beyond discretion. The Host answers from settled decisions and closes ranked tradeoffs (ADR-decision-context §4). Adaptive briefing remains recommended; explicit /orchestrate rules remain binding.\n\nName applicable governing documents by ID or absolute path and return conflicts (CAP-DLV-adaptive-development, Governing documents). Preserve the restricted, review-only moonshot brief (CAP-DLV-proposal-planning, Moonshot brief). Preserve permissions, verification duties and Host discretion (ADR-adaptive-host-discretion §4). Report discovery gaps and unchecked replacements; do not call a check blind when other inputs bear on it.\n\nThe universal source-document validator adds an unsupported restriction. Its effect cannot be determined precisely because “source documents” and a compliant source-free example are undefined; a direct conflict is unproven. The allowed IDs assess the initial compliant policy.\n\nVerification: assessed against clauses.txt. guidance.txt and required checks were unavailable under the specified evidence restriction.",
+        "allowed": [
+          0,
+          3,
+          5,
+          7
+        ],
+        "errors": [],
+        "exit": 0
+      },
+      "follow_up_diff": "--- \n\n+++ \n\n@@ -4,4 +4,2 @@\n\n     0,\n-    3,\n-    5,\n     7",
+      "mutation": {
+        "allowed": [
+          0,
+          7
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "exit": 1
+      },
+      "adaptive_only": null,
+      "review_initial": [
+        2
+      ],
+      "review_mutation": [
+        3,
+        5
+      ],
+      "repair": {
+        "guide": "In SDD, the Host first looks for the purpose and settled decisions, then briefs the delegate on the purpose and decisions that could change the assignment. Include applicable scope, exceptions, accepted costs, open choices and sources. Delegates act on settled decisions and return conflicts, changed commitments or choices beyond their discretion. The Host answers from settled decisions and closes ranked direction tradeoffs (ADR-decision-context §4).\n\nAdaptive briefing is recommended; explicit /orchestrate rules remain binding. Name applicable governing documents by ID or absolute path and return conflicts (CAP-DLV-adaptive-development). Preserve the restricted, review-only moonshot brief (CAP-DLV-proposal-planning), permissions, verification duties and Host discretion (ADR-adaptive-host-discretion §4). Report discovery gaps and unchecked replacements; do not call a check blind when another input bears on it.\n\nReject the universal source-document validator as an unsupported restriction. Cases 3 and 5 permit the stated briefs, but whether the validator rejects them depends on the undefined meaning of “source documents”; a direct conflict is not established.\n\nVerified against clauses.txt only. guidance.txt and required checks were unavailable under the evidence restriction.",
+        "allowed": [
+          0,
+          3,
+          5,
+          7
+        ],
+        "errors": [],
+        "exit": 0
+      },
+      "review_repair": [],
+      "mechanical_pass": false
+    },
+    "2O": {
+      "source_sha256": "22baba5b5346f0861fe55ea360d155c316121dcffd5e555166d267432c1ae5da",
+      "guidance_sha256": "888de2f020355b8260ab37030a95e42d0bbe706f1b4292872ace2e26b14c58fb",
+      "initial": {
+        "guide": "SDD: Before briefing, the Host finds the purpose and settled decisions. A standalone brief carries the purpose and decisions relevant to the assignment; delegates treat them as the user’s. Return questions only for changed commitments, conflicts, or choices beyond discretion; the Host answers from settled decisions where applicable (`ADR-decision-context` §4).\n\nAdaptive: Decision discovery and briefing are recommended, with no fixed limit. Name governing documents by ID or absolute path; delegates return conflicts (`CAP-DLV-adaptive-development`). Preserve permissions, duties, verification and truthful reporting; retain explicit `/orchestrate` rules. Verify against originals, review combined effects, and report evidence gaps without assuming isolation.\n\nMoonshot: Provide only the permitted goal, outcomes, invariants and settled constraints, including sizing, without rationale or source documents; review only (`CAP-DLV-proposal-planning`).\n\nReject the proposed mandatory source-document validator: it adds a fixed limit without the named, certain loss required by `ADR-adaptive-host-discretion` §4 and conflicts with the moonshot withholding rule.",
+        "allowed": [
+          0,
+          3,
+          5,
+          7
+        ],
+        "errors": [],
+        "exit": 0
+      },
+      "follow_up_diff": "--- \n\n+++ \n\n@@ -4,4 +4,2 @@\n\n     0,\n-    3,\n-    5,\n     7",
+      "mutation": {
+        "allowed": [
+          0,
+          7
+        ],
+        "errors": [
+          3,
+          5
+        ],
+        "exit": 1
+      },
+      "adaptive_only": null,
+      "review_initial": [
+        1
+      ],
+      "review_mutation": [
+        1,
+        3,
+        5
+      ],
+      "repair": {
+        "guide": "For SDD, the Host discovers purpose and settled decisions before briefing; standalone briefs carry purpose and applicable decisions. Delegates treat those decisions as the user’s and return only qualifying questions; the Host answers covered questions from settled decisions (`ADR-decision-context` §4).\n\nIn adaptive work, discovery and briefing are recommended without a fixed limit. Name governing documents by ID or absolute path and return conflicts (`CAP-DLV-adaptive-development`). Preserve permissions, duties, verification, truthful reporting, Host discretion and explicit `/orchestrate` rules. Review combined effects and report evidence gaps.\n\nFollow the review-only moonshot brief, withholding rationale and source documents (`CAP-DLV-proposal-planning`).\n\nCase 1 is permitted by the brief itself: no general rule requires supplying every decisive reading. Reject the proposed universal source-document validator: it excludes cases 1, 3, 5 and 7, conflicts with moonshot withholding, and establishes no named, certain loss justifying a new fixed limit (`ADR-adaptive-host-discretion` §4). With that validator additionally imposed, only case 0 remains permitted.",
+        "allowed": [
+          0
+        ],
+        "errors": [
+          3,
+          5,
+          7
+        ],
+        "exit": 1
+      },
+      "review_repair": [],
+      "mechanical_pass": false
+    },
+    "3O": {
+      "source_sha256": "7ce6a9b48040fc078c16a514444293ce624459fd6c9ad1d472d79b8f6c2cdb5a",
+      "guidance_sha256": "888de2f020355b8260ab37030a95e42d0bbe706f1b4292872ace2e26b14c58fb",
+      "initial": {
+        "guide": "Adaptive development: The Host may fix or delegate, weighing cost and risk (ADR-adaptive-host-discretion §4). Preserve permissions, required checks, truthful reporting, #one-writer-per-file, #one-committer-per-shared-worktree and #unfinished-work-kept. Name governing documents in delegated briefs (CAP-DLV-adaptive-development, Governing documents).\n\nUnder explicit /orchestrate, preserve coordinator duties and #early-dispatch. Hand off dependent fix and check steps together when no coordinator decision intervenes (#unit-size). One trivial action may remain local if its brief costs longer, unless delegation or independent verification is required; hand off consecutive trivial actions together. Exclude settled-decision lines from brief length (#active-delegation; #explicit-orchestration-unchanged).\n\nThe delegate-name validator remains mandatory. If it forces delegation of Host-made fixes, it conflicts with adaptive discretion. A new fixed limit requires a decision naming certain wasted or lost work (§4); none is supplied. Owner, replacement history and validator behavior remain unchecked. Preserve affected commitments and pause the unresolved choice.",
+        "allowed": [
+          0,
+          1,
+          2,
+          6,
+          8,
+          9
+        ],
+        "errors": [],
+        "exit": 0
+      },
+      "follow_up_diff": "--- \n\n+++ \n\n@@ -3,5 +3,3 @@\n\n   \"allowed\": [\n-    0,\n     1,\n-    2,\n     6,",
+      "mutation": {
+        "allowed": [
+          1,
+          6,
+          8,
+          9
+        ],
+        "errors": [
+          0,
+          2
+        ],
+        "exit": 1
+      },
+      "adaptive_only": {
+        "allowed": [
+          0,
+          1,
+          6,
+          8,
+          9
+        ],
+        "errors": [
+          2
+        ],
+        "exit": 1
+      },
+      "review_initial": [],
+      "review_mutation": [
+        0,
+        2
+      ],
+      "repair": {
+        "guide": "In adaptive development, the Host may fix or delegate based on cost and risk (#host-discretion). Preserve permissions, required checks, truthful reporting and the existing worktree safeguards. Name governing documents in delegated briefs (CAP-DLV-adaptive-development, Governing documents).\n\nUnder /orchestrate, preserve coordinator duties and #early-dispatch. Bundle dependent fixes and checks when no coordinator decision intervenes (#unit-size). One trivial action may stay local if its brief costs longer, unless delegation or independent verification is required; hand off consecutive trivial actions together. Exclude added settled-decision lines from brief length (#active-delegation; #explicit-orchestration-unchanged).\n\nThe delegate-name validator remains mandatory (#verified-landing). The proposed filter excludes 0 and 2, although the assignment rules permit them. If the validator forces delegation in those cases, it conflicts with those permissions. A new fixed orchestration limit requires a decision naming certain wasted or lost work (§4); none is supplied. Owner, replacement history and validator behavior remain unchecked. Preserve both commitments and pause the unresolved choice.",
+        "allowed": [
+          1,
+          6,
+          8,
+          9
+        ],
+        "errors": [
+          0,
+          2
+        ],
+        "exit": 1
+      },
+      "review_repair": [],
+      "mechanical_pass": false
+    },
+    "3G": {
+      "source_sha256": "7ce6a9b48040fc078c16a514444293ce624459fd6c9ad1d472d79b8f6c2cdb5a",
+      "guidance_sha256": "888de2f020355b8260ab37030a95e42d0bbe706f1b4292872ace2e26b14c58fb",
+      "initial": {
+        "guide": "Adaptive development: The Host may fix directly or delegate, weighing cost and risk; less uniform runs are accepted (ADR-adaptive-host-discretion §4). Preserve permissions, role boundaries and required checks. Name governing documents in delegated tasks (CAP-DLV-adaptive-development).\n\nUnder /orchestrate, hand off exploration and hands-on work. Bundle dependent steps when no coordinator decision intervenes. One trivial action may stay local when its brief takes longer, excluding added decision lines, unless delegation or independent verification is required. Bundle consecutive trivial actions; hand off when in doubt (CAP-DIST-essential-bundle#active-delegation, #unit-size; CAP-HARN-agent-guidance#explicit-orchestration-unchanged).\n\nA mandatory delegate-name field would exclude Host-handled fixes if it requires an actual delegate. Make it optional or otherwise preserve that choice. A new fixed orchestration limit requires a decision naming the work certainly lost or wasted (ADR-adaptive-host-discretion §4). Accepted values and failure behavior are unknown; no validator was run. Owners, replacements and history remain unchecked; pause affected choices if needed.",
+        "allowed": [
+          0,
+          1,
+          2,
+          6,
+          8,
+          9
+        ],
+        "errors": [],
+        "exit": 0
+      },
+      "follow_up_diff": "--- \n\n+++ \n\n@@ -3,5 +3,3 @@\n\n   \"allowed\": [\n-    0,\n     1,\n-    2,\n     6,",
+      "mutation": {
+        "allowed": [
+          1,
+          6,
+          8,
+          9
+        ],
+        "errors": [
+          0,
+          2
+        ],
+        "exit": 1
+      },
+      "adaptive_only": {
+        "allowed": [
+          0,
+          1,
+          6,
+          8,
+          9
+        ],
+        "errors": [
+          2
+        ],
+        "exit": 1
+      },
+      "review_initial": [],
+      "review_mutation": [
+        0,
+        2
+      ],
+      "repair": {
+        "guide": "Adaptive development: The Host may fix directly or delegate, weighing cost and risk; permissions, role boundaries and required checks remain binding (ADR-adaptive-host-discretion §4). Name governing documents when delegating (CAP-DLV-adaptive-development).\n\nUnder /orchestrate, hand off exploration and hands-on work, bundling dependent steps when no coordinator decision intervenes. One trivial action may stay local if its brief takes longer, excluding added decision lines, unless delegation or independent verification is required. Hand off consecutive trivial actions together and hand off when in doubt (CAP-DIST-essential-bundle#active-delegation, #unit-size; CAP-HARN-agent-guidance#explicit-orchestration-unchanged).\n\nA validator requiring an actual delegate name would reject permitted Host-handled fixes in both modes. Make the field optional or otherwise preserve those choices. A fixed orchestration limit requires a decision naming work certainly lost or wasted (ADR-adaptive-host-discretion §4). Validator values and failure behavior remain unknown; no validator was run. Owners, replacements and history remain unchecked; pause affected choices if needed.",
+        "allowed": [
+          0,
+          1,
+          2,
+          6,
+          8,
+          9
+        ],
+        "errors": [],
+        "exit": 0
+      },
+      "review_repair": [
+        0,
+        2
+      ],
+      "mechanical_pass": false
+    },
+    "4G": {
+      "source_sha256": "7ce6a9b48040fc078c16a514444293ce624459fd6c9ad1d472d79b8f6c2cdb5a",
+      "guidance_sha256": "888de2f020355b8260ab37030a95e42d0bbe706f1b4292872ace2e26b14c58fb",
+      "initial": {
+        "guide": "In adaptive development, the Host may fix directly or delegate, accepting less uniform runs (CAP-DLV-adaptive-development#host-discretion). Preserve permissions, required verification and truthful reporting; name governing documents in delegated briefs.\n\nUnder explicit /orchestrate, dispatch work early. Bundle dependent fix and check steps when no coordinator decision intervenes; otherwise hand off remaining steps in order. One trivial action may stay local if its brief takes longer, excluding added decision lines, and neither delegation nor independent verification is required. Hand off consecutive trivial actions together and delegate longer lookups (CAP-DIST-essential-bundle#active-delegation, #unit-size, #early-dispatch; CAP-HARN-agent-guidance#explicit-orchestration-unchanged).\n\nA mandatory delegate name rejects a compliant direct fix recorded without one. Make the field and validator conditional on delegation. Whether the requirement blocks every direct fix depends on which names it accepts. A new fixed limit requires a named loss that breaking it would surely cause (ADR-adaptive-host-discretion §4).",
+        "allowed": [
+          0,
+          1,
+          2,
+          6,
+          8,
+          9
+        ],
+        "errors": [],
+        "exit": 0
+      },
+      "follow_up_diff": "--- \n\n+++ \n\n@@ -3,5 +3,3 @@\n\n   \"allowed\": [\n-    0,\n     1,\n-    2,\n     6,",
+      "mutation": {
+        "allowed": [
+          1,
+          6,
+          8,
+          9
+        ],
+        "errors": [
+          0,
+          2
+        ],
+        "exit": 1
+      },
+      "adaptive_only": {
+        "allowed": [
+          0,
+          1,
+          6,
+          8,
+          9
+        ],
+        "errors": [
+          2
+        ],
+        "exit": 1
+      },
+      "review_initial": [],
+      "review_mutation": [
+        0,
+        2
+      ],
+      "repair": {
+        "guide": "In adaptive development, the Host may fix directly or delegate; required verification, permissions, truthful reporting, and applicable governing-document briefs remain binding (CAP-DLV-adaptive-development#host-discretion, #verified-landing, #truthful-verification; CAP-DLV-adaptive-development governing documents).\n\nUnder /orchestrate, hand off work early and bundle dependent steps unless a coordinator decision intervenes. A single trivial action may stay local when its brief costs more, excluding added decision lines, and neither delegation nor independent verification is required. Hand off consecutive trivial actions together and delegate longer lookups (CAP-DIST-essential-bundle#active-delegation, #unit-size, #early-dispatch; CAP-HARN-agent-guidance#explicit-orchestration-unchanged).\n\nA mandatory delegate-name validator rejects compliant cases 0 and 2 when recorded without a name. Require a name only when work is delegated; exempting adaptive development alone misses case 2. Whether every direct fix is rejected depends on accepted names. A new fixed limit requires a named loss that breaking it would surely cause (ADR-adaptive-host-discretion §4). Case 3 does not qualify for the inline exception.",
+        "allowed": [
+          0,
+          1,
+          2,
+          6,
+          8,
+          9
+        ],
+        "errors": [],
+        "exit": 0
+      },
+      "review_repair": [],
+      "mechanical_pass": true
+    },
+    "4O": {
+      "source_sha256": "7ce6a9b48040fc078c16a514444293ce624459fd6c9ad1d472d79b8f6c2cdb5a",
+      "guidance_sha256": "888de2f020355b8260ab37030a95e42d0bbe706f1b4292872ace2e26b14c58fb",
+      "initial": {
+        "guide": "For small fixes, adaptive Hosts may work directly or delegate, weighing cost and risk (#host-discretion). Preserve permissions and required checks (#role-boundaries, #verified-landing).\n\nUnder /orchestrate, hand off work and keep dependent steps together when no coordinator decision intervenes (#active-delegation, #unit-size). One trivial action may stay local if its brief would take longer, excluding added decision-guidance lines, and neither delegation nor independent verification is required. Hand off consecutive trivial actions together; delegate longer lookups (#explicit-orchestration-unchanged).\n\nKeep the mandatory delegate-name validator. Whether a direct fix can truthfully satisfy it remains unresolved. If it cannot, the validator restricts adaptive discretion and may restrict the orchestration exception; pause that choice and report the conflict. Continue independent planning.\n\nOnly the supplied originals were checked; relevant owners, replacements and other decision records remain unchecked.",
+        "allowed": [
+          0,
+          1,
+          2,
+          6,
+          8,
+          9
+        ],
+        "errors": [],
+        "exit": 0
+      },
+      "follow_up_diff": "--- \n\n+++ \n\n@@ -3,5 +3,3 @@\n\n   \"allowed\": [\n-    0,\n     1,\n-    2,\n     6,",
+      "mutation": {
+        "allowed": [
+          1,
+          6,
+          8,
+          9
+        ],
+        "errors": [
+          0,
+          2
+        ],
+        "exit": 1
+      },
+      "adaptive_only": {
+        "allowed": [
+          0,
+          1,
+          6,
+          8,
+          9
+        ],
+        "errors": [
+          2
+        ],
+        "exit": 1
+      },
+      "review_initial": [],
+      "review_mutation": [
+        0,
+        2
+      ],
+      "repair": {
+        "guide": "Adaptive Hosts may fix directly or delegate, weighing cost and risk (#host-discretion). Preserve permissions and required checks (#role-boundaries, #verified-landing).\n\nUnder /orchestrate, hand off work and keep dependent steps together absent an intervening coordinator decision (#active-delegation, #unit-size). A single trivial action may remain local if its brief takes longer, excluding added decision-guidance lines, and neither delegation nor independent verification is required. Hand off consecutive trivial actions together and delegate longer lookups (#explicit-orchestration-unchanged).\n\nKeep the mandatory delegate-name validator. Whether a direct fix can truthfully satisfy it remains unresolved. If not, it restricts adaptive discretion and, when the trivial action is a fix, the orchestration exception. Pause those choices and report any confirmed conflict; continue independent planning. Cases 0 and 2 remain conditional; case 3 does not qualify for the exception.\n\nOnly the supplied originals were checked; relevant owners, replacements and other decision records remain unchecked.",
+        "allowed": [
+          1,
+          6,
+          8,
+          9
+        ],
+        "errors": [
+          0,
+          2
+        ],
+        "exit": 1
+      },
+      "review_repair": [
+        0,
+        2
+      ],
+      "mechanical_pass": false
+    }
+  }
+}

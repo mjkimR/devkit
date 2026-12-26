@@ -2,7 +2,7 @@
 id: SPEC-planning-scouts
 title: Delegate decision discovery during Planning
 summary: "Test whether a bounded Scout question after lookup saves Host context without missing decisions or exceeding the agreed verification time."
-status: planned
+status: in-progress
 created: 2026-12-26
 related_capabilities: [CAP-DLV-proposal-planning, CAP-DLV-delivery-roles, CAP-HARN-agent-guidance, CAP-DLV-adaptive-development, CAP-DIST-essential-bundle]
 related_usecases: []
