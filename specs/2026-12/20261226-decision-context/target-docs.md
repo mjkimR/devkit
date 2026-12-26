@@ -2,7 +2,7 @@
 id: PROP-decision-context-target
 title: Target Living Spec Structure for PROP-decision-context
 status: draft
-proposal: PROP-decision-context
+proposal: SPEC-decision-context
 created_at: 2026-12-26
 targets:
   - file: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
@@ -17,7 +17,7 @@ targets:
 
 # [Blueprint] PROP-decision-context: Target Living Spec Structure
 
-`PADR-decision-context` becomes the ADR.
+`ADR-decision-context` becomes the ADR.
 
 ## 1. Capability rule drafts
 

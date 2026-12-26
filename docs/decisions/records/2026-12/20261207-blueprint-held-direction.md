@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-blueprint-held-direction] Proposal direction stays in the blueprint until Development
 
+Superseded in part by `ADR-decision-context`: clause 3, so far as it raises a session that only records a lasting answer.
+
 ## 1. Context & Problem Statement
 
 `ADR-planned-direction-placement` makes Planning write a proposal's new and replacing rules as planned rules in the

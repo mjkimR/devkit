@@ -1,14 +1,14 @@
 ---
-id: PADR-decision-context
+id: ADR-decision-context
 title: Carry settled decisions in briefs and keep each lasting answer once
 summary: For delegated and session work, we put the purpose and applicable settled decisions into SDD briefs, recommend it for Adaptive work and let a session record a lasting answer, to spare people repeated questions, accepting longer briefs and an ADR without a spec Unit.
-proposal: PROP-decision-context
+proposal: SPEC-decision-context
 supersedes: [ADR-blueprint-held-direction]
-status: draft
+status: accepted
 created_at: 2026-12-26
 ---
 
-# [PADR-decision-context] Carry settled decisions in briefs and keep each lasting answer once
+# [ADR-decision-context] Carry settled decisions in briefs and keep each lasting answer once
 
 ## 1. Context & Problem Statement
 

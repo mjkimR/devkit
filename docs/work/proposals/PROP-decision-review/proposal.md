@@ -10,7 +10,7 @@ size: M
 planning_effort: medium
 dev_effort: medium
 milestone: MS-human-decisions
-depends_on: [PROP-decision-context]
+depends_on: [SPEC-decision-context]
 boundaries:
   owns:
     - behavior/capabilities/delivery/
@@ -62,7 +62,7 @@ intermediate edits, including an agent-written revision of the rule that agrees 
 
 ## 3. Proposed Design & Impact
 
-Use `PROP-decision-context` to locate the applicable commitment, its scope and who can change it.
+Use `SPEC-decision-context` to locate the applicable commitment, its scope and who can change it.
 Check the last human confirmation of each protected outcome and freedom against its source.
 Keep the same baseline across agent edits, retries and batches. A draft, a policy approval or
 the previous diff alone cannot establish a human decision. If evidence conflicts, show the gap
