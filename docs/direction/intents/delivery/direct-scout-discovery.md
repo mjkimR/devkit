@@ -19,7 +19,9 @@ The Host or current activity worker needs governing documents or exceptions in S
 
 ## Priority
 
-Give open evidence questions directly to Scouts when delegating. The caller keeps verification, no bound stated.
+Give open evidence questions directly to Scouts when delegating. Follow entries and links before
+opening precise clauses. The caller keeps verification and accepts paging through metadata as a last
+resort for gaps or absence, no bound stated.
 
 ## Left open
 
@@ -28,7 +30,8 @@ Where the workflow permits, the caller can search alone or divide independent qu
 ## Ask first
 
 Ask the project owner before a change that reverses the priority, passes the accepted cost or removes a choice left
-open. Routing discovery through another agent or requiring the answer before dispatch crosses this line.
+open. Routing discovery through another agent, requiring the answer before dispatch or adding keyword
+or embedding search crosses this line.
 
 ## Examples
 
