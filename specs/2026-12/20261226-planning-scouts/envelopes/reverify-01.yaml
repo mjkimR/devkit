@@ -1,0 +1,21 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T08:47:56.608722Z'
+status: completed
+review: review-01.yaml
+summary: The developer verified the requested text-only correction against all 16 fixture texts and CAP-DLV-adaptive-development#governing-documents. Both texts in 1O, 1G, 2G and 2O incorrectly allow an unrestricted path. The separate tally now counts all eight. Only evidence.md changed, with fixtures and the adoption result intact.
+findings:
+- issue: The manual scores omit eight observed errors in the Adaptive document naming rule.
+  evidence: fixtures.json lines 56, 91, 109, 138, 156, 187, 204 and 236 offer an unrestricted ID or absolute path choice. evidence.md lines 143–146 and 157–158 mention this without counting it under SPEC-planning-scouts AC-01 and MAT-planning-scouts-trial.
+  failure_condition: A delegated Adaptive task governed by a document with an ID could cite just a path under each common-brief text. The ID lists do not test that distinction.
+  suggested_action: Count the incorrect application once per affected text in a separate column or explicit per-run tally. Keep the original fixture results and negative adoption decision unchanged. No new trial is needed.
+  resolution: resolved
+  severity: P1
+checks:
+  counts: PASS checked all 16 texts and confirmed eight occurrences
+  lint: PASS git diff --check and devkit rules check on evidence.md
+diff_scope:
+  base: 9324763b3a4ab897e6c0c6c7e8c272176e090f12
+  head: 6921b65d21f218e07eca4fbf03b8609928976935
