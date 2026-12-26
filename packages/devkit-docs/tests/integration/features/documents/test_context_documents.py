@@ -293,3 +293,15 @@ def test_mixed_layout_nonindexed_paths_never_need_contents(workspace: Path, writ
         index = DocumentIndex.load(workspace, files=files, read=read)
         assert index.resolve("CAP-A-test").path == current
         assert not index.problems
+
+
+@pytest.mark.parametrize("args", [(), ("--for", "packages/api")])
+def test_project_goals_leave_background_and_hints_intact(project: Path, args: tuple[str, ...]) -> None:
+    before = _context(project, *args)
+    for root in ("docs", "docs/packages/api"):
+        directory = project / root / "direction/steering"
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "access.md").write_text("Keep checkout usable with a keyboard.")
+        (directory / "price.md").write_text(_steering("Price", "Show fees before payment."))
+    assert _context(project, *args) == before
+    _bounded(before, 2)

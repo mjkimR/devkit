@@ -8,7 +8,7 @@ plan: PLAN-project-steering-reading
 
 ## Implementation
 
-- [ ] **Task 1**. Protect grouped lookup and background compatibility with free prose.
+- [x] **Task 1**. Protect grouped lookup and background compatibility with free prose.
   - **_Boundary**: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`, `packages/devkit-docs/tests/integration/features/documents/test_context_documents.py`
   - _Requirements: AC-01_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/features/documents/test_choices.py packages/devkit-docs/tests/integration/features/documents/test_context_documents.py -k project_goals`

@@ -2,7 +2,7 @@
 id: SPEC-project-steering-reading
 title: Read project Steering before framing design options
 summary: Give people and agents the project goals before they compare designs while keeping routine tasks lightweight.
-status: planned
+status: in-progress
 created: 2026-12-26
 decomposed_from: PROP-steering-and-intent-hierarchy
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance, CAP-DLV-adaptive-development]
