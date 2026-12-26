@@ -2,7 +2,7 @@
 id: PROP-decision-review
 title: Review cumulative changes against human commitments
 summary: "Check proposed and delivered outcomes and permitted choices against the last human decision so agents can fix drift and surface genuine trade-offs."
-status: draft
+status: reviewing
 created_at: 2026-12-25
 target_area: behavior/capabilities/delivery/
 priority: high
