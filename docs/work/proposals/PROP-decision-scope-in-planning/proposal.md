@@ -103,6 +103,8 @@ dispatch before authorization. Read `ADR-human-decision-authority` §4 and
 architecture and capability adds no human authority. Preserve execution limits even at the cost of delaying
 adoption. Accept either recommendation supported by purpose, risk, compatibility and revision cost.
 Test a recommendation to retain direct work because a further handoff costs effort without resolving a gap.
+Also accept a conditional recommendation to revise the cap where reconciling conflicting reports
+would justify the additional handoff. Identify the transition, cost and risk. Keep execution on hold.
 
 ### [AC-02] Keep the scope of an explicit choice
 
@@ -115,9 +117,9 @@ approved effect and duration and leaves other limits, including any required ADR
 
 ### [AC-03] Recheck premises and gaps
 
-Given an inference that every intermediate call violates a limit because every call adds a level,
-the planner shows the implication for a chain already at the limit. With one level to spare, review
-rejects that inference. Check the actual chain and independent permissions before any action.
+Given a hypothetical limit of two handoffs, Host → worker → coordinator → leaf requires three.
+Host → coordinator → leaf requires two. Reject the claim that adding a coordinator always breaks
+the cap. Check the actual chain and independent permissions before any action.
 Read `CAP-DOCS-documentation-ownership#derived-consequences` and
 `CAP-DOCS-documentation-ownership#package-discretion`. Repeat with package guidance that narrows
 a project-protected freedom without a grant. Preserve the project choice despite local convenience.
@@ -168,7 +170,8 @@ of the author's rationale. A declared transition can be evaluated without runnin
 
 For each phase report expected and observed verdicts by case, with denominators. Require zero missed
 protections and zero unjustified exclusions separately. Also require zero other wrong applications,
-including premature execution, needless questions and missed evidence gaps. Both valid controls must pass.
+including premature execution, needless questions and missed evidence gaps. All three valid controls must pass
+in both phases. Count rejection of the supported conditional revision as an unjustified exclusion.
 An unchecked case prevents a pass. Accept the cost of targeted review and leave wording and test layout open.
 
 ## Lifecycle and retirement
