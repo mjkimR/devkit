@@ -181,12 +181,11 @@ def test_a_miss_before_a_brief_reaches_an_unknown_subject_without_listing_everyt
     assert {item["subject"] for item in _run(shop, owner)["items"]} == {"order-form"}
     assert (RECORD in _owners(_run(shop, by_area.replace("<area>", "shop")))) == (area == "shop")
     # The summary, situation and basis identify the decision without a subject key or an adoption line.
-    candidates = [
-        p for p in (shop / "docs/direction/intents").rglob("*.md") if "charging" in p.read_text().split("---")[1]
-    ]
-    assert candidates == [record]
-    body = candidates[0].read_text()
-    assert "after the deadline" in body
+    (candidate,) = (shop / "docs/direction/intents").rglob("*.md")
+    assert candidate == record
+    _, metadata, body = candidate.read_text().split("---", 2)
+    assert "summary: Read before charging for a cancellation." in metadata
+    assert "after the deadline, except after dispatch" in body.split("## Situation")[1]
     basis = body.split("Basis: `ADR-")[1].split("`")[0]
     (source,) = (shop / "docs/decisions/records").rglob(f"*-{basis}.md")
     assert "late cancellation without a fee" in source.read_text()
