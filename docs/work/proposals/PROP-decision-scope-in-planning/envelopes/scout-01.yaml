@@ -1,0 +1,24 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T10:16:45.986327Z'
+status: completed
+summary: Original clauses distinguish current direct Scout discovery from the former depth cap. Assess protected outcomes and freedoms by effect.
+findings:
+- issue: SDD has no fixed delegation depth. Document discovery uses direct Scouts when delegated.
+  evidence: ADR-direct-scout-discovery §4, docs/decisions/records/2026-12/20261226-direct-scout-discovery.md:34–55 and ADR-sdd-delegation-depth §4, docs/decisions/records/2026-12/20261226-sdd-delegation-depth.md:35–40.
+  failure_condition: A superseding human decision authorizes a different arrangement for the affected scope.
+  suggested_action: Keep the old cap counterfactual and direct discovery in force.
+  resolution: open
+- issue: A current requirement or gate approval alone cannot prove a human veto on alternatives.
+  evidence: ADR-human-decision-authority §4, docs/decisions/records/2026-12/20261225-human-decision-authority.md:34–47 and CAP-DOCS-documentation-ownership#evidence-for-applicability, docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md:137–145.
+  failure_condition: An applicable original decision explicitly excludes the proposed effect.
+  suggested_action: Compare cumulative effects against scope, accepted cost, exceptions and protected freedoms.
+  resolution: open
+assumptions:
+- Codex emulated, separate Scout with read-only worktree scope. Caller verified identical worktree tree, HEAD and real index before and after. No outside reads reported. The Scout corrected a reversed constraint in its message against the same evidence.
+checks: {}
+diff_scope:
+  base: 2c597cd581b23574a413bc8d2619ffba657cdd50
+  head: 2c597cd581b23574a413bc8d2619ffba657cdd50
