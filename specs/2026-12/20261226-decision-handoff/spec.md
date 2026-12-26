@@ -1,42 +1,28 @@
 ---
-id: PROP-decision-handoff
+id: SPEC-decision-handoff
 title: Carry required decision sources into development
-summary: "Carry the original clauses behind settled decisions from SDD acceptance criteria to the developer who must apply them, even after a restart."
-status: accepted
-created_at: 2026-12-26
-target_area: behavior/capabilities/delivery/
-priority: high
-size: M
-planning_effort: medium
-dev_effort: medium
-milestone: MS-decision-discovery
-boundaries:
-  owns:
-    - docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md
-    - docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md
-    - docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/templates/proposal.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-plan/SKILL.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-tasks/SKILL.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md
-    - packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py
-  excludes:
-    - docs/decisions/records/
-    - packages/devkit-development/src/devkit_spec/features/proposals/
-task_kind: feature
-workflow: sdd-proposal
+summary: Carry the original clauses behind settled decisions from SDD acceptance criteria to the developer who must apply them, even after a restart.
+status: planned
+created: 2026-12-26
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-decision-handoff] Carry required decision sources into development
+# [SPEC-decision-handoff] Carry required decision sources into development
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-decision-handoff on 2026-12-26.
+- **Preserved Materials**: `docs/decisions/materials/2026-12/20261226-decision-handoff`
+- Target Docs Blueprint: `PROP-decision-handoff-target` (Living Spec targets for this plan and reconcile.md)
 
 **Purpose.** A developer with no Planning history can open the exact clauses that govern an edit and preserve what
 people decided without repeating broad discovery for unchanged scope. Optional links or a need to consult the
 original planner would miss that goal.
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
 At `28596e6c7`, bundle handoff puts Acceptance Criteria in `spec.md` §4. Proposed Design & Impact becomes nonbinding
 Carried Proposal Notes (`CAP-DLV-proposal-handoff` §4.2).
@@ -47,37 +33,18 @@ A brief names decisions and sources. Review looks beyond it because a summary ca
 (`packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md:37–42,78–86`).
 Can a required reading tied to a specific edit prevent that loss?
 
-## 2. Technical Spike Findings
+## 2. User Stories
 
-A file alone cannot bound reuse. A wording change to a shared guide can preserve an Adaptive option while a
-mandatory field in that same guide removes it. Compare the entry, actor, choice and combined effect with the
-criterion, including constraints that other tasks or unchanged checks impose.
+- **US-1**: As a developer/agent, I want to implement Carry required decision sources into development so that system capabilities are extended.
 
-A task already points to a scenario through `_Requirements: AC-01_`. A developer can follow that ID through the
-finished plan to the governing clause and the check. A brief alone cannot prove that anyone opened the source.
-The reader in `MAT-decision-context-reader-check` could not open it.
+## 3. Non-Goals
 
-## 3. Proposed Design & Impact
+**Scope Excluded**
 
-### Planning decisions
+This proposal leaves search algorithms, embeddings, Scout staffing, persistent agents, SDD session artifacts and
+approval gate changes out of scope.
 
-Use the existing Acceptance Criteria section for each choice a settled decision governs. Planning discovers the
-decision. The scenario names the trigger, protected outcome, accepted cost, open choices, original clause to read
-before editing and observable check. A full ID plus a section or rule identifies a clause. A task instruction needs
-a stable reference the recipient can open. A summary, policy approval or inaccessible conversation cannot replace
-the original (`ADR-human-decision-authority` §4 and `ADR-intent-records` §4).
-
-The spec author verifies coverage before and after rewriting §4. Keep the scenario ID, including through any
-promotion of a proposal decision to an ADR. For each affected scenario, link the ID to the reading in `plan.md`
-§1 and the check in §6. Use `tasks.md` requirements to select the applicable readings. A direct developer follows
-those links. A caller gives a developer the same applicable readings under **Do not re-ask** and
-checks that the developer may open them. Include the trigger, decision, cost, latitude and check so the brief stands alone.
-
-Reuse verified discovery for covered implementation decisions. Check current authority and compare actual effects
-before the edit and on resumption. Revisit only uncovered choices, including a new effect within an approved file.
-Preserve overlap and architecture checks, independent review beyond the brief and reconciliation against the diff.
-
-## 4. Acceptance Criteria
+## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Preserve a freedom across edits
 
@@ -137,14 +104,42 @@ repair the mapping before resuming. Keep the field optional where the Host may w
 unchanged wording task continues without repeating discovery. A checked choice with no applicable decision
 names where the author looked. A missing search result caused by unreadable evidence takes the gap path in AC-03.
 
-## 5. Non-Goals
+## 5. Carried Proposal Notes
 
-**Scope Excluded**
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
 
-This proposal leaves search algorithms, embeddings, Scout staffing, persistent agents, SDD session artifacts and
-approval gate changes out of scope.
+### 2. Technical Spike Findings
 
-## 6. Lifecycle & Retirement Criteria
+A file alone cannot bound reuse. A wording change to a shared guide can preserve an Adaptive option while a
+mandatory field in that same guide removes it. Compare the entry, actor, choice and combined effect with the
+criterion, including constraints that other tasks or unchanged checks impose.
+
+A task already points to a scenario through `_Requirements: AC-01_`. A developer can follow that ID through the
+finished plan to the governing clause and the check. A brief alone cannot prove that anyone opened the source.
+The reader in `MAT-decision-context-reader-check` could not open it.
+
+### 3. Proposed Design & Impact
+
+#### Planning decisions
+
+Use the existing Acceptance Criteria section for each choice a settled decision governs. Planning discovers the
+decision. The scenario names the trigger, protected outcome, accepted cost, open choices, original clause to read
+before editing and observable check. A full ID plus a section or rule identifies a clause. A task instruction needs
+a stable reference the recipient can open. A summary, policy approval or inaccessible conversation cannot replace
+the original (`ADR-human-decision-authority` §4 and `ADR-intent-records` §4).
+
+The spec author verifies coverage before and after rewriting §4. Keep the scenario ID, including through any
+promotion of a proposal decision to an ADR. For each affected scenario, link the ID to the reading in `plan.md`
+§1 and the check in §6. Use `tasks.md` requirements to select the applicable readings. A direct developer follows
+those links. A caller gives a developer the same applicable readings under **Do not re-ask** and
+checks that the developer may open them. Include the trigger, decision, cost, latitude and check so the brief stands alone.
+
+Reuse verified discovery for covered implementation decisions. Check current authority and compare actual effects
+before the edit and on resumption. Revisit only uncovered choices, including a new effect within an approved file.
+Preserve overlap and architecture checks, independent review beyond the brief and reconciliation against the diff.
+
+### 6. Lifecycle & Retirement Criteria
 
 After acceptance and authorized handoff, verify the criteria against the rewritten spec before implementation.
 On rejection, retire the draft through Backlog and preserve lasting decisions and open feedback.
+
