@@ -1,0 +1,15 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T10:43:42.932232Z'
+status: completed
+summary: User settled adaptive-reading for future Adaptive tasks
+findings: []
+checks: {}
+answers_to: worker-01.yaml
+answers:
+- question: adaptive-reading
+  choice: require
+  decision: For all future Adaptive tasks, require direction setters to read active project Steering in full before defining success or choosing the first experiment for a delegated outcome and before framing any new or reopened design, as recorded in PADR-project-steering-reading and the draft for global/intent/adaptive-delegation.
+  by: user

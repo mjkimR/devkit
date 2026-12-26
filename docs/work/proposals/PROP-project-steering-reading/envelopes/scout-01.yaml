@@ -1,0 +1,28 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T10:32:09.751214Z'
+status: completed
+summary: The context provider lists background. Scoped choices use root-qualified source keys and declarations.
+findings:
+- issue: The background provider would omit free-form project topics.
+  evidence: CAP-DOCS-document-model lines 112–122 and packages/devkit-docs/src/devkit_docs/features/documents/services/context_documents.py lines 30–48.
+  failure_condition: A direction setter relies only on the context provider for full reading.
+  resolution: open
+- issue: Area location alone does not select a Steering passage.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/choices.py lines 31–62 and DESIGN-choice-identity lines 24–44.
+  failure_condition: A reader infers area from the directory instead of the owning declaration.
+  resolution: open
+- issue: Package context and package choice scope are separate.
+  evidence: CAP-DOCS-document-lookup lines 445–462 and the namespace mirror in context_documents.py lines 30–48.
+  failure_condition: A reader gives a package passage project-wide effect.
+  resolution: open
+assumptions:
+- Emulated read-only delegation. Identical worktree, HEAD and real index snapshots.
+unverified_areas:
+- The Scout did not test validation or every package and area consumer. Check ownership by declaration separately.
+checks: {}
+diff_scope:
+  base: 17044023551a56534a222bc43f530ea10aeb9862
+  head: 17044023551a56534a222bc43f530ea10aeb9862

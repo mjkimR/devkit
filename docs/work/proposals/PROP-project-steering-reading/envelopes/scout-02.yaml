@@ -1,0 +1,28 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T10:32:09.921396Z'
+status: needs_input
+summary: Timing Scout reported Host discretion, direct Scout discovery and human authority. Excluded the entire return from the decision evidence after it disclosed a broad keyword lookup.
+findings:
+- issue: Adaptive timing would constrain order.
+  evidence: ADR-adaptive-host-discretion §4, global/intent/adaptive-delegation and CAP-DLV-adaptive-development lines 114–124.
+  failure_condition: A current exception already requires the order.
+  resolution: open
+- issue: Early Scout evidence can precede completed discovery.
+  evidence: ADR-direct-scout-discovery §4 and CAP-HARN-agent-guidance lines 147–159.
+  failure_condition: A later rule has removed the early evidence exception.
+  resolution: open
+- issue: An unaccepted proposal supplies no authority to change protected commitments.
+  evidence: ADR-human-decision-authority §4 and CAP-DOCS-documentation-ownership lines 88–110.
+  failure_condition: A current decision already authorized the proposed effect.
+  resolution: open
+assumptions:
+- Emulated read-only delegation. Equal tree, HEAD and index. Scout reported no read outside the assigned worktree.
+unverified_areas:
+- Scout did not finish replacement and consumer checks. The caller independently checked named sources and the affected consumers.
+checks: {}
+diff_scope:
+  base: 17044023551a56534a222bc43f530ea10aeb9862
+  head: 17044023551a56534a222bc43f530ea10aeb9862

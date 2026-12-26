@@ -1,0 +1,16 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T10:38:40.759343Z'
+status: needs_input
+summary: The initial brief prohibited the anchored ID resolution required by the role. Reviewer stopped before review. Caller corrected this brief to allow exact identity only.
+findings: []
+assumptions:
+- Emulated with unchanged tree, index and HEAD.
+unverified_areas:
+- No review performed on this initial invocation.
+checks: {}
+diff_scope:
+  base: bb4e3000db4fb84c3e2cf56557c5b9607ffcf1ae
+  head: e54dd6b60924952bd079972e2ba487e1428a07a3
