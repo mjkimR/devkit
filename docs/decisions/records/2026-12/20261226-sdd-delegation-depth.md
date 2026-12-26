@@ -10,6 +10,8 @@ supersedes: [ADR-spec-worktree-orchestrator, ADR-orchestration-stance-as-docs-sk
 
 # [ADR-sdd-delegation-depth] Judge SDD delegation by its purpose and authority
 
+Superseded in part by `ADR-direct-scout-discovery`: the option in §4 to use an intermediary for SDD document discovery.
+
 ## 1. Context & Problem Statement
 
 A worker can ask scouts to find governing documents. A specialist could coordinate those searches and

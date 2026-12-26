@@ -14,6 +14,7 @@ entrypoints:
   - packages/devkit-development/src/devkit_spec/features/worker/cli/commands.py
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/SKILL.md
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/development-worker.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/scout.md
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/implementer.md
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/code-reviewer.md
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/decomposer.md
@@ -91,10 +92,21 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
     (`ADR-sdd-delegation-depth`). Test: `packages/devkit-development/tests/integration/bundles/spec/test_orchestration_base.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/SKILL.md`
 
+14. **Direct document discovery**: WHEN delegating SDD document discovery, the Host or current activity worker
+    MUST assign each question directly to a Scout within the existing effort and authority limits
+    (`ADR-direct-scout-discovery`). Test: `packages/devkit-development/tests/integration/bundles/spec/test_orchestration_base.py`.
+15. **Early Scout evidence**: WHEN asked to find decisions before lookup is complete, the Scout MUST return only
+    read-only evidence within the assigned roots and revision, with checked scope, decisive clauses and locations,
+    exceptions, failures and gaps, without delegation, decisions or artifacts.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+
 ### Choice scope
 
 Scope: sdd
 Applies: global/intent/sdd-delegation-depth
+
+Scope: sdd-discovery
+Applies: global/intent/direct-scout-discovery
 
 ## 4. Interfaces & Data Contracts
 
@@ -143,7 +155,8 @@ orchestrator may dispatch canonically disjoint assignments concurrently on emula
 serializing them; a code-review, reconcile-check or challenger pass may run as concurrent lens leaves of one role; and
 Development assigns editing leaves and commissions code and reconcile review independently. Without nested leaf
 invocation, the Host can delegate directly, or the activity worker executes sequentially. For document discovery,
-an authorized read-only specialist can coordinate scouts and return each result to the activity owner.
+the owner can search alone where permitted or launch independent Scouts together. An early request under
+`CAP-DLV-delivery-roles#early-scout-evidence` excludes the table's optional proposal material.
 Planning assembles the evidence before commissioning the challenger and applicable UX review.
 
 The role file or contract body is the role's assignment contract and holds only what the role needs: purpose, input fields, return fields,

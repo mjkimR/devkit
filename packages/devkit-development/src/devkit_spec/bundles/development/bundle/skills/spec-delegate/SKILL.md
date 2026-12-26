@@ -19,9 +19,13 @@ Route by what you delegate:
 
 - In Planning and Development, assess each handoff by its benefit, with no fixed SDD delegation depth.
   Delegate only when the assignment and role contract authorize it and host limits allow it. Use leads only on user request.
-  For document discovery, compare direct scout calls with an authorized read-only specialist coordinating scouts.
   Keep one activity owner responsible for assignments, evidence and verification.
-  Have the specialist wait for all scouts and pass each return to that owner for the usual checks and records.
+- For SDD document discovery, search locally where permitted or, as Host or current activity worker,
+  assign questions directly to Scouts without an intermediary. Keep effort rules, including no Scout in low Planning.
+  For early evidence before lookup is complete, use [payload](references/payload.md#early-scout-evidence).
+- Launch independent read-only Scouts together when allowed. Wait for all Scouts before writing.
+  Take the snapshots below before launch and after all return. Apply the checks and records to each return.
+  Require an empty diff for early evidence. Keep any materials assignment separate.
 - Resolve the role first. `[DELEGATE: ... contract=<path> subagent=<name>]` names a role file and the subagent that carries it; without `subagent=`, `contract=` is the role's own subagent contract. Without a `[DELEGATE]` line, the role file is `.devkit/managed/development/roles/<role>.md`, or its override under `.devkit/overrides/development/roles/`, when one exists; otherwise the role is an SDD subagent of that name.
 - Read the subagent's contract frontmatter first: `x-git-actions` and `hosts.<host>.status` decide how you call the role. For a role file, read them from the contract of the subagent it names (the `Role contract:` line of that subagent's projection), spawn that subagent and pass the role file's absolute path with the per-call payload.
 - Fill `allowed_boundaries` with the task's initial declared paths and explicit denies; validate Development Tier B evidence by [worker](references/worker.md). The post-run diff, not the prompt, checks admitted scope.
@@ -70,7 +74,13 @@ Route by what you delegate:
    - For a worker, validate the committed range per [worker](references/worker.md). Report and block a range outside the admitted scope (including validated Development extensions) and discard earlier check results.
 5. **Fold back**:
    - For a Unit, record a read-only role's return with `devkit workflow envelope new --unit <dir> --kind scout|challenger|reconcile-check --stage <stage> ...` (`envelope review` for a review), then run `devkit workflow envelope check --unit <dir>`; flags and closing a round: the `spec` skill's `references/envelope.md`, Where envelopes live. A proposal spike's unit is `docs/work/proposals/PROP-<slug>`.
-   - Scout or Challenger: put the comparison and recommendation into the proposal bundle; keep `unverified_areas` visible for `plan-accept`.
+   - For early evidence, reconcile coverage across returns by actor, entry and effect.
+     Before deciding, asking the user or sending a substantive brief, read the decisive originals and
+     consumer exceptions yourself. Reuse verified discovery while scope, effects and sources hold.
+   - For a gap, conflict or changed source, check only the affected leads again. Hold the affected choice
+     and continue independent work. For unresolved Unit gaps follow “Before a Unit edit” in
+     `.devkit/managed/development/context/settled-decisions.md`.
+   - For proposal comparisons by Scout or Challenger: put the comparison and recommendation into the proposal bundle; keep `unverified_areas` visible for `plan-accept`.
    - Code Reviewer: fix the findings and re-verify only the changed part.
    - Reconcile Reviewer: fix each finding (a contract mismatch in code, never by waiver), then complete `reconcile.md` per `spec-sync`.
    - Triage or Decomposer: verify the return and apply only what the user decides, per the `spec` skill's `references/backlog.md` (Backlog roles).

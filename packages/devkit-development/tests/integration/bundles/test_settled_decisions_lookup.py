@@ -135,18 +135,20 @@ def test_the_steps_go_on_while_the_choice_is_open_and_list_everything_only_befor
     )
 
 
-@pytest.mark.parametrize("asset", ["context/settled-decisions.md", "skills/spec-plan/SKILL.md"])
+@pytest.mark.parametrize("asset", ["context/settled-decisions.md", "skills/spec-plan/SKILL.md", "roles/scout.md"])
 @pytest.mark.parametrize("available", [False, True])
 def test_decision_search_and_retry_never_load_a_model(shop: Path, asset: str, available: bool) -> None:
     guide = raw(asset)
     assert_rule(guide, "--kind decision --mode lexical", "every retry")
     commands = re.findall(r"`(?:uv run )?devkit (docs search [^`]+)`", " ".join(guide.split()))
-    assert commands
+    assert commands and all("--mode lexical" in command for command in commands)
     missing = None if available else ModelNotFoundError("absent")
     with patch("devkit_dist.features.search.services.index.load_embedder", side_effect=missing) as loader:
         for command in commands:
             assert not _run(shop, command, "간단한 수정")["hits"]
             assert _run(shop, command, "cancellation")["hits"]
+            for retry in ("ADR-late-cancellation", "20260102-late-cancellation.md"):
+                assert _run(shop, command + " --history --limit 0", retry)["hits"][0]["id"] == "ADR-late-cancellation"
         loader.assert_not_called()
 
 
@@ -218,3 +220,51 @@ def test_the_brief_distinguishes_entry_exceptions_and_scopes_a_negative() -> Non
     assert_rule(guide, "full ID and section", "verified absence", "scope and sources checked", "flag gaps")
     assert_rule(guide, "moonshot", "references/planning.md")
     assert_rule(guide, "less uniform runs", "no tighter limit", "extra time and tokens", "single trivial action")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#discovery-by-effect")
+def test_an_open_checkout_question_reaches_the_surviving_dispatch_exception(shop: Path) -> None:
+    owner = shop / f"docs/behavior/capabilities/shop/{FEATURE}.md"
+    owner.write_text(
+        owner.read_text().replace("status: active", "status: active\nentrypoints: [src/checkout.py]")
+        + f"\nScope: all\nApplies: {RECORD}\n"
+    )
+    original = shop / "docs/decisions/records/2026-01/20260102-late-cancellation.md"
+    original.write_text(
+        original.read_text()
+        + "After dispatch the fee still applies. Requests must be made by phone.\n"
+        + "Superseded in part by `ADR-online-cancellation`: the phone requirement.\n"
+    )
+    original.with_name("20260103-online-cancellation.md").write_text("""---
+id: ADR-online-cancellation
+title: Online cancellation
+summary: Accept requests at checkout.
+status: accepted
+supersedes: [ADR-late-cancellation]
+---
+# [ADR-online-cancellation] Online cancellation
+
+## 4. Decision Outcome
+
+Supersedes in part `ADR-late-cancellation`: the phone requirement.
+
+Customers can cancel online.
+""")
+    by_file, owner_choices, subject, replacements = (
+        next(command for command in _commands() if marker in command)
+        for marker in ("list --file", "choices --owner", "choices --subject", "refs <ID> --supersedes")
+    )
+    assert not _run(shop, by_file.replace("<path>", "generated/checkout.py"))["documents"]
+    (feature,) = _run(shop, by_file.replace("<path>", "src/checkout.py"))["documents"]
+    assert feature["id"] == FEATURE
+    adopted = _run(shop, owner_choices.replace("<ID>", feature["id"]))
+    key = next(item["subject"] for item in adopted["items"] if item["owner"].startswith(RECORD))
+    choices = _run(shop, subject.replace("<key>", key) + " --limit 0")
+    situation = next(item for item in choices["items"] if item["owner"].endswith("#situation"))
+    record = (shop / situation["path"]).read_text()
+    assert "except after dispatch" in record
+    basis = record.split("Basis: `")[1].split("`")[0]
+    (change,) = _run(shop, replacements.replace("<ID>", basis))["items"]
+    assert change["scope"] == "partial" and change["text"] == "the phone requirement."
+    assert "Customers can cancel online" in (shop / change["path"]).read_text()
+    assert "After dispatch the fee still applies" in original.read_text()

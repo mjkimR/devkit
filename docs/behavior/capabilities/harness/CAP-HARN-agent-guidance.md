@@ -145,13 +145,18 @@ After explicit selection, sync deploys the common constitution and task-specific
     search the repository, and MUST record the reuse decisions of `CAP-HARN-shared-code` in `plan.md` or, for a session, in its stated approach. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
 20. **Decisions before choices**: WHILE the task is SDD, WHEN the work leaves a choice that a person could care about, the
-    Host MUST establish the purpose of the work and the settled decisions of the features it affects before it briefs a
-    worker or support role, and SHOULD do so before it chooses an approach or asks the user about a trade-off.
+    caller MUST establish the purpose and applicable decisions before briefing a worker or support role
+    except for `CAP-DLV-delivery-roles#early-scout-evidence`, and SHOULD do so before choosing an approach
+    or asking about a trade-off. Before any of those substantive steps a caller using Scout evidence
+    MUST reconcile returns against decisive originals, consumer exceptions and gaps, reusing verified
+    discovery while scope, effects and sources hold (`ADR-direct-scout-discovery`).
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 21. **Purpose and decisions in a brief**: WHILE the task is SDD, WHEN briefing a worker or support role other than
     `moonshot`, the caller MUST give the purpose of the work and, under **Do not re-ask**, each settled decision that could
-    change the assignment with the cases it covers, what stays open and its source, and MUST leave out decisions that
-    cannot change it.
+    change the assignment (only known ones for early Scout evidence) with the cases it covers, what stays open and its source, and MUST leave out decisions that
+    cannot change it. Only for early Scout evidence, give the known constraints and any known sources,
+    the open question by actor, entry and effect, starting points, permitted read roots and revision
+    without requiring the result (`ADR-direct-scout-discovery`).
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 22. **Acting on a brief**: WHILE working on such a brief in SDD, a delegate MUST apply those decisions as the user's in
     every case they cover without asking again, choose reversible means itself and report when the assignment as written

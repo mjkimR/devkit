@@ -3,7 +3,7 @@
 Read this before choosing a method, briefing an agent or asking the user about a choice a person could care about.
 Apply settled decisions without asking again.
 
-- In SDD, briefs of workers and support roles follow this form.
+- In SDD, use `spec-delegate` for early Scout evidence before completing lookup.
 - In adaptive development these steps are recommendations. Use what helps; a brief of one line can be enough. Binding
   there are the limits in the `adaptive-dev` skill's `references/delegation.md`, the user's goal, constraints and
   decisions, and truthful reports.
@@ -28,7 +28,7 @@ Apply settled decisions without asking again.
 5. If the rules and the ADRs they cite leave a choice open that a person could care about, supplement the lookup with
    `uv run devkit docs search "<topic>" --kind decision --mode lexical`, also if you found decisions on other questions.
    Keep `--mode lexical` on every retry. A miss proves nothing.
-6. Before briefing or concluding that no decision applies to an unresolved effect, check relevant subjects as above
+6. Before briefing on substantive work or ruling out a decision, check relevant subjects
    and separately run `uv run devkit docs choices --area <area> --all-namespaces --text`.
    Even without a pending question, scan the summaries under `direction/intents/` in each relevant docs root for
    undeclared subjects and area-free records. Read each matching Situation and its Basis.
@@ -76,7 +76,7 @@ Recheck changed scope and stale sources. Reuse verified clauses for unchanged wo
 
 ## Brief an agent
 
-Beside the goal and the boundaries, write:
+For early Scout evidence only, use the `spec-delegate` payload. Otherwise include with the goal and boundaries:
 
 - **Purpose**: step 1 in one or two sentences, so that the agent serves the result and not only its part.
 - **Do not re-ask**: each decision that could change this assignment, in a sentence with its accepted cost, the cases it

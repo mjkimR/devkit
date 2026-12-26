@@ -6,7 +6,7 @@ Read this when building a payload (`spec-delegate` step 2).
 | :--- | :--- |
 | `task_goal` | One goal for this call |
 | `relevant_files` | Starting points: files, AC, non-goals, ADRs |
-| `settled_decisions` | **Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role except `moonshot`, settled proposal and PADR decisions included |
+| `settled_decisions` | **Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role except `moonshot`, settled proposal and PADR decisions included. For early Scout evidence give only known constraints and sources under **Do not re-ask** |
 | `allowed_boundaries` | Read scope, write scope and denied paths, as the repository's declared paths |
 | `changed_paths` | Review roles: `changed_paths` of `devkit spec worker inspect --format json`, or `git diff --no-renames --name-only <base> <head>` |
 | `diff_scope` | Supply the base and head for reviewers, workers and scouts. For a scout investigating a single snapshot, use its HEAD SHA for both. |
@@ -14,7 +14,7 @@ Read this when building a payload (`spec-delegate` step 2).
 
 | Role | `relevant_files` | Also pass |
 | --- | --- | --- |
-| `scout` | Starting points | The `materials/` path when an artifact is wanted; require full backticked IDs for ID-bearing documents cited there |
+| `scout` | Starting points | For early evidence follow the section below. Otherwise give the `materials/` path when an artifact is wanted; require full backticked IDs for ID-bearing documents cited there |
 | `challenger` | Proposal or spec, AC, non-goals, ADRs, capabilities and invariant documents as paths; at `high` the `scout` list | `activity-effort` |
 | `code-reviewer` | `spec.md`, `plan.md`, `tasks.md`, touched capabilities, invariant documents and ADRs | Your check results; `activity-effort`; an ignored probe path inside the worktree for throwaway probe tests, preparing one if none exists, and this round's own subdirectory of it (e.g. `<probe path>/review-NN/`), or for a lens leaf its lens's subdirectory within it |
 | `ux-reviewer` | The Screens drafts (`spec.md` or `target-docs.md`), the use cases they list, `docs/reference/background/ux-objects.md` and selected namespace `docs/packages/<name>/reference/background/ux-objects.md` when they exist, the linked Evidence | The round number (at most two) and the earlier round's envelope; the last commit, stating any uncommitted draft |
@@ -27,6 +27,30 @@ Read this when building a payload (`spec-delegate` step 2).
 | `planning-worker` | The proposal bundle and starting points | Absolute worktree path; the proposal directory as write scope (on the turn that moves legacy `[planned: PROP-<slug>]` rules into `target-docs.md`, also the capability files holding them, and inspect with `--scope` naming both); `activity-effort`; the rewritten answers, each naming who decided it (`by: user`, `host` or `policy`) |
 
 For a later reviewer round at `high`, also pass the earlier rounds' envelope files and set `diff_scope` to the fixes since the previous round (the `spec` skill's `references/review-loop.md`).
+
+## Early Scout evidence
+
+In SDD the Host or current activity worker can ask a Scout directly for evidence before completing lookup.
+Use `spec-delegate` where permitted. Search yourself when that fits the effort and assignment.
+
+1. Give **Purpose** and list known constraints under **Do not re-ask**, with any known sources. Mark the
+   question open by actor, entry and effect. No decision list or claim of absence is needed.
+2. Separate starting points from allowed read roots. Include the role and required guidance in scope.
+   Pin the worktree and HEAD. Request only evidence, without decisions, delegation, writes or artifacts.
+   If no lead is known, start from the affected entry.
+
+Supply the absolute role file path separately.
+Example for a single snapshot, with paths relative to the pinned worktree:
+
+```text
+task_goal: Early evidence only. May a customer cancel without a fee at checkout after dispatch?
+Purpose: Keep customers' cancellation rights when checkout changes.
+Do not re-ask: Keep existing fees where due (user in this task). Dispatch exception open.
+relevant_files: src/checkout.py
+allowed_boundaries: Read docs/, src/checkout.py and .devkit/managed/ for guidance. No writes or delegation.
+diff_scope: base and head both <HEAD SHA>
+expected_output_format: Scout envelope with the clauses for checkout and any exception or gap.
+```
 
 ## Developer readings
 
