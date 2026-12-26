@@ -120,8 +120,8 @@ Correction: a rule makes a record unnecessary only if it gives the accepted cost
 write when the sources name no freedom or no rule exists. No reader used these last sentences, and no further round
 followed, because the check was to stay small.
 
-Limits of the second round: `devkit get-context docs` failed in the copy, because one instruction had been replaced there
-without a sync. The reader read the instruction files directly.
+Limits of the second round: `devkit get-context docs` failed in the copy, because one instruction had been replaced
+there without a sync. The reader read the instruction files directly.
 
 Limits of the first round: one reader per task set, on the session model, in copied documents, with written decisions
 instead of real runs. Reader A searched the whole copy and also opened `MAT-feature-intent-check`, which holds the key

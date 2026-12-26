@@ -65,8 +65,8 @@ its ID.
 
 - `Situation`: who is affected and when, wide enough for later cases that the decision covers.
 - `Priority`: which goal comes first and the accepted cost.
-- `Left open`: the freedoms that this trade-off touches, not everything the rules leave open. If the sources name none, write "none
-  stated".
+- `Left open`: the freedoms that this trade-off touches, not everything the rules leave open. If the sources name
+  none, write "none stated".
 - `Ask first`: the fixed sentence of the template, which follows from the priority and needs no source. Then name the
   typical changes that cross it and any further case that a source reserves for the person.
 - `Examples`: one ordinary case and one boundary case, each with the governing rule, or the ADR when no rule exists.

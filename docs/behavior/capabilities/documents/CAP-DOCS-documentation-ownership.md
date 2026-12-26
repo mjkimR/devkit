@@ -7,6 +7,7 @@ status: active
 usecases: []
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/intent-writing.md
 ---
 
 # [CAP-DOCS-documentation-ownership] Documentation ownership and linked entries
