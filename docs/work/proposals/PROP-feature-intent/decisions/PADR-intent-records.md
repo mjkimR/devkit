@@ -44,13 +44,16 @@ person need not repeat it.
   `CAP-DOCS-documentation-ownership` the **Settled trade-off** draft (MUST)
 - They ask about it only for a change to the commitment, an unresolved conflict or an uncovered choice beyond their
   discretion. → `CAP-DOCS-documentation-ownership` the **Reasons to ask** draft (MUST)
+- The human decision wins over a record that differs from it. →
+  `CAP-DOCS-documentation-ownership` the **Source before record** draft (MUST)
 - A missing source changes neither the current rules nor the commitment. →
   `CAP-DOCS-documentation-ownership` the **Missing source** draft (MUST)
-- Every statement of a record has a named source, and an inference stays out. →
+- Every statement of a record comes from a named human decision. An inference and a choice that only a gate policy
+  accepted stay out. →
   `CAP-DOCS-documentation-ownership` the **Sourced statements** draft (MUST)
 - A fully sourced record needs no confirmation. →
   `CAP-DOCS-documentation-ownership` the **No repeated confirmation** draft (MAY)
-- An answer for later cases is recorded by the change that acts on it. →
+- An answer for later cases is recorded before the task ends. →
   `CAP-DOCS-documentation-ownership` the **Kept answer** draft (MUST)
 - A question names the cases that each option covers. →
   `CAP-DOCS-documentation-ownership` the **Scope in the question** draft (SHOULD)
@@ -59,8 +62,9 @@ person need not repeat it.
 ## 5. Consequences
 
 - **Positive**: People confirm only new priorities, costs and freedoms. Agents get one place to look before they ask.
-- **Negative / Risks**: An agent can misread an ADR and record it without a question. The named source and the ordinary
-  change review are the safeguards. A record can fall behind its ADR, because only the declaration's source is checked.
+- **Negative / Risks**: An agent can misread an ADR and record it without a question. The named source
+  and the priority quoted in the report are the safeguards. A record can fall behind its ADR, because only the ID in its
+  declaration is checked.
 - **Follow-up**: If a record is found to state an unsourced priority, reconsider confirmation for new records.
 
 ## 6. Confirmation

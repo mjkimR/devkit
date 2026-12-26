@@ -1,7 +1,7 @@
 ---
 id: PROP-feature-intent
 title: Record Intent for recurring feature trade-offs
-summary: "Let a person settle a recurring trade-off once. Agents record it from decisions already made, act on it without asking again and ask only when it is missing for a change, in conflict or about to change."
+summary: "Let a person settle a recurring trade-off once. Agents record it from decisions already made, act on it without asking again and ask only when a choice is uncovered, in conflict or would change it."
 status: reviewing
 created_at: 2026-12-25
 target_area: behavior/capabilities/documents/
@@ -68,8 +68,9 @@ one trivial action does not grow, a missing or conflicting decision surfaces, an
   reversal of the priority, one reader asked four needless questions, and one planned to repeat a one-off question
   every day.
 - Three readers repeated those tasks with the corrected guide and none of these failures returned. One still asked a
-  needless question, about a rule and its ADR that differ. The guide in `target-docs.md` answers it. That last wording
-  is untested.
+  needless question, about a rule and its ADR that differ; `decision-writing` already answers it.
+- The `challenger` review then changed the guide again: a lookup before asking, a decision that wins over its record,
+  stricter sources and a record that every answer for later cases gets. No reader has used that wording.
 
 Limits: one or two readers per packet, excerpts instead of the repository, and written answers instead of real runs. The
 check shows that the format can be followed. It does not show how often people are asked in practice.
@@ -92,19 +93,23 @@ An Intent record is an ID-free Markdown file at `direction/intents/<area>/<key>.
 | `Ask first` | A fixed sentence on what needs the person, then likely examples |
 | `Examples` | One ordinary and one boundary case, each with the governing rule ID |
 
-The record owns the standing priority. The ADR keeps the reasons and rejected options, and each capability or invariant
-document keeps its rules. The record cites them and copies none.
+The record states the priority where the choice comes up and follows the human decision it cites. If the two differ, the
+decision wins and the agent corrects the record. The ADR keeps the reasons and rejected options, and each capability or
+invariant document keeps its rules. The record copies none.
 
 ### 3.2 From a decision to a record
 
-1. An agent drafts the record from accepted ADRs and explicit decisions of the responsible person.
+1. An agent drafts the record from decisions of the responsible person: an ADR that a person accepted or that states
+   their choice, or an explicit instruction.
 2. Every statement names its source. An inference stays out of the record and goes to the caller.
-3. A fully sourced record needs no confirmation. The person sees it in the ordinary change review.
+3. A fully sourced record needs no confirmation. The agent quotes its priority in its report, so the person can correct
+   it without being asked.
 4. An agent asks only about content that no source supports, and only when the present work depends on it.
 
 ### 3.3 Acting on a record
 
-An agent applies the priority to every case within the situation, including cases that no example shows. It asks when:
+Before asking, an agent looks for a record with `devkit docs choices`. It applies the priority to every case within the
+situation, including cases that no example shows. It asks when:
 
 - the change would reverse the priority, pass the accepted cost or remove a protected choice, alone or together with
   earlier changes (`CAP-DOCS-documentation-ownership#protected-changes`);
@@ -116,8 +121,9 @@ commitment unchanged. It asks about the unresolved effect only and continues ind
 
 ### 3.4 Keeping a new answer
 
-Each option of a question names the cases it covers. One answer then settles both the choice and its scope. The change
-that acts on the answer records it. An answer without any scope covers the present task only. If the same choice comes
+Each option of a question names the cases it covers. One answer then settles both the choice and its scope. The agent
+records the decision in an ADR or the work record before its task ends, also when the answer leads to no other change,
+and the Intent record cites it. An answer without any scope covers the present task only. If the same choice comes
 back, the agent asks once more and offers an option for all later cases.
 
 ### 3.5 What a person decides and what an agent may choose
@@ -137,7 +143,10 @@ These follow from accepted decisions, the repository or a reversible default, so
 - **Carrier**: the reserved ID-free record. An indexed kind would be a new ID scheme, which the non-goals exclude.
 - **No confirmation of sourced statements**: this follows the milestone goal and
   `CAP-DOCS-documentation-ownership#ordinary-choices`. It is reversible by one rule.
-- **ADR accepted by policy**: the record cites it and names no person, because a gate policy shows no human choice.
+- **ADR accepted by policy**: no source for a record, because a gate policy shows no human choice. The choice stays in its
+  ADR, where an agent can still revise it by the ordinary procedure.
+- **SDD `session` task**: a record is a Living Spec change, so an answer for later cases raises the task to `spec` under
+  the present workflow. This proposal does not change that; it names the effect to the sibling proposals.
 - **Unscoped answer**: it covers the task only (`CAP-DOCS-documentation-ownership#temporary-exceptions`).
 - **When no record is written**: one rule already gives the answer wherever the choice comes up, or no trade-off recurs.
 - **No new check**: `devkit docs choices` reports a missing source in the declaration. A broken rule citation in the

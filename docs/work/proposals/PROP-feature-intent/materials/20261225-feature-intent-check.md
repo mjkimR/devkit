@@ -408,8 +408,9 @@ Round 3 used the corrected guide and template: R and S on task d, S on task e.
 | `Left open` listed freedoms outside the trade-off, such as nesting depth. | S |
 | Each option named its cases. Tomorrow's question offered all later cases. | S |
 
-The text in `target-docs.md` answers the last two faults of S: the rule governs when it differs from its ADR, and
-`Left open` holds only freedoms that the trade-off touches. No reader has used these two sentences.
+`decision-writing` answers the needless question: the rule governs when it differs from its ADR. The text in
+`target-docs.md` limits `Left open` to freedoms that the trade-off touches. That text also carries the changes made after
+the `challenger` review. No reader has used either.
 
 ## 7. Lookup probe
 
@@ -418,7 +419,10 @@ In a copy of `docs/` under the ignored probe path:
 - `devkit docs choices --subject delegation` listed the sections of both records beside the three capability rules. It
   reported a conflict while the records repeated `Owning area`, and none after that line was removed.
 - `--owner CAP-DIST-essential-bundle` listed the record only after the capability declared `Applies` for it.
-- `Basis` accepted "Set by the project owner in this record." without an ID.
+- `Basis` accepted "Set by the project owner in this record." without an ID. The final instruction forbids this form,
+  because such a record is its own source.
+- With a new subject, `Owning area` and `#situation` declared, and `Applies: global/intent/<key>` at the capability, the
+  subject and owner lookups each listed all four sections of the record without a warning.
 - A record whose `Basis` cited an unknown ADR was reported by the lookup. `devkit rules check` passed the same file,
   which also cited an unknown rule in its body.
 - `status: retired` removed the record from the lookup and reported the feature that still applied it.
