@@ -105,8 +105,8 @@ For design, domain or operations, read the corresponding `design-writing.md`, `d
    or retired canonical parent, or in historical materials with its provenance.
 5. On a rename or root move, move support with the document and repair links. Keep the old ID in `aliases` on rename.
    On an area move, keep the ID and update `area`. On split or reclassification, give each artifact one
-   canonical parent. Retire a cross-kind predecessor and name its successor. On a retirement, keep source
-   provenance and cite removed source coordinates only in explicitly historical prose with the source commit.
+   canonical parent. Retire a cross-kind predecessor and name its successor. On a retirement, keep
+   source provenance and cite removed source coordinates only in explicitly historical prose with the source commit.
 6. To fold same-kind documents, move unique statements to the receiving document. Delete the folded document
    and add its ID to the receiving document's `aliases`.
 7. Run `devkit rules check` and fix findings. Check owner uniqueness, source agreement and link destinations yourself.
