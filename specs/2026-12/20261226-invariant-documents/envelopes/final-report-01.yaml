@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T03:16:27.816477Z'
+status: completed
+summary: 'Invariant documents are a kind with rule IDs, evidence, checks, guidance and a model command; request ownership is the first subject with 67 rules and a passing model. One point needs the user: FB-session-work-for-a-claimed-draft'
+findings: []
+checks:
+  tests: PASS test-affected full mode 10799 passed, e2e 495 passed, viewer tests passed
+  build: PASS devkit generated check, devkit sync --check
+  lint: PASS just lint-check, just check, devkit rules check --ci
+  model: PASS 54/54 with TLC 1.7.4
+diff_scope:
+  base: 2ce1b75d868e5134df3492dc3c463c07e8f12e95
+  head: 11e25d9bbdcd4a4ba8fea028fdc550d7a14092b4
