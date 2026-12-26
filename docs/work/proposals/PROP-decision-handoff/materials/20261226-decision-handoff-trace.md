@@ -21,3 +21,10 @@ at `ea676cffe`. This is a source trace. Development verifies the actual read and
 
 The decision affects authored instructions only. The handoff implementation and the proposal’s acceptance
 record need no change. No separate lookup method, staffing rule or workflow stage follows from this trace.
+
+## Independent review
+
+At `475b48b54` the challenger found that AC-03 covered a successful lookup only. Rechecked against
+`ADR-intent-records` §4 and `CAP-DOCS-documentation-ownership#missing-source`. An unsuccessful lookup
+leaves current rules and the commitment in force. AC-03 now checks that the report distinguishes a gap
+from an actual read. `CAP-DOCS-documentation-ownership#unresolved-authority` governs an unjustified departure.

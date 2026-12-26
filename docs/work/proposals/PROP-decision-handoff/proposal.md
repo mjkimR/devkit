@@ -70,8 +70,8 @@ the original (`ADR-human-decision-authority` §4 and `ADR-intent-records` §4).
 The spec author verifies coverage before and after rewriting §4. Keep the scenario ID, including through any
 promotion of a proposal decision to an ADR. For each affected scenario, link the ID to the reading in `plan.md`
 §1 and the check in §6. Use `tasks.md` requirements to select the applicable readings. A direct developer follows
-those links. A caller gives a developer the same applicable readings and permission to open them under **Do not
-re-ask**. Include the trigger, decision, cost, latitude and check so the brief stands alone.
+those links. A caller gives a developer the same applicable readings under **Do not re-ask** and
+checks that the developer may open them. Include the trigger, decision, cost, latitude and check so the brief stands alone.
 
 Reuse verified discovery for covered implementation decisions. Check current authority and compare actual effects
 before the edit and on resumption. Revisit only uncovered choices, including a new effect within an approved file.
@@ -91,8 +91,8 @@ Independent review catches a later check requiring a delegate name and accepts t
 
 ### [AC-02] Start without transferred criteria
 
-**Given** a direct spec or missing input such as a single-file proposal body, **when** drafting the spec, **then** the spec author discovers and
-records the same obligations in §4. For a bugfix, capture the decision during `characterize` and map it at
+**Given** a direct spec or missing input such as a single-file proposal body, **when** drafting the spec, **then** the
+spec author discovers and records the same obligations in §4. For a bugfix, capture the decision during `characterize` and map it at
 `plan-tasks`. Read it before an affected reproduction test and preserve Red before the fix. An unrelated typo
 needs no lookup.
 
@@ -100,14 +100,22 @@ needs no lookup.
 
 **Given** a missing, superseded or conflicting clause, **when** work reaches it, **then** pause only the affected
 choice. Continue independent work. Route targeted lookup through the Host within Development.
-Treat an inaccessible instruction as missing evidence. The Host resolves a covered case from the original
-without asking again. Update the affected criterion, plan and assignment before resuming on verified authority. For added scope, obtain Host review and fresh authorization, then discover decisions
-for that scope.
+Treat an inaccessible instruction as missing evidence. If the Host recovers the original, resolve covered cases
+without asking again. Update the affected criterion, plan and assignment before resuming on verified authority.
+For added scope, obtain Host review and fresh authorization, then discover decisions for that scope.
+
+Repeat after a restart with the source of an Intent record still unavailable. Follow the current rules, leave
+the commitment unchanged and report the gap without claiming the source was read
+(`CAP-DOCS-documentation-ownership#missing-source`). Verify that independent work proceeds and no unsupported
+departure is made. If a change to the commitment remains unjustified, the Host refers only that effect to the
+responsible person with the governing limits, affected parties, cost and options for reversal
+(`CAP-DOCS-documentation-ownership#unresolved-authority`).
 
 ### [AC-04] Preserve special briefs
 
 **Given** a common brief, **when** briefing `moonshot`, **then** send only goals, outcomes, hard invariants and
-settled constraints including sizing. Accept less context for an independent design. Leave the design open. Exclude sources and rationale
+settled constraints including sizing. Leave the design open at the cost of giving the designer less context.
+Exclude sources and rationale
 (`CAP-DLV-proposal-planning#moonshot-brief`). Under explicit `/orchestrate`, retain early dispatch and delegate
 longer lookups. Exclude added decision lines when weighing one trivial action against briefing time
 (`CAP-HARN-agent-guidance#explicit-orchestration-unchanged`).
