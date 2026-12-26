@@ -1,0 +1,17 @@
+kind: green
+stage: fix-verify
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T13:23:51.169233Z'
+status: completed
+summary: The live walker discarded OSError and buffered entries. Denying delivery reduced indexed documents from 2491 to 2465 with zero problems before repair and one path warning after. Entry failures skip only the affected entry. Directory iteration preserves buffered results.
+findings: []
+checks:
+  resolved: PASS uv run pytest -q packages/devkit-docs/tests/integration/features/documents/test_scan.py --tb=short passed 9 including writing 1 to 0 with a warning and strict decision list retaining one sibling
+  preserved: PASS uv run pytest -q test_scan.py test_index.py and packages/devkit-docs/tests/e2e/features/documents passed 28 including empty roots and namespace exclusion
+  lint: PASS just lint-check, just check and uv run devkit rules check --ci --base main
+  tests: PASS just test-affected selected 321 paths, 5681 passed and 1 skipped
+  build: PASS uv build --wheel --offline --package devkit-docs --out-dir .devkit/transient/build
+diff_scope:
+  base: 2aebea026ce0e3a522cb8f072323fe8846711fff
+  head: d8454ceb262e961161788dac9d34ca32eed614c9
