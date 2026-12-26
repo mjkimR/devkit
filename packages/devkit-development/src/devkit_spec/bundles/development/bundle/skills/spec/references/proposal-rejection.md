@@ -25,10 +25,15 @@ A `rejected` proposal on the base is legacy: never resume, accept or start it, n
 
 ## Session reclassification of a claimed draft
 
-Use this when the user wants a draft done as a `session` while `plan-<slug>` exists. The other conditions of
-[backlog](backlog.md) apply, and the proposal must still be `draft` on that branch.
+Use this when the user wants a draft done as a `session` while `plan-<slug>` exists. Fetch within existing network
+authorization first. The conditions of [backlog](backlog.md) apply to the proposal on the base and on the branch: still
+`draft`, no `PADR-*.md` and no marker that excludes it. Otherwise keep its normal route.
 
-1. Show the user the task that claims the draft, its branch and the Planning work on it. Get one confirmation that covers
-   the deletion and the branch.
-2. Write the deletion commit as [backlog](backlog.md) says, then discard the branch by steps 2-4 above.
-3. Name the deletion commit to the user, and the branch tip as a recovery point.
+1. Show the user the task that claims the draft, the branch with its tip and the Planning work on it. Get one confirmation
+   that covers the deletion and the branch.
+2. Prepare the deletion commit as [backlog](backlog.md) says. [Feedback retirement](feedback-retirement.md) also moves the
+   open feedback that exists only on the branch. Copy research still useful into a `docs/decisions/materials/` document.
+3. Right before you publish the deletion, and again before you delete the branch, compare its tip with the one you showed. If
+   it moved, stop and ask again.
+4. Discard the branch by steps 2-4 of the rejection above.
+5. Name the deletion commit to the user, and the branch tip as a recovery point.

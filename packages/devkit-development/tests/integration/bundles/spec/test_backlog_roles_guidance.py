@@ -230,5 +230,12 @@ def test_a_claimed_draft_becomes_a_session_after_one_confirmation() -> None:
     assert_rule(backlog, "only `plan-<slug>` makes the check fail", "claimed draft")
     rejection = raw("skills/spec/references/proposal-rejection.md")
     section = rejection[rejection.index("## Session reclassification of a claimed draft") :]
+    assert_rule(section, "on the base and on the branch", "still `draft`", "no `padr-*.md`", "normal route")
     assert_rule(section, "one confirmation", "the deletion and the branch")
-    assert section.index("one confirmation") < section.index("deletion commit") < section.index("discard the branch")
+    assert_rule(section, "open feedback that exists only on the branch")
+    assert_rule(section, "compare its tip", "if it moved, stop and ask again")
+    order = ("one confirmation", "deletion commit", "compare its tip", "Discard the branch")
+    positions = [section.index(step) for step in order]
+    assert positions == sorted(positions)
+    retirement = raw("skills/spec/references/feedback-retirement.md")
+    assert_rule(retirement, "claimed draft", "done as a session", "from both the base and its planning branch")

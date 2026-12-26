@@ -1729,7 +1729,7 @@
     },
     ".agents/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
-      "sha256": "a1c6b315d7025fde3941246b11f43b51d2aa63fa2f606e0b08b51f19b0ce638e"
+      "sha256": "fa11c4cdc98141059a179319517cb9f05e104efeb04d330e225ca8dd845f13c5"
     },
     ".agents/skills/spec/references/git-policy.md": {
       "mode": 420,
@@ -1757,7 +1757,7 @@
     },
     ".agents/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "ef2105ee255f2a6eb29b53858799068810fc939e8eecc55e4cc503fcd4d252f1"
+      "sha256": "ea39ed6b0ad4c1a427a29dbf507febd1c32d427aae0ccdf2c3c95691c2705d47"
     },
     ".agents/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
@@ -2185,7 +2185,7 @@
     },
     ".claude/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
-      "sha256": "a1c6b315d7025fde3941246b11f43b51d2aa63fa2f606e0b08b51f19b0ce638e"
+      "sha256": "fa11c4cdc98141059a179319517cb9f05e104efeb04d330e225ca8dd845f13c5"
     },
     ".claude/skills/spec/references/git-policy.md": {
       "mode": 420,
@@ -2213,7 +2213,7 @@
     },
     ".claude/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "ef2105ee255f2a6eb29b53858799068810fc939e8eecc55e4cc503fcd4d252f1"
+      "sha256": "ea39ed6b0ad4c1a427a29dbf507febd1c32d427aae0ccdf2c3c95691c2705d47"
     },
     ".claude/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
@@ -2925,7 +2925,7 @@
     },
     ".devkit/managed/development/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
-      "sha256": "a1c6b315d7025fde3941246b11f43b51d2aa63fa2f606e0b08b51f19b0ce638e"
+      "sha256": "fa11c4cdc98141059a179319517cb9f05e104efeb04d330e225ca8dd845f13c5"
     },
     ".devkit/managed/development/skills/spec/references/git-policy.md": {
       "mode": 420,
@@ -2953,7 +2953,7 @@
     },
     ".devkit/managed/development/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "ef2105ee255f2a6eb29b53858799068810fc939e8eecc55e4cc503fcd4d252f1"
+      "sha256": "ea39ed6b0ad4c1a427a29dbf507febd1c32d427aae0ccdf2c3c95691c2705d47"
     },
     ".devkit/managed/development/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
