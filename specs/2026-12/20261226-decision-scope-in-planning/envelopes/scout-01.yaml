@@ -1,0 +1,31 @@
+kind: scout
+stage: specify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T10:48:41.517852Z'
+status: completed
+summary: Sources separate assessment from authorization and call for reviewing disputed exclusions even without a behavior change.
+findings:
+- issue: Review can miss an unsupported veto.
+  evidence: docs/decisions/records/2026-12/20261226-planning-alternatives.md:34-46
+  failure_condition: A planner excludes a design and changes no behavior.
+  suggested_action: Compare protection, execution limit and open means.
+  resolution: open
+- issue: Repetition does not confer human authority.
+  evidence: docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md:88-111
+  failure_condition: A restriction lacks a human basis or depends on unchecked premises.
+  suggested_action: Check the source and implication while preserving the contract.
+  resolution: open
+- issue: The former depth cap is hypothetical.
+  evidence: specs/2026-12/20261226-decision-scope-in-planning/spec.md:21-27
+  failure_condition: The exercise changes live delegation.
+  suggested_action: Keep it a fixture and retain the discovery exception.
+  resolution: open
+assumptions:
+- Emulated scope checked by matching HEAD, index digest and working trees. Context lock warning did not block reads. Read spec directly.
+unverified_areas:
+- Scout left consumer references, replacements, deployed guidance and tests to caller. Caller checked decisive originals, partial replacements and entry exceptions.
+checks: {}
+diff_scope:
+  base: f780a569f12cb69e23f97e91d87d644ee52c20d7
+  head: f780a569f12cb69e23f97e91d87d644ee52c20d7
