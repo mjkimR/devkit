@@ -9,6 +9,7 @@ from distsupport.guidance import assert_rule
 from spec_support.bundle_text import BUNDLE, raw, text
 
 from devkit_spec.features.proposals.services.body import carry_proposal_body, ensure_ac_ids
+from devkit_spec.features.proposals.usecases.specs import spec_files
 
 CONTEXT = "context/settled-decisions.md"
 DEPLOYED = f"`.devkit/managed/development/{CONTEXT}`"
@@ -198,14 +199,32 @@ def test_decision_scenario_travels_as_criteria_outside_the_design_notes() -> Non
     assert acceptance.strip() == scenario
     assert "Suggest a field" in carried.notes and "ADR-example" not in carried.notes
 
+    files = spec_files("example", "Example", "2026-01-01", origin="Handoff", carried=carried)
+    assert scenario in files["spec.md"].split("## 4. Acceptance Criteria")[1].split("## 5.")[0]
+    assert "## 6." not in files["plan.md"]
+    assert "AC-07" in files["tasks.md"]
+
 
 @pytest.mark.contract("CAP-DLV-delivery-workflows#missing-inputs")
 @pytest.mark.contract("CAP-DLV-delivery-workflows#reading-and-check-by-task")
 def test_direct_spec_and_bugfix_recover_the_same_task_links() -> None:
+    payload = _section("skills/spec-delegate/references/payload.md", "Developer readings")
+    assert_rule(
+        payload,
+        "initial specification",
+        "available criteria and originals",
+        "feature skeleton",
+        "spec-only bugfix",
+        "no finished links",
+        "characterize",
+        "before implementation or reproduction",
+    )
+    assert_rule(payload, "implementation or reproduction", "_Requirements:", "§4", "§§1 and 6")
     specify = raw("skills/spec-specify/SKILL.md")
     assert_rule(specify, "direct spec", "incomplete transfer", "uncovered choices", "§4", "characterize", "plan-tasks")
     assert_rule(specify, "before editing", "reproduction test", "before a unit edit", "red before the fix")
     plan = raw("skills/spec-plan/SKILL.md")
+    assert_rule(plan, "§4 and its originals", "before task links exist")
     assert_rule(plan, "unchanged effects", "only for uncovered", "--mode lexical", "every retry", "architecture")
     assert_rule(plan, "ID", "original clause", "§1", "observable check", "§6", "reproduction")
     assert_rule(raw("skills/spec-tasks/SKILL.md"), "_Requirements:", "§4", "§1", "§6", "repair missing links")
@@ -217,7 +236,7 @@ def test_only_developers_get_the_readings_for_their_unit_edit() -> None:
     payload = "skills/spec-delegate/references/payload.md"
     assert_rule(raw(payload), "settled_decisions", "except `moonshot`")
     readings = _section(payload, "Developer readings")
-    assert_rule(readings, "_Requirements:", "do not re-ask", "only the applicable", "original clauses", "checks")
+    assert_rule(readings, "in either case", "do not re-ask", "only the applicable", "original clauses", "checks")
     assert_rule(readings, "open each original", "permitted read scope")
     assert_rule(_section(CONTEXT, "Act on a brief"), "SDD Unit edit", "before a unit edit")
     edit = _section(CONTEXT, "Before a Unit edit")

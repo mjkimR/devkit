@@ -60,7 +60,9 @@ Recheck changed scope and stale sources. Reuse verified clauses for unchanged wo
 
 1. When starting or resuming in SDD, match entry, actor, choice and combined effect to the criteria.
    Include other tasks and unchanged checks even in the same file. Skip unrelated typos.
-2. Reuse verified discovery while scope, effects and sources hold. Follow `_Requirements:` to `spec.md` §4 and
+2. Reuse verified discovery while scope, effects and sources hold.
+   For initial specification or planning use available criteria and originals while building the links.
+   For implementation or reproduction follow `_Requirements:` to `spec.md` §4 and
    `plan.md` §§1 and 6 or use the assigned readings and checks. Before the edit, even on restart, read the
    original clause in force. Check replacements by step 7 above.
 3. For an uncovered effect, missing check or inaccessible, superseded or conflicting source, pause that choice.

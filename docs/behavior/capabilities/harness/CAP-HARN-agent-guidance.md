@@ -195,7 +195,7 @@ After explicit selection, sync deploys the common constitution and task-specific
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py`.
 31. **Assigned readings**: WHEN briefing a developer on an SDD Unit edit, the caller MUST give only the applicable
     decision scenarios with their original readings and checks under **Do not re-ask** within the developer’s
-    permitted read scope.
+    permitted read scope, using available criteria before planning and task links for implementation and reproduction.
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md`
 32. **Original before edit**: WHEN starting or resuming an affected SDD Unit edit, the developer MUST read the

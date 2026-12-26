@@ -22,7 +22,7 @@ Read this when building a payload (`spec-delegate` step 2).
 | `decomposer` | The draft's directory (`proposal.md`, `target-docs.md`, `decisions/`, `envelopes/`, `materials/`) and its `devkit docs refs PROP-<slug> --direction in -n 0` listing | The clean base HEAD as `diff_scope.head`; the trigger (`needs_decompose`, the user's request, a screen that found separate goals); the parent's milestone; edges the user waived |
 | `reconcile-reviewer` | `spec.md`, `reconcile.md`, the deciding review envelope, the docs `devkit docs refs <ID> --direction in` lists | `activity-effort` |
 | `implementer` | Current interface, prior wave handoff and ACs | Absolute worktree, baseline HEAD, wave and task IDs, literal edit paths (including the leaf's own ignored scratch directory `<probe path>/<task ID>/`), reserved outputs and permitted read-only checks, including `uv run --frozen devkit get-context development` and reading `.devkit/managed/development/context/sdd.md`; write every `uv` command as `uv run --frozen`. Pass the carried expected-failure list by test ID with its clearing task, marked not to be fixed unless the leaf's task clears it. Name the file editor as the way to edit and give absolute paths, also for a sibling worktree (`<parent>/<repo>-wt-<branch>/src/app.py`); never ask for shell edits, and say which writes need the host's approval. Keep the **Do not re-ask** block in the brief. Require actual paths by task, checks/results, deviations and blockers. |
-| `development-worker` | `spec.md`, `plan.md`, `tasks.md` and the code starting points | Absolute worktree path; write scope (unit directory, `_Boundary:` paths, reconcile targets); checks to run; `activity-effort`; a recovery request for an open problem |
+| `development-worker` | `spec.md`, the code starting points and any existing `plan.md` and `tasks.md` | Absolute worktree path; write scope (unit directory, `_Boundary:` paths, reconcile targets); checks to run; `activity-effort`; a recovery request for an open problem |
 | `git-operator` | Current CLI/Git observations and the requested operation | Every field of the `git-operator` role contract's Input. Repeat every job; a preparation list of `prepare-worktree` items repeats every field per item. Use native identity continuation per the orchestration dispatch reference. |
 | `planning-worker` | The proposal bundle and starting points | Absolute worktree path; the proposal directory as write scope (on the turn that moves legacy `[planned: PROP-<slug>]` rules into `target-docs.md`, also the capability files holding them, and inspect with `--scope` naming both); `activity-effort`; the rewritten answers, each naming who decided it (`by: user`, `host` or `policy`) |
 
@@ -30,12 +30,15 @@ For a later reviewer round at `high`, also pass the earlier rounds' envelope fil
 
 ## Developer readings
 
-1. For an SDD Unit edit, follow the task’s `_Requirements:` IDs through `spec.md` §4 and `plan.md` §§1 and 6.
-   Under **Do not re-ask**, give only the applicable IDs, triggers, protected outcomes, accepted costs, open
+1. For initial specification and planning, use the available criteria and originals. A feature skeleton or
+   a spec-only bugfix needs no finished links yet. Assign discovery of uncovered choices at `specify` or
+   `characterize` and require the author to complete the links before implementation or reproduction.
+2. For implementation or reproduction, follow the task’s `_Requirements:` IDs through `spec.md` §4 and `plan.md` §§1 and 6.
+3. In either case, under **Do not re-ask**, give only the applicable IDs, triggers, protected outcomes, accepted costs, open
    choices, original clauses to read before editing and checks.
-2. Check that the developer can open each original within the permitted read scope.
+4. Check that the developer can open each original within the permitted read scope.
    If a source or link is missing, follow “Before a Unit edit” in `.devkit/managed/development/context/settled-decisions.md`.
-3. Ask for the clauses applied and check results in the return.
+5. Ask for the clauses applied and check results in the return.
 
 ## Lens leaves
 

@@ -11,7 +11,8 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
 
 ## Procedure
 
-1. **Invariants**: apply “Before a Unit edit” in `.devkit/managed/development/context/settled-decisions.md`.
+1. **Invariants**: start with `spec.md` §4 and its originals, before task links exist.
+   Apply “Before a Unit edit” in `.devkit/managed/development/context/settled-decisions.md`.
    Reuse verified discovery for unchanged effects. Follow “Find what bears on the work” only for uncovered
    choices a person could care about. Keep its supplementary search lexical on every retry
    (`uv run devkit docs search "<topic>" --kind decision --mode lexical`). Check the design against accepted ADRs,
