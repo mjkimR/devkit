@@ -1,0 +1,24 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T15:14:26.890562Z'
+status: completed
+summary: 'First Planning turn finished with no questions; ready for plan-accept. A proposal opens with a Purpose paragraph before section 1, Assumed: marks what the requester did not say, handoff carries it without a code change, and Planning, the challenger and spec-review compare the work with it. The boundaries gain docs/work/proposals/README.md. The purpose keeps its meaning; one sentence on what would miss the point is added and marked Assumed:.'
+findings: []
+assumptions:
+- 'No moonshot run: the user settled the direction.'
+- The order of MS-human-decisions before PROP-invariant-documents is held by the Host.
+unverified_areas:
+- Whether item 7 catches the drift example; AC-06 replays it once in Development.
+- The 16-proposal sample was judged by one reader from the first 1300 characters of the first section.
+- No tests or trial handoff were run; carry_proposal_body was run on this proposal and carries the purpose first.
+checks:
+  rules: PASS devkit rules check on the proposal directory, 0 errors 0 warnings
+  diff: PASS git diff --check
+  fresh-reader: PASS one scout given only proposal.md named the improvement, who benefits and what would miss the point
+  proposal-check: SKIP devkit spec proposal check answers whether Backlog may edit the draft; it refuses with SPEC_PROPOSAL_IN_PLANNING while plan-proposal-purpose exists, as designed
+diff_scope:
+  base: ''
+  head: d0cc01e491759dbcc96ed9dfa9f4fb193042e118
+activity_effort: medium
