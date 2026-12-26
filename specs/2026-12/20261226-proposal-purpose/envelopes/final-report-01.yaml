@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:55:45.192461Z'
+status: completed
+summary: 'All eight acceptance criteria are met; AC-06 by a blind replay the Host ran. Compared with the purpose: a proposal states its intent by itself, handoff puts it first in the spec, and Planning, the challenger, acceptance, spec-specify and the final review each use it, with or without a milestone and without a new approval or question. Development had no question for the Host.'
+findings: []
+assumptions:
+- 'The e2e tier stays valid: later commits change one passage of CAP-DLV-proposal-acceptance, which its tests name only by rule IDs, and Unit records'
+- One blind run on one draft is the evidence for AC-06; it does not measure how often the check finds a drift
+checks:
+  tests: PASS 2961 affected unit and integration tests at c0020382c; 108 e2e tests, started at b7d1e5e1a
+  build: PASS just check, devkit generated check, devkit sync --check
+  lint: PASS just lint-check at c0020382c; devkit rules check --ci --base 39165fde7 at a6ae5438c
+diff_scope:
+  base: ffcd2f1285952d89d1785d61245bafedc0711bbd
+  head: a6ae5438c08214b2b1f05c3d384ec8ae6701001f
+activity_effort: medium
