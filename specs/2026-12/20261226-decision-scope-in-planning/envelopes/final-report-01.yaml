@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T11:06:35.733401Z'
+status: completed
+summary: Planning, handoff and review now separate human commitments from execution limits and open options. Both independent reviews passed. Each matched exercise scored 18/18, including all three valid controls. No unanswered or Host-decided questions.
+findings: []
+assumptions:
+- Read-only hypothetical exercises used separate contexts with disclosed inputs, without a live coordinator or performance comparison. Entrypoint derivation found six guidance files already declared. Two test candidates are evidence only.
+checks:
+  tests: PASS just test-affected --base main 3020, --tier e2e 108 at 12d1515599bf2c3c5f2f2f0c3af1cb73d9cc198f. Follow-up docs and records 18 at 6bd490589eaacf1531d672fe968c08ff1178842f
+  build: PASS just check, sync and 947 bundle tests including rendering, references and budgets
+  lint: PASS just lint-check and uv run devkit rules check --ci --base main, 27 rules clean
+diff_scope:
+  base: f780a569f12cb69e23f97e91d87d644ee52c20d7
+  head: 6bd490589eaacf1531d672fe968c08ff1178842f
