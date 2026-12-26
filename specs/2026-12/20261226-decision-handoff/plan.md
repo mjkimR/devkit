@@ -54,3 +54,27 @@ Compare the seven source assets with their pre-edit versions at `68db86384`. Cou
 the original on resumption. Run focused guidance tests and proposal handoff E2E, `just lint-check`, `just check`,
 `just test-affected --base main` and `uv run devkit rules check --ci --base main`. Reuse results for unchanged
 source and rerun the rules after record commits.
+
+### Replay evidence
+
+At `68db86384` none of the seven assets explicitly required reading the original on restart before editing.
+At `51255dbb6` one shared procedure does. The first three template sections must match the generated scaffold
+(`CAP-DLV-proposal-authoring#purpose-prompt`), so the annotated template puts the check in its lifecycle notes.
+The Planning reference applies it to either starting point.
+
+- The accepted handoff and rewritten spec each have the same six IDs. All nine task links resolved in both
+  plan sections. On the direct path I read the AC-04 rule before replacing a full assignment in an ignored
+  example with the goal, outcome, size and hard constraints. A check found no source, rationale or path.
+  I had the Host handoff and Unit. This was a direct check with known inputs.
+- For Task 2 a fresh agent received a standalone AC-01 and AC-03 assignment, project and host instructions,
+  named files and command results. It reported no copied Planning history. At `51255dbb6` it followed the
+  Unit links and opened the three ADR clauses and four capability rules before editing two ignored examples.
+  No incoming replacement applied. Exact readback passed for inline work, one assignment line with governing
+  IDs, conflict return and optional lookup. Required checks and truthful reporting remained explicit.
+  The agent received the constraints in its brief. This tested execution after restart without assuming blindness.
+- The second example named an absent Intent source. The agent observed `ENOENT` and held the mandatory
+  delegate field. It corrected only a spelling error without another discovery pass. In a separate recovery
+  probe I verified `ADR-adaptive-host-discretion` §4 and supplied a criterion, reading and check in the
+  fixture spec, plan and assignment. I reopened the clause before writing a reproduction test.
+  The required field failed with “inline submission blocked” and the optional field passed the same check.
+  These were ignored fixtures, without a separate bugfix Unit or a change to project authority.

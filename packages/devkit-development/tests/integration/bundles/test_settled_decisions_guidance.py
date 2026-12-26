@@ -5,9 +5,10 @@ from __future__ import annotations
 import re
 
 import pytest
-from devkit_spec.features.proposals.services.body import carry_proposal_body, ensure_ac_ids
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import BUNDLE, raw, text
+
+from devkit_spec.features.proposals.services.body import carry_proposal_body, ensure_ac_ids
 
 CONTEXT = "context/settled-decisions.md"
 DEPLOYED = f"`.devkit/managed/development/{CONTEXT}`"
