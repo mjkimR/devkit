@@ -29,22 +29,22 @@ Contract-marked tests name rules, so each task's capability documents land with 
 
 ## Wave 2
 
-- [ ] [T-04] The model command, its record and `RULE-invariant-model`
+- [x] [T-04] The model command, its record and `RULE-invariant-model`
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/invariant_models/`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/config.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/invariant_model.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/invariant_model/`, `packages/devkit-docs/src/devkit_docs/cli.py`, `packages/devkit-docs/tests/unit/features/invariant_models/`, `packages/devkit-docs/tests/integration/features/invariant_models/`, `packages/devkit-docs/tests/integration/features/documents/test_config_template.py`, `docs/behavior/capabilities/documents/CAP-DOCS-invariant-models.md`, `docs/behavior/capabilities/documents/CAP-DOCS-namespaces.md`, `docs/system/designs/documents/DESIGN-invariant-model-record/`
   - _Requirements: AC-06, AC-07, AC-08, AC-09, AC-15_
   - _Depends-On: T-01_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/unit/features/invariant_models packages/devkit-docs/tests/integration/features/invariant_models packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/invariant_model_
-- [ ] [T-05] The writing guidance and the ownership split in the `docs` bundle
+- [x] [T-05] The writing guidance and the ownership split in the `docs` bundle
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/AGENTS.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/invariant-writing.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/capability-writing.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/domain-writing.md`, `packages/devkit-docs/tests/integration/bundles/docs/`, `docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md`, `docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md`
   - _Requirements: AC-10_
   - _Depends-On: T-01_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/integration/bundles_
-- [ ] [T-06] The wording for rules of both kinds in the `development` bundle and the delivery documents
+- [x] [T-06] The wording for rules of both kinds in the `development` bundle and the delivery documents
   - **_Boundary**: `packages/devkit-development/src/devkit_spec/`, `packages/devkit-development/src/devkit_adaptive/`, `packages/devkit-development/tests/`, `docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md`, `docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md`, `docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md`, `docs/behavior/capabilities/traceability/CAP-TRACE-code-entrypoints.md`
   - _Requirements: AC-10, AC-13_
   - _Depends-On: T-01_
   - _Exit-Check: uv run pytest packages/devkit-development/tests/integration/bundles_
-- [ ] [T-07] The fetch script, its recipe and the CI job
+- [x] [T-07] The fetch script, its recipe and the CI job
   - **_Boundary**: `scripts/`, `justfile`, `.github/workflows/ci.yml`, `docs/reference/development/ci-cd.md`, `docs/reference/development/setup.md`, `tools/devkit-dev/tests/integration/test_fetch_tlc_script.py` (scope extension: tests of repository scripts live beside test_handbook_script.py in this mirror)
   - _Requirements: AC-07, AC-14_
   - _Depends-On: none_
@@ -78,3 +78,13 @@ Starting HEAD `fc09efb64`; observed base `main` at `1de8e414b` (merge base); tas
 3. Checks: `just test-affected` 5392 passed; `just lint-check`, `just check`, `uv run devkit rules check` passed; `just viewer lint`, `check`, `test` (301) and `build` passed; viewer Python tests 139 passed. Not run: a browser check of the viewer, because no screen changed and the leaf has no browser.
 4. Remaining issues: none. The viewer links no rule citation of either kind, as before.
 5. Next-wave inputs: `definition(kind).rules`; support files of an invariant document are found by `role_artifacts.support_of`; the subject section is the H2 `Subject` with an optional number.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD `3a712eeb0`; observed base `main` at `1de8e414b` (merge base); tasks T-04, T-05, T-06, T-07.
+
+1. Changes by file and task: T-04 `features/invariant_models/`, `RULE-invariant-model`, `[tool.docs.models]`; T-05 `invariant-writing`, the `invariant` template, the ownership split and, edited by the orchestrator, `decision-writing`, `usecase-writing`, `architecture-writing`, `templates/decision.md` and `seed/docs/README.md`, which still named the capability as the only owner; T-06 the wording for both kinds, the planned-rule hygiene, the session rule and the `spec-sync` exception; T-07 `scripts/fetch_tlc.py`, `scripts/models_check.sh`, two recipes and the CI job. Manual registration in `.devkit/architecture.toml`. `.devkit/installation.json` (sync output).
+2. Plan deviations and reasons: the orchestrator also wrote `docs/README.md`, the glossary, `ARCH-05-2-components`, `ARCH-04-1-ecosystem-boundaries`, the two use cases, the reference page and the trace repairs of the two ADRs now, because they describe what this wave adds. A violated action property counts as `temporal`, because it is a violated entry of `PROPERTIES`. Two glossary remarks left `living-spec-writing`, whose tested size limit had seven bytes left; `CAP-DOCS-document-search` owns what search reads.
+3. Checks: `just test-affected --base HEAD` ran in full mode: 10787 passed, 1 failed, a test row that contradicted the action property change; the row is corrected and its file passes (111). `just lint-check`, `just check` and `uv run devkit rules check` passed. Real TLC runs of four configurations gave the expected results. Not run: the real download of `fetch_tlc.py`, by order; the CI job on a runner.
+4. Remaining issues: none carried. Outside the write scope, for the final record: `code-sweep` reviews only capability rules, and two comments in `devkit-dist` and `devkit-agt` say "capability rule".
+5. Next-wave inputs: `just models-check` and the CI job need the pin and the model of T-08.

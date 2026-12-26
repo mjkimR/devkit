@@ -52,6 +52,7 @@ commit.
 | --- | --- | --- |
 | `RULE-document-reference` | Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve; rule citations name a valid slug their capability declares. | Bracket form to code-span form (a rule citation whole); a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
 | `RULE-capability-rule-ids` | Every bold-named rule of a capability or invariant document has a valid ID, written as an explicit `{#<id>}` or derived from its name, and no two rules of one document share one. | none |
+| `RULE-invariant-model` | The model of an invariant document has a valid manifest and a run record for the present rules, model files and checker pin. | none |
 | `RULE-decision-supersession` | ADR whole and partial replacement status, metadata resolution and reciprocal partial pointers and partial-supersession statements agree; historical ADRs checked, materials excluded, PADRs checked for statements only. | none |
 | `RULE-id-convention` | Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; archive placement matching the status; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
 | `RULE-spec-format` | Living Spec documents (architecture included), proposals and milestones have a frontmatter block with string `id`, `title`, `status`; a Living Spec status is `planned`, `active` or `retired`; a proposal's `planning_effort` and `dev_effort` are `low`, `medium` or `high`; a proposal's or spec's `namespace` is `global` or registered. | Adds a missing block or missing fields; rewrites `deprecated` to `retired` and case variants of a Living Spec status to lower case. |
@@ -562,6 +563,24 @@ The rule is deployed with `docs:core`, phase linter and severity error. It has n
 Review determines whether the replacement actually covers all or part of an ADR; the rule checks recorded
 relationships. Tests: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/decision_supersession/tests/`.
 
+### 3.17a `RULE-invariant-model`
+
+The rule compares the record that `devkit docs model check` writes with the files (`CAP-DOCS-invariant-models`,
+`DESIGN-invariant-model-record`). A project without a `model/` directory gets no finding.
+
+1. **Model freshness**: IF an invariant document that is not retired has a `model/` directory and its run record is
+   missing, or the record's digest over all inputs differs from the one computed from the present inputs, THEN
+   `RULE-invariant-model` MUST report an error that names each input whose own digest differs and the command that
+   runs the model. IF only the digest over all inputs differs, THEN the error says that no single run covered the
+   present combination. The rule reads files only and starts no program.
+2. **Model manifest**: IF the manifest of a model of a document that is not retired breaks
+   `CAP-DOCS-invariant-models#manifest` or `CAP-DOCS-invariant-models#listed-rules`, THEN `RULE-invariant-model` MUST
+   report an error naming the entry.
+3. **Model check targets**: WHEN a run targets a file under `<INV ID>/model/` but not the invariant document,
+   `RULE-invariant-model` MUST report at that file. WHEN a snapshot run deletes a file there, the rule MUST check the
+   document and report at it. WHEN a run targets `.devkit/config.toml`, it MUST check every document with a model and
+   report at the configuration.
+
 ### 3.18 Planned rule hygiene
 
 Planned and partial markers on rules of capability and invariant documents (`CAP-DOCS-document-model` section 3.6) and Living Spec documents
@@ -618,7 +637,7 @@ max_length = 300
 ### 4.3 Packaging
 
 Each rule is a class in a package (`ADR-document-system`). The document rules (`RULE-capability-rule-ids`,
-`RULE-code-entrypoints`, `RULE-document-reference`, `RULE-decision-supersession`, `RULE-document-summary`, `RULE-id-convention`, `RULE-spec-format`,
+`RULE-code-entrypoints`, `RULE-document-reference`, `RULE-decision-supersession`, `RULE-document-summary`, `RULE-id-convention`, `RULE-invariant-model`, `RULE-spec-format`,
 `RULE-steering-documents`, `RULE-traceability-link`, `RULE-ux-coverage`, `RULE-ux-links`) live in
 `devkit_docs.features.governance.usecases.<name>`, beside the document model they check (`ADR-document-system`);
 the lifecycle rules (`RULE-spec-lifecycle`, `RULE-spec-progress`, `RULE-task-coverage`, `RULE-reconcile-contract`,
@@ -635,6 +654,7 @@ prints its deployed path.
 - `docs:living-spec-writing` for reference, traceability, identifier and lifecycle rules
 - `docs:decision-writing` for `RULE-decision-supersession`
 - `docs:capability-writing` for `RULE-capability-rule-ids`
+- `docs:invariant-writing` for `RULE-invariant-model`
 - `docs:contract-authoring` for `RULE-task-coverage`
 - `docs:ux-writing` and `docs:usecase-writing` for `RULE-ux-links` and `RULE-ux-coverage`
 

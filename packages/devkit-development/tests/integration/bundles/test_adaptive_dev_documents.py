@@ -55,7 +55,13 @@ def test_documents_reference_binds_assignments_and_shared_interfaces_to_document
     assert_rule(text, "before splitting work", "govern the goal", "architecture", "decisions")
     assert_rule(text, "each agent whose work they constrain", "by ID", "absolute path")
     assert_rule(text, "returns a conflict", "instead of resolving it silently")
-    assert_rule(text, "interface that outlives the work", "planned capability rule", "`status: planned` document")
+    assert_rule(
+        text,
+        "interface that outlives the work",
+        "planned rule",
+        "capability or invariant document",
+        "`status: planned` document",
+    )
     assert "marked agreed" not in text
     assert "--governing" not in text
 
@@ -73,7 +79,14 @@ def test_batch_document_step_takes_its_targets_from_the_batch_plan() -> None:
     )
     assert_rule(step, "`entrypoints`", "`docs.ignore`")
     assert_rule(step, "update them yourself or give them to a `documenter`")
-    assert_rule(step, "current-state documents", "capability or use case", "architecture", "decision", "`undocumented`")
+    assert_rule(
+        step,
+        "current-state documents",
+        "capability, an invariant document or a use case",
+        "architecture",
+        "decision",
+        "`undocumented`",
+    )
     assert_rule(step, "current state", "not iteration history", "discarded experiment")
     assert_rule(step, "unimplemented behavior", "defect", "this comparison", "no check detects it")
     assert_rule(step, "document checks", "unverified")
@@ -179,10 +192,28 @@ def test_docs_bundle_opt_out_is_stated_once_with_its_consequence() -> None:
 def test_documents_reference_allows_planned_direction_and_flags_unmarked_behavior() -> None:
     """SPEC-living-spec-guidance-cleanup AC-04: planned direction is no defect; unmarked unbuilt behavior is."""
     text = DOCUMENTS.read_text()
-    assert_rule(text, "agreed direction", "`status: planned` document", "planned capability rule", "no SDD proposal")
-    assert_rule(text, "planned capability rule", "is not a defect", "unmarked", "unimplemented behavior", "`active`")
+    assert_rule(
+        text,
+        "agreed direction",
+        "`status: planned` document",
+        "planned rule of a capability or invariant document",
+        "no SDD proposal",
+    )
+    assert_rule(
+        text,
+        "planned rule of a capability or invariant document",
+        "is not a defect",
+        "unmarked",
+        "unimplemented behavior",
+        "`active`",
+    )
     documenter = DOCUMENTER.read_text()
-    assert_rule(documenter, "planned capability rule", "`status: planned` document", "unless the assignment delivers")
+    assert_rule(
+        documenter,
+        "planned rule of a capability or invariant document",
+        "`status: planned` document",
+        "unless the assignment delivers",
+    )
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#planned-direction-upkeep")

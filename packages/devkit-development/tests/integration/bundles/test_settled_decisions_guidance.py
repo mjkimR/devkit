@@ -149,3 +149,13 @@ def test_both_session_texts_state_the_same_exception_for_a_lasting_answer() -> N
     assert first and second and first[0] == second[0]
     for token in ("commit of its own", "add the ADR", "add or widen the Intent record", "supersedes an ADR or changes"):
         assert token in first[0]
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts")
+def test_both_session_texts_state_the_same_lane_for_planned_rules_of_either_kind() -> None:
+    lane = re.compile(r"Doc-first lane: with no production code change, a .*?(?= Lasting answer:)")
+    texts = [text(path).replace("`session` task", "session") for path in ("context/sdd.md", SESSION)]
+    first, second = (lane.search(entry) for entry in texts)
+    assert first and second and first[0] == second[0]
+    assert "`[planned]` rules of capability and invariant documents (`Replaces` replacements included)" in first[0]
+    assert first[0].endswith("A planned rule that the manifest of a model lists is excluded.")

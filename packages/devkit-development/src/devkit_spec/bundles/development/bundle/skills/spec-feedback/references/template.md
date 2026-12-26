@@ -62,7 +62,7 @@ If category is other, state the nature in the first line below.
 | `spec-ambiguity` | spec/plan/tasks wording left the decision open |
 | `context-overflow` | Required reading was too large; something was skipped or summarized |
 | `missing-capability` | A needed command, field, template or rule does not exist |
-| `docs-mismatch` | Guide or capability document differs from actual behavior |
+| `docs-mismatch` | Guide, capability or invariant document differs from actual behavior |
 | `redundant-step` | A step that does not contribute to the result; duplicate reads or checks |
 | `token-cost` | Text read every session but not used |
 | `other` | None of the above |

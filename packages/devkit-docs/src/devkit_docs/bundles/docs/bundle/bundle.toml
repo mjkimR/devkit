@@ -47,6 +47,12 @@ source = "instructions/capability-writing.md"
 
 
 [[assets]]
+id = "invariant-writing"
+kind = "instruction"
+source = "instructions/invariant-writing.md"
+
+
+[[assets]]
 id = "usecase-writing"
 kind = "instruction"
 source = "instructions/usecase-writing.md"
@@ -74,6 +80,12 @@ source = "rules/document_reference"
 id = "capability-rule-ids"
 kind = "rule"
 source = "rules/capability_rule_ids"
+
+
+[[assets]]
+id = "invariant-model"
+kind = "rule"
+source = "rules/invariant_model"
 
 
 [[assets]]
@@ -181,12 +193,14 @@ assets = [
     "contract-authoring",
     "document-writing",
     "capability-writing",
+    "invariant-writing",
     "architecture-writing",
     "living-spec-writing",
     "decision-writing",
     "intent-writing",
     "document-reference",
     "capability-rule-ids",
+    "invariant-model",
     "decision-supersession",
     "id-convention",
     "spec-format",

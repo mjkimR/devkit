@@ -27,9 +27,9 @@ bundle's generic subagents when it uses them, a current-context template and the
 for the result and decides how to reach it: alone, with parallel implementers, with leads that run their own subagents,
 with competing attempts or with any other pattern. A product can remain in
 adaptive development; no amount of work implies eventual SDD adoption. Retained results land in the project's
-current-state documents, and agreed direction not yet built in planned capability rules or `status: planned`
-documents. Explicit research teams are a separate bundle (`CAP-DLV-deep-research`); this bundle neither invokes nor
-suggests them and links their retained material by ID.
+current-state documents, and agreed direction not yet built in planned rules of capability or
+invariant documents or in `status: planned` documents. Explicit research teams are a separate bundle
+(`CAP-DLV-deep-research`); this bundle neither invokes nor suggests them and links their retained material by ID.
 
 Domain bundles build on the kernel without editing it: a selected bundle's extension file and the project's
 configuration add domain roles, overlays of kernel roles, task and batch checks, named gates, Host-only paths,
@@ -63,7 +63,7 @@ When the method is uncertain, it tests local predictions and protects the strong
   usage, delegation to kernel and extension roles or other subagents, extension resolution and use at entry,
   checks and landing, batch sequences for large work, with a Host scratchpad no command reads, mutable current facts and resume; linkage of delegated tasks
   and retained results to the project's current-state documents, and of shared interfaces and agreed direction to
-  planned capability rules or `status: planned` documents.
+  planned rules of capability or invariant documents or `status: planned` documents.
 - **Out-of-Scope**: the `devkit adaptive` commands and the extension contract (`CAP-DLV-adaptive-kernel`), the generic
   subagents the kernel roles run on (`CAP-DIST-essential-bundle`), explicit research teams and their retained materials
   (`CAP-DLV-deep-research`), shared policy and task resolution (`CAP-DLV-project-policy`, `CAP-DIST-sync-and-transactions`), generic projection and bundle role
@@ -122,8 +122,8 @@ When the method is uncertain, it tests local predictions and protects the strong
 17. **Role boundaries**: WHEN delegating, the Host MUST pass the goal, the user's constraints that apply and, to a writer, the
     paths it may edit and the Host-only paths among them, and MUST NOT pass authority it lacks. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 18. **Interface identity**: WHEN parallel tasks depend on a shared interface, the Host SHOULD settle it first and name the
-    agreed version to each task. An interface that outlives the work MAY be recorded as a planned capability rule or in a
-    `status: planned` document.
+    agreed version to each task. An interface that outlives the work MAY be recorded as a planned rule of a capability
+    or invariant document or in a `status: planned` document.
 19. **Kernel roles**: WHERE a kernel role is used, the Host MUST name its kernel role file as the role file of the `essential`
     bundle generic subagent the kernel-role table names and list in the brief every extension overlay that extends it,
     which the child reads after the kernel role file; no overlay expands tool, write or Git authority beyond the
@@ -178,15 +178,17 @@ When the method is uncertain, it tests local predictions and protects the strong
     actual ordinary link destinations and existing source/action authority. Source changes invalidate affected
     evidence; missing required coverage remains `undocumented`. Tests: `packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py`.
 35. **Planned direction documents**: WHERE the coordinator records agreed direction before the code that delivers it
-    is retained, it MAY write a `status: planned` document or a planned capability rule without an SDD proposal or
-    spec, and the documenter MUST NOT report that document or rule as a defect; an unmarked statement of unimplemented
-    behavior in an `active` document remains a defect, which the Host's comparison with the implementation finds
-    because no check detects it. Test:
+    is retained, it MAY write a `status: planned` document or a planned rule of a capability or invariant document
+    without an SDD proposal or spec, and the documenter MUST NOT report that document or rule as a defect; an unmarked
+    statement of unimplemented behavior in an `active` document remains a defect, which the Host's comparison with the
+    implementation finds because no check detects it. Test:
     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
-36. **Planned direction upkeep**: WHEN the Host integrates a retained result that delivers a planned capability rule
-    or a `status: planned` document, it MUST remove the rule's marker or set the document `active` in that
-    integration, and WHEN the direction is dropped, it MUST remove the planned rule or delete or retire the planned
-    document, retiring it by the docs bundle's retirement procedure (`CAP-DOCS-document-model#archive-placement`). Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
+36. **Planned direction upkeep**: WHEN the Host integrates a retained result that delivers a planned rule of a
+    capability or invariant document, or a `status: planned` document, it MUST remove the rule's marker or set the
+    document `active` in that integration, and WHEN the direction is dropped, it MUST remove the planned rule or delete
+    or retire the planned document, retiring it by the docs bundle's retirement procedure
+    (`CAP-DOCS-document-model#archive-placement`). Test:
+    `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_documents.py`.
 37. **Batch sequence**: WHERE a goal is too large to integrate and check in one go, the Host MAY land it in steps, each in a
     working state, and MUST check the goal's results on the combined tree at the end. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 38. **Sequence pointer**: WHILE a batch sequence is in progress, the Host MUST keep one entry in the current-context In flight
@@ -447,12 +449,12 @@ A choice linked only through another choice falls outside the direct count. Inde
 continues under its existing instructions.
 
 Product notes reuse existing destinations and are written only when they help the next decision or describe
-retained behavior. Native capability/use-case/decision/milestone semantics apply only when their subject warrants
-them. The skill's `references/documents.md` holds the document linkage: retained behavior goes to a capability or use
-case, conceptual meaning to DOMAIN, implementation mechanisms/examples/datasheets to DESIGN, operational evidence
-and action-owner routing to OPS, structure and boundaries to architecture, and a retained choice to a decision when
-its reason or reopening condition matters later. The Host updates the documents itself or gives
-them to a `documenter`, from the document targets and uncovered paths of
+retained behavior. Native capability/invariant/use-case/decision/milestone semantics apply only when their subject
+warrants them. The skill's `references/documents.md` holds the document linkage: retained behavior goes to a capability,
+an invariant document or a use case, conceptual meaning to DOMAIN, implementation mechanisms/examples/datasheets to
+DESIGN, operational evidence and action-owner routing to OPS, structure and boundaries to architecture, and a retained
+choice to a decision when its reason or reopening condition matters later. The Host updates the documents itself or
+gives them to a `documenter`, from the document targets and uncovered paths of
 `devkit adaptive plan --tier batch --base <base>`. The writer compares the implementation with the existing documents,
 updates the warranted ones or marks a path `undocumented`, and reports a document check it could not run as unverified. Planned direction
 follows `CAP-DLV-adaptive-development#planned-direction-documents`.

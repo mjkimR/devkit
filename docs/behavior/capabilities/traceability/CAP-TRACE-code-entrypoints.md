@@ -23,9 +23,9 @@ implementation starts. An entrypoint is an anchor for finding code from a docume
 the path contract (`devkit_docs.utils.paths` and `devkit_docs.features.governance.services.entrypoint_paths`), keeps the declarations alive
 (`RULE-code-entrypoints`) and finds documents by path (`devkit docs list --file`, `CAP-DOCS-document-lookup`)
 (`ADR-document-system`). devkit-development proposes declarations from the spec bundles that already name both sides
-(`devkit spec entrypoints derive`); `devkit_spec.features.entrypoints` implements that derivation. A capability rule
-MAY also name the files that build it on an indented `Entrypoints:` line, read under the same path contract (files
-only) by `devkit docs show` (`CAP-DOCS-contract-evidence`).
+(`devkit spec entrypoints derive`); `devkit_spec.features.entrypoints` implements that derivation. A rule of a
+capability or invariant document MAY also name the files that build it on an indented `Entrypoints:` line, read under
+the same path contract (files only) by `devkit docs show` (`CAP-DOCS-contract-evidence`).
 
 The docs drift area of the `code-sweep` skill (`CAP-DLV-maintenance-sweep`) consumes entrypoints only to locate
 evidence. Changed paths, document age and passing path checks establish neither semantic drift nor consistency;
@@ -72,8 +72,8 @@ entrypoints:
    artifact paths MUST NOT qualify. DOMAIN and OPS reject entrypoints.
 
 The same contract governs the code paths of the work-scope registry (`CAP-COLL-work-scope-registry`) and the
-rule-level `Entrypoints:` line of a capability rule, whose paths MUST name files, never directories
-(`CAP-DOCS-contract-evidence` section 3.5).
+rule-level `Entrypoints:` line of a rule of a capability or invariant document, whose paths MUST name files, never
+directories (`CAP-DOCS-contract-evidence` section 3.5).
 
 ### 3.2 `RULE-code-entrypoints`
 

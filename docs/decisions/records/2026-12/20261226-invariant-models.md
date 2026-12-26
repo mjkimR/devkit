@@ -51,19 +51,19 @@ project-supplied checker keeps Java away from projects without models.
 
 1. A subject with states gets a TLA+ model by default. A review decides whether a subject has states.
 2. A devkit command runs every configuration and compares it with its expected result, including the runs that must fail
-   (user). → CAP-DOCS-invariant-models (planned).
+   (user). → `CAP-DOCS-invariant-models#model-run` (MUST), `CAP-DOCS-invariant-models#expected-result` (MUST).
 3. The project supplies and pins the checker file; devkit downloads nothing (user). One pin in `.devkit/config.toml` with
-   version and SHA-256 serves all models of a project (user); the same entry names the file's path. → CAP-DOCS-invariant-models (planned).
-4. A missing Java or checker is a failure (user). → CAP-DOCS-invariant-models (planned).
+   version and SHA-256 serves all models of a project (user); the same entry names the file's path. → `CAP-DOCS-invariant-models#project-checker` (MUST).
+4. A missing Java or checker is a failure (user). → `CAP-DOCS-invariant-models#unavailable-checker` (MUST).
 5. Only a complete passing run writes the record: one digest over all inputs together and one for each input. The joint
-   digest makes a merge of two separate runs fail until the model has run again. → CAP-DOCS-invariant-models (planned).
+   digest makes a merge of two separate runs fail until the model has run again. → `CAP-DOCS-invariant-models#run-record` (MUST).
 6. `devkit rules check` compares the record with the files and fails on a difference, without starting a program (user).
-   → `CAP-GOV-spec-rules` the **Model freshness** draft (MUST).
+   → `CAP-GOV-spec-rules#model-freshness` (MUST).
 7. Model files live in `<INV ID>/model/` beside the document (user).
-   → `CAP-DOCS-document-model` the **Invariant support** draft (MUST).
+   → `CAP-DOCS-document-model#invariant-support` (MUST).
 8. The manifest names the rules that the model represents and those it does not. A rule in neither list is an error, so
    nobody overlooks a new rule. Only a change to a represented rule needs a new run.
-   → CAP-DOCS-invariant-models (planned).
+   → `CAP-DOCS-invariant-models#manifest` (MUST), `CAP-DOCS-invariant-models#inputs` (MUST).
 9. This repository starts with TLA+ v1.7.4, on which the trial's results rest (user).
 
 ## 5. Consequences

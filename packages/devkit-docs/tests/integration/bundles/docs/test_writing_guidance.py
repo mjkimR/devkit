@@ -17,6 +17,7 @@ INSTRUCTIONS = {
     "decision-writing",
     "intent-writing",
     "capability-writing",
+    "invariant-writing",
     "usecase-writing",
     "ux-writing",
     "architecture-writing",

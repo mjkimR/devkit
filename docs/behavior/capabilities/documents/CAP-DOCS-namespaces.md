@@ -42,7 +42,8 @@ reference rules stay repository-wide. devkit-docs owns the registry (`ADR-docume
 ### 3.1 Registry
 
 1. `[tool.docs]` of `.devkit/config.toml` MUST be a table whose keys are `namespaces`, an array of tables, and
-   `evidence`, a table whose only key is `sources`, an array of tables (`CAP-DOCS-contract-evidence` section 3.7).
+   `evidence`, a table whose only key is `sources`, an array of tables (`CAP-DOCS-contract-evidence` section 3.7), and
+   `models`, a table (`CAP-DOCS-invariant-models`).
 2. Each `[[tool.docs.namespaces]]` entry MUST have exactly the keys `name` and `path`.
 3. `name` MUST be lowercase letters and digits in words joined by `-`, and MUST NOT be `global`.
 4. `path` MUST be a safe workspace-relative directory (the package's source directory) in canonical form: no `./`
@@ -53,7 +54,9 @@ reference rules stay repository-wide. devkit-docs owns the registry (`ADR-docume
 7. A malformed `[tool.docs]` table MUST fail with `DOCS_CONFIG_INVALID` in every command that reads it, and fail a
    rules run (`DOCS_CONFIG_INVALID` attributed to the rule, exit `2`; `CAP-GOV-spec-rules`). Of `evidence`, every
    reader checks only that shape; the content of each source entry is checked only by `devkit docs evidence` and
-   `devkit docs show` (`CAP-DOCS-contract-evidence#evidence-sources`), so a source typo never fails a rules run.
+   `devkit docs show` (`CAP-DOCS-contract-evidence#evidence-sources`), so a source typo never fails a rules run. Of `models`,
+   every reader checks only that it is a table, so a wrong pin never fails another command
+   (`CAP-DOCS-invariant-models#invalid-pin`).
 
 ### 3.2 Membership
 
@@ -90,7 +93,7 @@ Every document belongs to exactly one namespace:
 
 The rules treat `docs/packages/<name>/` like `docs/`: `RULE-id-convention`, `RULE-spec-format`,
 `RULE-traceability-link`, `RULE-code-entrypoints` and `RULE-document-summary` check its `behavior/capabilities/`, `behavior/usecases/`,
-`behavior/ux/` and `system/architecture/` directories, its formal role homes (`system/designs/<area>/DESIGN-<slug>/design.md` bundles,
+`behavior/ux/` and `system/architecture/` directories, `direction/invariants/`, its formal role homes (`system/designs/<area>/DESIGN-<slug>/design.md` bundles,
 `system/domain/<area>/DOMAIN-<slug>.md` and flat `reference/operations/OPS-<slug>.md`; `ADR-area-scoped-design-bundles`) with their
 support, and the archivable directories of its `_archive/`
 (`CAP-DOCS-document-model#archive-placement`), as they check those of `docs/`; `RULE-id-convention` and `RULE-spec-format`
@@ -121,6 +124,11 @@ frontmatter. No automated move or duplicate global register is created.
 [[tool.docs.namespaces]]
 name = "api"            # lowercase words joined by -, not "global"
 path = "services/api"   # the package's source directory
+
+[tool.docs.models]      # the TLA+ checker of the project's models (CAP-DOCS-invariant-models)
+path = "~/.cache/devkit/tla2tools-1.7.4.jar"
+version = "1.7.4"
+sha256 = "<64 lower-case hex digits>"
 ```
 
 ### 4.2 Options

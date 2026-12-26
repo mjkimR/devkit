@@ -9,6 +9,8 @@ Prerequisites and initial setup for contributing to devkit.
 - **Tooling**: `uv` (>= 0.4.0), `just` (>= 1.35.0), and `git`.
 - **Frontend changes only**: Node (^22.22.2, ^24.15.0 or >= 26) and npm, for the `devkit-viewer` page under
   `extensions/devkit-viewer/frontend/`. Installing and testing the Python packages never needs Node.
+- **Modelled rules only**: Java 11 or newer and the TLA+ checker, for authors who change a rule of an invariant
+  document that has a model (section 3).
 
 ## 2. Workspace Initialization
 
@@ -54,3 +56,15 @@ just viewer check          # svelte-check, warnings fail
 just viewer test           # vitest
 just viewer build          # rebuild the committed page; commit it with the sources
 ```
+
+After changing a modelled rule or its model, under `<INV ID>/model/` beside the invariant document:
+
+```bash
+just tlc-fetch                             # download and verify the pinned TLA+ checker; a no-op when it is present
+uv run devkit docs model check <INV ID>    # run one model; commit the record.json it writes with the rule
+just models-check                          # run every model, as in CI
+```
+
+`[tool.docs.models]` of `.devkit/config.toml` pins the checker's path, version and SHA-256. The path is shared by all
+worktrees, and `just init` does not fetch it. `uv run devkit rules check` needs neither Java nor the checker: it
+compares the committed record with the rules.

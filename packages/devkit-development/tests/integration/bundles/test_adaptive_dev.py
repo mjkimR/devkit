@@ -501,7 +501,7 @@ def test_constitution_reads_planned_direction_as_intended() -> None:
     """SPEC-living-spec-guidance-cleanup AC-01: adaptive agents never read planned direction as live behavior."""
     assert_rule(
         (BUNDLE / "context/adaptive-dev.md").read_text(),
-        "`[planned]` capability rule",
+        "`[planned]` rule of a capability or invariant document",
         "`status: planned` document",
         "intended direction",
         "never as live behavior",

@@ -3,7 +3,7 @@
 Commands, configuration, codes and extension points of the `devkit-docs` distribution: the document model, the
 `devkit docs` command group, the `devkit-contract` pytest plugin and the `docs` bundle. `CAP-DOCS-document-model` owns
 the model, `CAP-DOCS-document-lookup` the lookup commands, `CAP-DOCS-contract-evidence` the evidence and
-`CAP-DOCS-volatile-remarks` the remarks; this page lists their surface.
+`CAP-DOCS-volatile-remarks` the remarks and `CAP-DOCS-invariant-models` the models; this page lists their surface.
 
 ## Usage
 
@@ -16,6 +16,7 @@ uv run devkit docs search "contract evidence"
 uv run devkit docs evidence CAP-DOCS-contract-evidence --status unlinked
 uv run devkit docs show CAP-DOCS-contract-evidence
 uv run devkit docs remarks list
+uv run devkit docs model check INV-request-ownership   # needs Java and the pinned checker
 ```
 
 Every command takes `-w/--workspace-root` (default: the devkit project containing the current directory),
@@ -23,18 +24,19 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 
 | Command | Effect |
 | --- | --- |
-| `devkit docs resolve <ID>...` | Path of each document ID; a capability rule ID `<CAP ID>#<slug>` also prints its line |
-| `devkit docs refs <ID>` | Documents the ID references (`--direction out`) or that reference it (`--direction in`); takes a rule ID `<CAP ID>#<slug>`; `--supersedes` lists a decision's supersession pairs with their replaced scope |
+| `devkit docs resolve <ID>...` | Path of each document ID; a rule ID `<document ID>#<slug>` also prints its line |
+| `devkit docs refs <ID>` | Documents the ID references (`--direction out`) or that reference it (`--direction in`); takes a rule ID `<document ID>#<slug>`; `--supersedes` lists a decision's supersession pairs with their replaced scope |
 | `devkit docs graph` | Discover the schema, trace paths, expand evidence, compare Git snapshots and run bounded read-only Cypher |
 | `devkit docs list [KIND]...` | Current documents, filtered by `--status`, `--area`, `--where`, `--file`, `--namespace`; `--history` adds historical ones; `--active-work` keeps the documents an active proposal or spec targets and adds their work IDs |
 | `devkit docs search <QUERY>...` | Ranked documents; the `search` extra (devkit's embedding runtime) enables the dense and hybrid `--mode` |
-| `devkit docs evidence [ID]...` | Per rule, the collected tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of the declared evidence sources its selection routes to, and the computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted per area |
-| `devkit docs show <ID>...` | One rule's status, cited decisions, entrypoints, tests and text, or a Living Spec document's metadata, with the active work of each document and rule capability |
+| `devkit docs evidence [ID]...` | Per rule, the collected tests marked `@pytest.mark.contract("<document ID>#<slug>")`, merged with the tests of the declared evidence sources its selection routes to, and the computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted per area |
+| `devkit docs show <ID>...` | One rule's status, cited decisions, entrypoints, tests and text, or a Living Spec document's metadata, with the active work of each document and the invariant documents a capability follows |
+| `devkit docs model check <INV ID>` | Run every configuration of the document's TLA+ model, or those `--only` names, compare each result and write `record.json` after a complete passing run; `--workers` sets the parallel processes |
 | `devkit docs remarks add\|list\|renew` | Write and read one Markdown file per transient fact under a docs root's `remarks/<area>/`, outside the document index, with non-blocking signals |
 
 The area rollup has no command: the library use cases `AreaRollupUseCase` and `AreaListUseCase`
 (`features/evidence/usecases/area.py`), which the repository viewer calls, roll up one capability area (its
-capabilities with rule-status counts, its other documents, the accepted decisions whose references or Decision
+capabilities and invariant documents with rule-status counts, its other documents, the accepted decisions whose references or Decision
 Outcome traces name them and the related operations guides) with the opt-in options `with_evidence`, `active_work`,
 `blockers` and `with_remarks`.
 

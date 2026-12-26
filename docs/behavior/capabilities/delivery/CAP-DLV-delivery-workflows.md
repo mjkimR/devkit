@@ -139,9 +139,10 @@ sequence.
     requires a Unit, envelope, spec, reconcile document or gate record file, at every `activity-effort`. They are not evaluated by `devkit workflow next`; the
     executor follows their stages from `devkit workflow show <id>` and reports the change, effort, review result,
     verification and remaining constraints in the final response or PR body. A session MAY author planned direction:
-    add, edit or delete `[planned]` capability rules, a `Replaces **<current name>**.` replacement included, and
-    create or edit documents with frontmatter `status: planned`, when it changes no production code and, in a
-    document of another status, nothing but `[planned]` rules. WHEN the user gives an answer for later cases during a
+    add, edit or delete `[planned]` rules of capability and invariant documents, a `Replaces **<current name>**.`
+    replacement included, and create or edit documents with frontmatter `status: planned`, when it changes no
+    production code and, in a document of another status, nothing but `[planned]` rules. A planned rule that the
+    manifest of a model lists is excluded. WHEN the user gives an answer for later cases during a
     session, the session MAY also add, in a commit of its own, an ADR that states it and an Intent record that cites the
     ADR, or widen one, beside production code or not. Removing a `[planned]` marker, an answer that supersedes an ADR or
     changes a current rule, any other lasting design record, a contract change and any other Living Spec change raise
@@ -220,9 +221,9 @@ sequence.
     document kind and `proposal` depth for work that reverses an accepted decision. Proposal Planning runs
     questions only at `low`, one `challenger` pass at `medium` (a `scout` when the direction needs evidence) and, at
     `high`, two or more options compared, a `scout` starting from `devkit docs refs <ID> --direction in` for each
-    capability and ADR the proposal touches, then `challenger` rounds of the same loop. A proposal scaffolds
-    non-authoritative `planning_effort` and `dev_effort` hints (`low` | `medium` | `high`, default `medium`) in
-    `proposal.md`: `planning_effort` is stated at intake and pre-fills Planning start, `dev_effort` is
+    capability, invariant document and ADR the proposal touches, then `challenger` rounds of the same loop. A proposal
+    scaffolds non-authoritative `planning_effort` and `dev_effort` hints (`low` | `medium` | `high`, default `medium`)
+    in `proposal.md`: `planning_effort` is stated at intake and pre-fills Planning start, `dev_effort` is
     refined during Planning before `plan-accept` and returned by `handoff` to pre-fill Development start, while the
     confirmed `activity-effort` of each run is recorded only on its `worker-NN.yaml` envelope (with any override reason
     in `summary`). The effort is always proposed with a reason when the activity starts, and the `plan-accept`
@@ -245,12 +246,12 @@ sequence.
     within the agreed write scope. No fixed filename or seeded style file is required. The effort table recommends one round at
     `medium` and `high` when screens change; a `session` task applies the `ux-writing` instruction and runs none.
 16. **Declared supersession severity**: WHEN a `challenger` finds that a Planning design conflicts with an accepted ADR
-    or capability rule, it MUST grade the finding `P1` unless the proposal declares the change by a PADR with
-    `supersedes` naming that ADR or a `Replaces` rule draft in `target-docs.md` naming that rule; for a declared
-    supersession it MUST judge the planned transition (the proposal's edit set, rule drafts and PADRs), never the files
-    Development has yet to write, grading `P1` where a changed clause, citation or consumer is left contradicting or
-    undeclared, `P2` where the superseded decision's recorded drivers are left unanswered, and `P3` with a
-    `suggested_action` starting `Decision needed:` where only the user's tradeoff choice remains.
+    or a rule of a capability or invariant document, it MUST grade the finding `P1` unless the proposal declares the
+    change by a PADR with `supersedes` naming that ADR or a `Replaces` rule draft in `target-docs.md` naming that rule;
+    for a declared supersession it MUST judge the planned transition (the proposal's edit set, rule drafts and PADRs),
+    never the files Development has yet to write, grading `P1` where a changed clause, citation or consumer is left
+    contradicting or undeclared, `P2` where the superseded decision's recorded drivers are left unanswered, and `P3`
+    with a `suggested_action` starting `Decision needed:` where only the user's tradeoff choice remains.
     `packages/devkit-development/tests/integration/bundles/spec/test_effort_procedure.py`
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/review-loop.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`
 17. **Only the workers write to Git**: Within a delegated activity, read-only roles and the editing `implementer`
@@ -285,7 +286,8 @@ sequence.
 20. **Spec-sync settles planned direction in its targets**: WHEN `spec-sync` runs, the implementer MUST inspect every
     `[planned]` rule, `Replaces` replacements included, and every `status: planned` frontmatter in the documents its
     `reconcile.md` targets list, and for each one the change delivers remove the marker (deleting the replaced rule and
-    renaming the replacement per `capability-writing`) or set the status to `active`, recording the outcome in the
+    renaming the replacement per `capability-writing`; a replacement that a model represents keeps its own name, and
+    the citations of the old rule move to it) or set the status to `active`, recording the outcome in the
     `reconcile.md` body; one the change does not deliver stays as it is. For what `diff_scope` adds or changes,
     `reconcile-reviewer` MUST report as P2 a target's planned rule or document that the diff delivers but leaves marked
     (`ADR-blueprint-held-direction`).

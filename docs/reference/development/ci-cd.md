@@ -15,7 +15,7 @@ release calls always run the complete CI. Scheduled starts can be delayed or dro
 completion deadline. See `ADR-test-selection-and-ci`.
 
 Workspace checks run on Linux and macOS;
-consumer smoke and the viewer job run on Linux. The workflow executes:
+consumer smoke, the viewer job and the `invariant-models` job run on Linux. The workflow executes:
 
 | Step | Command Executed | Purpose |
 | :--- | :--- | :--- |
@@ -29,6 +29,9 @@ consumer smoke and the viewer job run on Linux. The workflow executes:
 | **Viewer Frontend** | `just viewer install`, `lint`, `check`, `test` | With Node 24: formatting, `svelte-check` and the frontend tests. |
 | **Viewer Contract Tags** | `uv run --no-active devkit docs evidence --strict --limit 1` | After `just init` (the full workspace environment) and `just viewer install`: fails when a declared frontend contract tag does not resolve or names a rule outside the `viewer` source's `capabilities`, or when the source is unavailable or broken (`CAP-VIEW-repository-viewer` section 6.1). A test without a tag never fails it. |
 | **Viewer Build** | `uv run --no-active devkit generated check viewer-assets` | Rebuilds the page from the lockfile in a clean checkout and fails when the committed build under `extensions/devkit-viewer/src/devkit_viewer/static/` differs. The receipt, the other registered artifact, is checked by the Managed Copies step. |
+| **Model Checker** | `just tlc-fetch` | With Java 21, in the `invariant-models` job: downloads the TLA+ checker that `[tool.docs.models]` of `.devkit/config.toml` pins (`scripts/fetch_tlc.py`) and fails unless its SHA-256 matches. |
+| **Invariant Models** | `just models-check` | Runs `devkit docs model check` for every model of an invariant document (`scripts/models_check.sh`); fails when one fails or none is found. |
+| **Model Records** | `git diff --exit-code -- docs` | Fails when that run changed a committed `record.json`: the record belongs to other inputs. |
 
 For cumulative branch verification before integration, also run `just rules-check --ci --base <base-ref>` locally.
 The consumer smoke first installs the `devkit-dist` wheel alone (distribution-only sync, the coded answers to harness

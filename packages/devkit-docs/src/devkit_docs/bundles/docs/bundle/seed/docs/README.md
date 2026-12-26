@@ -11,22 +11,23 @@ Keep a feature's intent under `direction/intents/<area>/`. File an adopted ratio
 | Statement | Edit here |
 | --- | --- |
 | A delivery command's interface promise | Keep the interface in `behavior/capabilities/delivery/` and link the governing subject. |
-| A delivery rule before transfer | Edit its owning capability in the same directory. |
-| The rule after transfer | Edit only `direction/invariants/delivery/INV-<slug>.md`. Keep its model in the adjacent `INV-<slug>/model/`. |
+| A rule of what is allowed, for a subject with an invariant document | Edit only `direction/invariants/delivery/INV-<slug>.md`. Its model is in the adjacent `INV-<slug>/model/`. |
+| Such a rule for a subject without one | Edit its owning capability. |
 | How the command works | Explain the mechanism in `system/designs/delivery/`. |
 | What a term means | Edit `reference/background/glossary.md`. |
 
-A design or glossary cannot change the interface. Reserve the invariant path until the project supports that kind.
+A design or glossary cannot change the interface.
 
 | Directory | Focus Area |
 | --- | --- |
 | **`system/architecture/`** | System structure with arc42 and C4 |
 | **`decisions/records/`** | Current choices, context and reasons |
-| **`behavior/capabilities/`** | Behavior and business rules |
+| **`behavior/capabilities/`** | Purpose, scope and interface of each feature, and behavior rules of subjects without an invariant document |
+| **`direction/invariants/`** | Every behavior rule of one subject, at `<area>/INV-<slug>.md` |
 | **`behavior/usecases/`** | Actor goals, steps and acceptance scenarios |
 | **`behavior/ux/`** | UX Documents |
 | **`system/designs/`** | Implementation design: formal DESIGN IDs for mechanisms, worked examples and datasheets, one `<area>/DESIGN-<slug>/design.md` bundle each; independent details are peer bundles, parent-owned support lives in the bundle |
-| **`system/domain/`** | Domain models: formal DOMAIN IDs for concepts, identities, relationships and lifecycles, at `<area>/DOMAIN-<slug>.md` |
+| **`system/domain/`** | Domain models: formal DOMAIN IDs for concepts, identities, relationships and the meaning of lifecycle states, at `<area>/DOMAIN-<slug>.md` |
 | **`reference/operations/`** | Operations: formal OPS IDs for symptom/evidence → existing action owner → normal-state observation |
 | **`decisions/materials/`** | Research evidence and experiments |
 | **`reference/development/`** | Setup, verification and collaboration |

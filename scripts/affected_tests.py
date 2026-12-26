@@ -55,6 +55,7 @@ FULL_NAMES = frozenset({"pyproject.toml", "conftest.py"})
 # The handbook script tests also read release.sh; their literal read of .devkit/config.toml selects them for it.
 HANDBOOK_TESTS = "tools/devkit-dev/tests/integration/test_handbook_script.py"
 VERSION_TESTS = f"{DEVKIT}/tests/integration/package/test_version_script.py"
+TLC_TESTS = "tools/devkit-dev/tests/integration/test_fetch_tlc_script.py"
 # Reads every document ID of docs/ and specs/: a new document can collide with an ID shipped bundle text cites.
 CITATION_TESTS = "tools/devkit-dev/tests/integration/test_bundle_citations.py"
 # Repository files that tests read directly, which imports do not show: prefix -> test paths. Literal path reads in
@@ -97,6 +98,8 @@ DATA: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("justfile", (f"{DEVKIT}/tests/integration/package/test_module_script.py", VERSION_TESTS)),
     ("scripts/check_test_environment.py", (f"{DEVKIT}/tests/integration/package/test_test_environment.py",)),
     ("scripts/fetch_model.py", (f"{DIST}/tests/integration/features/search/test_packaging.py",)),
+    ("scripts/fetch_tlc.py", (TLC_TESTS,)),
+    ("scripts/models_check.sh", (TLC_TESTS,)),
     ("scripts/affected_tests.py", (f"{DEVKIT}/tests/e2e/package/test_affected_tests.py",)),
     ("scripts/handbook.py", (HANDBOOK_TESTS,)),
     ("scripts/release.sh", (HANDBOOK_TESTS, VERSION_TESTS)),

@@ -329,7 +329,7 @@ upgrade below. Projects using neither can keep development absent.
   A leftover `[shared]` or `[maintenance]` table in `.devkit/config.toml` is ignored with a
   `CONFIG_TABLE_DEPRECATED` notice; delete it.
 - `devkit-docs` (installed with `devkit-development`) brings the pytest plugin `devkit-contract`, which
-  every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as capability rule
+  every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as rule
   IDs. An invalid marker now warns and its test still runs; `--contract-strict` (or the ini option
   `contract_strict = true`) restores the collection error, and under `filterwarnings = error` an invalid marker fails
   its module's collection. A test carrying the project's own `contract` marker warns too: add `-p no:devkit-contract`

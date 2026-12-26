@@ -44,22 +44,22 @@ Chosen option: A, because only one document per subject can show that a rule is 
 capabilities keeps adoption gradual.
 
 1. An invariant document owns every behavior rule of one subject and lives at `<docs-root>/direction/invariants/<area>/INV-<slug>.md`.
-   → `CAP-GOV-spec-rules` the **Invariant path** draft (MUST).
+   → `CAP-GOV-spec-rules#invariant-path` (MUST).
 2. A subject moves completely and in one change; a subject that has not moved stays in its capabilities.
-   → `CAP-DOCS-documentation-ownership` the **Complete subject** draft (MUST).
+   → `CAP-DOCS-documentation-ownership#complete-subject` (MUST).
 3. A statement belongs to the invariant document if changing it changes which states or results are allowed, and to the
    capability if it changes only the presentation.
-   → `CAP-DOCS-documentation-ownership` the **Rule or presentation** draft (MUST).
+   → `CAP-DOCS-documentation-ownership#rule-or-presentation` (MUST).
 4. A capability lists the invariant documents it follows; an invariant document lists no follower.
-   → `CAP-DOCS-document-model` the **Followed invariants** draft (MAY).
+   → `CAP-DOCS-document-model#followed-invariants` (MAY).
 5. Domain documents own the meaning of concepts and states, invariant documents the allowed changes (user).
-   → `CAP-DOCS-documentation-ownership` the **Meaning and change** draft (MUST).
+   → `CAP-DOCS-documentation-ownership#meaning-and-change` (MUST).
 6. Rules of an invariant document have IDs, markers, citations and evidence as capability rules have.
-   → `CAP-DOCS-document-model` the **Rule-bearing kinds** draft (MUST).
+   → `CAP-DOCS-document-model#rule-population` (MUST).
 7. A moved rule gets a new ID without an alias, and its current citations change with it.
-   → `CAP-DOCS-documentation-ownership` the **Moved citations** draft (MUST).
+   → `CAP-DOCS-documentation-ownership#moved-citations` (MUST).
 8. `devkit docs show` names the followed documents and prints none of their rules (user).
-   → `CAP-DOCS-contract-evidence` the **Followed invariants in the lookup** draft (MUST).
+   → `CAP-DOCS-contract-evidence#followed-invariants-in-the-lookup` (MUST).
 
 Supersedes in part `ADR-capability-rule-ids`: clauses 1 and 4, that only capability documents have rules and that a rule ID starts with a capability ID.
 

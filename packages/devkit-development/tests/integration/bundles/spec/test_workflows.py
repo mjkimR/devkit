@@ -554,10 +554,11 @@ def test_a_session_may_author_planned_direction_in_the_doc_first_lane() -> None:
     tokens = (
         "doc-first lane",
         "no production code change",
-        "add, edit or delete `[planned]` capability rules",
+        "add, edit or delete `[planned]` rules of capability and invariant documents",
         "`replaces` replacements included",
         "create or edit `status: planned` documents",
         "nothing but `[planned]` rules in a document of another status",
+        "a planned rule that the manifest of a model lists is excluded",
         "removing a `[planned]` marker",
     )
     assert_rule(raw("context/sdd.md"), "a needed living spec change raises it to `spec`", *tokens)
@@ -590,7 +591,7 @@ def test_constitution_reads_planned_direction_as_intended_and_checks_live_behavi
         "`status: planned` document",
         "intended direction",
         "never as live runtime behavior",
-        "`active` document other than a capability is current state",
+        "`active` document other than a capability or invariant document is current state",
     )
     assert_rule(
         constitution,
@@ -611,13 +612,35 @@ def test_roles_point_at_the_constitution_for_planned_direction(asset: str) -> No
 
 def test_a_close_finds_legacy_planned_rules_with_rg() -> None:
     """SPEC-decouple-planned-rule-markers AC-09: supersede and abandon delete legacy rules found by `rg`, never by
-    `devkit docs refs`; otherwise a close changes no capability file."""
+    `devkit docs refs`; otherwise a close changes no capability or invariant document."""
     close = raw("skills/spec/references/depth-and-close.md")
     assert "refs PROP-" not in close
     assert_rule(
         close,
-        "a close changes no capability file except legacy planned rules",
+        "a close changes no capability or invariant document except legacy planned rules",
         "supersede or abandon",
         "abandon of a spec",
         "`rg -n '\\[planned: (prop|spec)-<slug>\\]' docs/`",
+    )
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#spec-sync-settles-planned-direction-in-its-targets")
+def test_spec_sync_keeps_the_name_of_a_replacement_that_a_model_represents() -> None:
+    sync = raw("skills/spec-sync/SKILL.md")
+    assert_rule(
+        sync,
+        "give the replacement the replaced rule's name unless the change intends a new one",
+        "exception: a replacement that a model represents keeps its own name",
+        "the citations of the old rule move to it",
+    )
+    assert_rule(sync, "write each `target-docs.md` rule draft", "owner document, capability or invariant")
+
+
+def test_spec_sync_runs_the_model_of_a_changed_rule_before_the_reconcile_resolves() -> None:
+    assert_rule(
+        raw("skills/spec-sync/SKILL.md"),
+        "changes a rule that a model represents",
+        "carry the change into the model",
+        "`devkit docs model check <inv id>` until it passes",
+        "before step 6 resolves the record",
     )

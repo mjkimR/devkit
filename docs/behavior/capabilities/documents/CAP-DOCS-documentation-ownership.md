@@ -36,18 +36,20 @@ composition are distinct roles alongside architecture and behavioral contracts. 
 4. **Role separation**: Authors MUST retain domain meaning, implementation design and operations composition as
    distinct responsibilities without imposing a fixed authoring order.
 5. **Fact-type routing**: Authors SHOULD route each fact by its type to the owner in the table below; a fact with two
-   parts splits between the owners named. An order or tie-break a consumer can observe is a capability rule; an
-   internal order is design. The docs bundle's `living-spec-writing` instruction carries the same rows for agents.
+   parts splits between the owners named. An order or tie-break a consumer can observe is a rule of the capability or
+   invariant document that owns the subject; an internal order is design. The docs bundle's `living-spec-writing`
+   instruction carries the same rows for agents.
 
 | Fact type | Owner |
 | --- | --- |
-| Behavior, validity, safety, limit, output order or tie-break a consumer can observe | Capability |
+| Which states, results or changes are allowed: conditions, precedence, defaults, limits, order or tie-break | Invariant document of the subject; without one, the capability |
+| Purpose and scope of a feature, its interface and how it presents a result | Capability |
 | That a code is raised, and when, as a guarantee | Capability rule; trigger condition, level and fix in a reference code table |
 | Command, flag, API, configuration key or payload field syntax | Reference; the capability lists the interface |
 | Data that a later run, another process or another tool reads back: location pattern, encoding, fields, example | Design datasheet; a format consumers author or parse is also a capability interface |
 | How an ID, key, hash, token or name is derived | Design; what the identity means belongs to the domain model |
 | Local mechanism, internal processing order, algorithm, pseudocode or worked example | Design, or the source alone |
-| Concept meaning, identity, relationships and lifecycle | Domain model; glossary for terms |
+| Concept meaning, identity and relationships, and what each lifecycle state means | Domain model; glossary for terms |
 | Enduring choice, rationale and rejected options | ADR |
 | Priority, accepted cost and open choices of a settled trade-off that recurs | Intent record, which follows the decision it cites; the reasons stay in the ADR, the rules with their owners |
 | Measurement, experiment or assumption | Materials |
@@ -60,14 +62,28 @@ composition are distinct roles alongside architecture and behavioral contracts. 
 
 6. **Operational authority**: Operations compositions MUST route actions to their existing owners rather than
    introduce duplicate recovery procedures or permissions.
-7. **Observable contract**: A capability SHOULD state what a consumer can observe or rely on, and SHOULD leave out
-   implementation pseudocode, internal algorithm steps, formats only the implementation reads back and paragraphs
-   another document owns, routing them by `CAP-DOCS-documentation-ownership#fact-type-routing`. The docs bundle's
-   `capability-writing` instruction ("What Stays Out") and capability template carry this guidance; no check enforces
-   it.
+7. **Observable contract**: A capability SHOULD state its purpose, its scope, the invariant documents it follows and
+   the interface a consumer can rely on: commands, inputs, output formats and codes. For a subject without an
+   invariant document it SHOULD also state the behavior rules. It SHOULD leave out implementation pseudocode, internal
+   algorithm steps, formats only the implementation reads back and paragraphs another document owns, routing them by
+   `CAP-DOCS-documentation-ownership#fact-type-routing`. The docs bundle's `capability-writing` instruction ("What
+   Stays Out") and capability template carry this guidance; no check enforces it.
 
 Domain meaning supplies a conceptual basis; it is not a prerequisite document layer. Design may include diagrams,
 examples and numerical datasheets as the question needs. Document length and numerical content do not route ownership.
+
+8. **Rule or presentation**: WHEN a subject has an invariant document, authors MUST put a statement into it if
+   changing the statement changes which states or results are allowed, and into the capability if it changes only how
+   a result is presented (`ADR-invariant-documents`).
+9. **Complete subject**: WHEN a change creates an invariant document for a subject, the same change MUST move every
+   behavior rule of that subject into it and remove the previous statements. A subject that has not moved stays in its
+   capabilities.
+10. **Moved citations**: WHEN a rule moves to another document, the same change MUST update every citation of its old
+    ID in current documents, accepted ADRs, tests, bundle text and source comments. Completed specs and materials stay
+    as written. The spec that moves the rule lists the old and new IDs.
+11. **Meaning and change**: A domain document MUST own what a concept or state means and how concepts relate. An
+    invariant document MUST own which changes are allowed. IF no domain document defines the states of a subject, THEN
+    its invariant document defines them; otherwise it cites the definition.
 
 #### 3.1.1 Authority to change a commitment
 
