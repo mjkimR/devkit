@@ -2,7 +2,7 @@
 id: PROP-proposal-purpose
 title: Keep each proposal's original purpose clear through delivery
 summary: "Make each proposal state on its own what should improve, for whom and why, so Planning, review and Development can judge their choices against that purpose, with or without a milestone."
-status: draft
+status: reviewing
 created_at: 2026-12-26
 target_area: behavior/capabilities/delivery/
 priority: high
