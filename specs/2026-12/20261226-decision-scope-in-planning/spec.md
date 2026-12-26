@@ -2,7 +2,7 @@
 id: SPEC-decision-scope-in-planning
 title: Distinguish protected decisions from current design choices
 summary: Keep Planning from dismissing useful alternatives on the strength of a current rule alone, and carry the distinction through handoff and review.
-status: planned
+status: in-progress
 created: 2026-12-26
 related_capabilities: [CAP-HARN-agent-guidance]
 related_usecases: []

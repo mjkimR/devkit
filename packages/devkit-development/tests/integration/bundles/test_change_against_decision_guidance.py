@@ -105,3 +105,14 @@ def test_adaptive_development_gets_a_good_default_and_no_limit() -> None:
     limits = _section(DELEGATION, "Limits")
     assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4"]
     assert "Check a change" not in limits
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#review-of-exclusions")
+def test_review_reaches_exclusions_before_the_unchanged_effect_exit() -> None:
+    for reader in (raw(CHALLENGER), raw(REVIEW).split("### Step 2", 1)[1].split("### Step 3", 1)[0]):
+        assert_rule(reader, "rule-based exclusions", "even when behavior stays unchanged", *LINK)
+    before_exit = _check().split("If the list is empty, stop here", 1)[0]
+    assert_rule(before_exit, "review fixes", "before either early exit", "Assess an alternative", "originals")
+    assert_rule(before_exit, "bare veto", "lost protection", "missing execution limit", "premature adoption")
+    assert_rule(before_exit, "retain the design", "reversible change", "conditional revision", "declared transition")
+    assert not REPOSITORY_ID.search(_section(CONTEXT, "Assess an alternative"))

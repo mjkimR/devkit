@@ -61,6 +61,8 @@ expected_output_format: Scout envelope with the clauses for checkout and any exc
 2. For implementation or reproduction, follow the task’s `_Requirements:` IDs through `spec.md` §4 and `plan.md` §§1 and 6.
 3. In either case, under **Do not re-ask**, give only the applicable IDs, triggers, protected outcomes, accepted costs, open
    choices, original clauses to read before editing and checks.
+   For assessed options, distinguish the commitment from open means. Give the current execution limit,
+   adoption conditions and evidence gaps separately from **Do not re-ask**.
 4. Check that the developer can open each original within the permitted read scope.
    If a source or link is missing, follow “Before a Unit edit” in `.devkit/managed/development/context/settled-decisions.md`.
 5. Ask for the clauses applied and check results in the return.

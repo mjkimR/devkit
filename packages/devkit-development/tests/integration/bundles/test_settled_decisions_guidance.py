@@ -309,3 +309,39 @@ def test_preexisting_decision_edits_do_not_turn_into_commit_evidence() -> None:
     assert_rule(role, "unchanged HEAD", "committed sources", "gap", "unrelated edits")
     assert_rule(role, "assumptions", "working tree", "commit", "affected paths")
     assert_rule(raw("skills/spec-delegate/SKILL.md"), "evidence", "same snapshot", "pre-existing edits")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#assessment-of-alternatives")
+def test_assessment_precedes_exclusion_and_never_authorizes_execution() -> None:
+    planning = raw("skills/spec/references/planning.md")
+    route = "Before excluding an option by rule, use “Assess an alternative”"
+    assert planning.index(route) < planning.index("classify each divergence")
+    assess = _section(CONTEXT, "Assess an alternative")
+    assert_rule(assess, "actor and entry", "earlier edits", "Steering, Intent, Invariants", "project delegates")
+    assert_rule(assess, "original human decision", "actual premises imply", "retest", "within its scope")
+    assert_rule(assess, "still unattributed", "Host for verification", "independent work and conditional comparison")
+    assert_rule(assess, "keeping the design", "purpose, risk, compatibility", "cost", "required transition")
+    assert_rule(assess, "until the authorized change takes effect", "task, effect and duration", "required ADR")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#scope-carried-into-work")
+def test_an_execution_limit_travels_with_the_scenario_without_becoming_a_human_decision() -> None:
+    template = raw("templates/proposal.md").split("`## Acceptance Criteria`", 1)[1]
+    carry = _section(CONTEXT, "Carry a decision into a Unit")
+    for instructions in (template, carry):
+        assert_rule(instructions, "commitment or evidence gap", "current execution limit", "open means", "adoption")
+    readings = _section("skills/spec-delegate/references/payload.md", "Developer readings")
+    assert_rule(readings, "open means", "current execution limit", "evidence gaps separately from **Do not re-ask**")
+    assert_rule(_section(CONTEXT, "Brief an agent"), "execution limits and evidence gaps outside **Do not re-ask**")
+
+    scenario = (
+        "### [AC-02] Preserve operator discretion\n\n"
+        "Read policy §2. Operators may work alone despite variation. Today the tool permits two transfers. "
+        "Propose a third only after comparing delay. Wait for an effective revision before using it. "
+        "Check that direct work remains possible."
+    )
+    carried = carry_proposal_body(f"## Design\nPrefer teams.\n## Acceptance Criteria\n{scenario}")
+    files = spec_files("example", "Example", "2026-01-01", origin="Handoff", carried=carried)
+    assert scenario in files["spec.md"].split("## 4. Acceptance Criteria")[1].split("## 5.")[0]
+    assert "two transfers" not in carried.notes
+    assert "AC-02" in files["tasks.md"]
