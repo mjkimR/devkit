@@ -40,4 +40,4 @@ FAILED test_cli.py::test_serve_prints_one_line_and_stops_cleanly
 subprocess.TimeoutExpired: Command '[... viewer serve ...]' timed out after 10 seconds
 ```
 
-- **Disposition**: `PROP-viewer-sigint-test` — Control the test child's SIGINT handler and verify clean shutdown from both callers.
+- **Disposition**: `SPEC-viewer-sigint-test` — Control the test child's SIGINT handler and verify clean shutdown from both callers.
