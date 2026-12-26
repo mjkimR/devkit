@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-decision-scope-in-planning
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
     resolution: modified
