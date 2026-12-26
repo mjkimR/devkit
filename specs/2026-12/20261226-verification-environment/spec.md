@@ -2,7 +2,7 @@
 id: SPEC-verification-environment
 title: Make local verification prerequisites and temporary directories explicit
 summary: Help contributors reproduce release and isolated test runs with a capable Git, the pinned tools and temporary projects outside the repository.
-status: planned
+status: in-progress
 created: 2026-12-26
 related_capabilities: []
 related_usecases: []

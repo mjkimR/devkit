@@ -12,6 +12,17 @@ Prerequisites and initial setup for contributing to devkit.
 - **Modelled rules only**: Java 11 or newer and the TLA+ checker, for authors who change a rule of an invariant
   document that has a model (section 3).
 
+History readers use Git's `--no-lazy-fetch` option. From a checkout with at least one commit, check
+the Git on the test process's `PATH`, including in any isolated environment.
+
+```bash
+git --no-lazy-fetch rev-parse HEAD
+```
+
+Expect the commit ID and exit status 0. If Git reports an unknown option, put a Git executable that
+supports it first on that process's `PATH` and repeat the probe. For tests that prepare releases,
+also [check the release recipe](ci-cd.md#release-preparation-tests).
+
 ## 2. Workspace Initialization
 
 Run the initialization recipe to create the virtual environment and install workspace packages:

@@ -208,6 +208,49 @@ require network unconditionally, or grant host permission. A download failure re
 resolve before rerunning the same required verification, rather than a passing or skipped test.
 Nightly, manual and release CI run the complete suite through `just test`. Release publication requires CI success.
 
+### Release preparation tests
+
+Use `just test-affected --list` with the same base and tier to preview the selection.
+Check the exact Python and uv versions only when tests exercise release preparation
+(for example, `test_selective_releases.py`), including through automatic `mode=full` fallback.
+
+From the worktree root, compare the `python` and `uv` fields with the two version outputs, including patch versions.
+
+```bash
+unset UV_PROJECT_ENVIRONMENT
+cat scripts/releases/recipe.json
+uv run python --version
+uv --version
+```
+
+If the versions match, proceed with the selected tests. A mismatch can cause `RELEASE_INPUT_INVALID`.
+If they differ, put the recipe's uv first on `PATH` for this shell and use
+`uv sync --all-packages --python <recipe-python> --frozen` in this worktree. Check the versions again and
+rerun the same selection. Keep `UV_PROJECT_ENVIRONMENT` unset so fixture projects create their own environments.
+
+### Root-sensitive tests under `devkit exec`
+
+A temporary directory under the repository's `.git` can still have a parent project with a `.devkit` marker.
+For tests that discover project roots, choose a writable location outside all projects. Run this example
+from the checkout root. Put `env` after `--` because the executor sets temporary paths before starting the child.
+
+```bash
+temp_root=$(mktemp -d /var/tmp/devkit-tests.XXXXXXXX) &&
+uv run devkit exec start --ref "$(git rev-parse HEAD)" -- \
+  env TMPDIR="$temp_root" TMP="$temp_root" TEMP="$temp_root" \
+  just test all packages/devkit-dist/tests/integration/features/project/test_project.py::test_outside_git_without_marker_returns_start \
+  --basetemp "$temp_root/pytest" -n0 -v
+```
+
+Use the returned run ID in `uv run devkit exec wait <run-id> --clean --format json`.
+Check for `passed` and confirm the [execution log](reference/exec.md) shows one pass without a skip.
+The test checks that discovery returns the fixture's own starting directory. Verify that
+`find "$temp_root/pytest" -type d -path '*/plain/lonely'` prints a path outside the enclosing project.
+
+Use a fresh root per run because pytest clears its base directory. For an affected run, keep the same
+`env` prefix and pass `--basetemp "$temp_root/pytest"` after the `--` in `just test-affected`.
+Pass it directly on the command line so nested pytest runs do not inherit it through `PYTEST_ADDOPTS`.
+
 ## 3. Release Automation
 
 Tags matching `v*` trigger the release workflow. It requires a tag on `main` matching root `VERSION`.
