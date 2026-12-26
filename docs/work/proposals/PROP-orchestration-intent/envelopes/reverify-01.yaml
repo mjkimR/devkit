@@ -1,0 +1,40 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T16:33:56.514872Z'
+status: completed
+review: challenger-01.yaml
+summary: 'All five findings folded: the Adaptive record names what stays binding and yields to an explicit /orchestrate, the explicit record follows its sources on repairs, modes and trivial actions, and the proposal states the limits of the reader evidence. Verified by the planning worker.'
+findings:
+- issue: Adaptive record omits that discretion covers how the Host works, not what it may do
+  evidence: target-docs.md:47-55 at 431347623; docs/decisions/records/2026-12/20261224-adaptive-host-discretion.md:47-50
+  failure_condition: An agent acting from the record alone treats a required check or a user constraint as a limit that fails the test, or asks before adding a required project check.
+  suggested_action: Add one sourced sentence to Left open naming what stays binding.
+  resolution: resolved
+  severity: P2
+- issue: Both records match when a user types /orchestrate inside an adaptive task, and neither says which applies
+  evidence: target-docs.md:41-43 and 91-94 at 431347623; packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/adaptive-dev.md:13
+  failure_condition: The Host keeps a whole small fix under /orchestrate by the Adaptive record, or asks because the decisions seem to conflict.
+  suggested_action: Limit the Adaptive Situation to work without an explicit /orchestrate, or name the record that applies.
+  resolution: resolved
+  severity: P2
+- issue: Explicit record states the repair freedom and the no-mode decision differently from the sources
+  evidence: target-docs.md:103-104 and 110 at 431347623; 20261225-orchestrate-fewer-limits.md:39-40,51; 20261224-active-orchestrate-delegation.md:76
+  failure_condition: A coordinator stops a repair that still narrows the cause, or an agent adds a mode that keeps delegation active without asking.
+  suggested_action: Write 'whether a repair still makes progress' and 'the skill gets a mode or level'.
+  resolution: resolved
+  severity: P3
+- issue: The boundary example of the explicit record drops the limit on several trivial actions in a row
+  evidence: target-docs.md:117-118 at 431347623; docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:226-234
+  failure_condition: A coordinator splits a small fix into consecutive trivial actions and keeps each one.
+  suggested_action: Add that several in a row are handed off together.
+  resolution: resolved
+  severity: P3
+- issue: The proposal overstates the reader check that it uses to justify no live run
+  evidence: proposal.md:125-126 at 431347623; specs/2026-12/20261226-feature-intent/plan.md section 7
+  failure_condition: The person accepting the plan takes the Adaptive record as already tried by a reader.
+  suggested_action: Keep the decision and state the limit of that evidence.
+  resolution: resolved
+  severity: P3
+checks: {}
