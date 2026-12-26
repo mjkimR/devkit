@@ -77,4 +77,3 @@ An unrelated rule presented as binding, a hidden valid choice or a broken citati
 - `FB-choices-invalid-invariant-links`
 - `FB-ownership-guides-missing-from-file-lookup`
 - `FB-direction-records-references-unchecked`
-
