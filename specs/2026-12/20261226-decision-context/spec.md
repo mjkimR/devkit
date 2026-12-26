@@ -2,7 +2,7 @@
 id: SPEC-decision-context
 title: Act on settled decisions without asking again
 summary: Give the Host, delegates and reviewers the purpose and the settled decisions that bear on their work before they choose, let them act without asking again, and keep a lasting answer once.
-status: planned
+status: in-progress
 created: 2026-12-26
 depends_on:
   - SPEC-feature-intent
