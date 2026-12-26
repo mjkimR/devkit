@@ -85,7 +85,9 @@ def test_every_sdd_brief_carries_the_purpose_and_the_decisions() -> None:
 def test_adaptive_development_gets_recommendations_and_no_further_limit() -> None:
     assert_rule(raw(CONTEXT), "in adaptive development these steps are recommendations", "one line can be enough")
     assert_rule(_section(DELEGATION, "Brief"), "recommended when", "purpose", DEPLOYED, "this is no further limit")
-    assert_rule(raw("AGENTS.md"), "as a delegate", "in adaptive development", "are recommendations", "bind there as before")
+    assert_rule(
+        raw("AGENTS.md"), "as a delegate", "in adaptive development", "are recommendations", "bind there as before"
+    )
     limits = _section(DELEGATION, "Limits")
     assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4"]
     assert "settled" not in limits.lower() and "purpose" not in limits.lower()
