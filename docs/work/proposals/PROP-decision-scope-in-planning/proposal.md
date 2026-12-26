@@ -2,7 +2,7 @@
 id: PROP-decision-scope-in-planning
 title: "Distinguish protected decisions from current design choices"
 summary: "Keep Planning from dismissing useful alternatives on the strength of a current rule alone, and carry the distinction through handoff and review."
-status: draft
+status: reviewing
 workflow: sdd-proposal
 created_at: 2026-12-26
 milestone: MS-decision-discovery
