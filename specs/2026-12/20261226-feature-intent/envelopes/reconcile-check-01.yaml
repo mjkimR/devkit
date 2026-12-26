@@ -1,0 +1,26 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:52:27.587358Z'
+status: completed
+summary: PASS with one P3 on plan.md. All six modified targets match the diff and the contract, the use case waiver and the three formal_docs reasons hold, and no target is missing. The edits after review-01 resolve its four findings.
+findings:
+- issue: reconcile.md says plan.md names each correction to intent-writing, but plan.md omitted three edits made after the review.
+  evidence: specs/2026-12/20261226-feature-intent/reconcile.md, Differences from target-docs.md
+  failure_condition: A reader who uses plan.md to explain the shipped wording finds no reason for these edits.
+  suggested_action: Name the three edits in plan.md.
+  resolution: open
+  severity: P3
+assumptions:
+- Isolated reviewer subagent as reconcile-reviewer; HEAD and working tree were unchanged after the run.
+unverified_areas:
+- Use of the last wording corrections by a reader, and whether agents load intent-writing in practice.
+checks:
+  rules: PASS devkit rules check --ci --base 0a17dbcad49e7d7194d1777f79d00581d1cadec3
+  sync: PASS devkit sync --check
+  tests: SKIP run by the caller
+diff_scope:
+  base: 0a17dbcad49e7d7194d1777f79d00581d1cadec3
+  head: d5cc1ddba400a884c9313802e4a1b3999193bc14
+activity_effort: medium

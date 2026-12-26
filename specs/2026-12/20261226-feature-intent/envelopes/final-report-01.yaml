@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:57:09.665660Z'
+status: completed
+summary: The docs bundle ships intent-writing and the intent template, three capabilities state ten rules, and ADR-intent-records cites them. A record made from the template is read by devkit docs choices without a notice. Agents are told to act on a settled trade-off, to record it from a person's decision and to keep a lasting answer in an ADR and a record. No question was answered by the Host.
+findings: []
+assumptions:
+- The instruction asks for an ADR where the proposal also allowed a work record, because the lookup drops a record whose cited spec has completed.
+checks:
+  tests: PASS 5314 affected unit and integration tests and 123 e2e tests at d5cc1ddba; later commits change only Unit records
+  build: PASS devkit sync --check, devkit generated check
+  lint: PASS just lint-check, just check, devkit rules check --ci
+diff_scope:
+  base: 0a17dbcad49e7d7194d1777f79d00581d1cadec3
+  head: 42aafdcb9452793160b4f707f5084d8edf1ed2f9

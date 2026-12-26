@@ -7,6 +7,7 @@ status: active
 usecases: []
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/intent-writing.md
 ---
 
 # [CAP-DOCS-documentation-ownership] Documentation ownership and linked entries
@@ -48,6 +49,7 @@ composition are distinct roles alongside architecture and behavioral contracts. 
 | Local mechanism, internal processing order, algorithm, pseudocode or worked example | Design, or the source alone |
 | Concept meaning, identity, relationships and lifecycle | Domain model; glossary for terms |
 | Enduring choice, rationale and rejected options | ADR |
+| Priority, accepted cost and open choices of a settled trade-off that recurs | Intent record, which follows the decision it cites; the reasons stay in the ADR, the rules with their owners |
 | Measurement, experiment or assumption | Materials |
 | Actor goal, scenario and success contract | Use case |
 | Human interface element and interaction | UX |
@@ -96,6 +98,26 @@ entry or UX register can point to that decision. Its location confers no authori
 9. **Lasting revisions**: WHEN a person explicitly changes a commitment for future work, authors MUST
    update the governing choice and affected contracts at their respective owners under the applicable
    revision procedure.
+10. **Settled trade-off**: WHEN a choice falls within the situation of an Intent record whose source is in force, agents
+    MUST apply its priority and accepted cost without asking for the same decision again, also when no example names the
+    case.
+11. **Reasons to ask**: WHEN acting on a trade-off that an Intent record covers, agents MUST limit questions about it to a
+    change of the commitment (`CAP-DOCS-documentation-ownership#protected-changes`), an unresolved conflict
+    (`CAP-DOCS-documentation-ownership#unresolved-authority`) and a choice that the record does not settle and
+    `CAP-DOCS-documentation-ownership#ordinary-choices` does not leave to them.
+12. **Source before record**: IF an Intent record differs from the human decision it cites, or a later decision replaces
+    that one, THEN agents MUST follow the decision in force and correct the record.
+13. **Missing source**: IF the source of an Intent record cannot be found, THEN agents MUST follow the current rules,
+    report the gap and leave the commitment unchanged.
+14. **Sourced statements**: WHEN writing or changing an Intent record, agents MUST write only priorities, costs and
+    freedoms that a decision of the responsible person states, name where that decision is recorded and leave out their
+    own inferences and choices that only a gate policy accepted.
+15. **No repeated confirmation**: WHERE every such statement has a source, agents MAY add or correct an Intent record
+    without asking the person to confirm it.
+16. **Kept answer**: WHEN the responsible person settles a trade-off for later cases, the agent that received the answer
+    MUST record it before its task ends, also when the answer leads to no other change.
+17. **Scope in the question**: WHEN asking a person to settle a trade-off that can come back, agents SHOULD name in each
+    option the cases it covers.
 
 A clear clause reference suffices. When a subject transfers, its rules and their bases travel together.
 An existing decision can authorize a particular effect. A plan approval, gate policy or passing model

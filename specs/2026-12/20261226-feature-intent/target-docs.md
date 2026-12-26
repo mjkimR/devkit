@@ -2,7 +2,7 @@
 id: PROP-feature-intent-target
 title: Target Living Spec Structure for PROP-feature-intent
 status: draft
-proposal: PROP-feature-intent
+proposal: SPEC-feature-intent
 created_at: 2026-12-26
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-model.md
@@ -14,7 +14,7 @@ targets:
 
 # [Blueprint] PROP-feature-intent: Target Living Spec Structure
 
-`PADR-intent-records` becomes the ADR. Current rules stay; every draft below is new.
+`ADR-intent-records` becomes the ADR. Current rules stay; every draft below is new.
 
 ## 1. Capability rule drafts
 
@@ -196,7 +196,7 @@ open. Examples: <changes>.
   direction record's declaration.
 - `docs/reference/background/glossary.md`: one row, **Intent record**: an ID-free record of one settled trade-off that
   recurs, with its priority, accepted cost and open choices, which follows the decision it cites; excludes the reasons (ADR), the rules (capability or
-  invariant document) and the agreed intent of one task. Owner: the ADR from `PADR-intent-records`.
+  invariant document) and the agreed intent of one task. Owner: the ADR from `ADR-intent-records`.
 
 ## 4. Unaffected responsibilities
 

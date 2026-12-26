@@ -27,7 +27,7 @@ def test_the_seed_holds_the_ux_directory_but_no_register() -> None:
     assert (seed / "behavior/ux/README.md").is_file()
     assert not (seed / "reference/background/ux-objects.md").exists()
     assert "| **`behavior/ux/`** | UX Documents |" in raw("seed/docs/README.md")
-    assert "templates/{capability,usecase,ux,decision,milestone,design,domain,operations,reference}.md" in text(
+    assert "templates/{capability,usecase,ux,decision,intent,milestone,design,domain,operations,reference}.md" in text(
         BUNDLE / "AGENTS.md"
     )
 

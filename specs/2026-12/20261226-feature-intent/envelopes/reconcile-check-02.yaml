@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:52:41.004236Z'
+status: completed
+summary: 'Self-check after reconcile-check-01: its one P3 finding is resolved, because plan.md section 2 names the three edits. The whole reflection was compared again; only Unit records changed since the reviewed head, so every target, waiver and formal_docs reason still holds.'
+findings: []
+checks:
+  rules: PASS devkit rules check
+diff_scope:
+  base: 0a17dbcad49e7d7194d1777f79d00581d1cadec3
+  head: c025766cb0a9b5a359bd5e6d76af1950211667d1
+activity_effort: medium

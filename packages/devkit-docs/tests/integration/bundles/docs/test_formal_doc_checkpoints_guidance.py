@@ -27,16 +27,17 @@ def _fact_rows(markdown: str) -> list[str]:
 
 
 @pytest.mark.contract("CAP-DOCS-documentation-ownership#fact-type-routing")
-def test_one_routing_table_of_fifteen_fact_types_matches_the_capability() -> None:
-    """SPEC-formal-doc-padding-trim AC-03: the fact-type and responsibility tables are one table of 15 rows."""
+def test_one_routing_table_of_sixteen_fact_types_matches_the_capability() -> None:
+    """One table routes fact types and responsibilities, with the same rows in both copies."""
     guide = raw("instructions/living-spec-writing.md")
     capability = CAPABILITY.read_text()
     rows = _fact_rows(guide)
-    assert len(rows) == 15
+    assert len(rows) == 16
     assert rows[0].startswith(
         "| Behavior, validity, safety, limit, output order or tie-break a consumer can observe | Capability |"
     )
     assert any(row.startswith("| How an ID, key, hash, token or name is derived | Design;") for row in rows)
+    assert any("| Intent record, which follows the decision it cites;" in row for row in rows)
     assert any(row.startswith("| Actor goal, scenario and success contract | Use case |") for row in rows)
     assert _fact_rows(capability) == rows  # the canonical copy in this repository's Living Spec
     for document in (guide, capability):

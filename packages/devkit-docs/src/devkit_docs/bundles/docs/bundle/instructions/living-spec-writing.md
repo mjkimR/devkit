@@ -27,7 +27,7 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   by the same steps.
 - Rewrite changed behavior or decisions in place. Cite the source ID (ADR, MAT, SPEC) where reasons matter.
   Omit dated headings, correction notes and history sections.
-- Keep temporary checklists and task lists in the selected approach's work records.
+- Keep checklists and task lists in the approach's work records.
 
 ## Decision Placement
 
@@ -49,6 +49,7 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   A standing decision can suffice. Approving delegation twice leaves a protected option to act directly.
   Gate policy and passing models grant no consent.
 - Choose or revise reversible means within the task, commitments and delegated exposure.
+- Before you ask about or record a trade-off that recurs, read `intent-writing`.
 - Show why a consequence follows and reassess it when premises change. If each open attempt owns
   the request exclusively, a validated successor owning it proves the previous attempt ended.
   This grants no repair rights.
@@ -78,6 +79,7 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   | Local mechanism, internal processing order, algorithm, pseudocode or worked example | Design, or the source alone |
   | Concept meaning, identity, relationships and lifecycle | Domain model; glossary for terms |
   | Enduring choice, rationale and rejected options | ADR |
+  | Priority, accepted cost and open choices of a settled trade-off that recurs | Intent record, which follows the decision it cites; the reasons stay in the ADR, the rules with their owners |
   | Measurement, experiment or assumption | Materials |
   | Actor goal, scenario and success contract | Use case |
   | Human interface element and interaction | UX |
@@ -90,7 +92,7 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 - On transfer, move a subject's rules with their bases, replace the old normative text in the same change,
   name the receiving owner and repair references. Elsewhere use a brief summary citing the owner.
 - Put usage examples in the README or guide. Link the capability for guarantees and reference for syntax.
-- Choose by responsibility regardless of length or numerical detail.
+- Choose by responsibility, not length or numerical detail.
 
 For design, domain or operations, read the corresponding `design-writing.md`, `domain-writing.md` or
 `operations-writing.md` and use its template in `../templates/`.
@@ -110,7 +112,7 @@ For design, domain or operations, read the corresponding `design-writing.md`, `d
 6. To fold a document into another of the same kind, move the sentences only it holds into the receiving document,
    delete the folded document and add its ID to the receiving document's `aliases`.
 7. Run `devkit rules check` and fix what it reports; review owner uniqueness, source agreement and link
-   destinations yourself, since no check proves them.
+   destinations yourself.
 
 ## Completed Specs and Traceability
 
@@ -143,10 +145,10 @@ For design, domain or operations, read the corresponding `design-writing.md`, `d
   to that package's documents only; keep shared definitions in the root glossary.
 - If the package still has `docs/packages/<name>/glossary.md`, move its content into `reference/background/glossary.md` before
   using it; merge with an existing canonical file and preserve `title` and an English `summary` frontmatter.
-- Keep registers optional: create a package glossary only when it has local terms; never copy the global glossary.
+- Create a package glossary only when it has local terms; never copy the global glossary.
 - Search reads global plus selected namespace `reference/background/glossary.yaml` files; `--namespace global` reads only global,
-  while all-namespace selection adds registered namespaces in name order. Shared token clusters are merged.
-- Check the glossary while naming a domain concept or registering a term. No check enforces the rules below.
+  while all-namespace selection adds registered namespaces in name order.
+- Check the glossary while naming a domain concept or registering a term. No check enforces these rules.
 
 1. Do not name a new domain concept with a bare generic noun (target, resource, scope, context, state, status,
    revision, data, item); add a qualifier that shows what it applies to, who owns it or where it ends. Project
@@ -160,5 +162,5 @@ For design, domain or operations, read the corresponding `design-writing.md`, `d
    field)"). This guidance does not authorize renaming code, APIs or schemas; a rename is its own spec.
 6. Before registering a term, check overlap with existing rows and record its owner and what it excludes.
 
-A glossary without the `Owner`, `Avoid` and `Code identifiers` columns records them in its existing remarks or
+A glossary without the `Owner`, `Avoid` and `Code identifiers` columns records them in its remarks or
 definition cells.

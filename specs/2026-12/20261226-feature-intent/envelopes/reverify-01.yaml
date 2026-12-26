@@ -1,0 +1,39 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:52:27.170822Z'
+status: completed
+review: review-01.yaml
+summary: 'All four findings resolved. The implementer fixed them; the isolated reconcile-reviewer judged each against the final text. Finding 2 closes within the agreed limit: reader C used the corrected text, and the last sentences changed after C1 were read by nobody, as plan.md section 7 states.'
+findings:
+- issue: The instruction lets Basis cite a work record. An SDD spec leaves the lookup when it completes, and the Intent record with it, so the kept answer is lost where the choice comes up.
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/intent-writing.md:39; packages/devkit-docs/src/devkit_docs/features/documents/services/choices.py:122
+  failure_condition: An SDD task keeps an answer in its spec, cites the SPEC ID in Basis and completes; every later lookup returns no choice and the person is asked again.
+  suggested_action: Require an ADR for Basis and for an answer that covers later cases, and pin the wording in a test.
+  resolution: resolved
+  severity: P2
+- issue: No reader used the final text. The correction after A4 changes the expected outcome, so the only reader evidence for recording from an existing ADR contradicts the shipped rule.
+  evidence: specs/2026-12/20261226-feature-intent/plan.md section 7 against spec.md AC-07
+  failure_condition: A reader given A4 with the final text fails either the key or the instruction.
+  suggested_action: Run one fresh reader on the final text with a corrected key and record the result.
+  resolution: resolved
+  severity: P2
+- issue: '`<key>` stands for the file stem and for the subject, which differ when two records share a subject.'
+  evidence: intent-writing.md, Act on a record step 1 and Check
+  failure_condition: The author of a second-scope record runs the Check with the file key and gets an empty result without a reason.
+  suggested_action: Write --subject <subject-key> and keep <key> for the file stem.
+  resolution: resolved
+  severity: P3
+- issue: living-spec-writing archives a retired document, intent-writing does not say where a retired record stays.
+  evidence: intent-writing.md, Sections, last paragraph
+  failure_condition: An agent moves a retired record to an archive path that no rule defines.
+  suggested_action: Say that the file stays in place.
+  resolution: resolved
+  severity: P3
+checks:
+  tests: PASS 5314 affected unit and integration tests and the e2e tier
+  lint: PASS just lint-check, just check
+diff_scope:
+  base: 0a17dbcad49e7d7194d1777f79d00581d1cadec3
+  head: d5cc1ddba400a884c9313802e4a1b3999193bc14

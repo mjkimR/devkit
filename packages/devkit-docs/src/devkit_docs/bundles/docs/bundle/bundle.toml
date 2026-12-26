@@ -35,6 +35,12 @@ source = "instructions/decision-writing.md"
 
 
 [[assets]]
+id = "intent-writing"
+kind = "instruction"
+source = "instructions/intent-writing.md"
+
+
+[[assets]]
 id = "capability-writing"
 kind = "instruction"
 source = "instructions/capability-writing.md"
@@ -178,6 +184,7 @@ assets = [
     "architecture-writing",
     "living-spec-writing",
     "decision-writing",
+    "intent-writing",
     "document-reference",
     "capability-rule-ids",
     "decision-supersession",

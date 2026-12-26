@@ -944,6 +944,14 @@
     },
     {
       "bundle": "docs",
+      "id": "intent-writing",
+      "kind": "instruction",
+      "paths": [
+        ".devkit/managed/docs/instructions/intent-writing.md"
+      ]
+    },
+    {
+      "bundle": "docs",
       "id": "capability-writing",
       "kind": "instruction",
       "paths": [
@@ -1121,6 +1129,7 @@
         ".devkit/managed/docs/templates/decision.md",
         ".devkit/managed/docs/templates/design.md",
         ".devkit/managed/docs/templates/domain.md",
+        ".devkit/managed/docs/templates/intent.md",
         ".devkit/managed/docs/templates/milestone.md",
         ".devkit/managed/docs/templates/operations.md",
         ".devkit/managed/docs/templates/queued-proposal.md",
@@ -3072,11 +3081,11 @@
     },
     ".devkit/managed/docs/AGENTS.md": {
       "mode": 420,
-      "sha256": "9b432ad2d0ac0534b0da4e4e8bebca3b1fd60312e23fa406de2b2b30ed9267ec"
+      "sha256": "82f521d5c0ecc197d12907cd8c2690f9a8d41e67d7b5a630f9140f04c3bdcf62"
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
-      "sha256": "dd4194239be2f0b33648448b5005a0c94e9b7363f71987732bd67fac4c52e7d9"
+      "sha256": "a9804b86fb6fe2ac772fbf7b1a7cb4971113fb5d7c4601f70e837e30457647a3"
     },
     ".devkit/managed/docs/guidance/docs-pointer.md": {
       "mode": 420,
@@ -3110,9 +3119,13 @@
       "mode": 420,
       "sha256": "7763ab384cbd841571425990115e477b4f07af46dc8e7bedfd59bac84c45a7f8"
     },
+    ".devkit/managed/docs/instructions/intent-writing.md": {
+      "mode": 420,
+      "sha256": "d5e7e1465af1ed55b5fc661f8576312a7feba1fc081a1ec25098dfc320bad511"
+    },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,
-      "sha256": "b2e62aabace472e1948bc7d235be15f45ba2b06d1ec60b7691f8d25d9b927655"
+      "sha256": "bc417523f2e1266915ac3598c12ca625dd482188b5ec0473ba150b2fc1f63b37"
     },
     ".devkit/managed/docs/instructions/operations-writing.md": {
       "mode": 420,
@@ -3285,6 +3298,10 @@
     ".devkit/managed/docs/templates/domain.md": {
       "mode": 420,
       "sha256": "73a14d5042566ff58c64e9f39186273bfc01d4d5f9b67064e43a9695cb28490f"
+    },
+    ".devkit/managed/docs/templates/intent.md": {
+      "mode": 420,
+      "sha256": "6b4b9fbb65346e90dee2c4dde2579bebe1be4982e75a42c6b3336bf9636246da"
     },
     ".devkit/managed/docs/templates/milestone.md": {
       "mode": 420,
