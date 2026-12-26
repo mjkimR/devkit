@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-feature-intent
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-model.md
     resolution: modified
