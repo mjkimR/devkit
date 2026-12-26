@@ -1,0 +1,37 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T10:17:38.330641Z'
+status: completed
+summary: The Intent Scout traced owner keys, passage identity, feature adoption, path boundaries, authority, graph limits and discovery exceptions.
+findings:
+- issue: Qualified keys survive area moves. Explicit adoption and exact refinements constrain applicability.
+  evidence: DESIGN-choice-identity, docs/system/designs/documents/DESIGN-choice-identity/design.md:22-47 and CAP-DOCS-document-lookup, docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md:447-462,490-502.
+  failure_condition: A local exception changes identity or adoption.
+  resolution: open
+- issue: Literal file overlap differs from owner, subject or package lookup.
+  evidence: CAP-DOCS-document-lookup, docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md:138-170,447-474,534-536.
+  failure_condition: The new selector changes an existing selection.
+  resolution: open
+- issue: Named human decisions control recurring trade-offs.
+  evidence: ADR-intent-records §4, docs/decisions/records/2026-12/20261226-intent-records.md:36-59 and ADR-human-decision-authority §4.
+  failure_condition: A human revision replaces the commitment.
+  resolution: open
+- issue: Citation traversal and passage selection differ. Cypher is optional and bounded.
+  evidence: ADR-document-graph-projection §4 and CAP-DOCS-document-lookup, docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md:338-367,447-502.
+  failure_condition: The graph adds a typed parent relation.
+  resolution: open
+- issue: Early discovery is direct and the caller verifies sources.
+  evidence: ADR-direct-scout-discovery §4 and docs/direction/intents/delivery/direct-scout-discovery.md:8-34.
+  failure_condition: The activity is outside SDD document discovery.
+  resolution: open
+assumptions:
+- Emulated read-only assignment, clean working tree, equal before/after HEAD, index digest and tree. Context loads succeeded despite the environment lock warning.
+- Intent is not a docs list kind. Checked direct summaries and subject choices instead.
+unverified_areas:
+- Empty documents-area and lookup owner pages do not establish absence. Scout did not inspect every package, all choices or live graph schema.
+checks: {}
+diff_scope:
+  base: 2e842cfed67796758b3d087df9f4150d6adbaa8c
+  head: 2e842cfed67796758b3d087df9f4150d6adbaa8c

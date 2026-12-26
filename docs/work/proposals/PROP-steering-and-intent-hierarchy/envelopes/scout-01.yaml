@@ -1,0 +1,36 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T10:17:38.161425Z'
+status: completed
+summary: The Steering Scout traced grouped project and package sources, human grants and the distinction between context summaries and reading before design.
+findings:
+- issue: Background reading is on demand.
+  evidence: ADR-steering-documents §4 Loading, docs/decisions/records/2026-11/20261102-steering-documents.md:111-133. The former spec context route was superseded.
+  failure_condition: A later active rule requires reading bodies before design.
+  resolution: open
+- issue: Grouped homes include shared and area Steering.
+  evidence: CAP-DOCS-document-model, docs/behavior/capabilities/documents/CAP-DOCS-document-model.md:295-318 and ADR-purpose-grouped-docs §4.
+  failure_condition: A consumer-specific rule changes placement or timing.
+  resolution: open
+- issue: Context reports metadata and package hints.
+  evidence: ADR-namespace-steering-directories §4 and CAP-DOCS-document-model, docs/behavior/capabilities/documents/CAP-DOCS-document-model.md:112-122.
+  failure_condition: The context provider requires reading every body.
+  resolution: open
+- issue: File location grants no authority.
+  evidence: ADR-human-decision-authority §4 and CAP-DOCS-documentation-ownership, docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md:88-130.
+  failure_condition: A governing human revision changes the project grant.
+  resolution: open
+- issue: Mandatory timing adds an obligation.
+  evidence: docs/work/proposals/PROP-steering-and-intent-hierarchy/proposal.md:31-40 and .devkit/managed/development/context/sdd.md:12-17,39-58.
+  failure_condition: A separate active entry already requires this timing.
+  resolution: open
+assumptions:
+- Emulated read-only assignment, clean working tree, equal before/after HEAD, index digest and tree. Context loads succeeded despite the environment lock warning.
+unverified_areas:
+- Incomplete Adaptive entry and package inventory, replacement sources and incoming pages. Direct review required.
+checks: {}
+diff_scope:
+  base: 2e842cfed67796758b3d087df9f4150d6adbaa8c
+  head: 2e842cfed67796758b3d087df9f4150d6adbaa8c
