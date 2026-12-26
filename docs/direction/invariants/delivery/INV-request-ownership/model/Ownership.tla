@@ -1,5 +1,6 @@
 ----------------------------- MODULE Ownership -----------------------------
-(* Behaviour over time of one request and its successor under the drafted rules. *)
+(* Behaviour over time of one request and its successor under the rules of     *)
+(* INV-request-ownership.                                                     *)
 (* Two published refs: the integration ref (hist) and the plan branch that    *)
 (* claims a draft (plog, the log of its changes). A session sees the current  *)
 (* plan branch, never its log. Each session has its own clone.                *)

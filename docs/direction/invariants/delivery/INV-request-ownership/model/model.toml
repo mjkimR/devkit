@@ -1,0 +1,396 @@
+# The rules this model represents, the rules it does not, and every configuration with its expected result.
+[rules]
+model = [
+    "INV-request-ownership#one-owner",
+    "INV-request-ownership#conflicting-evidence",
+    "INV-request-ownership#visible-conflict",
+    "INV-request-ownership#no-invented-owner",
+    "INV-request-ownership#reading-claims-nothing",
+    "INV-request-ownership#approved-repair",
+    "INV-request-ownership#disputed-end",
+    "INV-request-ownership#capture",
+    "INV-request-ownership#no-expiry",
+    "INV-request-ownership#unclaimed-before-change",
+    "INV-request-ownership#take-before-work",
+    "INV-request-ownership#single-publication",
+    "INV-request-ownership#provisional-candidate",
+    "INV-request-ownership#no-forced-ref",
+    "INV-request-ownership#other-checkouts",
+    "INV-request-ownership#last-valid-owner",
+    "INV-request-ownership#landing-check",
+    "INV-request-ownership#fresh-task",
+    "INV-request-ownership#adaptive-pickup",
+    "INV-request-ownership#sdd-pickup",
+    "INV-request-ownership#sdd-depth",
+    "INV-request-ownership#refused-sdd-pickup",
+    "INV-request-ownership#no-fallback-binding",
+    "INV-request-ownership#protected-records",
+    "INV-request-ownership#draft-claim",
+    "INV-request-ownership#leftover-branch",
+    "INV-request-ownership#original-task",
+    "INV-request-ownership#resume-match",
+    "INV-request-ownership#retry-reuses",
+    "INV-request-ownership#retry-rebuilds",
+    "INV-request-ownership#competing-claim",
+    "INV-request-ownership#unknown-outcome",
+    "INV-request-ownership#pause-keeps-the-claim",
+    "INV-request-ownership#reported-refusal",
+    "INV-request-ownership#ordered-change",
+    "INV-request-ownership#resume-before-work",
+    "INV-request-ownership#sessions-of-one-task",
+    "INV-request-ownership#open-feedback",
+    "INV-request-ownership#fixed-original",
+    "INV-request-ownership#explicit-return",
+    "INV-request-ownership#one-successor",
+    "INV-request-ownership#no-reopening",
+    "INV-request-ownership#returned-is-inactive",
+    "INV-request-ownership#retained-outcome",
+    "INV-request-ownership#unproven-completion",
+    "INV-request-ownership#completion-proof",
+    "INV-request-ownership#absence-is-no-delivery",
+    "INV-request-ownership#unchanged-history",
+    "INV-request-ownership#authorized-disposition",
+    "INV-request-ownership#session-reclassification",
+    "INV-request-ownership#drop-of-taken-work",
+    "INV-request-ownership#ways-out",
+]
+uncovered = [
+    "INV-request-ownership#neutral-record",
+    "INV-request-ownership#formal-by-default",
+    "INV-request-ownership#queue-on-decision",
+    "INV-request-ownership#immediate-work",
+    "INV-request-ownership#standalone-workspace",
+    "INV-request-ownership#request-content",
+    "INV-request-ownership#outgoing-prerequisites",
+    "INV-request-ownership#incoming-prerequisites",
+    "INV-request-ownership#explicit-waiver",
+    "INV-request-ownership#projected-graph",
+    "INV-request-ownership#milestone-membership",
+    "INV-request-ownership#placement-on-return",
+    "INV-request-ownership#origin-is-history",
+    "INV-request-ownership#independent-successor",
+    "INV-request-ownership#reserved-identities",
+]
+
+[[run]]
+config = "Decisions.cfg"
+module = "Decisions"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_all.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_claimRetry.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_disputed.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_disputed_more.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_draft.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_leftover.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_leftover_more.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_live.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_live_oneTask.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_live_repair.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_repair.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_shallowReport.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_workspace.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Holds_workspace_more.cfg"
+module = "Ownership"
+expect = "holds"
+timeout_seconds = 1800
+
+[[run]]
+config = "Mut_candidateWork_pickup.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "NoCandidateWork"
+
+[[run]]
+config = "Mut_candidateWork_resume.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "NoCandidateWork"
+
+[[run]]
+config = "Mut_changeInConflict.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "OnlyRepairInConflict"
+
+[[run]]
+config = "Mut_cleanupTakesClaim.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "LeftoverOnly"
+
+[[run]]
+config = "Mut_disputedReopens.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "NoReopening"
+
+[[run]]
+config = "Mut_disputedTwoOwners.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "OneOwner"
+
+[[run]]
+config = "Mut_foreignWork.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "WorkStaysWithOwner"
+
+[[run]]
+config = "Mut_landing-check.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "NoLandOnEnded"
+
+[[run]]
+config = "Mut_landsWhilePaused.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "NothingLandsWhilePaused"
+
+[[run]]
+config = "Mut_leftoverProposal.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "OneOwner"
+
+[[run]]
+config = "Mut_lostSuccessor.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "OneSuccessor"
+
+[[run]]
+config = "Mut_no-reopening.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "NoReopening"
+
+[[run]]
+config = "Mut_overwrittenBranch.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ClaimKept"
+
+[[run]]
+config = "Mut_overwrittenClaim.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ClaimKept"
+
+[[run]]
+config = "Mut_repairReopens.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "NoReopening"
+
+[[run]]
+config = "Mut_reported-refusal.cfg"
+module = "Ownership"
+expect = "temporal"
+
+[[run]]
+config = "Mut_retry-reuses.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "AtMostOnce"
+
+[[run]]
+config = "Mut_successorAfterDrop.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "OneSuccessor"
+
+[[run]]
+config = "Mut_takesBesideStray.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "NoBranchBesideWork"
+
+[[run]]
+config = "Mut_unapprovedCleanup.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "CleanupApproved"
+
+[[run]]
+config = "Mut_unapprovedRepair.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "RepairApproved"
+
+[[run]]
+config = "Mut_unchanged-history.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "UnchangedHistory"
+
+[[run]]
+config = "Mut_withoutConfirmation.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "OrderedConfirmed"
+
+[[run]]
+config = "Mut_withoutOrder.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "Ordered"
+
+[[run]]
+config = "Mut_worksAfterReadingPause.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "NoWorkAfterReadingPause"
+
+[[run]]
+config = "Probe_ForeignPause.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ProbeForeignPause"
+
+[[run]]
+config = "Probe_FoundLive.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ProbeFoundLive"
+
+[[run]]
+config = "Probe_HeldWorkLands.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ProbeHeldWorkLands"
+
+[[run]]
+config = "Probe_LandDone.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ProbeLandDone"
+
+[[run]]
+config = "Probe_LandingRefused.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ProbeLandingRefused"
+
+[[run]]
+config = "Probe_LeftoverRemoved.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ProbeLeftoverRemoved"
+
+[[run]]
+config = "Probe_LocalWorkOnEnded.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ProbeLocalWorkOnEnded"
+
+[[run]]
+config = "Probe_Reclaimed.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ProbeReclaimed"
+
+[[run]]
+config = "Probe_RepairedEnded.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ProbeRepairedEnded"
+
+[[run]]
+config = "Probe_StrayRemoved.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "ProbeStrayRemoved"
+
+[[run]]
+config = "V_reclassPlanBranch.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "OrderedConfirmed"
+
+[[run]]
+config = "V_retryPlanBranch.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "AtMostOncePlan"
+
+[[run]]
+config = "V_shallowRebuild.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "AtMostOnce"
+
+[[run]]
+config = "V_workWhilePaused.cfg"
+module = "Ownership"
+expect = "invariant"
+violates = "NoWorkWhilePaused"

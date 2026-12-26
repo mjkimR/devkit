@@ -366,6 +366,23 @@ def test_derived_choice_rechecks_premise_and_typed_adoption(workspace: Path, wri
     assert "unsupported inference" in _json(workspace, *args)["notices"][0]["message"]
 
 
+@pytest.mark.parametrize(
+    "declared", ["", "Subject: acting\nOwning area: none\nScope: all\nChoice: #host\nBasis: `ADR-basis` decides.\n\n"]
+)
+def test_a_followed_invariant_document_without_a_choice_is_no_gap(workspace: Path, write: Write, declared: str) -> None:
+    path = "docs/direction/invariants/delivery/INV-test.md"
+    write(
+        f"{FEATURE}/delivery/{ADAPTIVE}.md",
+        _doc(ADAPTIVE, declared + "1. **Host**: Host chooses.", "invariants: [INV-test]\n"),
+    )
+    write(path, _doc("INV-test", "1. **One owner**: One owner."))
+    before = [notice["message"] for notice in _json(workspace, "--owner", ADAPTIVE)["notices"]]
+    assert not [message for message in before if "INV-test" in message]
+    (workspace / path).unlink()
+    after = [notice["message"] for notice in _json(workspace, "--owner", ADAPTIVE)["notices"]]
+    assert [message for message in after if "INV-test" in message]
+
+
 @pytest.mark.parametrize("fault", ["missing", "narrow", "duplicate", "global-refinement"])
 def test_invalid_subject_edges_are_diagnostic(workspace: Path, write: Write, fault: str) -> None:
     declaration = {

@@ -78,6 +78,13 @@ max_bytes = 98304
 path = "handbook/**"
 extensions = []
 
+## [tool.docs.models]: the TLA+ checker of the models of invariant documents (CAP-DOCS-invariant-models). Only an author of a
+## modelled rule needs it: `just tlc-fetch`. A changed pin makes every record stale.
+[tool.docs.models]
+path = "~/.cache/devkit/tla2tools-1.7.4.jar"
+version = "1.7.4"
+sha256 = "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+
 ## [tool.docs.evidence]: the viewer's Vitest tests may name capability rules as tags (CAP-VIEW-repository-viewer 6.1);
 ## the source runs only for a selection holding its capabilities.
 [[tool.docs.evidence.sources]]

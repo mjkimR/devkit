@@ -38,7 +38,7 @@ for a package.
 A subject is the pair of root and declared subject key. A feature's `invariants` frontmatter
 list contributes its strings as additional `Applies` targets on every declaration. With no
 declaration, create an in-memory adoption in mode `all`. A malformed list contributes an
-empty link so the reader reports a gap. Each feature and mode collects its own adoptions.
+empty link so the reader reports a gap. An invariant document without a declaration adds nothing. Each feature and mode collects its own adoptions.
 The path and first line of a declaration identify it on the route, so revisiting it reveals
 a cycle. An exact passage link stops at its target.
 

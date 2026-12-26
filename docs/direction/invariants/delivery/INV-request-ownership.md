@@ -3,7 +3,7 @@ id: INV-request-ownership
 title: Request Ownership
 summary: "Which published record owns a backlog request, which task may work on it, and how the request is taken, changed, returned, completed or dropped."
 area: delivery
-status: planned
+status: active
 created_at: 2026-12-26
 ---
 

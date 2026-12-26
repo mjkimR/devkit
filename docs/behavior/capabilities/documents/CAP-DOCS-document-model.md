@@ -7,6 +7,7 @@ status: active
 usecases:
   - UC-find-the-right-documents
   - UC-keep-the-living-spec-consistent
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/
   - libs/devkit-core/src/devkit_core/core/frontmatter.py
@@ -90,7 +91,7 @@ become graph edges.
    signal of document search (`CAP-DOCS-document-search`). A valid Adaptive workspace MAY omit the summary. Supplied
    summaries follow the same English requirement. Titles and bodies MAY use any language.
 7. **Historical documents**: The files of a spec bundle (`specs/<YYYY-MM>/<bundle>/...`) whose `spec.md` has
-   `status: completed` or valid Adaptive `status: returned` are historical when ownership is valid. Conflicting workspaces remain visible for repair even when marked completed. Browsing and search MUST hide them unless
+   `status: completed` or valid Adaptive `status: returned` are historical when ownership is valid (`INV-request-ownership#visible-conflict`). Browsing and search MUST hide them unless
    `--history` is passed; the rules check them only when they are named as explicit targets. The bundle's
    `feedback/` directory is the exception: observations may remain open after the bundle completes,
    so its feedback MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`); open
@@ -164,12 +165,12 @@ Proposal-local feedback also stays current while a proposal returned for decompo
 into the spec; Host deletion without handoff preserves it in the month-level backlog
 (`CAP-DLV-proposal-planning`).
 
-19. **Workspace discrimination**: WHEN reading a proposal or spec, readers MUST retain formal handling without an approach unless the reserved `queued` or `returned` state makes ownership invalid. Lightweight handling requires a matching slug ID, nonblank title, valid optional metadata and one of these layouts.
-    - A proposal at `docs/work/proposals/PROP-<slug>/proposal.md` under a docs root has `approach: unassigned`, `status: queued`, an English summary, creation date and nonblank Request and Rationale sections. It carries no task identity.
+19. **Workspace discrimination**: WHEN reading a proposal or spec, readers MUST require for lightweight handling a matching slug ID, nonblank title, valid optional metadata and one of these layouts.
+    - A proposal at `docs/work/proposals/PROP-<slug>/proposal.md` under a docs root has `approach: unassigned`, `status: queued`, an English summary, creation date and nonblank Request and Rationale sections.
     - An anchor at `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md` has `approach: adaptive-dev` and status `active`, `paused`, `completed` or `returned`. The date must exist in that month. No body headings are required.
 
-Malformed markers, conflicting identities or formal evidence prevent lightweight handling.
-Check for workflow and history keys even when null, task kind, effort, plans, tasks, reconciliation,
+`INV-request-ownership` decides which owner the markers name and what a conflict stops.
+As formal evidence, check for workflow and history keys even when null, task kind, effort, plans, tasks, reconciliation,
 target blueprints, decision and envelope records and PADRs. Classification alone cannot prove publication
 or erase a prior binding. See `DESIGN-document-graph-refresh`.
 
@@ -429,7 +430,7 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
 2. **Relation fields** (frontmatter): `usecases`, `capabilities`, `related_usecases`, `related_capabilities`, `related_designs`, `related_domains`, `related_operations`, `invariants` hold a list
    of IDs; `spec` and `plan` hold one ID. A UX document declares `usecases` (the use cases whose steps cite it) and
    `capabilities` (the capabilities whose state or operations it presents), and a scalar `element` (`screen`, `modal`
-   or `panel`) that is not a reference. Proposal anchors may declare `milestone`, one MS ID; SPEC milestone metadata is ignored and yields no membership reference. Milestones may declare `depends_on`, a list of MS IDs; proposal/spec anchors may declare a list of exact PROP/SPEC anchor IDs. Omit an empty optional field; an explicit empty list is valid. Auxiliary documents cannot declare unit prerequisites. Returned attempts are inactive sources and unsatisfied targets. Pickup evidence creates no graph edges. Completed SPEC targets remain resolvable and are terminal for unit cycle traversal; the MS and unit graphs stay separate. A field of the wrong shape (a scalar where a list is expected, a non-string
+   or `panel`) that is not a reference. Proposal anchors may declare `milestone`, one MS ID; SPEC milestone metadata is ignored and yields no membership reference. Milestones may declare `depends_on`, a list of MS IDs; proposal/spec anchors may declare a list of exact PROP/SPEC anchor IDs. Omit an empty optional field; an explicit empty list is valid. Auxiliary documents cannot declare unit prerequisites. Completed SPEC targets remain resolvable and are terminal for unit cycle traversal; the MS and unit graphs stay separate. A field of the wrong shape (a scalar where a list is expected, a non-string
    item) is recorded as an issue and skipped; `RULE-document-reference` reports it.
 3. **Prose references**: A single-backtick code span holding exactly one ID (the canonical form) or the same ID in
    square brackets (the bracket form, which `devkit rules fix` converts to the canonical form). The span or bracket

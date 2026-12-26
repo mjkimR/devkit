@@ -52,7 +52,7 @@ Contract-marked tests name rules, so each task's capability documents land with 
 
 ## Wave 3
 
-- [ ] [T-08] `INV-request-ownership`, its model and the moved statements
+- [x] [T-08] `INV-request-ownership`, its model and the moved statements
   - **_Boundary**: `docs/`, `packages/devkit-docs/tests/integration/package/`
   - _Requirements: AC-11, AC-13, AC-14_
   - _Depends-On: T-01, T-02, T-04, T-05, T-06, T-07_
@@ -61,7 +61,7 @@ Contract-marked tests name rules, so each task's capability documents land with 
   - _Exit-Check: just lint-check_
   - _Exit-Check: just check_
   - _Exit-Check: just test-affected_
-- [ ] [T-09] The 23 rules and the change identifier in the instructions
+- [x] [T-09] The 23 rules and the change identifier in the instructions
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/shared-backlog.md`, `packages/devkit-docs/tests/integration/bundles/docs/test_shared_backlog.py`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/proposals-catalog.md`
   - _Requirements: AC-12_
   - _Depends-On: T-05, T-06_
@@ -88,3 +88,13 @@ Starting HEAD `3a712eeb0`; observed base `main` at `1de8e414b` (merge base); tas
 3. Checks: `just test-affected --base HEAD` ran in full mode: 10787 passed, 1 failed, a test row that contradicted the action property change; the row is corrected and its file passes (111). `just lint-check`, `just check` and `uv run devkit rules check` passed. Real TLC runs of four configurations gave the expected results. Not run: the real download of `fetch_tlc.py`, by order; the CI job on a runner.
 4. Remaining issues: none carried. Outside the write scope, for the final record: `code-sweep` reviews only capability rules, and two comments in `devkit-dist` and `devkit-agt` say "capability rule".
 5. Next-wave inputs: `just models-check` and the CI job need the pin and the model of T-08.
+
+### Wave 3 / attempt 1 — green
+
+Starting HEAD `d55e041d8`; observed base `main` at `1de8e414b` (merge base); tasks T-08, T-09.
+
+1. Changes by file and task: T-08 `INV-request-ownership` active with 67 rules, its model moved out of the materials with `model.toml` and `record.json`, the 14 moved rules and every hunk of `request-ownership-moves.diff` applied to the present texts, citations, `DESIGN-proposal-handoff` with the trailer format; the choice lookup treats a followed document without a choice as no gap. T-09 `shared-backlog` with the 23 rules, `proposals-catalog.md`. Manual edits of the orchestrator: `[tool.docs.models]` in `.devkit/config.toml`, one sentence in `AGENTS.md`. `.devkit/installation.json` (sync output).
+2. Plan deviations and reasons: MAT-request-ownership-rules is deleted, because its text is the document now. `Decisions.tla` gains one ASSUME, so an undecided or conflicting cell fails the run and is not only printed. 52 rules are in `model`, 15 in `uncovered`, by the classification that `Decisions.tla` already holds. The fix in `features/documents/services/choices.py` was not planned: a capability that follows a document without a choice declaration got `DOCS_CHOICES_INCOMPLETE`.
+3. Checks: `uv run devkit docs model check INV-request-ownership` 54 of 54 as expected in 139 s; `uv run devkit rules check`, `just lint-check`, `just check` passed; `just test-affected` ran in full mode: 10793 passed, 4 skipped; `just test-affected --tier e2e` passed; `just viewer lint`, `check` and `test` passed.
+4. Remaining issues: none carried.
+5. Next-wave inputs: none; review follows.

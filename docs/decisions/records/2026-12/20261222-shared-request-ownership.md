@@ -38,13 +38,13 @@ possible from repository evidence without a second queue.
 
 Supersedes in part `ADR-roadmap-and-milestones-ledger`: the draft-only representation of unstarted requests, the prohibition on carrying historical milestone identity to a workspace, the completed-status-only readiness test for transferred Adaptive work, and the Next work clauses limiting candidates to drafts and treating every incomplete spec as in progress.
 
-- A deferred request may be a neutral proposal under either approach. → `CAP-DLV-backlog-and-milestones#deferred-request` (MUST).
-- A single validated publication transfers ownership. → `CAP-DLV-backlog-and-milestones#single-pickup` (MUST).
+- A deferred request may be a neutral proposal under either approach. → `INV-request-ownership#capture` (MUST).
+- A single validated publication transfers ownership. → `INV-request-ownership#single-publication` (MUST).
 - Adaptive work uses the shared spec layout with a minimal header. → `CAP-DLV-adaptive-development#lightweight-workspace` (MUST).
-- A workspace retains historical placement as evidence while direct proposal membership alone counts. → `CAP-DLV-backlog-and-milestones#milestone-evidence` (MUST).
-- Direct prerequisites move under explicit authority on transfer and return. → `CAP-DLV-proposal-handoff#live-prerequisites` (MUST).
-- Recommendations include neutral requests and exclude returned attempts. → `CAP-DLV-backlog-and-milestones#mixed-next-work` (MUST).
-- A returned attempt cannot satisfy a prerequisite. A transferred Adaptive completion needs evidence. → `CAP-DLV-backlog-and-milestones#scheduling-proof` (MUST).
+- A workspace retains historical placement as evidence while direct proposal membership alone counts. → `INV-request-ownership#milestone-membership` (MUST).
+- Direct prerequisites move under explicit authority on transfer and return. → `INV-request-ownership#incoming-prerequisites` (MUST), `INV-request-ownership#outgoing-prerequisites` (MUST).
+- Recommendations include neutral requests and exclude returned attempts. → `CAP-DLV-backlog-and-milestones#mixed-next-work` (MUST), `INV-request-ownership#returned-is-inactive` (MUST).
+- A returned attempt cannot satisfy a prerequisite. A transferred Adaptive completion needs evidence. → `INV-request-ownership#returned-is-inactive` (MUST), `INV-request-ownership#completion-proof` (MUST).
 
 ## 5. Consequences
 

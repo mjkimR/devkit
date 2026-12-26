@@ -106,11 +106,9 @@ terminal feedback and records it in the spec's `feedback/lookup-skips-history.md
 
 ### Open feedback across pickup
 
-An open cancellation observation keeps its feedback ID as its containing proposal moves to an Adaptive
-workspace and later to a fresh request on return. Compare the set of open IDs before and after the move.
-A retry finds one observation at the published destination. Without a successor the monthly feedback
-location preserves it. The attempt remains historical while its open feedback stays visible.
-`CAP-DLV-proposal-handoff` owns the move and `CAP-DOCS-document-model` owns visibility.
+An open cancellation observation stays the same observation while its proposal becomes an Adaptive workspace and
+later a fresh request. `INV-request-ownership#open-feedback` owns the move and `CAP-DOCS-document-model` the visibility:
+the ended attempt is historical while its open feedback is not.
 
 ## Authority boundary
 

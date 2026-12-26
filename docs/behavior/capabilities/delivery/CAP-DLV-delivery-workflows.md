@@ -10,6 +10,7 @@ usecases:
   - UC-plan-and-hand-off-a-proposal
   - UC-drive-development-to-integration
   - UC-handle-delivery-problems-and-exceptions
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/workflows/
   - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
@@ -413,44 +414,43 @@ sequence.
 40. **Legacy SDD callers**: WHEN context is absent under an SDD default, guarded operations MUST retain their
     existing SDD checks and behavior.
 
-41. **Neutral pickup**: WHEN taking an unclaimed request, the Host MUST resolve one fresh task from the current default or explicit entry before binding. Resume and retry reuse the original task. Capture and lookup start no workflow. SDD attachment and cleanup exclude neutral proposals and Adaptive workspaces.
-42. **Cause before fix**: WHEN a bugfix has its reproduction, the implementer MUST confirm the cause with runtime
+41. **Cause before fix**: WHEN a bugfix has its reproduction, the implementer MUST confirm the cause with runtime
     evidence before writing the fix, or state in the `green` envelope or the session report what remains uncertain.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
-43. **Fault repaired at its origin**: IF the state behind a defect should never exist, THEN the implementer MUST fix
+42. **Fault repaired at its origin**: IF the state behind a defect should never exist, THEN the implementer MUST fix
     what produces it instead of guarding against it. Under `sdd-spec-bugfix`, such an origin outside the task's
     `_Boundary:` is repaired through a recorded scope extension when an adjacent, not denied file is enough and the
     characterized scope and contract stay unchanged, through a return to `characterize` when that scope changes, and
     otherwise becomes a problem for the Host.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
-44. **Loosened checks verified**: WHEN a diff under `spec-review` loosens a check (a raised limit, a new exclusion, a
+43. **Loosened checks verified**: WHEN a diff under `spec-review` loosens a check (a raised limit, a new exclusion, a
     disabled or downgraded rule, a suppression, a removed, skipped or weakened test), the reviewer MUST verify its
     reason and name the change in the envelope summary or session report, and report a loosening whose reason it cannot
     verify as a finding. The rule applies at every effort, and a split pass carries each named change into its merged
     summary.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py`.
-45. **Refuted changes reverted**: IF runtime evidence refutes a bugfix hypothesis, THEN the implementer MUST revert every
+44. **Refuted changes reverted**: IF runtime evidence refutes a bugfix hypothesis, THEN the implementer MUST revert every
     change it motivated.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
-46. **Matching faults follow scope**: WHEN a bugfix's cause is known, the implementer MUST search for the same fault
+45. **Matching faults follow scope**: WHEN a bugfix's cause is known, the implementer MUST search for the same fault
     elsewhere, fix matches inside the task's scope and report the others.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_bugfix_cause_guidance.py`.
-47. **Purpose kept in the spec**: WHEN `spec-specify` rewrites a spec whose problem statement carries a purpose paragraph,
+46. **Purpose kept in the spec**: WHEN `spec-specify` rewrites a spec whose problem statement carries a purpose paragraph,
     the author MUST keep the paragraph's meaning at the start of the problem statement, with every `Assumed:` mark the
     user has not confirmed.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
-48. **Result compared with the purpose**: WHEN a `spec-review` at `review-refine` reviews a Unit whose spec carries a
+47. **Result compared with the purpose**: WHEN a `spec-review` at `review-refine` reviews a Unit whose spec carries a
     purpose, the reviewer MUST compare the delivered result as a whole with it. A result that meets every criterion and
     misses the purpose is a finding at `P2`, disposed of only by a record that
     `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
-49. **One recorder for a lasting answer**: WHEN the user answers a question that a run of a proposal or spec Unit
+48. **One recorder for a lasting answer**: WHEN the user answers a question that a run of a proposal or spec Unit
     recorded, and answers it for later cases, the run that folds the answer MUST write its decision record and Intent
     record, and the `answer` envelope MUST name the decision record. No other actor records it again. In Planning the
     records are a PADR and a draft in `target-docs.md`. IF the proposal is rejected or the Unit is closed, THEN the
     commit that drops the work MUST carry the ADR and the Intent record of such an answer to the base.
     Evidence: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
-50. **Change compared with the human decision**: WHEN a `challenger` reviews a design or a `spec-review` reviews a result,
+49. **Change compared with the human decision**: WHEN a `challenger` reviews a design or a `spec-review` reviews a result,
     at every effort and depth, and the change newly requires, forbids, allows or stops delivering something, the reviewer
     MUST compare the state after the whole change with the last human decision in force behind that effect
     (`CAP-DOCS-documentation-ownership#protected-changes`). The previous version, a rule text that agents adapted and a
@@ -458,11 +458,11 @@ sequence.
     choice (`CAP-DOCS-documentation-ownership#ordinary-choices`) and no finding.
     Evidence: `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`
-51. **Review fixes compared too**: WHEN a Planning turn ends or a fix closes a `spec-review` finding, the author MUST make the
+50. **Review fixes compared too**: WHEN a Planning turn ends or a fix closes a `spec-review` finding, the author MUST make the
     same comparison for the finished proposal or for the fix.
     Evidence: `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md`
-52. **Drift repaired without a question**: IF the comparison finds that the change would lose a decided outcome or freedom,
+51. **Drift repaired without a question**: IF the comparison finds that the change would lose a decided outcome or freedom,
     THEN the author MUST restore it inside the agreed scope without asking the user. The user is asked only if the decision
     cannot be kept, should itself change, or the evidence leaves open which decision holds
     (`CAP-DOCS-documentation-ownership#unresolved-authority`). Drift that landed earlier outside the scope is recorded as a

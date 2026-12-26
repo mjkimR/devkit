@@ -81,7 +81,8 @@ Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host.
   IDs and aliases. A package can adopt its own choices and project choices. Repair the
   scope or target and retry.
 - In capability and use case frontmatter, `invariants: [INV-example]` adopts each listed
-  target in every declared mode. Without a declaration it applies in mode `all`.
+  target in every declared mode. Without a declaration it applies in mode `all`. An invariant document that
+  declares no choice is followed for its rules alone.
   `DESIGN-choice-identity` explains how overlapping locators identify one passage.
 - To explain a package refinement, link to the exact adopted choice with `Refines: CAP-ID#rule`
   and state the remaining discretion in `Within`. Each feature that adopts the refinement also

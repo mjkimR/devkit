@@ -40,8 +40,11 @@ reviews and the delivered result against it.
    On refusal, preserve the source and report the blocker. Never fall back to an unbound draft or a generic bind.
 3. Verify the same ID and directory, formal draft binding, original request, supporting files and `materials/pickup.yaml`
    against the published source. Preserve outgoing prerequisites and any ordering exception separately.
-4. Publish through `shared-backlog` before Planning or direct acceptance. On retry, match the original proposal ID,
-   source revision and task identity to the published owner. Resume an exact match and stop on a competing claim.
+4. Publish through `shared-backlog` before Planning or direct acceptance. On retry, search the published history for the
+   `Request-Change` identifier of your candidate commit, as that instruction describes. Reuse a found change, and stop
+   and report on a competing claim. If the candidate is gone, reuse only an adoption whose
+   `materials/pickup.yaml` matches your original proposal ID, source revision and task identity.
+   Adoption claims nothing: the task that first publishes `plan-<slug>` claims the draft.
 5. Apply the [split screen](backlog.md#size-estimates-and-the-split-screen) and the normal SDD gates.
    At handoff verify the pickup record in dated materials.
 
@@ -59,5 +62,5 @@ docs/work/proposals/PROP-{slug}/
   annotates the fields. `planning_effort` / `dev_effort` are non-authoritative hints ([effort](effort.md)); `handoff`
   returns `dev_effort`, and the applied effort is recorded only on `worker-NN.yaml` envelopes, never copied to `spec.md`.
 - `materials/` Markdown: name it `{YYYYMMDD}-{slug}.md` with `id: MAT-<slug>`, `created_at` and H1 `# [MAT-<slug>] <title>`; recommended, not checked (`RULE-spec-format` skips `materials/`). Non-Markdown files need no metadata. Cite research retained under `docs/decisions/materials/` by its `MAT-<slug>` ID in a code span, never copied into `materials/`.
-- `target-docs.md`: what the Living Spec changes (`proposal.md` holds the why): a rule draft for each capability rule the proposal adds or changes, removed rules, new or retired documents, non-rule sections, use cases, Screens, architecture, decisions, conventions and before/after comparisons; its `targets` list every Living Spec file the proposal changes. Planning changes no capability file. Recommended for `size: M/L` or expected Living Spec structural changes; required when the proposal adds or changes a capability rule. Scaffold it with `devkit spec proposal new <slug> --with-target-docs`; if the bundle already exists, run that command with no other option to add only `target-docs.md`.
+- `target-docs.md`: what the Living Spec changes (`proposal.md` holds the why): a rule draft for each rule of a capability or invariant document the proposal adds or changes, removed rules, new or retired documents, non-rule sections, use cases, Screens, architecture, decisions, conventions and before/after comparisons; its `targets` list every Living Spec file the proposal changes. Planning changes neither capability nor invariant documents. Recommended for `size: M/L` or expected Living Spec structural changes; required when the proposal adds or changes such a rule. Scaffold it with `devkit spec proposal new <slug> --with-target-docs`; if the bundle already exists, run that command with no other option to add only `target-docs.md`.
 - `size`: an advisory estimate that gates nothing; anyone may revise it ([size estimates](backlog.md#size-estimates-and-the-split-screen)).

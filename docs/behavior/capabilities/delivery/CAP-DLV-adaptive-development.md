@@ -9,6 +9,7 @@ status: active
 usecases:
   - UC-advance-an-idea
   - UC-extend-adaptive-development
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/SKILL.md
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/steer/SKILL.md
@@ -282,25 +283,24 @@ When the method is uncertain, it tests local predictions and protects the strong
     the sources examined, unresolved references and coverage limits.
 77. **Read-only impact review**: The review itself MUST leave decisions, records, work status and
     queues unchanged without starting or reopening work.
-78. **Lightweight workspace**: WHEN Adaptive takes a queued request, the Host MUST use `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`. Its required header consists of `id`, `title`, `approach: adaptive-dev` and `status`. The body may be empty or free-form. Immediate work MAY omit both queue and workspace.
-79. **Durable outcome**: WHEN completing transferred work, the Host MUST retain the verified outcome and evidence reference independently of the replaceable checkpoint.
-80. **Context rotation**: WHEN replacing checkpoint detail with links, the Host MUST verify the destinations first and keep usable facts on failure. Keep recovery, source, extensions and assignments inline for each unfinished task.
-81. **Choice retention**: WHEN retaining a consequential choice, the Host SHOULD record source, alternatives, reasons, evidence, assumptions, dependencies, replacement and reopening conditions in the workspace or existing notes. Link project decisions to their durable owners.
-82. **Asset-only selection**: Selection MUST preserve the project default, task evidence, lifecycle authority, workspaces, product documents and checkpoint.
-83. **Adaptive context**: The Host and roles MUST load the common context and `.devkit/managed/development/context/adaptive-dev.md` once per context before Adaptive work and after context loss. Inspection alone grants no SDD authority.
-84. **Legacy identity refusal**: The former `incubation` name MUST NOT be accepted as a bundle (`SELECTION_INVALID`) or approach (`DEVELOPMENT_CONFIG_INVALID`). The kernel MUST NOT read `.devkit/incubation.md` as a fallback.
-85. **Loosened checks verified**: WHEN a reviewed diff loosens a check (a raised limit, a new exclusion, a disabled or
+78. **Lightweight workspace**: WHEN Adaptive takes a queued request, the Host MUST use `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`. Its required header consists of `id`, `title`, `approach: adaptive-dev` and `status`. The body may be empty or free-form.
+79. **Context rotation**: WHEN replacing checkpoint detail with links, the Host MUST verify the destinations first and keep usable facts on failure. Keep recovery, source, extensions and assignments inline for each unfinished task.
+80. **Choice retention**: WHEN retaining a consequential choice, the Host SHOULD record source, alternatives, reasons, evidence, assumptions, dependencies, replacement and reopening conditions in the workspace or existing notes. Link project decisions to their durable owners.
+81. **Asset-only selection**: Selection MUST preserve the project default, task evidence, lifecycle authority, workspaces, product documents and checkpoint.
+82. **Adaptive context**: The Host and roles MUST load the common context and `.devkit/managed/development/context/adaptive-dev.md` once per context before Adaptive work and after context loss. Inspection alone grants no SDD authority.
+83. **Legacy identity refusal**: The former `incubation` name MUST NOT be accepted as a bundle (`SELECTION_INVALID`) or approach (`DEVELOPMENT_CONFIG_INVALID`). The kernel MUST NOT read `.devkit/incubation.md` as a fallback.
+84. **Loosened checks verified**: WHEN a reviewed diff loosens a check (a raised limit, a new exclusion, a disabled or
     downgraded rule, a suppression, a removed, skipped or weakened test), the `reviewer` MUST verify its reason and name
     the change in its return, and report a loosening whose reason it cannot verify as a finding. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_loosened_check_guidance.py`.
-86. **Leads on request**: WHEN the user asks for leads, as in `with lead`, the Host MUST start one `lead` for each independent
+85. **Leads on request**: WHEN the user asks for leads, as in `with lead`, the Host MUST start one `lead` for each independent
     task and run the leads together where the limits allow. The Host MAY use leads without that request. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-87. **Lead request continuity**: WHEN checkpointing an unfinished task whose user asked for leads, the Host MUST keep
+86. **Lead request continuity**: WHEN checkpointing an unfinished task whose user asked for leads, the Host MUST keep
     that request with the task and apply it on resume until the task ends or the user withdraws it. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
-88. **Reuse decisions**: WHEN work adds a function, class or component or merges copies, the Host SHOULD read the shared code map or search the
+87. **Reuse decisions**: WHEN work adds a function, class or component or merges copies, the Host SHOULD read the shared code map or search the
     repository, name the reuse decisions of `CAP-HARN-shared-code` to the task they concern and finish an `extend` move before the work that uses
     it. Test: `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
-89. **Change compared with the human decision**: WHEN a retained change newly requires, forbids, allows or stops delivering
+88. **Change compared with the human decision**: WHEN a retained change newly requires, forbids, allows or stops delivering
     something, the Host SHOULD compare the combined result with the human decision behind that effect, and MAY choose
     whether, when and by whom (`CAP-DLV-adaptive-development#host-discretion`). What binds stays as it is
     (`CAP-DOCS-documentation-ownership#protected-changes`). Test:
@@ -431,12 +431,10 @@ without invoking a model; its module docstring holds the evidence schema, verdic
 
 ### Product notes and resume
 
+`INV-request-ownership` decides pickup, pause, resume, return and completion of a workspace.
 For queue pickup keep `pickup.yaml` beside the anchor (`DESIGN-proposal-handoff`).
-An `active` or `paused` workspace resumes only after matching project, original task, source and assignments.
 After interruption verify publication first. Repair stale checkpoint links from retained facts or the prior commit.
-Explicit return ends the attempt as `returned`. Later pickup of its successor starts a fresh task.
-A `completed` transfer retains outcome and verification even after the checkpoint rotates.
-Standalone workspaces require no pickup record. Existing kernel and extension heading checks apply to the checkpoint.
+Existing kernel and extension heading checks apply to the checkpoint.
 
 A direct link explicitly identifies what the choice depends on. A unique label suffices within
 one note or the live conversation. Across sources, use the full document ID or an ID-free

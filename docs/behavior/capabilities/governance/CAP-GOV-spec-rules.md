@@ -7,6 +7,7 @@ status: active
 usecases:
   - UC-keep-the-living-spec-consistent
   - UC-adopt-in-an-existing-repository
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-development/src/devkit_spec/features/governance/
   - packages/devkit-docs/src/devkit_docs/features/governance/
@@ -104,7 +105,7 @@ commit.
    written, and `[rules.settings.RULE-document-summary] max_length`.
 
 10. **Workspace checks**: WHERE `CAP-DOCS-document-model#workspace-discrimination` confirms Adaptive ownership, checks and fixes MUST preserve shared identity, namespace, references and supplied-field validation. Skip formal heading, format, plan, coverage, progress, reconciliation, workflow and lifecycle requirements. A neutral proposal requires no formal boundaries or effort.
-11. **Uncertain ownership**: IF markers conflict or are malformed, THEN checks MUST report the conflict before applying history exemptions. Retain applicable formal checks. A fix MUST NOT invent binding or state.
+11. **Uncertain ownership**: IF markers conflict or are malformed, THEN checks MUST retain the applicable formal checks and follow `INV-request-ownership#visible-conflict` and `INV-request-ownership#no-invented-owner`.
 
 Apply these exceptions throughout the catalog below. For example, `devkit rules check` accepts a valid
 four-field Adaptive anchor with an empty body. `devkit rules fix` leaves its state and absent heading alone.
@@ -159,7 +160,8 @@ Owners, steering files, quick references) is indexed or adds graph edges.
   so one fix pass converges). The fix never changes a spec's `proposal` provenance field and skips completed specs and returned Adaptive history
   and materials. In historical files such a reference, in prose or in a unit `depends_on`, was valid when written and
   resolves silently through that unique formal spec or its alias. Without a formal match, report the unresolved ID.
-  Adaptive transfer requires explicit disposition of live references. Pickup provenance cannot resolve the old ID.
+  Pickup provenance resolves no old ID (`INV-request-ownership#origin-is-history`), so an Adaptive transfer has to
+  repair or settle each live reference to it.
 - References resolve through the canonical mapping of `CAP-DOCS-document-model` (section 3.5). MUST report a
   reference written with another document's alias in a current document (fixable: rewritten to the canonical ID in
   frontmatter and prose); relation-field prefix typing applies to the ID as written. Decision records (ADRs and PADRs) are

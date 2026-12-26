@@ -1761,7 +1761,7 @@
     },
     ".agents/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
-      "sha256": "858fe5447df7b9a09695cde52cf8fca2687dc97eb76357ea313b27ecbbf99405"
+      "sha256": "8b2d3e7f0aac8a99ee696eb99f3e1da2f5f0cf3404eda955ce46016a2b7b9fc8"
     },
     ".agents/skills/spec/references/review-loop.md": {
       "mode": 420,
@@ -2217,7 +2217,7 @@
     },
     ".claude/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
-      "sha256": "858fe5447df7b9a09695cde52cf8fca2687dc97eb76357ea313b27ecbbf99405"
+      "sha256": "8b2d3e7f0aac8a99ee696eb99f3e1da2f5f0cf3404eda955ce46016a2b7b9fc8"
     },
     ".claude/skills/spec/references/review-loop.md": {
       "mode": 420,
@@ -2957,7 +2957,7 @@
     },
     ".devkit/managed/development/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
-      "sha256": "858fe5447df7b9a09695cde52cf8fca2687dc97eb76357ea313b27ecbbf99405"
+      "sha256": "8b2d3e7f0aac8a99ee696eb99f3e1da2f5f0cf3404eda955ce46016a2b7b9fc8"
     },
     ".devkit/managed/development/skills/spec/references/review-loop.md": {
       "mode": 420,
@@ -3161,7 +3161,7 @@
     },
     ".devkit/managed/docs/instructions/shared-backlog.md": {
       "mode": 420,
-      "sha256": "f79896afdb827ed6fbd99c52d6ec21cf7520c2a43f41e4d26a0c69cadf7ad692"
+      "sha256": "b5082ae8c91a61ca3c250253a17535af3d2b37408ae0eccfb5adf56d13e66b5e"
     },
     ".devkit/managed/docs/instructions/usecase-writing.md": {
       "mode": 420,

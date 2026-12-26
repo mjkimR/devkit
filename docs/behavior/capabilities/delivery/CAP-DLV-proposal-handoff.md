@@ -11,6 +11,7 @@ usecases:
   - UC-advance-an-idea
   - UC-route-development-intent
   - UC-plan-and-hand-off-a-proposal
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-development/src/devkit_spec/features/proposals/usecases/handoff.py
@@ -38,6 +39,7 @@ rewrites of sibling documents caused.
   - The SDD approach precondition (`SPEC_LIFECYCLE_INACTIVE`): `CAP-DLV-delivery-workflows`, Adaptive development
     applicability.
   - Workflow evaluation: `CAP-DLV-workflow-orchestration`; generic spec scaffolding: `CAP-DLV-spec-bundles`.
+  - What moves with a backlog request, its return and retries: `INV-request-ownership`.
 - **Non-Goals**: **Scope Excluded**: inferring approval, dispatching agents or granting publication authority.
 
 ## 3. Business Rules & Policies
@@ -63,12 +65,6 @@ rewrites of sibling documents caused.
    the side kept and each unsettled path with its reason, exit `0` when no unmerged path remains and `1` when any
    remains, and MUST refuse with exit `2`, changing nothing, when no merge is in progress.
 
-6. **Adaptive transfer**: WHEN Adaptive takes a queued request, the Host MUST publish a resumable workspace with origin and evidence in the same change that retires the proposal.
-7. **Return to queue**: WHEN the user returns unfinished work, the Host MUST keep the inactive attempt and link one fresh queued successor for remaining scope.
-8. **Live prerequisites**: WHEN transferring or returning work, the Host MUST validate the projected graph across namespaces. Apply the user's incoming edge dispositions in the same change, removing only explicitly waived prerequisites. Stop before retirement if authority is missing.
-9. **Retry identity**: WHEN retrying, the Host MUST reuse a published match on original ID, revision, project and task. Report competing or uncertain ownership and stop.
-10. **Outgoing prerequisites**: WHEN moving or returning a request, the Host MUST carry namespace and outgoing prerequisites on the successor and compare resolved targets before publication.
-11. **Retained attempts**: WHEN rewriting references or settling conflicts, formal handoff MUST exclude returned history independently on each snapshot except live feedback. IDs and aliases still reserve their identities.
 
 ## 4. Interfaces & Data Contracts
 
@@ -80,17 +76,16 @@ Omission keeps project behavior. Task selection grants no approval.
 
 ### Adaptive pickup and return
 
-Use the shared backlog publication procedure under `CAP-DLV-backlog-and-milestones`.
+`INV-request-ownership` owns the rules; the `shared-backlog` instruction holds the publication procedure.
 Translate IDs and aliases from proposal to spec, preserve title and keep historical placement in `pickup.yaml`.
 On return record `returned_to` in evidence or standalone notes and `returned_from` on the new request.
-Carry priority, valid placement, choices and remaining scope. Compare open feedback IDs, inventory and destinations,
+Compare open feedback IDs, inventory and destinations,
 then check incoming and outgoing relative links, fragments and material contents in the candidate.
-After a stale tip or lost acknowledgment read the shared ref. If the original owner remains, rebuild from
-that tip using the same task. Preserve both candidates on uncertainty. See `DESIGN-proposal-handoff`.
+After a stale tip or lost acknowledgment read the shared ref. See `DESIGN-proposal-handoff`.
 
 ### 4.1 Handoff Steps
 
-For an adopted SDD draft, carry `materials/pickup.yaml` with the other materials. Preserve returned attempts during the move.
+For an adopted SDD draft, carry `materials/pickup.yaml` with the other materials.
 
 For how milestone membership, Unit prerequisites and provenance differ across proposal/spec handoff, read
 `DOMAIN-delivery-relationships`. The contracts below retain handoff authority; `DESIGN-proposal-handoff` explains the
@@ -218,8 +213,6 @@ already uses it, so the IDs of a carried section are unique.
 
 ### 4.3 Rewriting Links and References
 
-Determine returned history on each input tree. Leave those files unchanged except live feedback. Keep their identities in collision checks.
-
 Before writing, handoff checks the project and each package in its rewrite scan for old files
 (`CAP-DOCS-docs-bundle#conflicting-writes`). Every Markdown file under `docs/` and `specs/` is scanned, except the proposal itself, directories starting with `.`,
 symbolic links, the remark stores `docs/remarks/` and `docs/packages/<name>/remarks/`, whose files change only by an
@@ -305,8 +298,8 @@ file is kept, and one that cannot be listed fails the prune before anything is r
 slug after a successful `devkit worktree finish` (`ADR-worktrees-and-scope`).
 
 First check ownership for the finished slug on the pinned source for guarded cleanup, or in the checkout
-for ordinary post-finish cleanup. A neutral, Adaptive or conflicting anchor suppresses both proposal pruning
-and scope cleanup, even when devkit-development is installed and its SDD cleanup provider is available.
+for ordinary post-finish cleanup. `INV-request-ownership#protected-records` then stops both proposal
+pruning and scope cleanup, even when devkit-development is installed and its SDD cleanup provider is available.
 Only eligible work reaches the history test.
 
 WHEN preparing guarded integration (`SPEC-hook-driven-integration-cleanup`), the extension MUST include the exact
@@ -474,8 +467,6 @@ This composed handoff reads the `proposal-handoff` policy
 `dev-<slug>` checkout is the Host-run step after that decision and reads no policy itself.
 
 ### 4.10 Settling ID-only conflicts
-
-Determine returned history on each input tree. Leave those files unchanged except live feedback. Keep their identities in collision checks.
 
 `devkit spec proposal settle-conflicts` takes no slug and runs in the task worktree while a merge of the base into it
 is stopped. The task side is `HEAD` (stage 2), the base side `MERGE_HEAD` (stage 3). It reads every path `git ls-files

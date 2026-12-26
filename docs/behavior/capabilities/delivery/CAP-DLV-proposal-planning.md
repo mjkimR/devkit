@@ -9,6 +9,7 @@ status: active
 created_at: 2026-10-13
 usecases:
   - UC-plan-and-hand-off-a-proposal
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-development/src/devkit_spec/features/delivery/usecases/native_plan_accept.py
@@ -172,7 +173,7 @@ removes it.
     the acceptance audit trail. An unbound spec
     records nothing. A recording failure returns `SPEC_PROPOSAL_GATE_NOT_CARRIED` without undoing the handoff;
     restore the acceptance audit record from history after resolving the cause. No intent decision is carried.
-13. **Backlog changes only a draft not in Planning**: For a neutral request, the Host MUST verify the published unclaimed source and absence of competing branches under `CAP-DLV-backlog-and-milestones#single-pickup` before editing. Formal Planning starts only after adoption. Backlog edits, splits and deletes formal proposals by hand, so before
+13. **Backlog changes only a draft not in Planning**: A neutral request follows `INV-request-ownership#unclaimed-before-change`. Backlog edits, splits and deletes formal proposals by hand, so before
     each such change the agent MUST run `devkit spec proposal check <slug>`, which refuses
     (`SPEC_PROPOSAL_IN_PLANNING`) while `plan-<slug>` exists locally or as a fetched remote branch (Planning changes the
     proposal on that branch only), and for a proposal that is no longer `draft`. Fetch first to see a
@@ -182,8 +183,8 @@ removes it.
     `plan-<slug>` exists they write a PADR or `target-docs.md` only from the checkout of that branch
     (`SPEC_PROPOSAL_IN_PLANNING` elsewhere). Beside its edits Backlog may accept an eligible
     draft directly (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`), the one status change it makes, and, on
-    the user's explicit decision at pickup, delete a draft without PADRs to do it as a `session` task
-    (`ADR-delivery-classification`), preserving its open feedback (3.1); both commit only on the base checkout. The
+    the user's decision, reclassify it as a `session` task (`INV-request-ownership#session-reclassification`,
+    `ADR-delivery-classification`); both commit only on the base checkout. The
     `size` of a draft never prevents either.
     When a draft shows mixed task kinds or goals that can be verified, shipped and rolled back separately, the Host
     SHOULD propose a split to the user before Planning, a direct acceptance or a session reclassification. `size`

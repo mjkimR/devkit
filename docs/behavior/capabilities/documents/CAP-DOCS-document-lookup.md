@@ -6,6 +6,7 @@ area: documents
 status: active
 usecases:
   - UC-find-the-right-documents
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/usecases/choices.py
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/choices.py
@@ -193,7 +194,7 @@ supersession pairs instead; without it `refs` output is unchanged.
 
 ### Former requests
 
-1. **Former request lookup**: WHEN asked for a retired request, the Host MUST follow unique pickup origins and original aliases, translated aliases, formal handoff provenance and reciprocal return links. Report missing, looping or competing ownership as unresolved. Show each attempt separately and use the original ID in disposition history. This joined view leaves exact `resolve`, `refs` and overlay semantics unchanged.
+1. **Former request lookup**: WHEN asked for a retired request, the Host MUST follow unique pickup origins and original aliases, translated aliases, formal handoff provenance and reciprocal return links. Show each attempt separately and use the original ID in disposition history. This joined view leaves exact `resolve`, `refs` and overlay semantics unchanged. Broken or competing links fall under `INV-request-ownership#conflicting-evidence`.
 
 ### 3.5 Paging (`refs`, `list`, `choices`)
 
@@ -458,7 +459,7 @@ even when the project owner and consumer belong to other areas. A subject key be
 root. A matching key in another root implies no adoption. A subject link selects shared choices.
 A narrower choice needs a scoped link.
 List reverse consumers separately. A capability or use case can supply typed adoptions in
-its `invariants` list. See `DESIGN-choice-identity` for record keys and passage identity.
+its `invariants` list. An invariant document that declares no choice adds none and is no gap. See `DESIGN-choice-identity` for record keys and passage identity.
 
 A malformed declaration can identify the selected subject through a direct or transitive
 adoption link or an exact refinement target. Report that gap even if the declaration omits

@@ -63,7 +63,7 @@ For proposal/spec identity and the difference between membership, prerequisite a
 | Term | Definition | Owner | Avoid | Code identifiers |
 | :--- | :--- | :--- | :--- | :--- |
 | **Development approach** | A choice of `sdd` or `adaptive-dev`. The shared project value supplies the default. A task inherits it or takes an explicit choice for one request through completion, including retries, batches and delegation across checkouts. A Unit or batch does not identify the request. The choice grants no publication authority. | `CAP-DIST-sync-and-transactions` | development mode | `[development] approach`, `DevelopmentApproach`, `TaskApproach` |
-| **Neutral request** | A queued proposal with no delivery task or selected approach. | `CAP-DLV-backlog-and-milestones` | | `unassigned` |
+| **Neutral request** | A queued proposal with no delivery task or selected approach. | `INV-request-ownership` | | `unassigned` |
 | **Adaptive workspace** | A dated spec anchor and optional notes for one Adaptive attempt, distinct from the project checkpoint. | `CAP-DLV-adaptive-development` | | `adaptive-dev` |
 | **Pickup evidence** | The retained origin, source revision, task and file destinations that connect a request to its new owner. | `DESIGN-proposal-handoff` | | `pickup.yaml` |
 | **Adaptive development** | The development approach (`adaptive-dev`) that iterates a product through clarification, research, implementation and usage verification without per-change SDD records, and may remain a project's approach; SDD adoption is the explicit `sdd-baseline` procedure. Excludes SDD Units, envelopes and immutable experiment history. | `CAP-DLV-adaptive-development` | incubation, idea incubation | `approach = "adaptive-dev"`, `adaptive-dev`, `/adaptive-dev` |

@@ -377,7 +377,7 @@ declared supersession in `CAP-DLV-delivery-workflows`, the planned direction rul
 
 ### INV-request-ownership (new, area `delivery`)
 
-`MAT-request-ownership-rules` is the draft of this document. The last wave moves it and its model out of the materials,
+MAT-request-ownership-rules is the draft of this document. The last wave moves it and its model out of the materials,
 compares it again with its sources and with the model, and removes the statements it replaces. The trial removed 14 rules
 (`MAT-invariant-documents-trial` section 2):
 

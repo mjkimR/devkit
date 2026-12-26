@@ -1,5 +1,5 @@
 ----------------------------- MODULE Decisions -----------------------------
-(* Completeness of MAT-request-ownership-rules: one total function Outcome over *)
+(* Completeness of INV-request-ownership: one total function Outcome over    *)
 (* States \X Events. TLC evaluates the ASSUMEs and prints the holes.        *)
 (* The Subject table has 8 states; Draft is split by draft-claim into        *)
 (* DraftWaiting (no plan branch) and DraftClaimed (plan branch exists), and  *)
@@ -309,6 +309,8 @@ ASSUME DecidedCellsCite == \A c \in Cells : O(c).kind \in {"allow","refuse"} =>
                               O(c).rules # {} /\ O(c).rules \subseteq RuleIds
 ASSUME ConflictNamesTwo == \A c \in Cells : O(c).kind = "conflict" =>
                               Cardinality(O(c).rules) >= 2 /\ O(c).rules \subseteq RuleIds
+(* A missing or a conflicting decision fails the run. *)
+ASSUME EverythingDecided == OfKind("undecided") = {} /\ OfKind("conflict") = {}
 ASSUME AllowHasNext == \A c \in Cells : IF O(c).kind = "allow"
                               THEN O(c).next # {} /\ O(c).next \subseteq States ELSE O(c).next = {}
 ASSUME ReasonsGiven == \A c \in Cells : /\ O(c).kind \in {"impossible","undecided","conflict"} => O(c).why # ""

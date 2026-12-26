@@ -43,7 +43,7 @@ Chosen: the selected column. The published ref decides each case, because sessio
 driver). The user confirmed them, except three parts that follow from others. The condition on a published successor in
 clause 8 follows from the first driver. The first commit of a claim in clause 4 follows from the trailer in clause 2. That a
 retry without its candidate never rebuilds, in clause 2, follows from the confirmed case of a history too short to show a
-change. INV-request-ownership (planned) states them as rules.
+change. `INV-request-ownership` states them as rules.
 
 1. Several sessions of the owning task may work at once. Work lands only if the attempt is open at the tip it merges onto.
 2. A retry reuses its change if the history shows its identifier. It rebuilds the change if the complete history shows that
