@@ -1,7 +1,15 @@
 ---
 reconcile_id: REC-invariant-documents
-status: pending
+status: resolved
 targets:
+  - file: docs/reference/development/reference/viewer.md
+    resolution: modified
+  - file: docs/behavior/usecases/viewer/UC-read-formal-document.md
+    resolution: modified
+  - file: docs/behavior/ux/viewer/UX-formal-document-relations.md
+    resolution: modified
+  - file: docs/system/architecture/ARCH-04-delivery-strategy.md
+    resolution: modified
   - file: docs/README.md
     resolution: modified
   - file: docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md

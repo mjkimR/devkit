@@ -25,7 +25,8 @@ rule compares that record with the present files, so a changed rule with an old 
 - **`MODEL_MANIFEST_INVALID`**: `model.toml` is missing or malformed; a `.cfg` file is not listed exactly once; a
   listed file does not exist or is a symbolic link; a `temporal` entry's configuration does not list exactly one
   property; a rule stands in neither list or in both; the slug of a rule in `model` occurs in no `.tla` file;
-  `uncovered` lacks an active rule that a planned rule in `model` replaces; or the document has no `Subject` section.
+  `uncovered` lacks an active rule that a planned rule in `model` replaces; a planned rule in `model` opens with a
+  `Replaces` sentence that is not exactly `Replaces **<name>**.`; or the document has no `Subject` section.
 - **`MODEL_CHECKER_UNDECLARED`**: `[tool.docs.models]` of `.devkit/config.toml` lacks a valid `path`, `version` and
   `sha256`.
 

@@ -2,7 +2,7 @@
 id: SPEC-invariant-documents
 title: Collect behavior rules in invariant documents
 summary: Add an INV document kind that owns every behavior rule of one subject, narrow capabilities to purpose, scope and interface commitments, and check subjects with states by a TLA+ model.
-status: in-progress
+status: completed
 created: 2026-12-26
 namespace: global
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-documentation-ownership, CAP-DOCS-contract-evidence, CAP-DOCS-document-lookup, CAP-DOCS-namespaces, CAP-DOCS-docs-bundle, CAP-GOV-spec-rules, CAP-DLV-backlog-and-milestones, CAP-DLV-proposal-handoff]

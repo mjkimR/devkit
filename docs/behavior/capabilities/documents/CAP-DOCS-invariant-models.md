@@ -35,6 +35,8 @@ changed since that run (`CAP-GOV-spec-rules#model-freshness`). A project without
    the model represents, or `uncovered`. A rule with a `[planned]` marker MAY be missing from both.
 2. **Listed rules**: Each listed ID MUST be a rule of the document. The slug of each rule in `model` MUST occur in a
    `.tla` file of the directory. An active rule that a planned rule in `model` replaces MUST be in `uncovered`.
+   A planned rule in `model` whose first sentence names what it replaces MUST write exactly `Replaces **<name>**.`,
+   with one name.
 3. **Model run**: `devkit docs model check <INV ID>` MUST run every configuration of the manifest with the checker TLC
    and compare each result with the expected one.
 4. **Expected result**: The expected result MUST be `holds`, `invariant` with the name of the invariant that must be
@@ -43,6 +45,8 @@ changed since that run (`CAP-GOV-spec-rules#model-freshness`). A project without
    unexpected.
 5. **Invalid manifest**: IF the manifest is missing, malformed or breaks `CAP-DOCS-invariant-models#manifest`, `CAP-DOCS-invariant-models#listed-rules` or
    `CAP-DOCS-invariant-models#expected-result`, THEN the command MUST start no configuration and exit `2` with `MODEL_MANIFEST_INVALID` naming the entry.
+   A document without the subject section counts as an invalid manifest too, because the section is an input of every
+   run.
 6. **Unexpected result**: IF an entry is unexpected or exceeds its time limit, THEN the command MUST exit `1` with
    `MODEL_RESULT_UNEXPECTED`, name the entry with its expected and actual result, and write no run record.
 7. **Project checker**: The command MUST use the checker file that `[tool.docs.models]` of `.devkit/config.toml`
@@ -60,6 +64,7 @@ changed since that run (`CAP-GOV-spec-rules#model-freshness`). A project without
     The `uncovered` list is no input, so a new rule that no model represents needs a manifest entry and no run. The
     digest of a rule or section ignores line breaks, repeated spaces, the rule's marker, a leading `Replaces
     **<name>**.` sentence and the document part of a reference to another document.
+    An untracked file that Git ignores, such as the trace module of a run by hand, is no part of the model.
 11. **Run on a copy**: The command MUST copy the model files to a directory outside the workspace, run each TLC
     process there with its own temporary and state directory, and remove the copy before it exits. It MUST write
     nothing but the run record into the workspace.
@@ -67,6 +72,8 @@ changed since that run (`CAP-GOV-spec-rules#model-freshness`). A project without
     `record.json` with one digest over all inputs together and one digest for each input.
 13. **Changed during the run**: IF an input in the workspace differs at the end from the copy that ran, THEN the
     command MUST write no run record and exit `1` with `MODEL_INPUT_CHANGED` naming the input.
+    An unexpected result takes precedence: the command then reports `MODEL_RESULT_UNEXPECTED` and names the changed
+    inputs in its details.
 14. **Selected configurations**: WHERE `--only <configuration>` is given, the command MUST run only those entries and
     write no run record.
 15. **Meaning of a record**: Readers MUST treat a run record as evidence that the model passed when the rules had this
@@ -136,6 +143,6 @@ sha256 = "<64 lower-case hex digits>"
 | `MODEL_CHECKER_UNAVAILABLE` | `ERROR` (exit `2`) | Java or the checker file is missing, does not start or has another SHA-256. |
 | `MODEL_CHECKER_UNDECLARED` | `ERROR` (exit `2`) | `[tool.docs.models]` is missing or malformed. |
 | `MODEL_MANIFEST_INVALID` | `ERROR` (exit `2`) | The manifest is missing, malformed or does not fit the document or the files. |
-| `ARGUMENT_INVALID` | `ERROR` (exit `2`) | Unknown `--only`, `--workers` below 1, an ID of another kind or a document without a model. |
+| `ARGUMENT_INVALID` | `ERROR` (exit `2`) | Unknown `--only`, `--workers` below 1, an ID of another kind, a document without a model, or a temporary directory inside the workspace. |
 
 `DESIGN-invariant-model-record` holds the fields and digests of `record.json`.

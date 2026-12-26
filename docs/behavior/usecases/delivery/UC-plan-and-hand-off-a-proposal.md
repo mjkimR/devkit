@@ -114,7 +114,7 @@ sequenceDiagram
   case ends.
 - **2c.** At pickup the user decides that a queued draft without PADRs is `session` work: the agent deletes the
   draft in one base commit that preserves its open feedback, and does the work as a session under a new slug
-  (`CAP-DLV-proposal-planning`); the use case ends.
+  (`INV-request-ownership#session-reclassification`); the use case ends.
 - **2d.** Planning finds that the proposal must be split: the run restores the capability and invariant documents its
   blueprint targets to their merge-base content, returns the proposal as a draft marked for decomposition and closes its
   open questions; the agent integrates the return, removes the Planning branch, and Backlog creates the

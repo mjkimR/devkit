@@ -3249,7 +3249,7 @@
     },
     ".devkit/managed/docs/rules/invariant_model/guide.md": {
       "mode": 420,
-      "sha256": "39ff2648345b820b3e97b050b6dd7bb52cc214eae71d34e3ada5ad03dd5dc134"
+      "sha256": "9d76abc5891b19b8193d0eba3d4ea5d641caafb6eebf4d59f6f66a42b0a613a0"
     },
     ".devkit/managed/docs/rules/invariant_model/rule.py": {
       "mode": 420,

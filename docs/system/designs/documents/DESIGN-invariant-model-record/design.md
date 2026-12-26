@@ -28,8 +28,9 @@ A rule changes for many reasons that change no meaning. Its digest leaves these 
 5. Drop a leading `Replaces **<name>**.` sentence after the bold name.
 
 The subject section goes through steps 3 and 4 without its heading. A model file is digested as bytes. The manifest is
-reduced to its `model` list and its runs, both sorted, and written as compact JSON with sorted keys. The checker is its
-version and SHA-256 in the same form. Every digest is a SHA-256 in lower-case hex.
+the object `{"model": [...], "run": [...]}`: the rule IDs sorted, and the runs sorted by `config`. Each run has the keys
+`config`, `module`, `expect`, `violates` and `timeout_seconds`, and an absent optional field is `null`. The checker is the
+object `{"version", "sha256"}`. Both are written as compact JSON with sorted keys. Every digest is a SHA-256 in lower-case hex.
 
 The digest over all inputs is the SHA-256 of the compact JSON list of `[name, digest]` pairs, sorted by name.
 

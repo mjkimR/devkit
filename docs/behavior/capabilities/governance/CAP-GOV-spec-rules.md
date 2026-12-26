@@ -109,7 +109,7 @@ commit.
 
 Apply these exceptions throughout the catalog below. For example, `devkit rules check` accepts a valid
 four-field Adaptive anchor with an empty body. `devkit rules fix` leaves its state and absent heading alone.
-Keep returned attempts out of live rewrites and check retained references separately from publication evidence.
+Keep returned attempts out of live rewrites (`INV-request-ownership#unchanged-history`) and check retained references separately from publication evidence.
 
 ### 3.3 `RULE-document-reference`
 
@@ -444,7 +444,7 @@ A proposal's boundary is copied into its spec at handoff, so it names real paths
 
 `summary` is the main signal of `devkit docs search` (`CAP-DOCS-document-search`).
 
-- MUST report: a capability, use case, UX document, decision, architecture document, milestone, `proposal.md` or formal `spec.md` without `summary`
+- MUST report: a capability, invariant, use case, UX, architecture, design, domain or operations document, a decision, a milestone, `proposal.md` or formal `spec.md` without `summary`
   (a file still carrying the skeleton marker `<!-- devkit:skeleton -->` is exempt until written); a `summary` that is
   not a non-empty string; a letter outside the Latin script in any `summary` (digits, punctuation and symbols are
   allowed); a `summary` longer than `max_length` characters.
@@ -575,8 +575,8 @@ The rule compares the record that `devkit docs model check` writes with the file
    `RULE-invariant-model` MUST report an error that names each input whose own digest differs and the command that
    runs the model. IF only the digest over all inputs differs, THEN the error says that no single run covered the
    present combination. The rule reads files only and starts no program.
-2. **Model manifest**: IF the manifest of a model of a document that is not retired breaks
-   `CAP-DOCS-invariant-models#manifest` or `CAP-DOCS-invariant-models#listed-rules`, THEN `RULE-invariant-model` MUST
+2. **Model manifest**: IF the manifest of a model of a document that is not retired is invalid by
+   `CAP-DOCS-invariant-models#invalid-manifest`, THEN `RULE-invariant-model` MUST
    report an error naming the entry.
 3. **Model check targets**: WHEN a run targets a file under `<INV ID>/model/` but not the invariant document,
    `RULE-invariant-model` MUST report at that file. WHEN a snapshot run deletes a file there, the rule MUST check the
