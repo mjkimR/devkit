@@ -2,7 +2,7 @@
 id: PROP-steering-and-intent-hierarchy
 title: "Read project Steering before design choices and trace applicable Intent"
 summary: "Give designers the project's goals before they compare options. Let them find every applicable Intent for a feature and trace the purposes behind it without duplicating files."
-status: draft
+status: reviewing
 workflow: sdd-proposal
 created_at: 2026-12-26
 milestone: MS-human-decisions
