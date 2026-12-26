@@ -21,6 +21,8 @@ created_at: 2026-12-26
   stating it. The `code-reviewer` reported the same kind of copy.
 - **Why it matters**: `spec-delegate` step 1 treats a `native` spawn as an isolated fresh context. A blind check built on
   that is not blind, and only the role's own disclosure shows it.
-- **Workaround**: The payload asked the role to list every other input that informed it.
+  The later `reconcile-reviewer` of the same Unit disclosed the copy too.
+- **Workaround**: The payload asked the role to list every other input that informed it. For the blind check, the Host
+  started a separate process with an exported tree and read-only tools; that reader disclosed no such messages.
 - **Proposed**: Have `spec-delegate` say that a native spawn may carry coordinator messages, ask for that disclosure when
   a check must be blind, and name a separate session as the route for one.
