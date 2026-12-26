@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-documentation-ownership
 title: Documentation ownership and linked entries
-summary: "Assigns one owner per normative statement and distinguishes who may change a commitment from where authors record it. It limits claims about applicable decisions to verified evidence. Routes readers to observable contracts, formal design, domain and operations documents and their supporting detail."
+summary: "Assigns one owner per normative statement and requires verified evidence of who may change a commitment. Routes readers to observable contracts, formal design, domain and operations documents and their supporting detail."
 area: documents
 status: active
 usecases: []
