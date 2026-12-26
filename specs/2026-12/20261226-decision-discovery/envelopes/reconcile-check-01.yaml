@@ -1,0 +1,26 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:18:29.798980Z'
+status: completed
+summary: Verified five rules in CAP-DOCS-documentation-ownership and CAP-HARN-agent-guidance and five citation repairs in ADR-decision-discovery. No missing target or contract mismatch. One summary exceeds the writing guideline.
+findings:
+- issue: The revised capability summary has three sentences.
+  evidence: docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md:4 and .devkit/managed/docs/instructions/living-spec-writing.md:121
+  failure_condition: The added sentence on verified evidence takes the summary beyond the one- or two-sentence limit.
+  suggested_action: Combine the evidence requirement with the first sentence and retain the routing sentence.
+  resolution: open
+  severity: P3
+assumptions:
+- Fresh Codex reconcile-reviewer with emulated read-only scope and matching tree, HEAD and index snapshots. No outside project reads reported.
+unverified_areas:
+- No independent test or replay rerun. Implementation matches f1c2b82a0011cb969b947ac384c56922f249a6c6.
+checks:
+  policy: PASS proposal-feedback-wave matched SDD
+  diff: PASS git diff --check and HEAD verification
+  references: PASS inspected all three incoming reference lists and governing clauses
+  tests: SKIP supplied evidence in envelopes/review-01.yaml at f1c2b82a0011cb969b947ac384c56922f249a6c6
+diff_scope:
+  base: 29566b65d7fc2a8cf2da3dc1ce81f67c63ae1e3a
+  head: 3a48163aaeee83f204e194334ebe100dd82cbf9b
