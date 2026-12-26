@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:54:10.400183Z'
+status: completed
+summary: Whole Development run covered. Recorded FB-living-spec-writing-at-size-limit and FB-viewer-serve-test-inherits-ignored-sigint. FB-direction-records-references-unchecked stays open from Planning.
+findings: []
+checks:
+  swept: PASS recorded=2 duplicates=0
