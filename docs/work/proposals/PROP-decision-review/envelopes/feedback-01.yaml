@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T16:50:50.118330Z'
+status: completed
+summary: 'The first Planning run is covered. The copied coordinator messages are the known FB-native-role-context-is-not-fresh. One observation goes to the Host instead of a record, because the text is still in Development: the brief example of PROP-decision-context cites two devkit ADR IDs in a shipped file.'
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=1

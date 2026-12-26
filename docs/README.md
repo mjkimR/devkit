@@ -40,6 +40,7 @@ Move existing files manually to the grouped paths above. Compare occupied destin
 | **`decisions/records/`** | Architecture Decisions (ADR) | Context and rationale for critical technology selection and structural decisions (`ADR-<slug>`) |
 | **`behavior/usecases/`** | Use Cases | How each actor reaches a goal: main success scenario, extensions, postconditions, acceptance criteria (`UC-<slug>`) |
 | **`behavior/ux/`** | UX Documents | What a person sees and operates: one screen, modal or panel per document, linked from the use case steps it serves (`UX-<slug>`) |
+| **`direction/intents/`** | Intent Records | Settled trade-offs that recur, one ID-free file each (`<area>/<key>.md`); read them with `devkit docs choices` |
 | **`system/designs/`** | Implementation Design | Formal DESIGN IDs for mechanisms, worked examples and datasheets, one bundle per design (`<area>/DESIGN-<slug>/design.md`); parent-owned support lives in the bundle, and independent details are peer bundles |
 | **`system/domain/`** | Domain Models | Formal DOMAIN IDs for concepts, identities, relationships and lifecycles (`<area>/DOMAIN-<slug>.md`; support under `<ID>/artifacts/`) |
 | **`reference/operations/`** | Operations | Formal OPS IDs for symptom/evidence → existing action owner → normal-state observation (flat `OPS-<slug>.md`; support under `<ID>/artifacts/`) |

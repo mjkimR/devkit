@@ -1,0 +1,27 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T16:50:36.714320Z'
+status: completed
+summary: Ran Development from specify to the final change report. Published both Intent records, their adoption blocks, the directory row and one assertion, with no deviation from target-docs.md. Review found one P3, a recorded test command that did not run; resolved. The reconcile check found nothing. No sync output, no scope extension.
+findings: []
+assumptions:
+- Both nested reviewers received the coordinator's user messages as background; each compared files with their sources and took nothing from the messages
+- The Assumed mark in the Purpose paragraph stays, because the user has not confirmed it
+unverified_areas:
+- Whether an agent finds and follows the records; a live run is excluded by decision
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 51 affected unit and integration tests at 692bee96b9be95c04a8e6b115bbd0abab151fa96, e2e selects none
+  ac03_red: 'PASS copy without the sentence: 1 failed (the new assertion), 28 passed; unedited copy 29 passed'
+  lookups: PASS three strict lookups exit 0 at 692bee96b9be95c04a8e6b115bbd0abab151fa96
+  lint: PASS just lint-check, just check at 692bee96b9be95c04a8e6b115bbd0abab151fa96
+  rules: PASS devkit rules check --ci --base a0d979bbd2a9adac1fdc07572224544cb836d967 at 692bee96b9be95c04a8e6b115bbd0abab151fa96
+  sync: PASS devkit sync --check at 692bee96b9be95c04a8e6b115bbd0abab151fa96
+  generated: PASS devkit generated check at 692bee96b9be95c04a8e6b115bbd0abab151fa96
+  diff: PASS git diff --check at 692bee96b9be95c04a8e6b115bbd0abab151fa96
+diff_scope:
+  base: 8f8f98e3788af2d62f6a43af6c8daec971578bcb
+  head: df8931c40e39444463556f2c12356b9b182ad84e
+activity_effort: medium
