@@ -1,13 +1,13 @@
 ---
-id: PADR-intent-coverage-and-purpose
+id: ADR-intent-coverage-and-purpose
 title: Explain matching Intent separately from purpose
 summary: For planners tracing a recurring trade-off, we select sourced passages by declared paths and follow explicit purpose links separately, to preserve every reason without extending authority, accepting validation of both declarations.
-proposal: PROP-intent-applicability-and-purpose
-status: draft
+proposal: SPEC-intent-applicability-and-purpose
+status: accepted
 created_at: 2026-12-26
 ---
 
-# [PADR-intent-coverage-and-purpose] Explain matching Intent separately from purpose
+# [ADR-intent-coverage-and-purpose] Explain matching Intent separately from purpose
 
 ## 1. Context & Problem Statement
 

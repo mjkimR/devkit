@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-intent-applicability-and-purpose
+by: user
+at: '2026-12-26T11:33:55.710620Z'

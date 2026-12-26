@@ -1,109 +1,43 @@
 ---
-id: PROP-intent-applicability-and-purpose
+id: SPEC-intent-applicability-and-purpose
 title: Find applicable Intent and trace broader purposes
 summary: Explain each applicable choice and its sources separately from the wider purposes it serves.
-status: accepted
-created_at: 2026-12-26
-target_area: behavior/capabilities/documents/
-boundaries:
-  owns:
-    - docs/behavior/capabilities/documents/CAP-DOCS-document-model.md
-    - docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md
-    - docs/behavior/usecases/documents/UC-find-the-right-documents.md
-    - docs/system/designs/documents/DESIGN-choice-identity/design.md
-    - docs/system/architecture/ARCH-05-2-components.md
-    - docs/reference/development/reference/docs.md
-    - packages/devkit-docs/src/devkit_docs/features/documents/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/intent-writing.md
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/intent.md
-    - packages/devkit-docs/tests/
-    - packages/devkit-docs/README.md
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md
-    - packages/devkit-development/tests/
-  excludes:
-    - docs/reference/background/
-    - docs/direction/intents/
-    - docs/direction/invariants/
-    - packages/devkit-docs/src/devkit_docs/features/documents/usecases/owners.py
-    - packages/devkit-docs/src/devkit_docs/features/documents/models/graph.py
-size: L
-planning_effort: medium
-dev_effort: medium
-milestone: MS-human-decisions
-task_kind: feature
+status: planned
+created: 2026-12-26
 decomposed_from: PROP-steering-and-intent-hierarchy
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-intent-applicability-and-purpose] Find applicable Intent and trace broader purposes
+# [SPEC-intent-applicability-and-purpose] Find applicable Intent and trace broader purposes
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-intent-applicability-and-purpose on 2026-12-26.
+- **Preserved Materials**: `docs/decisions/materials/2026-12/20261226-intent-applicability-and-purpose`
+- Target Docs Blueprint: `PROP-intent-applicability-and-purpose-target` (Living Spec targets for this plan and reconcile.md)
 
 **Purpose.** A planner can find every applicable trade-off, explain why it applies and follow it to wider goals. A link to a goal grants no additional authority.
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
 Today a planner with a feature can follow `Applies`. A planner with a file can find its documented
 entrypoints. Neither operation explains that two independent Intent records cover the same file, or
 which wider goals either serves. A directory move should change neither answer.
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-- Can explicit adoption cover every file? Only if consumers maintain every link, including future
-  features. Keep adoption for named features and allow the author to declare coverage once.
-- Can a bounded graph query supply all the evidence? A two-parent join fits. A five-edge chain does
-  not. The graph also lacks Intent identities. Use the existing choice reader for both answers.
-- Can a file settle the Situation? No. The reader can check declarations, modes and source identities.
-  The planner verifies actor, effect and exceptions against the governing passages.
+- **US-1**: As a developer/agent, I want to implement Find applicable Intent and trace broader purposes so that system capabilities are extended.
 
-The controls and alternatives are in [the spike](materials/20261226-intent-applicability-and-purpose-controls.md).
-See also [the independent alternatives](materials/20261226-intent-applicability-and-purpose-moonshot.md).
+## 3. Non-Goals
 
-## 3. Proposed Design & Impact
+Steering placement, reading triggers and migration of scoped values belong to `SPEC-project-steering-reading`.
+This work can proceed independently. Exclude inferred adoption, automated interpretation of natural
+language, a persistent choice index, a graph schema change and changes to literal entrypoint lookup.
 
-### Planning decisions
-
-Extend `devkit docs choices` in place. A concrete `--mode` requests an explanation for that mode.
-Allow repeated literal `--path` inputs with it. Preserve every existing invocation without either flag.
-Without files, use existing selectors to discover sources and adoptions. With files, union path matches
-with the optional feature's valid choices. Neither route fabricates an adoption.
-
-An author can add these fields to one existing record. Each declaration must follow the decision
-in `Basis`. Leave an unsupported association out. Keep the required sections, including `Examples`.
-
-```markdown
----
-paths:
-  - "packages/shop/src/cart/**"
-  - "packages/shop/tests/cart/**"
----
-
-## Purpose
-
-Advances: global/intent/accessible-checkout
-Advances: shop/intent/clear-prices
-```
-
-A parent names the whole record because one record owns one trade-off. The selected passage
-points to that record. Give the planner every edge behind the explanation, including both routes
-to a common purpose. A reader can follow the owner key for details without loading parent bodies.
-An ordinary mention remains prose. See `PADR-intent-coverage-and-purpose`.
-
-### From discovery to application
-
-1. Before filenames are known, start with `devkit docs choices --owner CAP-SHOP-cart --namespace shop --mode adaptive --text`.
-   Compare with `--subject checkout` in the same namespace. A package-only inventory uses
-   `--namespace shop --mode adaptive` when narrower evidence leaves a gap.
-   A linkless record can appear by subject or package without becoming a feature adoption.
-   Check matching Situation and Basis in area-free records too.
-2. Once paths are known, add `--path packages/shop/src/cart/total.py` to the feature query.
-   Include the test path in the same request. For work crossing roots select `--all-namespaces`.
-   Run separate queries for each relevant mode, including special dispatch modes.
-3. Compare the actor, entry and effect against each Situation. Read the original clause, exceptions,
-   grants and partial replacements. Report which choices actually apply with their evidence.
-   Identify rejected candidates and why. If two priorities conflict, show both sources, the effect,
-   costs and reversal options. Preserve protected outcomes and continue independent work.
-   Refer only an unresolved effect to the responsible person. A successful query grants no authority.
-
-## Acceptance Criteria
+## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Find the overlap and account for each match
 
@@ -160,22 +94,79 @@ entry, owner, subject and citations before paging through metadata as a last res
 or embedding fallback and intermediary discovery. Adaptive keeps the method optional. Accept the
 extra reads when evidence has gaps. No fixed search order across independent effects is needed.
 
-## Non-Goals
+## 5. Carried Proposal Notes
 
-Steering placement, reading triggers and migration of scoped values belong to `SPEC-project-steering-reading`.
-This work can proceed independently. Exclude inferred adoption, automated interpretation of natural
-language, a persistent choice index, a graph schema change and changes to literal entrypoint lookup.
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
 
-## 4. Lifecycle & Retirement Criteria
+### 2. Technical Spike Questions
+
+- Can explicit adoption cover every file? Only if consumers maintain every link, including future
+  features. Keep adoption for named features and allow the author to declare coverage once.
+- Can a bounded graph query supply all the evidence? A two-parent join fits. A five-edge chain does
+  not. The graph also lacks Intent identities. Use the existing choice reader for both answers.
+- Can a file settle the Situation? No. The reader can check declarations, modes and source identities.
+  The planner verifies actor, effect and exceptions against the governing passages.
+
+The controls and alternatives are in [the spike](../../../docs/decisions/materials/2026-12/20261226-intent-applicability-and-purpose/20261226-intent-applicability-and-purpose-controls.md).
+See also [the independent alternatives](../../../docs/decisions/materials/2026-12/20261226-intent-applicability-and-purpose/20261226-intent-applicability-and-purpose-moonshot.md).
+
+### 3. Proposed Design & Impact
+
+#### Planning decisions
+
+Extend `devkit docs choices` in place. A concrete `--mode` requests an explanation for that mode.
+Allow repeated literal `--path` inputs with it. Preserve every existing invocation without either flag.
+Without files, use existing selectors to discover sources and adoptions. With files, union path matches
+with the optional feature's valid choices. Neither route fabricates an adoption.
+
+An author can add these fields to one existing record. Each declaration must follow the decision
+in `Basis`. Leave an unsupported association out. Keep the required sections, including `Examples`.
+
+```markdown
+---
+paths:
+  - "packages/shop/src/cart/**"
+  - "packages/shop/tests/cart/**"
+---
+
+## Purpose
+
+Advances: global/intent/accessible-checkout
+Advances: shop/intent/clear-prices
+```
+
+A parent names the whole record because one record owns one trade-off. The selected passage
+points to that record. Give the planner every edge behind the explanation, including both routes
+to a common purpose. A reader can follow the owner key for details without loading parent bodies.
+An ordinary mention remains prose. See `ADR-intent-coverage-and-purpose`.
+
+#### From discovery to application
+
+1. Before filenames are known, start with `devkit docs choices --owner CAP-SHOP-cart --namespace shop --mode adaptive --text`.
+   Compare with `--subject checkout` in the same namespace. A package-only inventory uses
+   `--namespace shop --mode adaptive` when narrower evidence leaves a gap.
+   A linkless record can appear by subject or package without becoming a feature adoption.
+   Check matching Situation and Basis in area-free records too.
+2. Once paths are known, add `--path packages/shop/src/cart/total.py` to the feature query.
+   Include the test path in the same request. For work crossing roots select `--all-namespaces`.
+   Run separate queries for each relevant mode, including special dispatch modes.
+3. Compare the actor, entry and effect against each Situation. Read the original clause, exceptions,
+   grants and partial replacements. Report which choices actually apply with their evidence.
+   Identify rejected candidates and why. If two priorities conflict, show both sources, the effect,
+   costs and reversal options. Preserve protected outcomes and continue independent work.
+   Refer only an unresolved effect to the responsible person. A successful query grants no authority.
+
+### 4. Lifecycle & Retirement Criteria
 
 Keep Development at medium effort. The declarations and query are opt-in. No persisted data conversion
 or release is required. Retire this direction into the implemented contracts after the controls pass,
 the planner can explain the cart example from the original decisions and no prior invocation changes.
 
-## Evidence
+### Evidence
 
 The user chose to split ~~PROP-steering-and-intent-hierarchy~~ at `b03b4ae3e229fcb0b4e6ab47d5f2bde8f607d169`.
 Read the original request in `docs/work/proposals/PROP-steering-and-intent-hierarchy/materials/pickup.yaml` and the Scout findings in
 `envelopes/scout-02.yaml` under that proposal at the same revision.
 The local copies in `materials/` preserve the comparisons and an unreviewed design candidate.
 The controls above recheck that evidence. The split settled no design choice.
+
