@@ -1,0 +1,14 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T05:25:45.836385Z'
+status: completed
+summary: Self-review passed AC-01 through AC-03. Only the test child sets SIGINT. Safe imports, CLI arguments, the ten-second waits and all shutdown assertions remain intact. No plan omissions or production changes.
+findings: []
+checks:
+  tests: PASS just test-affected --base 13dfe4cf1 --tier all selected 40 tests, all passed. Viewer CLI module passed 7/7 under each disposition.
+  lint: PASS just lint-check, just check, uv run devkit sync --check and uv run devkit rules check --ci --base 13dfe4cf1
+diff_scope:
+  base: df80e2ffb6866637af51ef235d51b66e2c6e05d5
+  head: 92a625a69bd7d7008d7544c33e9c8fdb66fe5cb2

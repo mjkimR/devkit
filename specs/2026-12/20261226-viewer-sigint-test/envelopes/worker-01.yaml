@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T05:28:00.292919Z'
+status: completed
+summary: Restored Python's SIGINT handler only in the Viewer CLI test child and checked the caller disposition. Self-review and reconciliation passed. The ignored launch now exits cleanly within the original timeout.
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 7/7 foreground, 7/7 ignored SIGINT, 40/40 selected by just test-affected --base 13dfe4cf1 --tier all at 92a625a69
+  build: PASS just check, zero errors and warnings
+  lint: PASS just lint-check, uv run devkit sync --check, uv run devkit rules check --ci --base 13dfe4cf1
+diff_scope:
+  base: df80e2ffb6866637af51ef235d51b66e2c6e05d5
+  head: b908f5c73a1b981f7930ef9a59085ab8d6050a18
+activity_effort: low

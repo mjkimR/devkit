@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T05:27:30.675047Z'
+status: completed
+summary: The Viewer test child now handles keyboard interrupts from either caller. The ten-second shutdown bound and production behavior are unchanged. The ignored launch went from a timeout to passing in 0.18s.
+findings: []
+checks:
+  tests: PASS Normal and ignored SIGINT each passed all 7 CLI tests. just test-affected --base 13dfe4cf1 --tier all passed all 40 tests at 92a625a69.
+  build: PASS just check reported zero errors or warnings for all packages. No build artifact changed.
+  lint: PASS just lint-check, uv run devkit sync --check and uv run devkit rules check --ci --base 13dfe4cf1.
+diff_scope:
+  base: df80e2ffb6866637af51ef235d51b66e2c6e05d5
+  head: c5ccf074e087240ec9ae03267be49549f2684a14
