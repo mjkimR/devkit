@@ -33,6 +33,8 @@ Persisted format: the Intent record. Its form belongs to `CAP-DOCS-document-mode
 
 Deviation from the proposal: it lets a decision for later cases stand in an ADR or the work record. The instruction
 asks for an ADR, because the lookup drops a record whose cited spec has completed, and the question would return.
+The review led to three more edits: `<subject-key>` apart from the file key, a retired record that stays in place, and
+reading a record that a warning names as incomplete.
 
 ## 3. Component & Interface Design
 
