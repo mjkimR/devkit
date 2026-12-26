@@ -30,6 +30,8 @@ and workflow orchestration in `ARCH-01-introduction-and-goals` §1 while keeping
   It surfaces a requirement to delegate every Adaptive fix and a size exemption that lets the coordinator
   keep the entire `/orchestrate` fix inline. The person can see which freedom or outcome would change.
   An implementation change that preserves both proceeds without another approval.
+- The existing documents and guidance of devkit itself follow the changed system, applied in one pass after
+  `PROP-invariant-documents` is delivered. Agents choose the extent and finish this (user, 2026-12-26).
 - Reminder for the user: the other repositories that use devkit have adopted the changed system, in one pass after
   `PROP-invariant-documents` is delivered. The user checks this and closes the milestone; agents start no work for it
   and do not close the milestone on their own (user, 2026-12-26).
