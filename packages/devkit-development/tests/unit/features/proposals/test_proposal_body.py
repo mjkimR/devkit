@@ -98,3 +98,14 @@ def test_carry_keeps_mixed_scenarios_out_of_non_goals() -> None:
     assert carried.contract == (
         "### 4. Acceptance Evidence and Non-Goals\n\n- AC1: Publish.\n\n#### Detail\n\nNon-goals: none.\n\n"
     )
+
+
+def test_carry_puts_the_purpose_first_in_the_problem_statement() -> None:
+    # SPEC-proposal-purpose AC-02
+    carried = carry_proposal_body(
+        "# [PROP-x] X\n\n**Purpose.** People get it. Assumed: soon.\n\n## 1. Background & Hypothesis\n\nWhy.\n"
+    )
+    assert carried.problem == (
+        "**Purpose.** People get it. Assumed: soon.\n\n### 1. Background & Hypothesis\n\nWhy.\n\n"
+    )
+    assert carried.notes == ""

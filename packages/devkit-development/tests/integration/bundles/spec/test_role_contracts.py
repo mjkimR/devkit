@@ -670,7 +670,23 @@ def test_the_challenger_weighs_both_directions_on_the_direction_axes() -> None:
     )
     assert_rule(body, "simpler or the more durable alternative", "`suggested_action`")
     assert "Recommend the smallest change" not in body
-    assert len([line for line in body.splitlines() if re.match(r"^\d\. \*\*", line)]) == 6
+    assert len([line for line in body.splitlines() if re.match(r"^\d\. \*\*", line)]) == 7
+
+
+@pytest.mark.contract("CAP-DLV-delivery-roles#purpose-challenge")
+def test_the_challenger_judges_the_whole_against_the_purpose() -> None:
+    """SPEC-proposal-purpose AC-04, AC-05: the milestone goal reveals a conflict and judges no option."""
+    _, body = _contract("challenger")
+    assert_rule(
+        body,
+        "**Purpose**: if everything were delivered as written",
+        "get the stated improvement",
+        "spike questions, acceptance checks and retirement conditions that measure something else",
+        "a proposal without a purpose is a finding",
+    )
+    assert_rule(
+        body, "belongs to a milestone", "only to notice", "points another way", "never to judge a design option"
+    )
 
 
 @pytest.mark.contract("CAP-DLV-delivery-workflows#wave-deviations-recorded")

@@ -113,3 +113,16 @@ def test_a_wave_handoff_is_a_recorded_reason_location() -> None:
         "records the reason",
         "in `plan.md`, a wave handoff's item 2, an envelope's assumptions or the final report",
     )
+
+
+# SPEC-proposal-purpose AC-04
+@pytest.mark.contract(f"{WORKFLOWS}#result-compared-with-the-purpose")
+def test_the_final_review_compares_the_result_with_the_purpose() -> None:
+    assert_rule(
+        _step_two(),
+        "carries a `**purpose.**` paragraph",
+        "delivered result as a whole",
+        "meets every criterion and misses the purpose",
+    )
+    assert "a result that meets every criterion and misses the purpose its spec carries" in _code_review_cell("P2")
+    assert_rule(raw(LOOP), "only these records dispose of", "a result that misses its purpose", "waive its `p2`")

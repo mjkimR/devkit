@@ -8,10 +8,26 @@ keep no `archive/` directories.
 
 - `queued` with `approach: unassigned`: follow [neutral requests](backlog.md#neutral-requests). For SDD pickup,
   use [adoption](#sdd-adoption) before applying the formal lifecycle and layout below.
-- `draft` / `reviewing`: in Backlog, scaffold with `devkit spec proposal new <slug>` (`--task-kind bugfix` for a defect, `--with-target-docs` to also scaffold `target-docs.md`; on an existing bundle without it, `new <slug> --with-target-docs` with no other option adds only that file) and state the core hypothesis and spike questions in `proposal.md`. Planning runs on `plan-<slug>` ([planning](planning.md)).
+- `draft` / `reviewing`: in Backlog, scaffold with `devkit spec proposal new <slug>` (`--task-kind bugfix` for a defect, `--with-target-docs` to also scaffold `target-docs.md`; on an existing bundle without it, `new <slug> --with-target-docs` with no other option adds only that file) and write `proposal.md`, its [purpose](#purpose) first. Planning runs on `plan-<slug>` ([planning](planning.md)).
 - `accepted`: `plan-accept`, recorded with `devkit spec proposal accept-plan` after Planning or `devkit spec proposal accept --direct` for an eligible draft in Backlog, sets `status: accepted`. Accept and handoff may share one request or happen separately.
 - `devkit spec proposal handoff <slug>` starts Development: it creates the spec at `specs/{YYYY-MM}/{YYYYMMDD}-{slug}/` bound to `sdd-spec-<task_kind>`, carries the `plan-accept` record, promotes PADRs into `docs/decisions/records/`, moves `materials/` and any other bundle file (such as a `notes.md`) into `docs/decisions/materials/`, copies `target-docs.md` (if present) to the spec directory, rewrites Markdown links and ID references into the bundle, and removes the bundle directory. Follow up the reported unresolved links (`spec-next` skill).
 - Rejection: one base commit deletes the draft and keeps what is still useful, and `plan-<slug>` is discarded unmerged ([proposal rejection](proposal-rejection.md)); `status: rejected` is never written on the base. `rejected` is a legacy status of a proposal merged as rejected before that procedure or by mistake; the same procedure removes it.
+
+### Purpose
+
+`proposal.md` opens with a `**Purpose.**` paragraph between its H1 and section 1. Later readers judge the design, the
+reviews and the delivered result against it.
+
+- Write it from the request before the rest of the draft: who should be better off, what improves for them and what
+  result would miss the point. After SDD adoption, take it from the Request and Rationale. For a child of a split,
+  state the part of the parent's improvement the child delivers by itself.
+- Start each part the requester did not state or confirm with `Assumed:`. Unmarked text is the requester's.
+- When you report a new draft to the user, show its purpose. Ask for no confirmation and do not wait for a reply.
+- If a proposal has no purpose at its first Planning turn or before a direct acceptance, write one from the proposal
+  and the task request.
+- When you present a proposal for acceptance, show its purpose with the `Assumed:` marks. The user's acceptance confirms
+  the marks shown; an acceptance by policy confirms none.
+- If the proposal belongs to a milestone, check the purpose against its goal by [Milestones](backlog.md#milestones).
 
 ### SDD adoption
 
@@ -33,7 +49,7 @@ keep no `archive/` directories.
 
 ```text
 docs/work/proposals/PROP-{slug}/
-├── proposal.md            # (Required) background, hypothesis, spike questions, non-goals
+├── proposal.md            # (Required) purpose, background, hypothesis, spike questions, non-goals
 ├── target-docs.md         # (Recommended) Living Spec changes and rule drafts (`--with-target-docs`)
 ├── decisions/             # (Optional) preliminary decision records (PADR-{slug}.md ...)
 └── materials/             # (Optional) on-demand research, benchmarks, external surveys

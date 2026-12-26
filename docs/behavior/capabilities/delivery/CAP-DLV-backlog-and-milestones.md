@@ -78,6 +78,10 @@ either location and retain aliases; the theme status selects its location. Check
 `test_milestone_archive_guidance.py` with labelled simulated decisions and actual Git states.
 
 1. **Milestone evidence**: WHEN reviewing a milestone, the Host MUST count only direct proposal members and check verified outcomes separately for former members. Historical placement, empty membership, removal and transfer cannot establish delivery. Keep both user confirmations for the same close candidate. Reset both on scope change and recheck changed evidence even after a mechanical move.
+2. **Milestone goal as a cross-check**: WHERE a proposal belongs to a milestone, its author and its `challenger` MUST
+   read the milestone's goal only to notice a purpose that points another way. The author corrects the proposal when the
+   request settles the conflict and asks the user otherwise.
+   Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
 
 ### 3.3 Direct unit prerequisites and lifecycle decisions
 

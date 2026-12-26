@@ -1,0 +1,34 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-25T15:36:09.615493Z'
+status: failed
+summary: 'All four tasks are built, reviewed once and tested. The run stops at review-refine on one open P1: the AC-06 replay found the mismatch but was not blind. reconcile.md is drafted and pending. Compared with the spec''s purpose, authoring, Planning, acceptance, final review and spec-specify each use the paragraph and no approval or question is added; whether item 7 alone finds a drift is unproven. (sync output): .devkit/installation.json'
+findings: []
+assumptions:
+- 'One owner for the paragraph''s rules: the Purpose section of proposals-catalog.md; planning and backlog link to it because both are near the 12288-byte document budget'
+- The equal-prompt test covers the purpose and sections 1 to 3; section 4 holds lifecycle notes that already differ
+unverified_areas:
+- Whether item 7 leads a challenger without the coordinator's messages to the mismatch
+- The Living Spec reflection has no reconcile-check yet
+checks:
+  sync_start: PASS exit=0
+  affected: PASS 2961 tests at 743fdb3b3
+  e2e: PASS 108 tests at 5e4971565; the later commit changes only one skill paragraph, its guidance test and Unit records
+  lint: PASS just lint-check at 743fdb3b3
+  types: PASS just check at 743fdb3b3
+  rules: PASS devkit rules check --ci --base 39165fde7
+  sync: PASS devkit sync --check
+  generated: PASS
+  workflow: PASS devkit workflow validate
+  diff: PASS git diff --check
+diff_scope:
+  base: ffcd2f1285952d89d1785d61245bafedc0711bbd
+  head: e0ac64924d7f6f306739e1ee61275904bbae7f7d
+problem:
+  cause: AC-06 needs a challenger that was not told the expected finding. The host copies the coordinator's user messages, which question exactly this draft's direction, into every subagent this session starts.
+  attempts:
+  - One replay with a neutral prompt and denied paths; the challenger reported the mismatch (P1 and P2) and disclosed the copied messages
+  recovery: Repeat the recorded prompt once in a separate session without those messages, add the result to materials/challenger-replay.md and close finding 1; or ask the user to accept the non-blind replay for AC-06. Then finish living-spec-draft to the final report.
+activity_effort: medium

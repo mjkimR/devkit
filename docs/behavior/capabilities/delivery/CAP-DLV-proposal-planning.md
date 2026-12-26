@@ -347,6 +347,29 @@ removes it.
     classification of its divergences as one material in the proposal's `materials/`, noting `isolation: brief only`
     when the host status is not `native`. Review only.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
+36. **Purpose first**: WHEN writing a proposal, the author MUST open it with a purpose paragraph that says who should be
+    better off, what improves for them and what result would miss the point.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
+37. **Assumed purpose**: IF the requester did not state or confirm a part of the purpose, THEN the author MUST mark that
+    part `Assumed:`.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
+38. **Purpose shown at acceptance**: WHEN presenting a proposal for acceptance, after Planning or directly, the Host MUST
+    show the purpose with its `Assumed:` marks. Acceptance by the user confirms the marks shown. Acceptance by policy
+    confirms none.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
+39. **Purpose shown at creation**: WHEN reporting a new draft to the user, the agent MUST show its purpose, without asking
+    for confirmation or waiting for a reply.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
+40. **Missing purpose**: IF a proposal has no purpose paragraph at its first Planning turn or before a direct acceptance,
+    THEN the Planning runner or the Host MUST write one from the proposal and the task request.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
+41. **Purpose change**: IF evidence calls for a different purpose, THEN the Planning runner MUST keep the current one and
+    put the old purpose, the new one and the reason to the user in the turn's question round. A rewording that keeps the
+    meaning is no change.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
+42. **Purpose compared before the turn ends**: WHEN a Planning turn ends at any effort, the Planning runner MUST have
+    compared the finished proposal with its purpose.
+    Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
 
 ### 3.1 Planning feedback retirement
 
@@ -389,7 +412,7 @@ The formal layout applies after creation or adoption. A queued request follows `
 
 ```text
 docs/work/proposals/PROP-<slug>/
-├── proposal.md       # required: background, hypothesis, spike questions, design; the workflow anchor
+├── proposal.md       # required: purpose, background, hypothesis, spike questions, design; the workflow anchor
 ├── target-docs.md    # optional (new --with-target-docs, also later): rule drafts and other Living Spec changes
 ├── decisions/        # preliminary decision records, PADR-<slug>.md; devkit's gate records <NN>-<request>.yaml
 ├── envelopes/        # devkit envelopes of the proposal unit (a delegated spike), when any
@@ -448,7 +471,7 @@ This table describes formal proposals. Adoption takes the request metadata from 
 | `needs_decompose` | Optional (`--needs-decompose`): `true` marks a draft Backlog splits before Planning starts. |
 | `workflow` | devkit's binding of the proposal unit (`sdd-proposal`). |
 
-The scaffolded body has sections `1. Background & Hypothesis`, `2. Technical Spike Questions`,
+The scaffolded body opens with the `**Purpose.**` paragraph, followed by the sections `1. Background & Hypothesis`, `2. Technical Spike Questions`,
 `3. Proposed Design & Impact` and `4. Lifecycle & Retirement Criteria`.
 
 ### 4.4 PADRs and the Blueprint

@@ -20,7 +20,9 @@ description: Writes or rewrites a spec's spec.md from a feature request or defec
 ## 2. Create or open the bundle
 
 - If the bundle already exists and is bound (created at `intent` or handed off), rewrite its `spec.md` in place,
-  keeping carried content that still holds.
+  keeping carried content that still holds. If its problem statement has a `**Purpose.**` paragraph, keep that meaning at
+  the start of the problem statement, with every `Assumed:` mark the user has not confirmed. A carried `plan-accept`
+  record with `by: user` confirms the marks unless your assignment says otherwise.
 - Otherwise, on `dev-<slug>`, run `devkit spec new <slug> --title "<Title>" --summary "<English sentence>"` (a defect:
   add `--task-kind bugfix`). Never hand-make a bundle or its binding.
 - Read each skeleton before rewriting it; some hosts refuse to overwrite an unread file.
