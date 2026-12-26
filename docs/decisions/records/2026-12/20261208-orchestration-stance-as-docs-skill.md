@@ -17,6 +17,8 @@ wording and the nested-agent scope remain, now in the stance document and the `o
 
 Superseded in part by `ADR-adaptive-host-discretion`: the clause "Spec and adaptive-dev cite the skill as their base and keep only what their layer adds" for adaptive-dev only, whose Host follows the stance only where it agrees with this decision.
 
+Superseded in part by `ADR-sdd-delegation-depth`: the retention of the SDD delegation depth limit in §4 only.
+
 ## 1. Context & Problem Statement
 
 The owner's explicitly invoked `/orchestrate` skill holds a five-point orchestrator stance. Outside devkit it carried

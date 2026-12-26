@@ -184,5 +184,11 @@ Unrecoverable failures (retry caps, tool crashes, semantic conflicts) transition
 1. **State lives in branches**: Workers are one-shot entities; incoming workers MUST resume execution only from committed branch state, Unit files, and envelopes.
 2. **The working actor records its own evidence.** An implementer MAY edit files within its assigned paths. Read-only roles return findings to the invoking actor, and a reviewer MAY write throwaway probe tests under its ignored probe path. The activity orchestrator owns shared Unit records, the index, combined checks and wave commits.
 3. **Autonomous progression within agreed boundaries**: Actors SHOULD proceed on recommended choices within agreed intent, and non-blocking improvements SHOULD become feedback. Agreement breaches MUST halt as structured problems.
-4. **Nested execution.** The deepest chain is Host → activity worker → leaf. A writing leaf MUST neither delegate nor write to Git. When nested leaf invocation is unavailable, the Host may delegate directly or the activity worker may implement the tasks serially. The Host retains lifecycle decisions. `CAP-DLV-delivery-roles` defines role authority; `packages/devkit-development/tests/integration/bundles/spec/test_wave_dispatch_guidance.py` checks the dispatch guidance.
+4. **Nested execution.** SDD Planning and Development MUST NOT impose a fixed delegation depth
+   (`ADR-sdd-delegation-depth`). Host → activity worker → leaf is one example.
+   A writing leaf MUST neither delegate nor write to Git.
+   When nested leaf invocation is unavailable, the Host may delegate directly or the activity worker may implement the tasks serially.
+   The Host retains lifecycle decisions.
+   `CAP-DLV-delivery-roles#delegation-authority` defines role authority.
+   `packages/devkit-development/tests/integration/bundles/spec/test_wave_dispatch_guidance.py` checks the dispatch guidance.
 
