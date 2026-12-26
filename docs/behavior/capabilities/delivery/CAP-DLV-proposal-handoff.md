@@ -202,7 +202,7 @@ never a heading), each classified by its heading, case-insensitively:
 
 | Heading contains | Lands in | How |
 | --- | --- | --- |
-| (text before the first H2), `background`, `hypothesis`, `problem`, `motivation`, `origin` | 1. Problem Statement & Motivation | heading kept as H3, inner headings demoted one level |
+| (text before the first H2, the purpose paragraph included), `background`, `hypothesis`, `problem`, `motivation`, `origin` | 1. Problem Statement & Motivation | heading kept as H3, inner headings demoted one level |
 | a non-goal keyword together with `acceptance`, `validation` or `verification` | 5. Carried Proposal Contract | heading kept as H3, inner headings demoted; positive scenarios kept apart from exclusions, to be rewritten as criteria and non-goals |
 | `non-goal`, `non goal`, `scope excluded`, `out of scope` | 3. Non-Goals | body only; a placeholder item when none |
 | `acceptance` | 4. Acceptance Criteria & Behavioral Contracts | body only, with acceptance criterion IDs |

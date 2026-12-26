@@ -64,10 +64,11 @@ def test_only_the_coordinator_loads_the_review_pattern_for_a_split() -> None:
             "`challenger`",
             (
                 "items 3-5",
-                "items 1, 2 and 6",
+                "items 1, 2, 6 and 7",
                 "`Replaces` draft",
                 "proportionality in both directions",
                 "reversibility",
+                "fit with the stated purpose",
             ),
         ),
     ],

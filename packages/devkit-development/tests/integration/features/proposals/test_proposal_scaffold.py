@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -7,6 +8,7 @@ from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
 from devkit_core.core.frontmatter import parse
 from devkit_dist.base.errors import ConfigError
+from spec_support.bundle_text import raw
 from spec_support.proposals import PROPOSAL_WORKFLOW, TODAY, accept, write_workflow
 from spec_support.scope import git
 from spec_support.types import Write
@@ -134,6 +136,30 @@ def test_create_proposal_bundle(workspace: Path) -> None:
     assert "Write each capability rule the proposal adds or changes as a rule draft here" in target
     assert "capability files stay untouched until\nDevelopment" in target
     assert "planned rules in the owner documents" not in target
+
+
+@pytest.mark.contract("CAP-DLV-proposal-authoring#purpose-prompt")
+def test_scaffold_and_template_ask_for_the_purpose_first_with_equal_prompts(workspace: Path) -> None:
+    """SPEC-proposal-purpose AC-01. Section 4 holds lifecycle notes, not prompts, so the copies may differ there."""
+
+    def prompts(text: str) -> dict[str, str]:
+        parts = re.split(r"^#{1,2} (.+)\n", text.split("\n---\n", 1)[1], flags=re.MULTILINE)
+        sections = {
+            heading: "\n".join(map(str.rstrip, body.splitlines())).strip()
+            for heading, body in zip(parts[1::2], parts[2::2], strict=True)
+        }
+        first = next(iter(sections))
+        assert first.startswith("[PROP-")
+        return {
+            "purpose": sections[first],
+            **{key: body for key, body in sections.items() if key[:2] in {"1.", "2.", "3."}},
+        }
+
+    created = CreateProposalUseCase().execute(workspace, "new")
+    scaffolded = prompts((workspace / created.path).read_text(encoding="utf-8"))
+    assert scaffolded["purpose"].startswith("**Purpose.** <!-- ")
+    assert len(scaffolded) == 4
+    assert scaffolded == prompts(raw("templates/proposal.md"))
 
 
 def test_create_proposal_writes_the_task_kind_effort_and_close_fields_when_given(workspace: Path) -> None:

@@ -40,6 +40,10 @@ proposal may still change. Each command validates its arguments before its first
 
 2. **Formal adoption**: WHEN adopting with `new --from-queue`, the command MUST require a matching SDD continuation and convert only the exact committed neutral proposal in place after normal creation checks. An unavailable formal workflow blocks adoption before mutation.
 3. **Neutral protection**: IF any other formal mutation targets a neutral or contradictory anchor, THEN the command MUST refuse without modifying that anchor.
+4. **Purpose prompt**: WHEN `new` scaffolds a proposal, the command MUST write the label `**Purpose.**` with its prompt
+   between the H1 and the first H2. The annotated proposal template carries the same prompts for the purpose and
+   sections 1 to 3.
+   Evidence: `packages/devkit-development/tests/integration/features/proposals/test_proposal_scaffold.py`.
 
 ## 4. Interfaces & Data Contracts
 

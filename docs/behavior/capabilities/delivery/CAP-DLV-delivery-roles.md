@@ -80,6 +80,10 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
 11. **Reuse decisions in leaf briefs**: WHEN a leaf's behavior has a reuse decision of `CAP-HARN-shared-code`, the orchestrator MUST name it with
     `path#symbol` in the leaf's brief, and the leaf MUST return a symbol that does not fit instead of changing it. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
+12. **Purpose challenge**: The `challenger` role file MUST direct the challenger to judge whether delivering the material
+    as written would give the people its purpose names the stated improvement. A proposal without a purpose is a finding.
+    `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`
 
 ## 4. Interfaces & Data Contracts
 
