@@ -1,12 +1,14 @@
 # Planning
 
-Run one Planning turn on `plan-<slug>` toward `plan-accept`. The runner is the `direct` Host or a `planning-worker`.
-Use the assigned worktree. A missing document ID or CLI feature is a problem for the Host to refresh the branch,
-except a dependency still in Planning (step 3). Never merge or emulate a command.
+Use the assigned `plan-<slug>` worktree toward `plan-accept`. Never merge or emulate a command.
+A missing document ID or CLI feature is a problem for the Host to refresh the branch, except a dependency still in Planning (step 3).
+
+At the start of each turn, as runner (`direct` Host or `planning-worker`), read project Steering in full before framing options
+by `.devkit/managed/development/context/project-steering.md`.
 
 ## Evidence recheck
 
-- On the first turn and after the Host refreshes the branch from the base, recheck the bundle's head-pinned evidence before the first Planning decision or folding answers: counts, inventories, cited IDs and claims about what exists. Update affected facts for the assigned worktree HEAD; make no claim about a base commit the worktree does not contain.
+- On the first turn and after the Host refreshes the branch from the base, recheck the bundle's head-pinned evidence before the first Planning decision or folding answers: counts, inventories, cited IDs and existence claims. Update facts for this HEAD. Make no claim about base commits absent here.
   - If the branch holds legacy `[planned: PROP-<slug>]` rules of this proposal in capability documents, move each into a rule draft in `target-docs.md` and restore those capability files to their content at the branch's merge base on the first turn after the refresh; the Host's payload names those files as explicit write scope beside the proposal directory for that turn, and `devkit spec worker inspect` runs with `--scope` naming both.
   - For each proposal the draft names as following it, or whose state its cost depends on, run `git branch -a --list 'dev-<slug>' '*/dev-<slug>'`: a base or HEAD read shows a handed-off proposal as `accepted` until its Development integrates. If one exists, update the stale premise. If it is still `accepted` with no branch and the draft states no order, use a declared prerequisite or a user decision in force, else ask the user in the question round.
 
@@ -38,7 +40,7 @@ except a dependency still in Planning (step 3). Never merge or emulate a command
      Never cite numbers, which shift. For a draft use its owner and bold name
      ("`CAP-<AREA>-<slug>` the **Archive placement** draft"). Its ID resolves only after Development writes it.
    - If direction you cite exists only as a rule draft or a PADR on a `depends_on` proposal's own `plan-<slug>` branch, cite it in your rule drafts only, by that proposal's `PROP-<slug>` ID with a short description of the decision ("the rule-ID decision of `PROP-<slug>`"), not the PADR ID, until that proposal hands off; a branch refresh cannot bring it, so this is no problem for the Host. Its handoff rewrites `PROP-<slug>` to `SPEC-<slug>`.
-   - Keep the meaning of the purpose when you reword it. If evidence calls for a different one, keep the current purpose and ask the user in the step 4 round, showing the old one, the new one and the reason.
+   - Keep the current purpose. To change it, ask the user in step 4 with the old one, the new one and the reason.
    - Discover decisions by “Find what bears on the work” in `.devkit/managed/development/context/settled-decisions.md`.
      Where effort allows, use the `spec-delegate` early Scout brief before completing lookup.
      Before excluding an option by rule, use “Assess an alternative” there.

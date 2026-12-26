@@ -3,7 +3,7 @@
 Apply settled decisions without asking again.
 
 - In SDD, use `spec-delegate` for early Scout evidence.
-- In adaptive development these steps are recommendations. One line can be enough.
+- In adaptive development these steps are recommendations except for “Read project Steering” in `.devkit/managed/development/context/project-steering.md`. One line can be enough.
   Keep the `adaptive-dev` limits in `references/delegation.md`, the user's goal, constraints and decisions, and truthful reports.
 - Explicit `/orchestrate` keeps its own rules. Hand off a longer lookup.
   When weighing a trivial action against its brief, leave out the lines that this file adds.

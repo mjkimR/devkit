@@ -10,6 +10,8 @@ created_at: 2026-12-26
 
 # [ADR-decision-context] Carry settled decisions in briefs and keep each lasting answer once
 
+Superseded in part by `ADR-project-steering-reading`: the recommendation in §4 on Adaptive discovery only for reading active project Steering before setting direction.
+
 Superseded in part by `ADR-direct-scout-discovery`: the requirement in §4 to complete decision lookup and supply its results before briefing a Scout solely to find that evidence.
 
 ## 1. Context & Problem Statement

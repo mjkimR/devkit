@@ -3,7 +3,7 @@ id: CAP-DLV-adaptive-development
 aliases:
   - CAP-DLV-idea-incubation
 title: Adaptive Development
-summary: "The opt-in /adaptive-dev entry carries one adaptive request through completion under either project default. The Host chooses its own orchestration within a few fixed limits, keeps the strongest verified result and leaves resumable context with links to the premises of choices."
+summary: "Adaptive development preserves task identity, Host discretion and verified results. Direction setters read project Steering before defining success for a delegated outcome or framing a design."
 area: delivery
 status: active
 usecases:
@@ -42,8 +42,10 @@ tier, record and audit each delegated task's boundary and check the current-cont
 `ADR-task-approach` governs the choice for one request, including an explicit adaptive task under SDD.
 `ADR-adaptive-development-and-research` retains current-context ownership,
 linking a research material by its ID, and the approach, entry and context-file names.
-`ADR-adaptive-host-discretion` is the direction of the approach: the Host chooses the pattern, subagents, worktrees and
-checks, and a fixed limit exists only where breaking it surely wastes work.
+Under `ADR-adaptive-host-discretion` the Host chooses the pattern, subagents, worktrees and checks.
+The owner made one exception for the timing of project Steering (`ADR-project-steering-reading` §4).
+Every other fixed limit on orchestration needs a decision naming the waste or loss certain to follow
+from breaking it. A possible loss does not suffice.
 `ADR-adaptive-kernel-recast` owns the kernel: the single entry, kernel role files on generic subagents and the
 structured current-context record. `ADR-adaptive-extension-points` owns the extension model.
 `ADR-adaptive-requires-document-system` owns the dependency and document defaults in
@@ -111,9 +113,9 @@ When the method is uncertain, it tests local predictions and protects the strong
     tests and documents without per-change SDD Units, approvals, envelopes or immutable experiment history.
 12. **Changed direction**: IF the goal or constraints change, THEN the coordinator MUST obtain user direction before
     dependent work.
-13. **Host discretion**: WHILE pursuing the user's goal, the Host MAY choose any orchestration: the pattern, the roles
-    and subagents, their number and nesting, the worktrees, the boundary records, the reviews and the order of work. No
-    rule of this capability requires a particular one. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
+13. **Host discretion**: WHILE pursuing the user's goal subject to `CAP-DLV-adaptive-development#adaptive-design-input`
+    and `CAP-DLV-adaptive-development#specific-action-design`, the Host MAY choose the pattern, roles and
+    subagents, their number and nesting, worktrees, boundary records, reviews and all other order of work. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 14. **One writer per file**: Two agents MUST NOT edit the same file in one worktree at the same time. The Host runs such tasks
     in sequence or gives each its own worktree. Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev_kernel.py`.
 15. **One committer per shared worktree**: WHILE several agents write in one worktree, only one agent MUST commit there, after the
@@ -305,6 +307,19 @@ When the method is uncertain, it tests local predictions and protects the strong
     whether, when and by whom (`CAP-DLV-adaptive-development#host-discretion`). What binds stays as it is
     (`CAP-DOCS-documentation-ownership#protected-changes`). Test:
     `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
+89. **Adaptive design input**: WHEN the user delegates an outcome, the person or agent setting direction MUST
+    read all active project Steering at the outset before defining success, framing options or choosing the first
+    experiment and again before framing any new or reopened design, including after transfer or restart.
+    Inferred success criteria stay provisional (`CAP-DLV-adaptive-development#outcome-evidence`).
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+90. **Specific action design**: WHEN a specific action first needs design judgment or reopens a design,
+    the person or agent setting direction MUST read all active project Steering before framing options.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+
+Both triggers follow `CAP-HARN-agent-guidance#project-reading-scope`, `CAP-HARN-agent-guidance#reading-reuse`,
+`CAP-HARN-agent-guidance#fresh-reading` and `CAP-HARN-agent-guidance#incomplete-reading`.
+Routine work and implementing a settled design add no full read. Before splitting work, identify governing
+topics and pass each by absolute path to affected agents (`CAP-DLV-adaptive-development#governing-documents`).
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume and document
 linkage are semantic agent contracts; keyword assertions alone do not establish them.
@@ -315,7 +330,7 @@ Subject: delegation
 Owning area: delivery
 Scope: adaptive
 Choice: #host-discretion
-Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host.
+Basis: `ADR-adaptive-host-discretion` §4 leaves orchestration to the Host except for project Steering timing under `ADR-project-steering-reading` §4.
 
 Scope: adaptive
 Applies: global/intent/adaptive-delegation

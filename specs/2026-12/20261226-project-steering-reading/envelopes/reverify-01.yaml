@@ -1,0 +1,14 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T11:25:03.676674Z'
+status: completed
+review: review-01.yaml
+summary: Author rechecked the docs instruction after the affected suite found a size overrun. Shortened only the added prose and example to 12247 bytes total, preserving project scope, local grants and fenced declaration. Regenerated the sync receipt.
+findings: []
+checks:
+  tests: PASS 88 docs bundle integration tests including the size check
+diff_scope:
+  base: 2572667dc56f69b75841d88e996591712775e4f9
+  head: 9112e9c7db7629b196e678d57ba0a342c6c71d21

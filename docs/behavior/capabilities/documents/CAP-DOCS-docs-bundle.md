@@ -51,8 +51,11 @@ every devkit-docs installation also receives `essential:subagents` with the gene
 stance (`CAP-DIST-essential-bundle`, `ADR-essential-delegation-package`). The reference page template has no
 frontmatter or ID and gives code tables the columns `Code | Level | Condition | Fix`; it applies to new reference
 pages and new code tables, and existing pages are not migrated. Only docs declares the `docs/reference/background` context
-directory and registers the `devkit.context_documents` provider that adds a registered namespace's steering
-directory for the working directory. `devkit get-context docs` lists steering summaries and document instructions.
+directory and registers the `devkit.context_documents` provider that adds a registered namespace's background
+directory for the working directory. `devkit get-context docs` lists background summaries and document instructions.
+Project Steering is read directly under `CAP-HARN-agent-guidance#project-reading-scope`.
+The writing instruction distinguishes free-form topics from scoped declarations
+(`CAP-DOCS-document-model#project-steering-topics`).
 `docs:docs-skeleton` seeds absent files only when selected; seeded files remain project-owned.
 The bundle introduces no SDD entry, approval, immutable ADR history or completed-artifact retention obligations.
 The selected development approach owns those policies (`ADR-document-system`).

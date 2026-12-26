@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-model
 title: Document Model
-summary: "Markdown identity, the shared Living Spec status, references, citation and UX interaction projection and verified reuse, rule IDs and their markers, indexing and parsing, including ADR supersession validation, ADR outcome traces and docs-root archive placement."
+summary: "Markdown identity, grouped placement, free-form project Steering and scoped values, references, UX interactions, rule IDs and markers, indexing, ADR supersession, traces and archive placement."
 area: documents
 status: active
 usecases:
@@ -312,6 +312,32 @@ traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related
 8. **Intent record form**: An Intent record MUST be a Markdown file without an `id`, with `title` and an English
    `summary` in its frontmatter, one subject declaration and the sections `Situation`, `Priority`, `Left open`,
    `Ask first` and `Examples` (`CAP-DOCS-document-model#direction-placement`).
+9. **Project Steering topics**: Authors MUST keep project-wide direction in short, ID-free Markdown topics
+   directly under the project root's `docs/direction/steering/` with no required header, sections or declaration.
+   Test: `packages/devkit-docs/tests/integration/bundles/docs/test_steering_guidance.py`.
+10. **Scoped values retained**: WHEN adding a project topic, authors MUST preserve existing declared values,
+    their sources and scope under `CAP-DOCS-document-model#direction-placement` and
+    `CAP-DOCS-document-model#direction-identity`.
+    Test: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`.
+
+Project goals can guide a design even without a declaration. For example, `access.md` can contain only
+“Keep checkout usable with a keyboard.” Background summaries cover separate files
+(`CAP-DOCS-document-model#steering-documents`). Package and area values stay local because their scope
+depends on their declarations and the project grant. A goal can point to an Intent without adopting
+its scope. A governing priority follows `CAP-DOCS-documentation-ownership#steering-values`.
+
+A declared project value can use the following form. Fence examples to keep them out of lookup.
+
+```text
+Subject: checkout
+Owning area: payments
+Scope: all
+Choice: #access
+Basis: The project owner requires keyboard access throughout checkout.
+
+## Access
+Keep every payment step usable without a pointer.
+```
 
 Of the direction records only invariant documents are an indexed kind (section 3.2). Steering and Intent stay ID-free.
 The live index excludes prior kind directories. Old files cannot own IDs, shadow grouped documents

@@ -75,6 +75,7 @@ def _adaptive_files() -> set[Path]:
         "context/adaptive-dev.md",
         "context/settled-decisions.md",
         "context/shared-code.md",
+        "context/project-steering.md",
         "guidance",
         "AGENTS.md",
         "bundle.toml",
@@ -140,6 +141,7 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
             "context/adaptive-dev.md",
             "context/settled-decisions.md",
             "context/shared-code.md",
+            "context/project-steering.md",
         }
     )
     assert {
@@ -153,6 +155,7 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
             "context/adaptive-dev.md",
             "context/settled-decisions.md",
             "context/shared-code.md",
+            "context/project-steering.md",
         }
     } == expected
     assert (managed / "roles/implementer.md").read_bytes() != (managed / "adaptive/roles/implementer.md").read_bytes()

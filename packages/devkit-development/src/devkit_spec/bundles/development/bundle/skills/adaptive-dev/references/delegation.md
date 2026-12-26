@@ -1,18 +1,21 @@
 # Delegation
 
 Reach the goal with whatever orchestration you judge best. You decide the pattern, the number and kind of subagents,
-how deep they nest, what they may do, where they work and how their results are checked. No role, sequence, team
+how deep they nest, what they may do, where they work and how their results are checked. Outside the reading order below, no role, sequence, team
 size, record or worktree is required.
 
 ## Limits
 
-These are the only fixed limits. Each prevents a certain loss.
+The first four limits prevent certain loss. Project Steering timing alone is an exception to that test.
 
 1. Let only one agent at a time edit a given file in a worktree. Run tasks that share a file in sequence, or give each
    its own worktree. For example, run one `implementer` on `src/parser/` beside another on `src/export/`.
 2. While several agents write in one worktree, let only one commit there, once the others have stopped.
 3. Keep other agents' and the user's unfinished work. Never reset or overwrite it to clear the way.
 4. Pass on no authority you lack: the user's goal, constraints and permissions bind every subagent.
+5. If you set direction, read project Steering in full at the outset of a delegated outcome before defining success,
+   framing options or choosing the first experiment. For any task, apply the read before framing a new or reopened
+   design. Follow the scope and reuse rules in “Read project Steering” in `.devkit/managed/development/context/project-steering.md`.
 
 ## Choose a pattern
 
@@ -49,6 +52,11 @@ Settle an interface before the tasks that depend on it write in parallel, or run
 Example: "Fix quoted fields in the CSV parser in `<project>`. Edit only `src/parser/` and `tests/parser/`, commit
 nothing and run no repository-wide formatter: another writer edits `src/export/`. Run `parser-lint`. Return the changed
 paths, the check results and anything unverified."
+
+Before splitting work, follow [Governing documents](documents.md#governing-documents).
+Name each governing ID-free topic by absolute path to each affected agent. Have them return conflicts.
+Give a fresh designer access to the whole project collection within authority, even after a first experiment.
+For a settled implementation, pass the applicable constraints. An unrelated aspiration adds no obligation.
 
 ## Roles
 

@@ -4,7 +4,7 @@
 
 The original pickup and Scout evidence at `b03b4ae3e229fcb0b4e6ab47d5f2bde8f607d169`
 agree with the split request. No local or remote Development branch was listed for
-`PROP-project-steering-reading`. The earlier spike's direction, background, decision, documents
+`SPEC-project-steering-reading`. The earlier spike's direction, background, decision, documents
 capability and docs package inputs had no Git changes from `2e842cfed67796758b3d087df9f4150d6adbaa8c`.
 No active spec was listed. This checkout has four Intent records, no package docs or Steering
 directory, and two background files of 23,504 and 1,475 bytes. No populated-package claim follows.

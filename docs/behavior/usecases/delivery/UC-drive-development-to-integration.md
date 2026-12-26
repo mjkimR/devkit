@@ -57,6 +57,8 @@ The main scenario follows a spec Unit at the default `activity-effort` `medium`,
    (`CAP-DLV-delivery-workflows`).
 2. The agent writes the spec, plan and tasks, implements each task within its boundary, runs the affected tests and
    commits its records per actor turn (`CAP-DLV-delivery-workflows`).
+   In a direct spec or a new or reopened Development decision the direction setter reads all project Steering
+   before framing options (`CAP-HARN-agent-guidance#sdd-design-reading`). A settled repair adds no full read.
 3. An initial independent `code-reviewer` pass verifies the whole change against the requirements and checks; the agent records its
    findings as a review envelope, fixes them, verifies the fixes and closes the round (`CAP-DLV-delivery-workflows`,
    `CAP-DLV-workflow-envelopes`).
@@ -209,6 +211,14 @@ The integration executor's coded refusals this section does not name, and their 
 ---
 
 ## 5. Acceptance Criteria (Given / When / Then)
+
+### A repair opens a public behavior choice
+
+- **Covers**: main success scenario
+- **Given**: a direct specification or a resumed repair that could change public checkout behavior
+- **When**: the developer begins to compare approaches
+- **Then**: the first alternative accounts for every active project topic, refreshed after changes and reread
+  after context loss. Implementing an agreed correction alone adds no full read.
 
 ### Scenario 1: A unit task runs code and reconcile review at medium effort
 - **Covers**: main success scenario

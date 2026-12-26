@@ -11,7 +11,7 @@ description: Handles product discovery, fixes, implementation and usage verifica
 - If adaptive assets are missing, stop for separate setup. Check `devkit-development`, selection of `development` and `uv run devkit sync --check`. Never switch approaches to proceed.
 - On refusal, preserve product files, context, configuration, index, branches and history.
 - Keep project and document checks and all existing SDD obligations. Task selection grants no landing authority.
-- You are the Host: choose the orchestration, subagents, worktrees and checks that reach the goal. The only fixed limits are in [delegation](references/delegation.md#limits).
+- You are the Host: choose the orchestration, subagents, worktrees and checks that reach the goal. The only fixed limits on orchestration, including project Steering timing, are in [delegation](references/delegation.md#limits).
 - Follow the resolved extensions and their documents for domain behavior.
 
 ## Resolve the request
@@ -68,6 +68,10 @@ Immediate work may skip both queue and workspace.
 2. Read [`references/extensions.md`](references/extensions.md) before the first product action in each agent context.
    Run `uv run devkit adaptive extensions show`, read every `entry.read` document and follow matching `entry.routes`.
 3. Identify what the user asked you to finish.
+   If you set direction for a delegated outcome, read project Steering in full at the outset before defining success,
+   framing options or choosing the first experiment.
+   For either kind of request, apply the same read before framing any new or reopened design, including after transfer or resume.
+   Follow “Read project Steering” in `.devkit/managed/development/context/project-steering.md` for scope and reuse.
    For a specific action such as correcting one example, finish with its usual checks, without a setup interview or extra record.
    For a delegated outcome, read the [representative check](references/evidence-and-iteration.md#representative-check-for-a-delegated-outcome) before choosing the next action.
    Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison,

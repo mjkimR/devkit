@@ -809,6 +809,7 @@
       "kind": "document",
       "paths": [
         ".devkit/managed/development/context/adaptive-dev.md",
+        ".devkit/managed/development/context/project-steering.md",
         ".devkit/managed/development/context/sdd.md",
         ".devkit/managed/development/context/settled-decisions.md",
         ".devkit/managed/development/context/shared-code.md"
@@ -1357,7 +1358,7 @@
     },
     ".agents/skills/adaptive-dev/SKILL.md": {
       "mode": 420,
-      "sha256": "7c511a3b19f4f720cf1cada6d92b78e01567612dd3812ec81c94d2ee3268418e"
+      "sha256": "74455b1e0ad090de0841a1579855b8c3fabc49c93febb5d71f42875bd4d64e85"
     },
     ".agents/skills/adaptive-dev/references/batch-sequence.md": {
       "mode": 420,
@@ -1377,7 +1378,7 @@
     },
     ".agents/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "fa89d8885407f58106c86f7fab0fe1dd51a4a2b8dcf2f5b51682fc807f0fadf4"
+      "sha256": "881948109398b430d73436485ab9f8801121b82733c83d10aa81f2d027fd787c"
     },
     ".agents/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -1653,7 +1654,7 @@
     },
     ".agents/skills/spec-specify/SKILL.md": {
       "mode": 420,
-      "sha256": "afa0278710e2092032c9db4ee20bff31c2a3f205ff89e1c05a545a17c29a3975"
+      "sha256": "87152a25a7d1720587a117cdd52f9372f2eb0d54c180038437e5d0e681901d90"
     },
     ".agents/skills/spec-specify/references/bugfix.md": {
       "mode": 420,
@@ -1749,7 +1750,7 @@
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "cefbbada571359d3c19ce6c95ba389be715cd01fac40770cd5219a672cd19d66"
+      "sha256": "7fbf574cebc0455e45fd90b7b7ac7db88f20a289a088e71419dce40175dc3d01"
     },
     ".agents/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -1837,7 +1838,7 @@
     },
     ".claude/skills/adaptive-dev/SKILL.md": {
       "mode": 420,
-      "sha256": "7c511a3b19f4f720cf1cada6d92b78e01567612dd3812ec81c94d2ee3268418e"
+      "sha256": "74455b1e0ad090de0841a1579855b8c3fabc49c93febb5d71f42875bd4d64e85"
     },
     ".claude/skills/adaptive-dev/references/batch-sequence.md": {
       "mode": 420,
@@ -1857,7 +1858,7 @@
     },
     ".claude/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "fa89d8885407f58106c86f7fab0fe1dd51a4a2b8dcf2f5b51682fc807f0fadf4"
+      "sha256": "881948109398b430d73436485ab9f8801121b82733c83d10aa81f2d027fd787c"
     },
     ".claude/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -2109,7 +2110,7 @@
     },
     ".claude/skills/spec-specify/SKILL.md": {
       "mode": 420,
-      "sha256": "afa0278710e2092032c9db4ee20bff31c2a3f205ff89e1c05a545a17c29a3975"
+      "sha256": "87152a25a7d1720587a117cdd52f9372f2eb0d54c180038437e5d0e681901d90"
     },
     ".claude/skills/spec-specify/references/bugfix.md": {
       "mode": 420,
@@ -2205,7 +2206,7 @@
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "cefbbada571359d3c19ce6c95ba389be715cd01fac40770cd5219a672cd19d66"
+      "sha256": "7fbf574cebc0455e45fd90b7b7ac7db88f20a289a088e71419dce40175dc3d01"
     },
     ".claude/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2517,7 +2518,7 @@
     },
     ".devkit/managed/development/AGENTS.md": {
       "mode": 420,
-      "sha256": "cf317b4ecbfb4751f84fe5ab3cf1d4304ae17aed6b2f8255c1f690027b09582f"
+      "sha256": "8e07687d866373caad9d0bec3545439737b7bf5d5a3bfe88fc62ae0c430333cb"
     },
     ".devkit/managed/development/adaptive/roles/clarifier.md": {
       "mode": 420,
@@ -2553,15 +2554,19 @@
     },
     ".devkit/managed/development/context/adaptive-dev.md": {
       "mode": 420,
-      "sha256": "361a1671aa1e9695931a4668f4e313834bc009fada9b6344bfc22fb354b528ea"
+      "sha256": "50bf4b4b0ee53cbed474d135c07c74444d452828ae362cdc2ce39d34a4b7dfb4"
+    },
+    ".devkit/managed/development/context/project-steering.md": {
+      "mode": 420,
+      "sha256": "0e8ae63018becbe204418309e0045d10895e1e29e8a52b9e04e1724902e7cd78"
     },
     ".devkit/managed/development/context/sdd.md": {
       "mode": 420,
-      "sha256": "0e1becc9346b95d4777ed43920822912d625b3e033216adaba09234df1fb7c89"
+      "sha256": "cdfb76b1d67a198260b5224a379eec6be218aeee85761f0c51fcdbee35309d01"
     },
     ".devkit/managed/development/context/settled-decisions.md": {
       "mode": 420,
-      "sha256": "ec8a8150e25d920319b99d5796ee9f5ec844809a5bdb3496b6c40e482acc14e3"
+      "sha256": "790108ba6696653cfc60c25c628ec09fe12a280dca0a224ffc267da669671595"
     },
     ".devkit/managed/development/context/shared-code.md": {
       "mode": 420,
@@ -2689,7 +2694,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/SKILL.md": {
       "mode": 420,
-      "sha256": "7c511a3b19f4f720cf1cada6d92b78e01567612dd3812ec81c94d2ee3268418e"
+      "sha256": "74455b1e0ad090de0841a1579855b8c3fabc49c93febb5d71f42875bd4d64e85"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/batch-sequence.md": {
       "mode": 420,
@@ -2709,7 +2714,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "fa89d8885407f58106c86f7fab0fe1dd51a4a2b8dcf2f5b51682fc807f0fadf4"
+      "sha256": "881948109398b430d73436485ab9f8801121b82733c83d10aa81f2d027fd787c"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -2849,7 +2854,7 @@
     },
     ".devkit/managed/development/skills/spec-specify/SKILL.md": {
       "mode": 420,
-      "sha256": "afa0278710e2092032c9db4ee20bff31c2a3f205ff89e1c05a545a17c29a3975"
+      "sha256": "87152a25a7d1720587a117cdd52f9372f2eb0d54c180038437e5d0e681901d90"
     },
     ".devkit/managed/development/skills/spec-specify/references/bugfix.md": {
       "mode": 420,
@@ -2945,7 +2950,7 @@
     },
     ".devkit/managed/development/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "cefbbada571359d3c19ce6c95ba389be715cd01fac40770cd5219a672cd19d66"
+      "sha256": "7fbf574cebc0455e45fd90b7b7ac7db88f20a289a088e71419dce40175dc3d01"
     },
     ".devkit/managed/development/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -3105,7 +3110,7 @@
     },
     ".devkit/managed/docs/AGENTS.md": {
       "mode": 420,
-      "sha256": "b0fb2781e049695187183889b41bc72f2bfdbd93108d96e6720034a365da9e67"
+      "sha256": "2db8fcf39d99ddaf9e2211767ca05fe12ffd10094dc924a00174ae7e0d0bf91f"
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
@@ -3153,7 +3158,7 @@
     },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,
-      "sha256": "5a51ecc5def989507dc15c49612fb87cb35608e805a4d5c83fd2706f79119a12"
+      "sha256": "ed3ee0c2b3340c3312abaa175bbdd49745b9584374f76f5f058abbb808e7bcbe"
     },
     ".devkit/managed/docs/instructions/operations-writing.md": {
       "mode": 420,

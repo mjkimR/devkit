@@ -148,12 +148,14 @@ def test_the_host_chooses_any_orchestration() -> None:
     "CAP-DLV-adaptive-development#unfinished-work-kept",
     "CAP-DLV-adaptive-development#role-boundaries",
 )
-def test_the_fixed_limits_are_exactly_four() -> None:
-    """ADR-adaptive-host-discretion: a further limit needs a decision that names the loss it prevents."""
+def test_only_the_steering_read_extends_the_four_limits() -> None:
+    """ADR-project-steering-reading changes only the timing of the project read."""
     limits = _delegation("Limits")
-    assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4"]
+    assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4", "5"]
     intro, *items = re.split(r"^\d+\. ", limits, flags=re.MULTILINE)
-    assert intro.strip() == "These are the only fixed limits. Each prevents a certain loss."
+    assert_rule(intro, "first four limits prevent certain loss", "project steering timing alone is an exception")
+    assert_rule(items[4], "set direction", "at the outset", "before defining success", "first experiment")
+    assert_rule(items[4], "for any task", "before framing a new or reopened design", "scope and reuse")
     assert not any("\n\n" in item.strip() for item in items)
     assert_rule(limits, "only one agent at a time edit a given file in a worktree", "in sequence", "its own worktree")
     assert_rule(limits, "several agents write in one worktree", "only one commit there", "others have stopped")

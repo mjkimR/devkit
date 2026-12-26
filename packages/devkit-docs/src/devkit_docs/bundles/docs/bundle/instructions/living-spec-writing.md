@@ -130,6 +130,23 @@ For design, domain or operations, read the corresponding `design-writing.md`, `d
 
 ## Steering documents
 
+- Write short ID-free goals directly in `docs/direction/steering/`. No header or declaration needed.
+  Example `access.md`: Keep checkout usable with a keyboard.
+- Keep local sources in `direction/steering/<area>/` or package roots, one key per root and kind.
+  Refine the exact project passage within the project grant.
+- Keep trade-offs in Intent. A link adopts no scope. Fence literal declaration examples.
+
+```text
+Subject: checkout
+Owning area: payments
+Scope: all
+Choice: #access
+Basis: Owner decision
+
+## Access
+Support keyboards.
+```
+
 - Put project background in `docs/reference/background/` and package background for a registered namespace in
   `docs/packages/<name>/reference/background/`. Use one Markdown file per topic with only `title` and a one-sentence
   English `summary` saying when to read it, no `id`. See `devkit rules explain RULE-steering-documents`.

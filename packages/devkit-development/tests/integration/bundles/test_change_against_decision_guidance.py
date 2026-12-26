@@ -103,7 +103,8 @@ def test_adaptive_development_gets_a_good_default_and_no_limit() -> None:
     assert_rule(defaults, EFFECTS, "combined result", *LINK)
     assert "Check a change" not in must
     limits = _section(DELEGATION, "Limits")
-    assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4"]
+    assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4", "5"]
+    assert_rule(limits, "if you set direction", "project Steering", "before defining success")
     assert "Check a change" not in limits
 
 

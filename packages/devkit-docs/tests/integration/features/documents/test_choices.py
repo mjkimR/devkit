@@ -1416,3 +1416,40 @@ def test_typed_links_check_the_document_behind_the_filename(
     assert [item["owner"] for item in data["items"]] == ["INV-right#host"]
     (issue,) = data["notices"]
     assert issue["code"] == "DOCS_CHOICES_INCOMPLETE" and stem in issue["message"]
+
+
+@pytest.mark.parametrize("broken", [False, True])
+def test_project_goals_leave_scoped_choices_intact(workspace: Path, write: Write, broken: bool) -> None:
+    write(".devkit/config.toml", _PACKAGES)
+    write("docs/" + STEERING, S)
+    write("docs/packages/mobile/" + STEERING, P)
+    area = "direction/steering/delivery/local.md"
+    write("docs/" + area, S.replace("delegation", "local"))
+    child = P.replace("delegation", "local")
+    write("docs/packages/mobile/" + area, child.replace("#value", "#missing") if broken else child)
+    write(
+        f"{_MOBILE}/CAP-APP-a.md",
+        _doc("CAP-APP-a", "Scope: explicit\nApplies: global/delegation\nApplies: global/local"),
+    )
+    queries = [
+        ("--owner", "global/steering/delegation"),
+        ("--area", "delivery"),
+        ("--subject", "delegation"),
+        ("--subject", "local"),
+    ]
+    before = [_json(workspace, *q, "--namespace", "mobile", "--text") for q in queries]
+    assert before[1]["items"]
+    expected = {
+        "docs/" + STEERING,
+        "docs/packages/mobile/" + STEERING,
+        "docs/" + area,
+        "docs/packages/mobile/" + area,
+    }
+    if broken:
+        expected.remove("docs/packages/mobile/" + area)
+        assert any("#missing" in notice["message"] for notice in before[-1]["notices"])
+    else:
+        assert all(not query["notices"] for query in before)
+    assert {row["path"] for query in before[2:] for row in query["items"]} == expected
+    write("docs/direction/steering/access.md", "Keep checkout usable with a keyboard.")
+    assert [_json(workspace, *q, "--namespace", "mobile", "--text") for q in queries] == before

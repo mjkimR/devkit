@@ -1,11 +1,12 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "Agent guidance routes task instructions through SDD and adaptive development, whose Host chooses its own orchestration, and keeps idea discovery and deep research outside development intake. SDD agents trace effects to original clauses and assess alternatives separately from execution authority."
+summary: "SDD and Adaptive guidance brings project Steering to direction setters before design. SDD agents trace effects to original clauses and assess alternatives separately from execution authority. Idea discovery and deep research stay outside intake."
 area: harness
 status: active
 created_at: 2026-10-13
 usecases:
+  - UC-plan-and-hand-off-a-proposal
   - UC-route-development-intent
   - UC-advance-an-idea
   - UC-research-an-idea-and-shape-a-roadmap
@@ -54,7 +55,7 @@ After explicit selection, sync deploys the common constitution and task-specific
    action it governs. An instruction never overrides a mandatory check; a conflict is reported, not resolved by
    picking one. Each SDD role or subagent loads both, so nested roles load
    the same lifecycle context. Before document work, SDD also loads `devkit get-context docs`; docs owns shared
-   writing instructions and the steering summaries. Read relevant steering bodies when their summaries concern
+   writing instructions and background summaries. Read relevant background bodies when their summaries concern
    the decision (`ADR-document-system`).
 2. **One pointer in `AGENTS.md`**: WHEN guidance is enabled, development MUST contribute one line of at most
    300 bytes directing agents to resolve new requests, verify original task evidence on resume, load the common
@@ -175,10 +176,11 @@ After explicit selection, sync deploys the common constitution and task-specific
     In either approach a report MUST NOT call a check blind if such an input bears on the result.
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 26. **Recommended in adaptive development**: WHILE the task is Adaptive, the Host and its delegates SHOULD work by the
-    rules on settled decisions above where that helps, and MAY choose another way without giving a reason
-    (`CAP-DLV-adaptive-development#host-discretion`). What binds there stays as it is: the user's goal, constraints and
-    decisions, passed on when delegating (`CAP-DLV-adaptive-development#role-boundaries`), the authority to change a
-    commitment (`CAP-DOCS-documentation-ownership#protected-changes`) and truthful reports
+    settled decision procedure where helpful and MAY choose another method without explanation outside
+    the project Steering read (`CAP-DLV-adaptive-development#host-discretion`).
+    The following still bind the Host and delegates. The user's goal, constraints and
+    decisions travel with the assignment (`CAP-DLV-adaptive-development#role-boundaries`).
+    Preserve commitments (`CAP-DOCS-documentation-ownership#protected-changes`) and report truthfully
     (`CAP-DLV-adaptive-development#truthful-verification`). A lasting answer is kept as
     `CAP-DOCS-documentation-ownership#kept-answer` already requires.
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
@@ -239,6 +241,34 @@ After explicit selection, sync deploys the common constitution and task-specific
     and remaining freedoms even if the proposed behavior stays unchanged.
     Test: `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md`
+39. **SDD design reading**: WHEN each proposal Planning turn starts or a direct specification or Development task
+    opens or revisits a design choice, the person or agent setting direction MUST read project Steering in full
+    before framing options. Early Scout evidence remains independent. The brief-only alternative designer
+    receives no additional inputs.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/sdd.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-specify/SKILL.md`
+40. **Project reading scope**: WHEN a full read applies in either approach, the reader MUST read every active
+    regular `*.md` file directly in the project root's `docs/direction/steering/`, including `README.md` and
+    undeclared prose, regardless of summary, package or declared applicability.
+    A missing directory is empty. Topics without status are active. Retired, rejected and superseded material
+    is historical. Proposals express direction only. Readers never follow symlinks.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/project-steering.md`
+41. **Reading reuse**: WHEN reusing a complete read in the same context, the reader MUST check current inventory
+    and revisions, read additions and edits in full, discard removed or inactive text and reassess affected
+    conclusions before the next design choice.
+    A removal leaves any protected commitment in force (`CAP-DOCS-documentation-ownership#protected-changes`).
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/project-steering.md`
+42. **Fresh reading**: IF context or reliable freshness evidence is lost, THEN the reader MUST repeat the full
+    read at the next trigger. Each fresh designer reads independently, including after transfer or resume.
+    Routine fixes and implementing a settled design add no full read.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/project-steering.md`
+43. **Incomplete reading**: IF access, unsafe links or incomplete input prevent a required read, THEN the reader
+    MUST report the gap and leave only the affected choice with an authorized reader while independent work continues.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/project-steering.md`
 
 ## 4. Interfaces & Data Contracts
 
@@ -265,13 +295,13 @@ A project opts out of the bundle with `[presets] development = false` in `.devki
 | `workflow` | `sdd-session-feature`, `sdd-session-bugfix`, `sdd-spec-feature`, `sdd-spec-bugfix`, `sdd-proposal` |
 | `subagent` | `planning-worker`, `development-worker`, `git-operator`, `triage`, `decomposer` |
 | `playbook` | `brownfield-adoption`, `sdd-baseline`, `feedback-hygiene`, `adr-consolidation`, `feedback-consolidation` |
-| `document` | `context` holds both approach documents and the shared references `shared-code.md` and `settled-decisions.md`. `adaptive-roles` and `current-context-template` supply the kernel overlays and template. `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the `essential` bundle's generic subagents. docs owns the shared templates and the optional skeleton; `essential` owns the generic subagents (`CAP-DIST-essential-bundle`). |
+| `document` | `context` holds both approach documents and the shared references `project-steering.md`, `shared-code.md` and `settled-decisions.md`. `adaptive-roles` and `current-context-template` supply the kernel overlays and template. `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the `essential` bundle's generic subagents. docs owns the shared templates and the optional skeleton; `essential` owns the generic subagents (`CAP-DIST-essential-bundle`). |
 
 ### 4.2 Constitution
 
 `devkit get-context development` returns the common routing constitution with empty instruction and
 document lists. The selected context is an ordinary managed document. The command does not load either
-document into the result. Shared writing instructions and steering summaries come from `devkit get-context docs`.
+document into the result. Shared writing instructions and background summaries come from `devkit get-context docs`.
 The SDD document contains the following sections.
 
 1. **Context**: read it once per agent context and each relevant instruction before the action it governs; a

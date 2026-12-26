@@ -12,7 +12,8 @@ records, decision revision and artifact retention.
 - Before changing behavior a capability covers, read the invariant documents its `invariants` field lists.
 - Before changing a rule, run `devkit docs show <document ID>#<slug>` for its status, decisions, entrypoints
   and evidence tests.
-- `docs/reference/background/` holds project-wide background and `docs/packages/<name>/reference/background/` a registered namespace's package background; `devkit get-context docs` lists each file's title and summary under `documents`, the namespace directory when the working directory is inside that package, and names the other packages' steering directories under `documents_elsewhere`. Read a file's body before a wording, naming, interface or content decision its summary covers. If `documents_elsewhere` names the package you are deciding about, run `uv run devkit get-context docs --for <dir>` with that package's directory.
+- `docs/reference/background/` holds project-wide background and `docs/packages/<name>/reference/background/` a registered namespace's package background; `devkit get-context docs` lists each file's title and summary under `documents`, the namespace directory when the working directory is inside that package, and names the other packages' background directories under `documents_elsewhere`. Read a file's body before a wording, naming, interface or content decision its summary covers. If `documents_elsewhere` names the package you are deciding about, run `uv run devkit get-context docs --for <dir>` with that package's directory.
+- For project direction use `docs/direction/steering/` as described in “Steering documents” in `living-spec-writing`.
 - Use grouped paths in every project and package docs root.
 - If an old path blocks a write, move the file manually to the reported destination without overwriting existing files, then retry.
 

@@ -162,7 +162,7 @@ extra reads when evidence has gaps. No fixed search order across independent eff
 
 ## Non-Goals
 
-Steering placement, reading triggers and migration of scoped values belong to `PROP-project-steering-reading`.
+Steering placement, reading triggers and migration of scoped values belong to `SPEC-project-steering-reading`.
 This work can proceed independently. Exclude inferred adoption, automated interpretation of natural
 language, a persistent choice index, a graph schema change and changes to literal entrypoint lookup.
 
