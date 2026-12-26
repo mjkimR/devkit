@@ -2,7 +2,7 @@
 id: PROP-decision-context
 title: Act on settled decisions without asking again
 summary: "Give the Host, delegates and reviewers the purpose and the settled decisions that bear on their work before they choose, let them act without asking again, and keep a lasting answer once."
-status: reviewing
+status: accepted
 created_at: 2026-12-25
 target_area: behavior/capabilities/delivery/
 priority: high
