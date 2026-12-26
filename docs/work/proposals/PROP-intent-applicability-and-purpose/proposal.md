@@ -111,7 +111,9 @@ Given the cart fixture in the spike, query as an adaptive planner with the sourc
 source. Expect the three records, each selected passage once in `shop/adaptive`, all six distinct
 path reasons per corresponding passage set and the additional adoption reason for cart.
 Check stock, books, a project pattern crossing packages, two modes, an out-of-situation actor and
-a missing file. Show the exclusion in the planner's worked answer even when the metadata matches.
+a missing file. With a shop `**` pattern, check a package proposal, its supporting files and a
+spec whose anchor declares shop. Check global controls for month-level feedback and an unknown
+namespace. Show the exclusion in the planner's worked answer even when the metadata matches.
 Read `ADR-purpose-grouped-docs` §4 and `DESIGN-choice-identity`. Preserve separate applications
 and bases at the cost of tracking every reason. Internal matching and storage remain open.
 
@@ -130,7 +132,10 @@ Read `ADR-intent-records` §4 and `ADR-human-decision-authority` §4. In a packa
 refinement, one relying on a sibling adoption and one relying on a path or parent alone.
 Only the first succeeds. Keep the project passage visible with a diagnostic on each invalid refinement.
 Review a worked case within delegated discretion and one where a narrow match removes a protected freedom.
-Require the planner to identify the unresolved conflict and its sources without choosing a winner.
+Reject the unsupported restriction and keep the protected freedom without asking again.
+Separately, give two applicable governing decisions incompatible requirements and no precedence.
+Require the planner to identify both sources and refer only that unresolved effect to the responsible
+person, with the affected parties, limits, costs and options for reversal.
 Check a missing basis, an unsupported association and a partial replacement. Preserve human discretion
 at the cost of reading originals. The planner can choose reversible means within the grant.
 
@@ -138,8 +143,11 @@ at the cost of reading originals. The planner can choose reversible means within
 
 Read `ADR-document-graph-projection` §4 and `CAP-DOCS-document-model#intent-record-form`.
 With and without GraphQLite, compare the seven-node fixture across pages, then inject the faulty
-links from the spike. Require the same passage identities, statuses and consumer set before and after
-link edits, even for a parent in another mode. Check an ordinary citation, an area move and a source edit.
+links from the spike. Across link-only edits, require the same owner, fragment, selected text,
+application, status and consumer set, even for a parent in another mode. Insert a purpose before
+Priority and check the shifted offset. Move the file across areas and check the refreshed path
+and stable owner. Deduplicate physical passages only within one lookup. Check an ordinary citation
+and an edit to the selected prose.
 Expect complete valid ancestry or specific diagnostics with usable rows. Keep graph schema unchanged.
 Accept validation on read and leave the traversal implementation open.
 
@@ -170,4 +178,4 @@ The user chose to split ~~PROP-steering-and-intent-hierarchy~~ at `b03b4ae3e229f
 Read the original request in `docs/work/proposals/PROP-steering-and-intent-hierarchy/materials/pickup.yaml` and the Scout findings in
 `envelopes/scout-02.yaml` under that proposal at the same revision.
 The local copies in `materials/` preserve the comparisons and an unreviewed design candidate.
-Recheck the evidence during Planning. The split settled no design choice.
+The controls above recheck that evidence. The split settled no design choice.

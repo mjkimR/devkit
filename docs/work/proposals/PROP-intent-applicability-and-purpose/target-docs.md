@@ -76,11 +76,14 @@ Append under Choices by subject. No replacement of the existing selection, pagin
   non-feature owner in that combination. Existing namespace, text, output and page options apply.
   A file is a canonical literal workspace-relative path using the pattern grammar without stars.
   Require no file existence. Match path strings without expanding the filesystem.
-- Use `CAP-DOCS-namespaces` §3.3 for visibility. Determine the application's root per file
-  by the deepest registered source directory or package docs root, otherwise `global`.
+- Apply `CAP-DOCS-namespaces` §3.2 membership before §3.3 visibility. Use the registered docs
+  root first. For a recognized proposal or spec use its anchor's namespace, including supporting
+  files and single-file proposals. Keep unknown names and month-level feedback global.
+  Use the deepest registered source directory for ordinary source files, otherwise `global`.
+  Match the full workspace path even for a package-owned bundle outside its source directory.
   Apply a global pattern to each visible application root it covers. A package pattern
   contributes only in its own root. When the package root is outside the view, evaluate only
-  visible global matches in `global` and flag limited coverage with the namespace to request.
+  visible global matches in `global` and emit `DOCS_CHOICES_INCOMPLETE` naming the namespace to request.
   Split applications across roots. A declared feature adoption retains its own consuming root.
 - Evaluate each path hit through the current source, passage, status, basis and scope checks.
   Treat a path as direct coverage for discovery only. A package refinement still needs the
@@ -141,7 +144,7 @@ no path or purpose is inferred. No author must convert an existing record.
 | Responsibility | Sole owner and source | Action and verification |
 | --- | --- | --- |
 | Domain | `ADR-intent-records` §4 keeps the same human trade-off, owner and discretion. The two additions describe source selection and explanation for one lookup. | No independent lifecycle or shared domain state changes. Verify the same record and commitment after the area move in AC-04. |
-| Design | `DESIGN-choice-identity` owns derivation from `ChoicesUseCase` and its current snapshot, including passage identity, reasons and ancestry. | Extend the example with AC-01 and AC-04, edge provenance, deduplication before paging, cycle isolation, update triggers and the authored field layout. No new persistent index or support artifact. |
+| Design | `DESIGN-choice-identity` owns derivation from `ChoicesUseCase` and its current snapshot, including passage identity within a snapshot, refreshed coordinates after source changes, namespace membership, reasons and ancestry. | Extend the example with AC-01 and AC-04, edge provenance, deduplication before paging, cycle isolation, update triggers and the authored field layout. No new persistent index or support artifact. |
 | Operations | The choice reader already returns `DOCS_CHOICES_INCOMPLETE` to the author for a source repair. | AC-04 verifies the remedy and clean reread. There is no additional operator, recovery step or routing decision. |
 
 Run the documents tests in `packages/devkit-docs/tests/{unit,integration,e2e}/features/documents/`,

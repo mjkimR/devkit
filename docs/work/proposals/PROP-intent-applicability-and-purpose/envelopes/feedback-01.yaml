@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T10:37:35.644203Z'
+status: completed
+summary: Swept this Planning run, including discovery, the Scout gaps, independent alternatives, review fixes and verification. No new repository or upstream observation. The uv lock warning did not prevent any check.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0
