@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:44:32.831750Z'
+status: completed
+summary: Six scenarios and nine task references preserved. Original reading on restart is now explicit in one shared procedure, formerly absent. Independent checks caught a required delegate and verified the optional case. Initial assignments use available criteria until task links exist.
+findings: []
+assumptions:
+- Direct and fresh delegated examples were ignored fixtures. The delegate reported no copied Planning. Code review and reconciliation used emulated host isolation and matching Git snapshots. Local integration remains with the Host under auto policy.
+checks:
+  tests: PASS just test-affected --base main 3009 at cacb74702, --tier e2e 108 at 8a655c98b on identical sources, 63 focused including bugfix and feature creation
+  build: PASS just check, workflow validate and sync --check. No packaging changes.
+  lint: PASS just lint-check and uv run devkit rules check --ci --base main
+diff_scope:
+  base: 68db8638407d1875e34fe93aa5369e1feba2ed98
+  head: 4551ad352d12fb93057df161cfb19ef46f8a43e7
