@@ -2,7 +2,7 @@
 id: PROP-decision-review
 title: Compare a change with the human decision behind it
 summary: "Reviews of a plan or a result compare its whole effect with the last human decision, so that agents repair gradual drift themselves and ask a person only when a decision cannot be kept or should change."
-status: reviewing
+status: accepted
 created_at: 2026-12-25
 target_area: behavior/capabilities/delivery/
 priority: high
