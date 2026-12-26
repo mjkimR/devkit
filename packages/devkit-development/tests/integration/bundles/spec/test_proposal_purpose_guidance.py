@@ -70,6 +70,8 @@ def test_spec_specify_keeps_the_purpose_at_the_start() -> None:
     assert_rule(
         raw("skills/spec-specify/SKILL.md"),
         "`**Purpose.**` paragraph",
-        "keep its meaning at the start of the problem statement",
+        "if the bundle already exists",
+        "keep that meaning at the start of the problem statement",
         "`Assumed:` mark the user has not confirmed",
+        "`by: user` confirms the marks",
     )
