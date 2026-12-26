@@ -1,0 +1,21 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T06:43:39.832143Z'
+status: completed
+summary: Mapped decision sources and checks from criteria to tasks and briefs. Covered restart, missing evidence, new effects and bugfix reproduction. Development effort stays medium.
+findings: []
+assumptions:
+- Local worktree only. Codex emulated scope checked by explicit paths, per-operation approvals and unchanged support snapshots.
+- The draft fixes the direction through existing acceptance criteria. No moonshot or screen review was needed.
+unverified_areas:
+- Runtime replay is a Development acceptance check.
+checks:
+  rules: PASS proposal and blueprint
+  workflow: PASS five definitions
+  snapshots: PASS scout and challenger
+diff_scope:
+  base: 28596e6c746638865e03607dd202bf3f6e716ed8
+  head: 665b8d1105c82caaf7967ae5c93e650a2f3e949a
+activity_effort: medium
