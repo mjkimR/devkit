@@ -7,13 +7,17 @@ summary: "A pathless Adaptive request and a shared guidance path require the sam
 
 # [MAT-decision-discovery-trace] How the same small fix reaches two delegation rules
 
-At `adae79855` in Planning, the questions from [AC-01] returned 177 English hits and zero Korean hits.
+At `f81e48692` in Planning, the questions from [AC-01] returned 177 English hits and zero Korean hits.
 The narrower topic “adaptive orchestration” returned 55. Each used
 `uv run devkit docs search "<query>" --mode lexical --kind decision --namespace global --limit 0`.
 The CLI replay intercepted `devkit_dist.features.search.services.index.load_embedder` and saw zero calls in all three.
 Automatic mode can try the loader before falling back
 (`packages/devkit-dist/src/devkit_dist/features/search/services/index.py:60-75,93`).
-These are retrieval checks. The full matrix of guidance replays remains for Development.
+At `14bc4dcbb` a second replay crossed both languages with path present or absent and two simulated loader
+behaviors (return an object or raise an error). All eight cases looked up the Adaptive summary and both Intent
+owners by subject, including the four zero-hit cases. The spy saw no calls. This tests the proposed retrieval
+commands. Development still needs to test the shipped guidance in both model environments and review the
+actual decisions and exceptions recovered.
 
 ## Two starting points
 
@@ -63,3 +67,12 @@ Adding only the lexical flag prevents model loading but leaves the path with zer
 Repeating full traversal instructions at every entry duplicates the same procedure.
 The shared SDD reference plus a short pointer in the plan skill preserves one owner. The independent docs
 instruction keeps its local decision lookup. Compare both with the loader check and direct clause review.
+
+## Check before briefing
+
+The challenger identified a missing branch in the lookup. In
+`packages/devkit-development/tests/integration/bundles/test_settled_decisions_lookup.py:17-72`,
+the shop declares only the order-form choice. The cancellation record has its own subject.
+A search miss plus no question skips the full listing retained by `SPEC-decision-review` [AC-09].
+An area lookup can find the shop record. For an area-free record on an unknown subject, the Intent summaries
+under the relevant roots identify candidates independently of adoption. Check the source before briefing.

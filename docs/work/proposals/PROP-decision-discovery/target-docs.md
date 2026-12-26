@@ -33,6 +33,7 @@ and `CAP-DOCS-documentation-ownership#unresolved-authority` as the authorities f
 3. **Incomplete discovery**: IF SDD discovery leaves an owner, source, replacement or relevant page unchecked,
    THEN the guidance MUST direct the planner to identify the unresolved effect and missing evidence.
 
+In **Discovery by effect**, include relevant records the owner did not adopt even when no user question is pending.
 Keep the Adaptive recommendation and explicit orchestration limits of `ADR-decision-context` §4
 (`docs/decisions/records/2026-12/20261226-decision-context.md:79`).
 
@@ -48,7 +49,7 @@ Align the decision search at `skills/spec-plan/SKILL.md:14` and
 `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/intent-writing.md:20`.
 Neither route should use `auto`, dense or hybrid search for this procedure.
 
-Replay `[AC-01]` through `[AC-03]` and inspect commands for model loading. Include the zero-hit lexical query
+Replay `[AC-01]` through `[AC-04]` and inspect commands for model loading. Include the zero-hit lexical query
 `적응형 개발에서 간단한 수정은 직접 해도 되나?` at `adae79855` with `--kind decision --mode lexical --namespace global --limit 0`.
 Check `global/intent/adaptive-delegation` (`docs/direction/intents/delivery/adaptive-delegation.md:25`) against `SPEC-adaptive-shared-worktree` §1 and
 `ADR-adaptive-host-discretion` §4. Allow less uniform runs. Disregard the replaced ban on further delegation while retaining unaffected clauses
@@ -57,8 +58,11 @@ Extend `packages/devkit-development/tests/integration/bundles/test_settled_decis
 `packages/devkit-docs/tests/integration/bundles/docs/test_intent_guidance.py:63` with the applicable cases.
 
 Extract the actual lookup commands from all three assets. Exercise the model available and unavailable paths
-with a spy on the loader used by `SearchIndex`. Require zero calls even on retries. Use the existing unadopted
-Intent fixture and add the missing source, incomplete page and partial replacement cases. Compare the actor, entry,
+with a spy on the loader used by `SearchIndex`. Require zero calls even on retries. Extend the unadopted Intent fixture with
+a lexical miss and no pending question. Exercise both an area match and an area-free record with an unknown
+subject key. Check the summaries and basis directly before a negative finding or a brief.
+Preserve the separate pre-question listing in `SPEC-decision-review` [AC-09]. Add the missing source,
+incomplete page and partial replacement cases. Compare the actor, entry,
 clause, protected outcome, cost, exceptions and open choices for each paired replay. Review the actual brief and
 both cumulative edits in [AC-02]. Keep these observations in the verification evidence, without a new record format.
 

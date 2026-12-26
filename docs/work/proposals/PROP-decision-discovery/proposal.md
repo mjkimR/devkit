@@ -21,7 +21,6 @@ boundaries:
     - packages/devkit-docs/tests/integration/bundles/docs/
   excludes:
     - packages/devkit-docs/src/devkit_docs/features/documents/
-    - docs/decisions/records/
 task_kind: feature
 workflow: sdd-proposal
 ---
@@ -34,10 +33,10 @@ repeating discovery for unchanged scope. A plan that removes a protected freedom
 
 ## 1. Background & Hypothesis
 
-At `adae79855` a Korean question about a small Adaptive fix returned no decision hits.
+At `14bc4dcbb` a Korean question about a small Adaptive fix returned no decision hits.
 Its English equivalent returned 177. The file that explains settled decisions had one owner with no declared
 choices. Neither the path nor the words alone answered who may make the fix. See the replay in
-`materials/20261226-decision-discovery-trace.md`.
+`MAT-decision-discovery-trace`.
 
 The decision lookup in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md:25`
 omits the mode. The default can load an embedding model (`CAP-DOCS-document-search#modes`).
@@ -56,6 +55,8 @@ omits the mode. The default can load an embedding model (`CAP-DOCS-document-sear
 Keep one SDD procedure in `context/settled-decisions.md`. Point `spec-plan` to it. Keep the docs bundle's
 `intent-writing` usable without the development bundle. Both use the same explicit search mode for this lookup.
 `PADR-decision-discovery` records the comparison. No existing ADR changes.
+Handoff supplies the exact path of the promoted decision. Limit later work on it to replacing draft traces with
+the delivered rule IDs.
 
 1. State the outcome, entry and what each actor gains or loses across the whole change. Skip unrelated typos.
    Identify the affected features from the entry instructions and summaries
@@ -68,12 +69,16 @@ Keep one SDD procedure in `context/settled-decisions.md`. Point `spec-plan` to i
    Expand only for a named gap. Read the original clause, authority, scope, accepted cost, exceptions and freedoms.
    Follow replacements through to the decisions in force. Keep unaffected clauses and apply explicit task decisions
    within their scope.
-4. Supplement unresolved choices with lexical searches using the feature's terms. Never infer absence from a miss.
-   Check relevant pages and hidden history or read the source directly. Before asking, inspect
-   `uv run devkit docs choices --all-namespaces --limit 0` for records the owner did not adopt.
+4. Supplement unresolved choices with `uv run devkit docs search "<topic>" --kind decision --mode lexical`. Never infer absence from a miss.
+   Before briefing or reporting no decision on an unresolved effect, check relevant subjects and areas with
+   `docs choices --subject <key> --all-namespaces` and `docs choices --area <area> --all-namespaces` separately.
+   Check Intent summaries in each relevant docs root under `direction/intents/` for undeclared subjects and
+   area-free records, then read matching situations and sources. This applies even when no question is pending.
+   Check relevant pages and hidden history or read the source directly. Reserve the full listing
+   `uv run devkit docs choices --all-namespaces --limit 0` for the check before asking the user.
    Preserve the commitment on conflicting or incomplete evidence. Continue unaffected work.
 5. Give the ordinary SDD brief only the relevant clauses by source and section, with their limits and open choices.
-   Recheck changed scope or stale sources. Leave independent review free to look beyond the brief.
+   Recheck changed scope or stale sources. Independent reviewers still check the effects beyond the brief.
 
 ## 4. Acceptance Criteria
 
@@ -88,9 +93,10 @@ and no tighter limit still delegates a fix and its test together (`CAP-DIST-esse
 
 ### [AC-02] Briefs respect role exceptions
 
-From an ordinary SDD brief alone, locate the governing clauses directly and apply them to the small fix.
+Using only the ordinary SDD brief and the sources it names, locate the governing clauses and apply them to the fix.
 Reject a plan that adds rationale or sources to a `moonshot` brief (`CAP-DLV-proposal-planning#moonshot-brief`).
-Reject changes that together make every Adaptive fix require a delegate. Accept a plan that keeps delegation optional.
+Reject a delegate field plus validation that together make it impossible to record direct Adaptive work.
+Accept the same plan with an optional field that leaves direct work available.
 
 ### [AC-03] Incomplete evidence leaves a gap
 
@@ -98,6 +104,12 @@ For a checked scope with no applicable decision, name the sources checked. For a
 replacement, flag the gap and preserve the commitment while resolving only the affected choice.
 An unfinished page or a stale citation cannot support a negative finding. A later page with an exception changes
 the result. A partial replacement leaves the duty to name governing documents on delegated Adaptive work intact.
+
+### [AC-04] An unadopted decision reaches the brief
+
+Given an owner declaring only an unrelated subject and a zero-hit decision search, brief a worker without
+asking the user. Recover the unadopted cancellation record and its source in both area-owned and area-free
+fixtures. The brief preserves late cancellation without a fee. Neither case needs the full listing of choices.
 
 ## 5. Non-Goals
 
