@@ -6,7 +6,7 @@ plan: PLAN-decision-reading-guide
 
 # Task Breakdown for `SPEC-decision-reading-guide`
 
-- [ ] **Task 1** Check owner-only adoption through a planned intermediary.
+- [x] **Task 1** Check owner-only adoption through a planned intermediary.
   - **_Boundary**: `packages/devkit-docs/tests/integration/features/documents/test_choice_selection.py`
   - _Requirements: AC-03_
   - **Verification** Run the choice selection integration file.

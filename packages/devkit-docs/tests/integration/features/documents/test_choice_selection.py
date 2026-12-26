@@ -255,3 +255,26 @@ def test_current_refinement_needs_a_current_route(workspace: Path, write: Write,
     assert not any("CAP-SHOP-future" in str(reason.route) for reason in local.reasons)
     (project,) = [row for row in mixed.rows if row.source_scope == "global"]
     assert {r.fields()["status"] for r in project.reasons if r.kind == "adoption"} == {"active", "planned"}
+
+
+def test_owner_needs_current_adoption_through_every_intermediate(workspace: Path, write: Write) -> None:
+    _intent(write, "access", "", root="docs")
+    _intent(write, "local", "", subject="access", extra="Refines: global/intent/access#priority\nWithin: order\n")
+    parent = "Scope: adaptive\nApplies: global/intent/access#priority"
+    _feature(write, parent, "CAP-SHOP-shared", extra="status: planned\n")
+    _feature(write, "Scope: adaptive\nApplies: CAP-SHOP-shared\nApplies: shop/intent/local")
+
+    legacy = _select(workspace, owner=CAP, mode=None)
+    assert any(row.source_scope == "global" for row in legacy.rows)
+    assert all("reasons" not in row.fields(False) for row in legacy.rows)
+
+    explained = _select(workspace, owner=CAP, mode="adaptive")
+    assert any("current adoption" in issue for issue in explained.problems)
+    (project,) = explained.rows
+    assert project.source_scope == "global"
+    assert {(reason.kind, reason.status) for reason in project.reasons} == {("adoption", "planned")}
+
+    _feature(write, parent, "CAP-SHOP-shared", extra="status: active\n")
+    current = _select(workspace, owner=CAP, mode="adaptive")
+    assert not current.problems
+    assert {row.source_scope for row in current.rows} == {"global", "shop"}
