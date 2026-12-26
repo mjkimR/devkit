@@ -2,7 +2,7 @@
 id: PROP-proposal-purpose-target
 title: Target Living Spec Structure for PROP-proposal-purpose
 status: draft
-proposal: PROP-proposal-purpose
+proposal: SPEC-proposal-purpose
 created_at: 2026-12-26
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-backlog-and-milestones.md

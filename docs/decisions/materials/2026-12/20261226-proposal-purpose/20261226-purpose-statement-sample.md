@@ -52,7 +52,7 @@ written, not whether a missing purpose caused a wrong result.
 
 ## Check with a fresh reader
 
-One reader was given only `proposal.md` of `PROP-proposal-purpose` at `e53be0be6`. It named the requester as the person
+One reader was given only `proposal.md` of `SPEC-proposal-purpose` at `e53be0be6`. It named the requester as the person
 who benefits and the requested improvement as the result. It judged four later changes as intended: replacing the
 paragraph with a milestone link and requiring confirmation both miss the purpose, dropping the `challenger` item weakens
 it, and shortening the prompt is neutral.

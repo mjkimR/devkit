@@ -23,7 +23,7 @@ created_at: 2026-12-26
 - **Expected Benefit**: The spec starts with the agreed exclusions in the section its author and reviewers read.
 - **Cost & Risk**: One more scaffolded section. The spec author can still move the notes by hand today, so no wrong
   result is known.
-- **Attempted**: Measured, not changed. Moving the non-goals of `PROP-proposal-purpose` to an H2 carries them as
+- **Attempted**: Measured, not changed. Moving the non-goals of `SPEC-proposal-purpose` to an H2 carries them as
   intended.
 
 ## Diagnostic Details
