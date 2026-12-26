@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-planning-scouts
-status: pending
+status: resolved
 targets: []
 formal_docs:
   design: "none: The trial files are Unit evidence only. No workflow parser, envelope format or lookup implementation changed."
