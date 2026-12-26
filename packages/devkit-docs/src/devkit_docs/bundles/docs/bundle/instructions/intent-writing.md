@@ -6,8 +6,9 @@ description: Read before writing, changing or acting on an Intent record (direct
 # Intent Writing
 
 An Intent record holds one trade-off that a person has settled and that features or tasks meet again, so that agents
-act on it and the person is not asked twice. If one rule already gives the answer wherever the choice comes up, link
-the rule and write no record. Decide yourself whether a record is worth writing.
+act on it and the person is not asked twice. If one rule already gives the answer and the accepted cost wherever the
+choice comes up, link the rule and write no record. A cost that stands only in an ADR is a reason for a record. Decide
+yourself whether a record is worth writing.
 
 ## Act on a record
 
@@ -64,10 +65,11 @@ its ID.
 
 - `Situation`: who is affected and when, wide enough for later cases that the decision covers.
 - `Priority`: which goal comes first and the accepted cost.
-- `Left open`: the freedoms that this trade-off touches, not everything the rules leave open.
+- `Left open`: the freedoms that this trade-off touches, not everything the rules leave open. If the sources name none, write "none
+  stated".
 - `Ask first`: the fixed sentence of the template, which follows from the priority and needs no source. Then name the
   typical changes that cross it and any further case that a source reserves for the person.
-- `Examples`: one ordinary case and one boundary case, each with the governing rule.
+- `Examples`: one ordinary case and one boundary case, each with the governing rule, or the ADR when no rule exists.
 
 If priorities differ between two situations, write two records with the same `Subject` and different `Scope`. Delete
 the `Owning area` line when another source of the subject declares it, because a subject has one per docs root. When a

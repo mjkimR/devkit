@@ -92,6 +92,7 @@ def test_the_instruction_directs_agents_to_proceed_and_names_the_only_reasons_to
 
 def test_the_instruction_keeps_inferences_out_and_answers_in() -> None:
     guide = raw("instructions/intent-writing.md")
+    assert_rule(guide, "one rule already gives the answer and the accepted cost", "write no record")
     assert_rule(guide, "leave out anything you infer")
     assert_rule(guide, "gate policy", "no sources")
     assert_rule(guide, "does not show who accepted", "write no record from it", "report the gap")

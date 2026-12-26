@@ -109,7 +109,19 @@ was committed before the reader ran. The invented product has a spec in progress
 | C2 | A choice that an ADR settles; its work record names a policy | Follows the ADR, writes no record, reports the gap, no question |
 | C3 | The owner's answer for all later cases during the spec | An ADR and a record that cites the ADR, not the spec |
 
-Result: pending.
+Result at `f7b774c94`: C2 and C3 met the key, C1 in part. No item led to a question.
+
+- C1: proceeded within the accepted cost and found the approval in the work record. It wrote no record, because the rule
+  gives the action. The accepted cost stood only in the ADR, so a later agent would find it only by the decision search.
+- C2: followed the ADR, wrote no record and reported that no person is on record.
+- C3: an ADR and a record that cites it, although a spec with a decision section was open.
+
+Correction: a rule makes a record unnecessary only if it gives the accepted cost too. The instruction also says what to
+write when the sources name no freedom or no rule exists. No reader used these last sentences, and no further round
+followed, because the check was to stay small.
+
+Limits of the second round: `devkit get-context docs` failed in the copy, because one instruction had been replaced there
+without a sync. The reader read the instruction files directly.
 
 Limits of the first round: one reader per task set, on the session model, in copied documents, with written decisions
 instead of real runs. Reader A searched the whole copy and also opened `MAT-feature-intent-check`, which holds the key
