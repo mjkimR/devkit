@@ -2,7 +2,7 @@
 id: SPEC-decision-lookup-accuracy
 title: Keep decision lookup accurate from file to governing rule
 summary: Prevent invalid invariant links from granting authority, make ownership discoverable from backlog guidance and check the sources cited by Intent records.
-status: planned
+status: in-progress
 created: 2026-12-26
 related_capabilities:
   - CAP-DOCS-document-model

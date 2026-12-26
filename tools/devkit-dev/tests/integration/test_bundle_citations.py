@@ -21,9 +21,11 @@ import devkit_docs.bundles
 import devkit_essential.bundles
 import devkit_spec.bundles
 import devkit_starter
+from devkit_agt.features.rules.services.testing import check, load_rule
 from devkit_dev.bundle.rules.architecture.rule import workspace_members
 from devkit_docs.features.documents.models.ids import ID_SOURCE
 from devkit_docs.features.documents.repositories.index import DocumentIndex
+from devkit_docs.features.documents.usecases.owners import EntrypointOwnersUseCase
 
 ROOT = Path(__file__).resolve().parents[4]
 SHIPPING = (
@@ -128,3 +130,31 @@ def test_a_resolving_citation_is_reported_and_placeholders_pass(tmp_path: Path) 
     )
     forbidden = {"CAP-DIST-real", "ARCH-01-goals"} - seeded_ids([bundle])
     assert citations(bundle, forbidden, tmp_path) == ["bundle/guide.md:5: CAP-DIST-real"]
+
+
+def test_backlog_guide_owners_follow_request_ownership() -> None:
+    paths = [
+        "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/shared-backlog.md",
+        "packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/proposal-rejection.md",
+    ]
+    owners = EntrypointOwnersUseCase().execute(ROOT, paths, all_namespaces=True).owners
+    for path in paths:
+        assert (ROOT / path).is_file()
+        assert any("INV-request-ownership" in doc.frontmatter.get("invariants", []) for doc in owners[path]), path
+
+
+def test_project_intent_references_use_the_document_rule(tmp_path: Path) -> None:
+    config = tomllib.loads((ROOT / ".devkit/config.toml").read_text())
+    settings = config["rules"]["settings"]["RULE-document-reference"]
+    rule = load_rule(ROOT / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_reference")
+    path = "docs/direction/intents/delivery/broken.md"
+    files = {
+        path: "Basis: `ADR-missing`\n\nSee `CAP-A-owner#missing`.\n",
+        "docs/behavior/capabilities/a/CAP-A-owner.md": "---\nid: CAP-A-owner\n---\n1. **Keep**: Keep this.\n",
+    }
+    assert not check(rule, tmp_path, files)
+    findings = check(rule, tmp_path, files, settings=settings)
+    assert {(finding.file, finding.message) for finding in findings} == {
+        (path, "no document has the ID ADR-missing"),
+        (path, "CAP-A-owner declares no rule missing"),
+    }

@@ -6,7 +6,7 @@ plan: PLAN-decision-lookup-accuracy
 
 # [TASKS-decision-lookup-accuracy] Correct decision lookup
 
-- [ ] **Task 1** Reproduce invalid inheritance, missing owners and unchecked citations with regression tests.
+- [x] **Task 1** Reproduce invalid inheritance, missing owners and unchecked citations with regression tests.
   - **_Boundary**: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`, `tools/devkit-dev/tests/integration/test_bundle_citations.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
   - **Verification**: Run both integration files with pytest and confirm failures against the feedback.
