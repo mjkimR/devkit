@@ -8,7 +8,7 @@ target: devkit exec start
 origin: agent
 severity: workaround
 recurring: true
-status: open
+status: promoted
 created_at: 2026-12-26
 ---
 
@@ -49,3 +49,5 @@ test_outside_git_without_marker_returns_start
 Temporary paths inside the repository     21 failed, 10938 passed, 24 skipped
 Temporary paths outside the repository                10959 passed, 24 skipped
 ```
+
+- **Disposition**: `PROP-verification-environment` — Keep root-sensitive fixture directories outside the repository in isolated verification.

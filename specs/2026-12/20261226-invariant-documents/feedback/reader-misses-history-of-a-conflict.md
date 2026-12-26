@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/features/documents/models/workspace
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-26
 ---
 
@@ -31,3 +31,5 @@ The nature is a gap between a rule and what the reader can see.
 ```text
 MAT-request-ownership-current-state, "Current by text": the entry on conflicting-evidence.
 ```
+
+- **Disposition**: Dismissed — The Host already checks history and reciprocal return links under `INV-request-ownership#conflicting-evidence` and `shared-backlog`. Keep those checks. Reconsider automatic traversal if a concrete conflict escapes them.

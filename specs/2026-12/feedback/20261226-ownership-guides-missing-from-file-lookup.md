@@ -8,7 +8,7 @@ target: devkit docs list --file
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: promoted
 created_at: 2026-12-26
 ---
 
@@ -43,3 +43,5 @@ packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/shared-bac
 packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/proposal-rejection.md
   1 match, CAP-HARN-agent-guidance
 ```
+
+- **Disposition**: `PROP-decision-lookup-accuracy` — Make both backlog guide paths lead to the request ownership rules.

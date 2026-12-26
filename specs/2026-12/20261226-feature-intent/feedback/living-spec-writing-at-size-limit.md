@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/li
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: promoted
 created_at: 2026-12-26
 ---
 
@@ -39,3 +39,5 @@ created_at: 2026-12-26
 assert len(guide.encode()) <= 12288
 AssertionError: assert 12485 <= 12288
 ```
+
+- **Disposition**: `PROP-author-guidance-clarity` — Recover space in the writing guidance while preserving its instructions and size limit.

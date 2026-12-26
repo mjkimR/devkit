@@ -8,7 +8,7 @@ target: devkit docs choices
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: promoted
 created_at: 2026-12-26
 ---
 
@@ -46,3 +46,5 @@ UC-demo     [INV-right]     INV-right#host                          0
 CAP-X-demo  [INV-right, 42] empty Applies, no INV-right#host        1
 CAP-X-demo  [INV-right]     INV-right#host                          0
 ```
+
+- **Disposition**: `PROP-decision-lookup-accuracy` — Check follower and target kinds and keep valid choices in mixed lists.

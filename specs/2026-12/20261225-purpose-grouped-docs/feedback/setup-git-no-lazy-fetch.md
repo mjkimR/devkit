@@ -8,7 +8,7 @@ target: docs/reference/development/setup.md
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: promoted
 created_at: 2026-12-25
 ---
 
@@ -42,3 +42,5 @@ The earlier full run had 122 failures, 10,727 passes and 24 skips.
 Several traces reported GitError for --no-lazy-fetch.
 Git 2.56.1 accepted the option in the same checkout.
 ```
+
+- **Disposition**: `PROP-verification-environment` — Document a feature probe for the Git used by the test process.

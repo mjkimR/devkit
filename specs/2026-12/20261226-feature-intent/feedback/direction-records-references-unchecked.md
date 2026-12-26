@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: promoted
 created_at: 2026-12-26
 ---
 
@@ -43,3 +43,5 @@ devkit rules check .../direction/intents/delivery/broken.md
 devkit docs choices --owner global/intent/broken
 [WARN] (DOCS_CHOICES_INCOMPLETE) .../broken.md:8: missing, superseded or ambiguous evidence ADR-missing-thing
 ```
+
+- **Disposition**: `PROP-decision-lookup-accuracy` — Check rule and decision citations in the project's Intent records.

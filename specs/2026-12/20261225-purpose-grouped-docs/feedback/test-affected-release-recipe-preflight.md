@@ -8,7 +8,7 @@ target: just test-affected --tier all
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: promoted
 created_at: 2026-12-25
 ---
 
@@ -40,3 +40,5 @@ created_at: 2026-12-25
 The initial run had 36 failures, including 27 in the release cycle and selective release suites.
 After the version and path corrections the selected retry finished with 247 passes and one skip.
 ```
+
+- **Disposition**: `PROP-verification-environment` — Explain how to match the release recipe only when the selection needs it.
