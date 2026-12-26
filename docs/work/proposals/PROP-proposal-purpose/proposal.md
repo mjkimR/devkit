@@ -31,7 +31,7 @@ workflow: sdd-proposal
 review and build it without having seen the original conversation. The proposal alone must carry enough of the
 intent for them to do that. Many proposals have no milestone, so none may depend on one for its purpose.
 
-**What goes wrong.** An agent that sees only the local problem optimizes for it. `PROP-feature-intent` was requested
+**What goes wrong.** An agent that sees only the local problem optimizes for it. `SPEC-feature-intent` was requested
 so that people settle a recurring trade-off once and agents stop asking again. Its first draft (commit `fe2f9e153`)
 set out to show that readers choose better with an Intent record than without one, and made that the condition for
 keeping the format. The draft had a full background section. The user noticed the drift during Planning.

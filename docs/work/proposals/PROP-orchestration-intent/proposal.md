@@ -10,7 +10,7 @@ size: M
 planning_effort: medium
 dev_effort: medium
 milestone: MS-human-decisions
-depends_on: [PROP-feature-intent, SPEC-purpose-grouped-docs]
+depends_on: [SPEC-feature-intent, SPEC-purpose-grouped-docs]
 boundaries:
   owns:
     - docs/
@@ -61,7 +61,7 @@ away either user's choice, even when each individual edit looks like a reasonabl
 
 ## 3. Proposed Design & Impact
 
-Use the format from `PROP-feature-intent` and the homes from `SPEC-purpose-grouped-docs` to publish
+Use the format from `SPEC-feature-intent` and the homes from `SPEC-purpose-grouped-docs` to publish
 real devkit records for both features. Capture the cost each accepts, the discretion it protects and
 the limits of that discretion. Link the governing decisions and current rule owners. Identify any
 unconfirmed expectation separately so a test cannot turn an assumption into policy.

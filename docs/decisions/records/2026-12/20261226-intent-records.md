@@ -1,13 +1,13 @@
 ---
-id: PADR-intent-records
+id: ADR-intent-records
 title: Record a settled trade-off once and act on it
 summary: For trade-offs that return across features, we keep a person's decision in an Intent record that agents draft from sourced decisions and act on, to ask people once, accepting one more document to keep in step.
-proposal: PROP-feature-intent
-status: draft
+proposal: SPEC-feature-intent
+status: accepted
 created_at: 2026-12-26
 ---
 
-# [PADR-intent-records] Record a settled trade-off once and act on it
+# [ADR-intent-records] Record a settled trade-off once and act on it
 
 ## 1. Context & Problem Statement
 
