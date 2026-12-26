@@ -1,14 +1,14 @@
 ---
 id: PADR-decision-context
-title: Carry settled decisions in every brief and keep each lasting answer once
-summary: For delegated and session work, we put the purpose and the applicable settled decisions into every brief and let a session record a lasting answer, to spare people repeated questions, accepting longer briefs and an ADR without a spec Unit.
+title: Carry settled decisions in briefs and keep each lasting answer once
+summary: For delegated and session work, we put the purpose and applicable settled decisions into SDD briefs, recommend it for Adaptive work and let a session record a lasting answer, to spare people repeated questions, accepting longer briefs and an ADR without a spec Unit.
 proposal: PROP-decision-context
 supersedes: [ADR-blueprint-held-direction]
 status: draft
 created_at: 2026-12-26
 ---
 
-# [PADR-decision-context] Carry settled decisions in every brief and keep each lasting answer once
+# [PADR-decision-context] Carry settled decisions in briefs and keep each lasting answer once
 
 ## 1. Context & Problem Statement
 
@@ -25,6 +25,8 @@ its part or asks what the person has already decided. An answer given in a `sess
 - Context stays bounded: a delegate gets what can change its assignment.
 - A record states only what a person decided, and no current rule changes without the checks of `spec` depth.
 - One owner per statement and nothing new to operate.
+- The Adaptive Host keeps its freedom to organize the work (`ADR-adaptive-host-discretion`), and explicit `/orchestrate`
+  keeps its active handoff (`ADR-active-orchestrate-delegation`).
 
 ## 3. Considered Options
 
@@ -32,10 +34,18 @@ Delivery of decisions:
 
 - **Links to the docs instruction from each role**: the smallest change, but every leaf then loads the docs context and
   searches for itself, and the purpose stays with the Host.
-- **Purpose and applicable decisions in every brief, from one shared method** (selected): the caller selects once and each
+- **Purpose and applicable decisions in the brief, from one shared method** (selected): the caller selects once and each
   delegate reads a few lines, but a wrong selection reaches every delegate.
 - **A command that assembles a brief from the declarations**: repeatable, but few choices are declared, and what bears on
   an assignment is a judgment. It can be added later on top of the selected option.
+
+Force in adaptive development:
+
+- **The same duties as in SDD**: one text for both, but a Host that briefs in one line would break a rule although the
+  result is right. `ADR-adaptive-host-discretion` admits a fixed limit only for a sure loss, and a missed decision is a
+  possible one.
+- **Recommendations** (selected): the freedom stays, but an Adaptive delegate can miss a decision that its Host left out.
+- **SDD only**: the least text, but Adaptive work gets no help with the same problem.
 
 A lasting answer in a `session` task:
 
@@ -47,14 +57,14 @@ A lasting answer in a `session` task:
 
 ## 4. Decision Outcome
 
-We put the purpose and the applicable settled decisions into every brief and keep a lasting answer where it is given,
+We put the purpose and the applicable settled decisions into the briefs of SDD, recommend the same in adaptive development and keep a lasting answer where it is given,
 because this spares people repeated questions at the least added context.
 
 Supersedes in part `ADR-blueprint-held-direction`: clause 3, so far as it raises a session that only records a lasting answer.
 
-- The Host looks for the purpose and the settled decisions before it chooses an approach, briefs or asks. →
+- In SDD the Host looks for the purpose and the settled decisions before it briefs a role. →
   `CAP-HARN-agent-guidance` the **Decisions before choices** draft (MUST)
-- A brief carries the purpose and only those decisions that could change the assignment. → `CAP-HARN-agent-guidance` the
+- An SDD brief carries the purpose and only those decisions that could change the assignment. → `CAP-HARN-agent-guidance` the
   **Purpose and decisions in a brief** draft (MUST)
 - A delegate acts on them as the user's decisions. → `CAP-HARN-agent-guidance` the **Acting on a brief** draft (MUST)
 - It returns a question only for a changed commitment, a conflict or an open choice beyond its discretion. →
@@ -64,6 +74,11 @@ Supersedes in part `ADR-blueprint-held-direction`: clause 3, so far as it raises
 - A direction tradeoff that a settled decision ranks is closed by the Host with that decision. It was no open question, so
   `ADR-bidirectional-planning-criticism` stands. → `CAP-DLV-proposal-planning` the **Direction tradeoff question and its
   closure** draft (MUST)
+- In adaptive development these steps are recommendations and add no fixed limit. The user's goal, constraints and
+  decisions and truthful reports bind there as before. → `CAP-HARN-agent-guidance` the **Recommended in adaptive
+  development** draft (SHOULD)
+- Under explicit `/orchestrate` its own rules on splitting and handoff stay in force. → `CAP-HARN-agent-guidance` the
+  **Explicit orchestration unchanged** draft (MUST)
 - One run records a lasting answer. → `CAP-DLV-delivery-workflows` the **One recorder for a lasting answer** draft (MUST)
 - A session may add the ADR and the Intent record of such an answer. An answer that supersedes an ADR or changes a
   current rule raises it. → `CAP-DLV-delivery-workflows` the **What a session may write** draft (MAY)
@@ -74,7 +89,7 @@ Supersedes in part `ADR-blueprint-held-direction`: clause 3, so far as it raises
 
 - **Positive**: Delegates of both approaches act on the same decisions as the Host. People answer a recurring question
   once, and keeping the answer costs one commit.
-- **Negative / Risks**: Briefs grow by a few lines. A Host can miss a decision that nobody declared. The delegate's
+- **Negative / Risks**: An Adaptive Host may leave a decision out of a brief. Briefs grow by a few lines. A Host can miss a decision that nobody declared. The delegate's
   source names and the remark about a missed purpose are the safeguards. A session can record an answer
   wrongly; the quoted priority in the report lets the person correct it.
 - **Follow-up**: If briefs repeatedly miss a declared decision, reconsider a command that assembles them.
@@ -82,5 +97,5 @@ Supersedes in part `ADR-blueprint-held-direction`: clause 3, so far as it raises
 ## 6. Confirmation
 
 Bundle tests check that the reference ships, that the common constitution, the payload reference and the Adaptive
-delegation reference name it, and that both statements of the session exception agree. Review only: whether a brief
+delegation reference name it, that the Adaptive text states recommendations and adds no limit, and that both statements of the session exception agree. Review only: whether a brief
 holds the right decisions and whether an agent asks needlessly.

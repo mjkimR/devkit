@@ -23,27 +23,39 @@ targets:
 
 ### `CAP-HARN-agent-guidance`
 
-Append to its principles. These rules bind both development approaches.
+Append to its principles. Rules 1 to 6 bind SDD work, whose role contracts already require a brief. Rule 7 states their
+force in adaptive development, and rule 8 their limit under explicit `/orchestrate`.
 
-1. **Decisions before choices**: BEFORE choosing an approach, briefing an agent or asking the user about a trade-off, the
-   Host MUST establish the purpose of the work and the settled decisions of the features it affects, and MUST look again
-   when the work reaches another feature.
-2. **Purpose and decisions in a brief**: WHEN briefing an agent other than `moonshot`, the caller MUST give the purpose of
-   the work and, under **Do not re-ask**, each settled decision that could change the assignment with the cases it covers,
-   what stays open and its source, and MUST leave out decisions that cannot change it. IF the agent gets no role file of
-   the `development` bundle, THEN the brief MUST name the section on acting on a brief.
-3. **Acting on a brief**: WHILE working on a brief, a delegate MUST apply those decisions as the user's in every case they
-   cover without asking again, choose reversible means itself and report when the assignment as written would miss the
-   purpose.
-4. **Questions from a delegate**: A delegate MUST return a question about such a decision only if going on would change
-   it, two decisions conflict, or an open choice would set a new value, a lasting cost or a protected freedom, and MUST
-   finish the work that does not depend on the answer.
-5. **Answers from settled decisions**: WHEN a returned question falls within a settled decision, the Host MUST answer it
-   from that decision instead of passing it to the user. A `Direction tradeoff:` question is closed as
+1. **Decisions before choices**: WHILE the task is SDD, WHEN the work leaves a choice that a person could care about, the
+   Host MUST establish the purpose of the work and the settled decisions of the features it affects before it briefs a
+   worker or support role, and SHOULD do so before it chooses an approach or asks the user about a trade-off.
+2. **Purpose and decisions in a brief**: WHILE the task is SDD, WHEN briefing a worker or support role other than
+   `moonshot`, the caller MUST give the purpose of the work and, under **Do not re-ask**, each settled decision that could
+   change the assignment with the cases it covers, what stays open and its source, and MUST leave out decisions that
+   cannot change it.
+3. **Acting on a brief**: WHILE working on such a brief in SDD, a delegate MUST apply those decisions as the user's in
+   every case they cover without asking again, choose reversible means itself and report when the assignment as written
+   would miss the purpose.
+4. **Questions from a delegate**: WHILE the task is SDD, a delegate MUST return a question about such a decision only if
+   going on would change it, two decisions conflict, or an open choice would set a new value, a lasting cost or a
+   protected freedom, and MUST finish the work that does not depend on the answer.
+5. **Answers from settled decisions**: WHILE the task is SDD, WHEN a returned question falls within a settled decision, the
+   Host MUST answer it from that decision instead of passing it to the user. A `Direction tradeoff:` question is closed as
    `CAP-DLV-proposal-planning` the **Direction tradeoff question and its closure** draft says.
-6. **No assumed isolation**: The caller MUST write a brief that stands without the caller's conversation. WHERE a check
-   depends on what a role does not know, the caller MUST ask it for every other input it received and MUST NOT report the
-   check as blind if that input bears on the result.
+6. **No assumed isolation**: WHILE the task is SDD, the caller MUST write a brief that stands without the caller's
+   conversation, and WHERE a check depends on what a role does not know, MUST ask it for every other input it received.
+   In either approach a report MUST NOT call a check blind if such an input bears on the result.
+7. **Recommended in adaptive development**: WHILE the task is Adaptive, the Host and its delegates SHOULD work by rules 1
+   to 6 where that helps, and MAY choose another way without giving a reason
+   (`CAP-DLV-adaptive-development#host-discretion`). What binds there stays as it is: the user's goal, constraints and
+   decisions, passed on when delegating (`CAP-DLV-adaptive-development#role-boundaries`), the authority to change a
+   commitment (`CAP-DOCS-documentation-ownership#protected-changes`) and truthful reports
+   (`CAP-DLV-adaptive-development#truthful-verification`). A lasting answer is kept as
+   `CAP-DOCS-documentation-ownership#kept-answer` already requires.
+8. **Explicit orchestration unchanged**: WHERE the user invoked `/orchestrate`, the guidance on settled decisions MUST leave
+   its rules for splitting, early dispatch and handoff as they are. The lines this guidance adds to a brief do not count
+   when the coordinator weighs a trivial action against its brief, and a longer lookup is exploration to hand off
+   (`CAP-DIST-essential-bundle#active-delegation`, `CAP-DIST-essential-bundle#early-dispatch`).
 
 ### `CAP-DLV-delivery-workflows`
 
@@ -53,9 +65,9 @@ Append to its principles. These rules bind both development approaches.
    widen one, beside production code or not." The last sentence becomes: "Removing a `[planned]` marker, an answer that
    supersedes an ADR or changes a current rule, any other lasting design record, a contract change and any other Living
    Spec change raise the depth to `spec`." The rule keeps its bold name, so that its ID survives.
-2. **One recorder for a lasting answer**: WHEN the user answers a delegate's question for later cases, the run that
-   folds the answer MUST write its decision record and Intent record, and the `answer` envelope MUST name the decision
-   record. No other actor records it again. In Planning the records are a PADR and a draft in `target-docs.md`.
+2. **One recorder for a lasting answer**: WHEN the user answers a question that a run of a proposal or spec Unit
+   recorded, and answers it for later cases, the run that folds the answer MUST write its decision record and Intent
+   record, and the `answer` envelope MUST name the decision record. No other actor records it again. In Planning the records are a PADR and a draft in `target-docs.md`.
 
 ### `CAP-DLV-delivery-roles`
 
@@ -79,11 +91,17 @@ Append to its principles. These rules bind both development approaches.
 # Settled decisions
 
 People settle a value, a lasting cost or a freedom once. Everyone who works on the task acts on it without asking again.
-Read this before you choose an approach, brief an agent or ask the user about a trade-off.
+Read this before you choose an approach, brief an agent or ask the user, if the work leaves a choice that a person could
+care about.
+
+- In SDD, briefs of workers and support roles follow this form.
+- In adaptive development these steps are recommendations. Use what helps; a brief of one line can be enough. Binding
+  there are the limits in the `adaptive-dev` skill's `references/delegation.md`, the user's goal, constraints and
+  decisions, and truthful reports.
+- Explicit `/orchestrate` keeps its own rules for splitting and handing off. Hand off a longer lookup like other
+  exploration. When you weigh a trivial action against its brief, leave out the lines that this file adds.
 
 ## Find what bears on the work
-
-If the request leaves no choice that a person could care about, such as fixing a typo, go on without a search.
 
 1. State the purpose: who should be better off and what improves for them. Take it from the `**Purpose.**` paragraph of
    the proposal or spec, otherwise from the user's request.
@@ -158,7 +176,7 @@ call the check blind only if none of it bears on the result. A separate session 
 
 | File | Change |
 | --- | --- |
-| `AGENTS.md` | Add the bullet below |
+| `AGENTS.md` | Add the two bullets below |
 | `context/sdd.md` section 4 | Replace the sentence on a needed Living Spec change by the text below |
 | `workflows/sdd-session-feature.md` | The same exception in its completion conditions |
 | `skills/spec-delegate/references/payload.md` | Add the common field `settled_decisions`: "**Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role". Add "settled proposal and PADR decisions included" to the field, and shorten the sentence in the `implementer` row to a mention of the **Do not re-ask** block, which `test_wave_dispatch_guidance.py` expects there |
@@ -166,17 +184,19 @@ call the check blind only if none of it bears on the result. A separate session 
 | `skills/spec/references/worker-records.md` section 2 | Extend the first Host bullet with "or a settled decision covers the question", and add one bullet that a lasting answer is recorded by the folding run and named in the `answer` envelope, with a link to the reference. Add the closure of a `Direction tradeoff:` question that a settled decision ranks to its bullet |
 | `skills/spec/references/proposal-rejection.md` step 1.2 | Also keep a PADR whose decision the user gave for later cases, as an ADR |
 | `skills/spec/references/depth-and-close.md` Close | The same, in one clause |
-| `skills/adaptive-dev/references/delegation.md` Brief | Replace "the governing documents and user constraints that apply" by "the purpose, the settled decisions and the other user constraints that apply, by `.devkit/managed/development/context/settled-decisions.md`, and the governing documents" |
+| `skills/adaptive-dev/references/delegation.md` Brief | Add after the list, which stays as it is: "Recommended when a decision could change the assignment: give the purpose and the settled decisions as `.devkit/managed/development/context/settled-decisions.md` shows. This is no further limit." The section Limits stays unchanged |
 
 `worker-records.md` has 552 bytes left below its limit of 12288; shorten in place if the edit needs more. `planning.md`
 has 51 and stays unchanged.
 
-Bullet in `AGENTS.md`:
+Bullets in `AGENTS.md`:
 
-> - Before you choose an approach, brief an agent or ask the user about a trade-off, read
->   `.devkit/managed/development/context/settled-decisions.md`. As a delegate, apply the decisions under **Do not re-ask**
->   in your brief as the user's, serve its **Purpose** and say in your return if the assignment as written would miss it.
->   Return a question only by the section "Act on a brief".
+> - If the work leaves a choice that a person could care about, read
+>   `.devkit/managed/development/context/settled-decisions.md` before you choose an approach, brief an agent or ask the
+>   user. Work without such a choice, like fixing a typo, needs no read. In adaptive development its steps are
+>   recommendations.
+> - As a delegate, take the decisions under **Do not re-ask** in your brief as the user's and serve its **Purpose**. Say
+>   in your return if the assignment as written would miss it. Before you return a question, read "Act on a brief" there.
 
 Sentence in `sdd.md` and, with the same content, in the session workflow (the Doc-first text between the marks stays):
 
@@ -201,6 +221,10 @@ Sentence in `sdd.md` and, with the same content, in the session workflow (the Do
 
 - A bundle test in `packages/devkit-development/tests/integration/bundles/` checks that the reference ships, that the
   texts of the table name it and that `sdd.md` and the session workflow state the same exception.
+- The same test checks that the common constitution, the reference and the Adaptive `delegation.md` state the steps as
+  recommendations for adaptive development, that the bullet holds the exemption for work without such a choice and that
+  the section Limits of `delegation.md` still has four items. The existing tests of the Adaptive kernel and
+  `test_orchestrate_skill.py` pass unchanged.
 - One reader check on the final text, as section 4 of the proposal describes.
 
 ## 5. Formal Responsibility Impact

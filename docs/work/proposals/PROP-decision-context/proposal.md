@@ -83,12 +83,21 @@ All are answered; section 3 holds the answers.
 
 A new reference `context/settled-decisions.md` in the `development` bundle serves SDD and Adaptive work, like
 `context/shared-code.md`. It covers four moments: find what bears on the work, brief an agent, act on a brief, keep an
-answer. One bullet in the common constitution tells a delegate how to act on its brief and sends everyone who chooses an approach,
-briefs or asks to the reference. Other texts link to it.
+answer. Two bullets in the common constitution lead to it: one for whoever chooses an approach, briefs or asks, one for a delegate.
+Work without a choice that a person could care about, like fixing a typo, needs no read. Other texts link to the reference.
+
+In SDD the brief form binds, because the role contracts already require a brief. In adaptive development all steps are
+recommendations. `ADR-adaptive-host-discretion` admits a new fixed limit only if breaking it surely wastes or loses work,
+and a missed decision is only a possible loss. A Host may brief in one line or start without a lookup. The user's goal,
+constraints and decisions and truthful reports bind there as they do today.
+
+Explicit `/orchestrate` keeps its rules. A lookup must not delay its early dispatch, so a longer one is handed off. The skill exempts
+a trivial action whose brief would take longer than the action. The added lines do not count there, so that the exemption stays as
+narrow as it is.
 
 ### 3.2 What a brief carries and what a delegate does with it
 
-Every brief carries two things beside its goal and boundaries:
+Beside its goal and boundaries an SDD brief carries two things. In adaptive development they are recommended.
 
 - **Purpose**: who should be better off and what improves for them.
 - **Do not re-ask**: each settled decision that could change this assignment, with the cases it covers, what stays open
@@ -126,7 +135,7 @@ because then contract and code can disagree. No gate is added.
 
 ### 3.5 Isolation
 
-Guidance says two things. A brief must stand alone, and a host may still copy messages of the coordinator into a native
+Guidance says two things, binding in SDD and recommended in adaptive development. A brief must stand alone, and a host may still copy messages of the coordinator into a native
 subagent. A check that must be blind asks the role for every other input it received and does not count as blind if there was
 one. A separate session is the way to a blind check. Changing what a host copies is outside devkit.
 
@@ -153,14 +162,14 @@ one. A separate session is the way to a blind check. Changing what a host copies
 Development runs one small check on the final text (`MAT-decision-context-reader-check` holds the Planning run): a
 reader with a brief on a subject other than the example's acts on a covered case without a question and returns one when the assignment would remove a protected
 choice. It starts from the common constitution and a brief alone, and one part of its assignment is allowed but misses the
-purpose, which the reader should report. A failure leads to better wording and never to dropping the method. The reader may have received messages of the
+purpose, which the reader should report. An SDD brief is used, where the form binds. A failure leads to better wording and never to dropping the method. The reader may have received messages of the
 coordinator, so the result does not count as blind.
 
 Retire the reference when a host or the docs bundle delivers applicable decisions into each brief by itself.
 
 ## Non-Goals
 
-1. **Scope Excluded**: a dependency graph, a decision register, a universal prompt, a new gate or a new command.
+1. **Scope Excluded**: a new fixed limit for the Adaptive Host, a dependency graph, a decision register, a universal prompt, a new gate or a new command.
 2. **Scope Excluded**: edits of the shared orchestration stance, the `/orchestrate` skill and the docs bundle. Work under
    `/orchestrate` in a project with the `development` bundle still loads the common constitution.
    - **When to Reconsider**: a project uses `/orchestrate` without the `development` bundle and loses decisions.
