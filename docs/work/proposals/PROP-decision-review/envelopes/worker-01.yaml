@@ -1,0 +1,22 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T16:51:04.279925Z'
+status: completed
+summary: 'First Planning turn: wrote the purpose and reduced the proposal to one added check. The existing plan and result reviews compare the whole effect of a change with the last human decision in force, and the author does the same for fixes. Adaptive development gets a recommendation only. Trial scoring and rules that already exist were dropped. The missed case of PROP-decision-context is analyzed, with two checks the Host runs in separate processes. No question. Moonshot did not run because the direction was given.'
+findings: []
+assumptions:
+- The Assumed parts of the purpose await the user's confirmation at plan-accept
+- The settled-decisions.md of PROP-decision-context keeps the headings this section refers to; Development starts after it is integrated
+unverified_areas:
+- Whether a reviewer who follows the new section finds drift; the two runs are Development work
+- The folds of the five findings had no second independent pass
+checks:
+  rules: PASS errors=0
+  challenger: PASS 5 findings folded
+  diff-check: PASS
+diff_scope:
+  base: ''
+  head: 96c8b35ffe10fe0e1c87dd4bd411e8571ec43a95
+activity_effort: medium
