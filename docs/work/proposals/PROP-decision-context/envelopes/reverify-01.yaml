@@ -1,0 +1,34 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-25T16:36:22.838175Z'
+status: completed
+review: challenger-01.yaml
+summary: All four findings are folded into the rule drafts, the bundle texts and the Development check.
+findings:
+- issue: The draft that the Host answers from settled decisions contradicts the rule that only the user answers a Direction tradeoff question.
+  evidence: target-docs.md section 1 CAP-HARN rule 5; CAP-DLV-proposal-planning.md:325-332; worker-records.md:64 and :76
+  failure_condition: A planning-worker misses a settled decision and returns a tradeoff question. The Host breaks a MUST or asks the user again.
+  suggested_action: Let the Host close such a question with choice null and the decision, and draft the rule change.
+  resolution: resolved
+  severity: P1
+- issue: CAP-DLV-delivery-roles#settled-decisions-in-leaf-briefs stays as a narrower second statement of the Do not re-ask content, and an existing test expects the block in the implementer row.
+  evidence: CAP-DLV-delivery-roles.md:44-46; test_wave_dispatch_guidance.py:41-44; target-docs.md section 2
+  failure_condition: A leaf misses decisions of the user or an ADR, and the test fails after the planned edit.
+  suggested_action: Reduce the clause to the new brief rule and keep a mention in the implementer row.
+  resolution: resolved
+  severity: P2
+- issue: The instruction to report a missed purpose does not reach a delegate without an open question.
+  evidence: target-docs.md section 2, bullet in AGENTS.md; proposal.md section 3.2 and section 4
+  failure_condition: A leaf completes a narrow assignment that misses the purpose and returns success, and the planned check passes.
+  suggested_action: Add the purpose clause to the bullet and to the Development check.
+  resolution: resolved
+  severity: P2
+- issue: Not every delegate loads the constitution, because Adaptive delegation allows a subagent without a role file.
+  evidence: proposal.md section 2 Q1; adaptive-dev references/delegation.md:52; CAP-DLV-adaptive-development kernel roles rule
+  failure_condition: A generic subagent gets a Do not re-ask list without the rules for acting on it.
+  suggested_action: Name the section on acting on a brief in such a brief and correct Q1.
+  resolution: resolved
+  severity: P2
+checks: {}
