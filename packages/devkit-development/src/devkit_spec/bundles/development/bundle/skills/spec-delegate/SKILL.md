@@ -75,6 +75,7 @@ Route by what you delegate:
 5. **Fold back**:
    - For a Unit, record a read-only role's return with `devkit workflow envelope new --unit <dir> --kind scout|challenger|reconcile-check --stage <stage> ...` (`envelope review` for a review), then run `devkit workflow envelope check --unit <dir>`; flags and closing a round: the `spec` skill's `references/envelope.md`, Where envelopes live. A proposal spike's unit is `docs/work/proposals/PROP-<slug>`.
    - For early evidence, reconcile coverage across returns by actor, entry and effect.
+     Verify sources at the same snapshot each brief requested. Matching snapshots can include pre-existing edits.
      Before deciding, asking the user or sending a substantive brief, read the decisive originals and
      consumer exceptions yourself. Reuse verified discovery while scope, effects and sources hold.
    - For a gap, conflict or changed source, check only the affected leads again. Hold the affected choice

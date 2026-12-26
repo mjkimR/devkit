@@ -36,14 +36,15 @@ Use `spec-delegate` where permitted. Search yourself when that fits the effort a
 1. Give **Purpose** and list known constraints under **Do not re-ask**, with any known sources. Mark the
    question open by actor, entry and effect. No decision list or claim of absence is needed.
 2. Separate starting points from allowed read roots. Include the role and required guidance in scope.
-   Pin the worktree and HEAD. Request only evidence, without decisions, delegation, writes or artifacts.
+   Pin the worktree and HEAD. Specify the commit or the working tree including pre-existing edits.
+   Request only evidence, without decisions, delegation, writes or artifacts.
    If no lead is known, start from the affected entry.
 
 Supply the absolute role file path separately.
 Example for a single snapshot, with paths relative to the pinned worktree:
 
 ```text
-task_goal: Early evidence only. May a customer cancel without a fee at checkout after dispatch?
+task_goal: Early evidence at the pinned commit only. May a customer cancel without a fee at checkout after dispatch?
 Purpose: Keep customers' cancellation rights when checkout changes.
 Do not re-ask: Keep existing fees where due (user in this task). Dispatch exception open.
 relevant_files: src/checkout.py

@@ -298,3 +298,14 @@ def test_scout_evidence_is_bounded_and_a_miss_is_not_a_verified_absence() -> Non
     assert_rule(scout, "stale scope", "failed", "empty findings")
     assert_rule(scout, "unreadable file", "unreached scope")
     assert_rule(scout, "early evidence permits no writes", "for other work", "materials/", "requested artifact")
+
+
+@pytest.mark.contract("CAP-DLV-delivery-roles#early-scout-evidence")
+def test_preexisting_decision_edits_do_not_turn_into_commit_evidence() -> None:
+    early = _section("skills/spec-delegate/references/payload.md", "Early Scout evidence")
+    assert_rule(early, "commit", "working tree", "pre-existing edits", "HEAD")
+    role = raw("roles/scout.md")
+    assert_rule(role, "early evidence", "working tree", "commit", "discovery inputs", "before")
+    assert_rule(role, "unchanged HEAD", "committed sources", "gap", "unrelated edits")
+    assert_rule(role, "assumptions", "working tree", "commit", "affected paths")
+    assert_rule(raw("skills/spec-delegate/SKILL.md"), "evidence", "same snapshot", "pre-existing edits")

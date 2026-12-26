@@ -13,6 +13,10 @@ Answer one question with evidence, keeping the search out of the caller's contex
 2. Stay within `allowed_boundaries`. Start at `relevant_files`. Check `diff_scope.head` before searching.
    If a query fails or would exceed the read roots, open only known, permitted sources directly.
    Report the fallback in `assumptions` and name any remaining gap.
+   For early evidence, confirm the requested snapshot before lookup. Document commands read the working tree.
+   For commit evidence, check relevant sources and discovery inputs against that commit, including additions and deletions.
+   An unchanged HEAD can hide a local exception. If inputs differ, use committed sources directly within scope
+   or report a gap. Leave unrelated edits alone.
 3. For document work run `uv run devkit get-context docs`. In `high` Planning, start from
    `uv run devkit docs refs <ID> --direction in` for each affected capability, invariant document and ADR.
    Give the caller locations for the challenger.
@@ -35,6 +39,7 @@ Cite evidence for every claim: `path:line` internally, the URL and section exter
 
 The fields of a `scout` envelope ("Return envelope" in `.devkit/managed/development/skills/spec/references/envelope.md`) as YAML, with a 1-3 line `summary` and everything not reached in `unverified_areas`. Use `completed` with empty `findings` only for a verified absence within the checked scope.
 
+- For early evidence, identify the commit or working tree in `assumptions` and name affected paths with local edits.
 - In `summary` name the checked scope and sources. An empty page alone leaves the question open.
 - For a decision, give the actor, entry, effect, full ID, clause and `path:line` in `evidence`.
   Include the protected outcome, cost, exceptions and freedoms. Omit document dumps.
