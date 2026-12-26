@@ -20,8 +20,14 @@ SENTINEL = re.compile(r"^\[VIEWER: url=http://127\.0\.0\.1:(\d+)/ repos=(\d+)\]$
 
 
 def _serve(cwd: Path, *args: str) -> subprocess.Popen[str]:
+    # A background runner can pass on an ignored SIGINT. Restore keyboard interrupts in the child.
+    launch = (
+        "import runpy, signal\n"
+        "signal.signal(signal.SIGINT, signal.default_int_handler)\n"
+        "runpy.run_module('devkit_dist', run_name='__main__', alter_sys=True)\n"
+    )
     return subprocess.Popen(
-        [sys.executable, "-P", "-m", "devkit_dist", "viewer", "serve", *args],
+        [sys.executable, "-P", "-c", launch, "viewer", "serve", *args],
         cwd=cwd,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

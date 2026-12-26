@@ -1,0 +1,13 @@
+kind: red
+stage: reproduce
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T05:23:05.536664Z'
+status: completed
+summary: The foreground run passes. An ignored SIGINT leaves the serving child running after the API check.
+findings: []
+checks:
+  reproduced: PASS The ignored SIGINT command in SPEC-viewer-sigint-test fails at communicate with subprocess.TimeoutExpired after 10 seconds.
+diff_scope:
+  base: df80e2ffb6866637af51ef235d51b66e2c6e05d5
+  head: 0858ea94d054d14e88330ffcf1ed910bb762d718
