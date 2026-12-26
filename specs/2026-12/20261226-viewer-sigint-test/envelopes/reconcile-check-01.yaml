@@ -1,0 +1,13 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T05:26:34.318638Z'
+status: completed
+summary: Self-check compared the Viewer serving contract with the test launcher and unchanged production serve_cmd. The existing shutdown contract still applies and the test creates no production entrypoint.
+findings: []
+checks:
+  reflection: PASS The test-only change needs no Living Spec update.
+diff_scope:
+  base: df80e2ffb6866637af51ef235d51b66e2c6e05d5
+  head: 92a625a69bd7d7008d7544c33e9c8fdb66fe5cb2

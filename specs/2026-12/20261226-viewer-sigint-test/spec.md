@@ -2,7 +2,7 @@
 id: SPEC-viewer-sigint-test
 title: Make the Viewer shutdown test independent of inherited SIGINT handling
 summary: Exercise clean Viewer shutdown even when the test runner ignores SIGINT.
-status: in-progress
+status: completed
 created: 2026-12-26
 related_capabilities: [CAP-VIEW-repository-viewer]
 related_usecases: []
