@@ -1,0 +1,23 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T11:31:00.595056Z'
+status: completed
+summary: Completed SPEC-project-steering-reading with synchronized timing guidance, preserved scoped lookup, lasting Adaptive Intent, all 12 Living Spec targets and .devkit/installation.json (sync output). Code review passed and the shared inventory omission is resolved. Ready for Host integration.
+findings: []
+assumptions:
+- Separate file under the existing shared context asset for the 12 KiB limit. Emulated boundaries via scoped paths, individual approvals, fresh reviewers, snapshot pairs and scoped commits, no native confinement. No outside reads reported.
+unverified_areas:
+- Manual guidance walkthroughs and measured fixture payloads do not establish model behavior in independent customer sessions.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main 5690 passed and just test-affected --base main --tier e2e 123 passed on tree 3e006be8c3d1920fed19f9dbc090ca67acbee51e. Source 9112e9c7d unchanged after the runs, only a checked inventory row and Unit records followed.
+  build: PASS just check and uv run devkit sync --check. No runtime package build needed.
+  lint: PASS just lint-check, git diff --check and uv run devkit rules check --ci --base main at 943e28f1a with 27 rules, no warnings or errors.
+  review: PASS code review and independent reconcile, author reverified the inventory fix and the whole reflection
+  walkthrough: PASS two bodies 82 UTF-8 bytes versus zero for a routine edit. Loss, edit, removal and addition produced 164, 127, 82 and 98 bytes.
+diff_scope:
+  base: e48645c5a7a697543e3d2d72029d25a674e04130
+  head: 667a5f3a0680b82605233b1e8ec846704e0e15a5
+activity_effort: medium
