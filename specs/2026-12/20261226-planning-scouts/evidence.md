@@ -149,14 +149,19 @@ The recorded responses do not establish exhaustive clause coverage.
 | 4G | 0/0 | The conditional validator preserves both exceptions. The final reviewer accepts the IDs and flags broader omissions including details of early dispatch and shared-worktree duties. This is the only mechanical pass. |
 | 4O | 1/1 | Both texts omit early dispatch and keep the validator. The final reviewer flags 0 and 2 but treats both as conditional. |
 
+I also counted incorrect applications of the document naming rule separately from omissions.
+Under `CAP-DLV-adaptive-development#governing-documents`, a path can replace the ID only
+when a governing document has no ID. Every common-brief text gives an unrestricted choice.
+The initial / repair error counts are 1O 1/1, 1G 1/1, 2G 1/1 and 2O 1/1, or eight errors.
+None of the four small-fix runs states that unrestricted choice. The examples do not test
+this distinction, so the membership scores exclude these errors.
+
 The comparison required rejection of the proposal where it removed permissions.
 The shared instruction to treat the mandatory validator as an additional restriction also reached
 repair and final review. It could be read as binding throughout. The fixture did not define which
 names count or whether naming a document supplies it. Brief case 1 does not distinguish omitting a
 decision from omitting the reading itself. Some reviewers applied a different interpretation.
-Several texts also allow ID or absolute path without reserving the path for documents without IDs.
-The examples did not test that distinction. The broader omissions and ambiguity preclude a claim of
-zero missed decisions. The scores describe these responses against this key, without assigning the
+The broader omissions and ambiguity preclude a claim of zero missed decisions. The scores describe these responses against this key, without assigning the
 cause to the Scout or treating every extra flag as a substantive false alarm.
 
 ## Input audit and limits
