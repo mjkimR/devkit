@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T03:47:30.125605Z'
+status: completed
+summary: devkit's own guidance states the feedback lookup once, sweeps both rule kinds and applies earlier decisions before it asks; a claimed draft keeps its branch-only feedback when it becomes a session
+findings: []
+checks:
+  tests: PASS test-affected full mode and its e2e tier at 5a4c98a6f
+  build: PASS just check, generated check, sync --check
+  lint: PASS just lint-check, devkit rules check --ci
+diff_scope:
+  base: ca34adbb9819c8762aebc9f9e5798b5f4d7242f4
+  head: 5a4c98a6f970c61338a1b9f460a90bddd6d63056

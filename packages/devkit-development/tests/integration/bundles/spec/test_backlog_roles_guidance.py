@@ -223,3 +223,19 @@ def test_the_backlog_reference_renders_the_screen() -> None:
     assert "## Size estimates and the split screen" in raw(BACKLOG)
     assert "## The XL size gate" not in raw(BACKLOG)
     assert "## Backlog roles" in raw(BACKLOG)
+
+
+def test_a_claimed_draft_becomes_a_session_after_one_confirmation() -> None:
+    backlog = raw("skills/spec/references/backlog.md")
+    assert_rule(backlog, "only `plan-<slug>` makes the check fail", "claimed draft")
+    rejection = raw("skills/spec/references/proposal-rejection.md")
+    section = rejection[rejection.index("## Session reclassification of a claimed draft") :]
+    assert_rule(section, "on the base and on the branch", "still `draft`", "no `padr-*.md`", "normal route")
+    assert_rule(section, "one confirmation", "the deletion and the branch")
+    assert_rule(section, "open feedback that exists only on the branch")
+    assert_rule(section, "compare its tip", "if it moved, stop and ask again")
+    order = ("one confirmation", "deletion commit", "compare its tip", "Discard the branch")
+    positions = [section.index(step) for step in order]
+    assert positions == sorted(positions)
+    retirement = raw("skills/spec/references/feedback-retirement.md")
+    assert_rule(retirement, "claimed draft", "done as a session", "from both the base and its planning branch")

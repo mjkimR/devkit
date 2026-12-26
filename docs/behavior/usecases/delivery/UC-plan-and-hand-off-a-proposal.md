@@ -114,12 +114,14 @@ sequenceDiagram
   case ends.
 - **2c.** At pickup the user decides that a queued draft without PADRs is `session` work: the agent deletes the
   draft in one base commit that preserves its open feedback, and does the work as a session under a new slug
-  (`INV-request-ownership#session-reclassification`); the use case ends.
+  (`INV-request-ownership#session-reclassification`). If a Planning branch claims the draft, the user's confirmation covers
+  that branch too, and the agent discards it after the deletion; the use case ends.
 - **2d.** Planning finds that the proposal must be split: the run restores the capability and invariant documents its
   blueprint targets to their merge-base content, returns the proposal as a draft marked for decomposition and closes its
   open questions; the agent integrates the return, removes the Planning branch, and Backlog creates the
   child drafts once the proposal check passes on the base (`CAP-DLV-proposal-planning`); while the Planning branch
-  exists, Backlog changes are refused with `SPEC_PROPOSAL_IN_PLANNING`, except a rejection (5a); the use case ends.
+  exists, Backlog changes are refused with `SPEC_PROPOSAL_IN_PLANNING`, except a rejection (5a) and
+  a confirmed session reclassification (2c); the use case ends.
 - **5a.** The user rejects the direction: from the base checkout the agent writes one base commit that carries the
   rejection ADR when the rejection is lasting, the ADR and Intent record of each answer the user gave for later cases
   (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`), the research still useful, the open feedback and the prerequisite

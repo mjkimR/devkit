@@ -8,7 +8,7 @@ target: the code-sweep skill
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-26
 ---
 
@@ -29,3 +29,5 @@ created_at: 2026-12-26
 ```text
 bundles/devkit-essential/.../skills/code-sweep/references/docs-drift.md: "<CAP ID>"
 ```
+
+- **Disposition**: SPEC-decision-system-adoption: the docs drift area reads both rule kinds and the marker texts of devkit-core, devkit-dist and devkit-agt name document rules; `test_code_sweep.py` checks the sweep.

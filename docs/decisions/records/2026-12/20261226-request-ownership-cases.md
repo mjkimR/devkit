@@ -10,7 +10,7 @@ created_at: 2026-12-25
 
 # [ADR-request-ownership-cases] Settle the open cases of request ownership
 
-Supersedes in part `ADR-delivery-classification`: the condition that no `plan-<slug>` exists for a session reclassification, so far as the user confirms it for a claimed draft and its branch.
+Supersedes in part `ADR-delivery-classification`: the conditions that no `plan-<slug>` exists and that Planning has not begun for a session reclassification, so far as the user confirms it for a claimed draft and its branch.
 
 ## 1. Context & Problem Statement
 

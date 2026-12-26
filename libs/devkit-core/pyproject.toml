@@ -22,4 +22,4 @@ pythonpath = ["tests/support", "../../tools/devkit-dev/src"]
 addopts = ["--import-mode=importlib", "--strict-markers"]
 # Declared for the smoke foundation-only stage, which runs these tests without devkit-docs; the devkit-contract plugin
 # registers and validates the marker in every workspace run (CAP-DOCS-contract-evidence).
-markers = ["contract(*rule_ids): capability rules this test verifies"]
+markers = ["contract(*rule_ids): document rules this test verifies"]

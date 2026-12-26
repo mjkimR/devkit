@@ -24,7 +24,7 @@ clauses, formerly the separate overall-refactor workflow decision.
 
 Superseded in part by `ADR-decision-context`: the raise of a reclassified session to `spec` for a lasting design record or a Living Spec change, so far as the session only records a lasting answer.
 
-Superseded in part by `ADR-request-ownership-cases`: the condition that no `plan-<slug>` exists for a session reclassification, so far as the user confirms it for a claimed draft and its branch.
+Superseded in part by `ADR-request-ownership-cases`: the conditions that no `plan-<slug>` exists and that Planning has not begun for a session reclassification, so far as the user confirms it for a claimed draft and its branch.
 
 ## 1. Context & Problem Statement
 
