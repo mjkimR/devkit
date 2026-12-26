@@ -1,0 +1,31 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T06:39:40.579471Z'
+status: completed
+summary: Prior orchestrate timings vary and do not measure Host savings for guided Planning. Repeat matched tasks through verification under the agreed 120% ceiling.
+findings:
+- issue: Prior headless orchestrate timings differed by up to 53 seconds for a case and showed no gain from doubling Scouts.
+  evidence: docs/decisions/records/2026-12/20261224-active-orchestrate-delegation.md:43-61
+  failure_condition: Different tasks, hosts, models, tools, endpoints or Scout timing prevent extrapolation to Planning.
+  suggested_action: Repeat matched runs under the same conditions through verification.
+  resolution: open
+- issue: Prior role-worker first-call inputs and lens timings provide no matched Planning Host-token baseline.
+  evidence: docs/decisions/materials/2026-12/20261207-subagent-delegation-criteria/20261207-subagent-delegation-criteria.md:17-18,94-105
+  failure_condition: Session logs or later trials outside the inspected scope may record comparable usage.
+  suggested_action: Count Host follow-ups and rereads in both arms and report other agent and total effort.
+  resolution: open
+- issue: The milestone and proposal require verified edits and a reproducible baseline with an agreed budget.
+  evidence: docs/work/proposals/PROP-planning-scouts/proposal.md:89-94, docs/work/roadmap/MS-decision-discovery.md:22-34, packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md:47-49
+  failure_condition: Unmatched tasks, missing baseline, decision errors, failed checks or excess elapsed time invalidate a win.
+  suggested_action: Define the same task set, baseline, endpoint and budget before the trial.
+  resolution: open
+assumptions:
+- Codex emulated read-only Scout, absolute scope, matching HEAD, real index and worktree snapshots. User supplied the elapsed ceiling.
+unverified_areas:
+- Session telemetry and comparable Planning trials outside proposal, docs and devkit-development read scope.
+checks: {}
+diff_scope:
+  base: e5e372b0f4562339fe4eb0d15dd7654a2bebdf7a
+  head: e5e372b0f4562339fe4eb0d15dd7654a2bebdf7a
