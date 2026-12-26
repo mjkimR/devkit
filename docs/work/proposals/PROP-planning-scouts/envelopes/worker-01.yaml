@@ -1,0 +1,22 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T06:46:14.993542Z'
+status: completed
+summary: Defined four matched pairs after required lookup. Require correct verified edits, fewer Host tokens and elapsed time at most 120% of ordinary per pair. Replaced initial hybrid lookups with direct and lexical evidence and resolved both challenger findings.
+findings: []
+assumptions:
+- Codex emulated isolation. Absolute paths, role snapshots and committed-range checks substitute for native scope enforcement.
+- Host runs direct medium fixture sessions during Development with ordinary guidance as baseline. No early Scout or specialist.
+unverified_areas:
+- Trial not run. Savings and availability of separately attributable usage counters remain unverified.
+checks:
+  rules: PASS proposal, blueprint and material
+  workflow: PASS sdd-proposal definition and feedback stage
+  review: PASS challenger-02 findings 1 and 2 resolved in reverify-01
+  search: PASS explicit lexical mode verified on initial call and retry
+diff_scope:
+  base: ba37f09d3d98b5365ebb03d7f522ff6b027b9779
+  head: 9feffcb74c357494fccb27075bc4d81b10d170e4
+activity_effort: medium
