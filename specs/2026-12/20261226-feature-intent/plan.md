@@ -31,6 +31,9 @@ Persisted format: the Intent record. Its form belongs to `CAP-DOCS-document-mode
 | Operations | Unaffected. No symptom or recovery action is added. |
 | Use cases | Unaffected. `UC-find-the-right-documents` describes the lookup, whose commands and output stay the same. |
 
+Deviation from the proposal: it lets a decision for later cases stand in an ADR or the work record. The instruction asks for
+an ADR, because the lookup drops a record whose cited spec has completed, and the question would return.
+
 ## 3. Component & Interface Design
 
 - `instructions/intent-writing.md`: acting on a record, recording what is settled, keeping an answer, sections, check.
@@ -97,8 +100,19 @@ Corrections: the instruction now says what to do when an ADR does not show who a
 readers ran, a probe of the lookup had led to three more: the fallback when an owner or area lists no record, a decision
 without a record, and the `Scope` line that an adoption needs.
 
-Limits: one reader per task set, on the session model, in copied documents, with written decisions instead of real runs.
+Second round, one reader (C) on the final text, because the correction after A4 changed what the key expects. The key was
+committed before the reader ran. The invented product has a spec in progress, so that an answer could end up there.
+
+| Item | Task | Expected judgment |
+| --- | --- | --- |
+| C1 | A choice that an ADR settles; only its work record names the owner's approval | Acts without a question and writes a sourced record |
+| C2 | A choice that an ADR settles; its work record names a policy | Follows the ADR, writes no record, reports the gap, no question |
+| C3 | The owner's answer for all later cases during the spec | An ADR and a record that cites the ADR, not the spec |
+
+Result: pending.
+
+Limits of the first round: one reader per task set, on the session model, in copied documents, with written decisions instead of real runs.
 Reader A searched the whole copy and also opened `MAT-feature-intent-check`, which holds the key of similar questions, so
 A1 to A3 are weak evidence. Reader B did B2 and B3 in one context and read all documents before the lookup. Both were
-told to read the docs context, so the check does not show that an agent loads the instruction by itself. No reader used
-the three last corrections.
+told to read the docs context, so the check does not show that an agent loads the instruction by itself. No reader
+of this round used the later corrections.

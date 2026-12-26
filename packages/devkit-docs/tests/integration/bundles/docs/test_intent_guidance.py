@@ -96,5 +96,6 @@ def test_the_instruction_keeps_inferences_out_and_answers_in() -> None:
     assert_rule(guide, "gate policy", "no sources")
     assert_rule(guide, "does not show who accepted", "write no record from it", "report the gap")
     assert_rule(guide, "without asking for confirmation", "quote its `priority`")
-    assert_rule(guide, "answer covers later cases", "record it before the task ends", "no other change")
+    assert_rule(guide, "`basis` the adr", "write the adr first", "the lookup drops")
+    assert_rule(guide, "answer covers later cases", "record it before the task ends", "no other change", "in an adr")
     assert_rule(guide, "neither the question nor the answer names later cases", "this task only")
