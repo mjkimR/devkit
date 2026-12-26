@@ -25,9 +25,10 @@ from devkit_docs.features.documents import (
     collect_active_work,
 )
 from devkit_docs.features.documents.models.ids import split_citation
+from devkit_docs.features.documents.repositories.index import ScanWarning
 from devkit_docs.features.documents.usecases.owners import EntrypointOwnersUseCase, NamespaceScope, list_order
 from devkit_docs.utils.paging import check_page, page
-from devkit_docs.utils.paths import normalize
+from devkit_docs.utils.paths import covers, normalize
 
 _KIND_ORDER = {kind: position for position, kind in enumerate(Kind)}
 
@@ -433,8 +434,14 @@ class ListDocumentsUseCase(BaseUseCase):
         selected.sort(key=list_order)
         shown = page(selected, offset, limit)
         tasks = {document.path: _tasks(index.root, document) for document in shown}
+        hidden_roots = [ns.docs for ns in scope.namespaces if not scope.selection.matches(ns.name)]
         notices = [
-            *index.problems,
+            *(
+                issue
+                for issue in index.problems
+                if not isinstance(issue, ScanWarning)
+                or not any(covers(path, issue.target_files[0]) for path in hidden_roots)
+            ),
             *overlay_failures,
             *_unknown_statuses(index, wanted, requested, overlays),
             *_area_notices(area, candidates),

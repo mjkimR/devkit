@@ -17,7 +17,7 @@ No conflicts for `SPEC-incomplete-document-scan`.
 ## 2. Architecture Overview & Impact
 
 Use `repositories/index.py#_files` and `repositories/index.py#is_document_path` for the live walk.
-Keep supplied file lists independent. Collect traversal failures on the same index as unreadable files.
+Use `utils/paths.py#covers` for directory membership. Keep supplied file lists independent. Collect traversal failures on the same index as unreadable files.
 Use `repositories/choices.py#visible_problems` to select failures for choice warnings, including the docs root.
 Keep the list command's existing file warnings and exclude scan failures confined to a hidden package.
 An entry inspection failure can skip just that entry. An iterator failure can end enumeration but must preserve

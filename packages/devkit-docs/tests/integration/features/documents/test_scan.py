@@ -5,9 +5,10 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Any
+from unittest.mock import Mock
 
 import pytest
 from click.testing import CliRunner
@@ -16,6 +17,9 @@ from docs_support.types import Write
 
 WRITING = ("choices", "--subject", "writing")
 DECISIONS = ("list", "decision")
+PASSAGE = (
+    "Subject: writing\nOwning area: delivery\nScope: all\nChoice: #value\nBasis: Safety\n\n## Value\nOne writer.\n"
+)
 
 
 def _query(root: Path, *args: str, exit_code: int = 0) -> dict[str, Any]:
@@ -27,20 +31,16 @@ def _query(root: Path, *args: str, exit_code: int = 0) -> dict[str, Any]:
 def _fail_scan(monkeypatch: pytest.MonkeyPatch, directory: Path, *, interrupt: bool = False) -> None:
     scan = os.scandir
 
-    @contextmanager
-    def interrupted() -> Iterator[Iterator[os.DirEntry[str]]]:
-        def entries() -> Iterator[os.DirEntry[str]]:
-            with scan(directory) as children:
-                yield from children
-            raise OSError("interrupted")
-
-        yield entries()
+    def interrupted() -> Iterator[os.DirEntry[str]]:
+        with scan(directory) as children:
+            yield from children
+        raise OSError("interrupted")
 
     def faulty(path: str | Path) -> Any:
         if Path(path) != directory:
             return scan(path)
         if interrupt:
-            return interrupted()
+            return nullcontext(interrupted())
         raise PermissionError(13, "Permission denied", str(directory))
 
     monkeypatch.setattr(os, "scandir", faulty)
@@ -49,10 +49,7 @@ def _fail_scan(monkeypatch: pytest.MonkeyPatch, directory: Path, *, interrupt: b
 @pytest.mark.contract("CAP-DOCS-document-lookup#partial-selection")
 @pytest.mark.parametrize("blocked", ["docs", "docs/direction/steering"])
 def test_lost_choice(workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch, blocked: str) -> None:
-    write(
-        "docs/direction/steering/writing.md",
-        "Subject: writing\nOwning area: delivery\nScope: all\nChoice: #value\nBasis: Safety\n\n## Value\nOne writer.\n",
-    )
+    write("docs/direction/steering/writing.md", PASSAGE)
     assert _query(workspace, *WRITING, "--strict")["total"] == 1
     _fail_scan(monkeypatch, workspace / blocked)
     data = _query(workspace, *WRITING)
@@ -81,6 +78,25 @@ def test_keep_readable_decisions(
     assert warning["code"] == "DOCS_DOCUMENT_INVALID"
     assert blocked in warning["message"] and str(workspace) not in str(warning)
     assert "frontmatter" not in warning["advisory"]["fix"]
+
+
+def test_failed_entry_keeps_later_choices(workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch) -> None:
+    directory = workspace / "docs/direction/steering"
+    write("docs/direction/steering/writing.md", PASSAGE)
+    scan = os.scandir
+    broken = Mock()
+    broken.name = "blocked"
+    broken.is_dir.side_effect = PermissionError(13, "Permission denied")
+
+    def faulty(path: str | Path) -> Any:
+        if Path(path) == directory:
+            with scan(path) as entries:
+                return nullcontext([broken, *entries])
+        return scan(path)
+
+    monkeypatch.setattr(os, "scandir", faulty)
+    data = _query(workspace, *WRITING, "--strict", exit_code=1)
+    assert data["total"] == 1 and "docs/direction/steering/blocked" in data["notices"][0]["message"]
 
 
 @pytest.mark.parametrize("args", [WRITING, DECISIONS])
