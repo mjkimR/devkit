@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:43:58.991421Z'
+status: completed
+summary: Independent reviewer verified nine rules in CAP-DLV-proposal-planning, CAP-DLV-delivery-workflows and CAP-HARN-agent-guidance against shipped guidance and handoff code. All three targets covered and no delivered rule remains planned.
+findings: []
+assumptions:
+- Read-only reviewer in emulated isolation with explicit paths and matched snapshots. No outside reads reported.
+unverified_areas:
+- Reviewer inspected the recorded replay in PLAN-decision-handoff §6 without repeating it.
+checks:
+  diff: PASS git diff --check and HEAD verified. Only reverify-01.yaml and reconcile.md changed after reverified source.
+  tests: SKIP envelopes/reverify-01.yaml reports 63 focused and 3009 affected at cacb74702498547e0855b0533f1b1814d56152d3
+  lint: SKIP envelopes/reverify-01.yaml reports lint, types, CI and sync at cacb74702498547e0855b0533f1b1814d56152d3
+diff_scope:
+  base: 68db8638407d1875e34fe93aa5369e1feba2ed98
+  head: 8a655c98b55412753b97e395218b3bb22f448fd6

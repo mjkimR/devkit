@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-decision-handoff
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md
     resolution: modified
