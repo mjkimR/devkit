@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 from devkit_dist.base.docs_layout import GROUPED
+from distsupport.guidance import assert_rule
 
 SDD = "sdd"
 ADAPTIVE = "adaptive-dev"
@@ -241,6 +242,11 @@ def clone(template: Path, root: Path) -> Path:
     return root
 
 
+def assert_formal_guidance(writing: str) -> None:
+    assert_rule(writing, "reclassification")
+    assert_rule(writing, "source provenance")
+
+
 def initialize(root: Path, approach: str) -> Exercise:
     """The formal lifecycle setup: Git, configuration, retained history, sync and the installed writing guidance."""
     e = Exercise(root, approach)
@@ -268,7 +274,7 @@ def initialize(root: Path, approach: str) -> Exercise:
     }
     # Each approach's suite asserts its own installed guide; this shared harness checks only the docs-owned steps.
     writing = (root / ".devkit/managed/docs/instructions/living-spec-writing.md").read_text()
-    assert "reclassification" in writing and "source provenance" in writing
+    assert_formal_guidance(writing)
     return e
 
 

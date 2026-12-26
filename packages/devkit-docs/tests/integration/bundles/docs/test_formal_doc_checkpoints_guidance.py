@@ -8,10 +8,18 @@ from pathlib import Path
 import pytest
 from distsupport.guidance import assert_rule
 from docs_support.bundle_text import raw, text
+from docs_support.formal_lifecycle import assert_formal_guidance
 
 CAPABILITY = (
     Path(__file__).resolve().parents[6] / "docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md"
 )
+
+
+def test_lifecycle_setup_accepts_wrapped_guidance_but_requires_both_steps() -> None:
+    assert_formal_guidance("5. On reclassification, keep source\n   provenance.")
+    for incomplete in ("Keep source provenance.", "On reclassification, keep the source."):
+        with pytest.raises(AssertionError):
+            assert_formal_guidance(incomplete)
 
 
 def _fact_rows(markdown: str) -> list[str]:

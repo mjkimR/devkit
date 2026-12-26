@@ -8,7 +8,7 @@ target: packages/devkit-docs/tests/support/docs_support/formal_lifecycle.py
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-26
 ---
 
@@ -40,3 +40,11 @@ A literal whitespace check in a test fixture makes a prose line break affect unr
 
 `initialize` checks `"source provenance" in writing` against raw Markdown. The same text passed
 the docs bundle's paragraph-based check before the line break moved.
+
+## Disposition
+
+`packages/devkit-docs/tests/support/docs_support/formal_lifecycle.py` now uses the shared Markdown rule
+assertion for each required phrase. A line wrap inside an item preserves the phrase.
+The regression in `packages/devkit-docs/tests/integration/bundles/docs/test_formal_doc_checkpoints_guidance.py`
+failed on the wrapped phrase before the fix and passed afterward. It also rejects either missing requirement.
+All 12 SDD and Adaptive formal document lifecycle scenarios passed.
