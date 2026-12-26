@@ -2,7 +2,7 @@
 id: PROP-orchestration-intent
 title: Settle the two delegation choices once for every agent
 summary: "Publish two Intent records, one for the Adaptive Host's free choice of method and one for active delegation under explicit /orchestrate, so that agents apply both decisions without asking again."
-status: reviewing
+status: accepted
 created_at: 2026-12-25
 target_area: behavior/capabilities/delivery/
 priority: high
