@@ -94,7 +94,7 @@ def test_drift_is_repaired_without_a_question() -> None:
 @pytest.mark.contract("CAP-DLV-adaptive-development#change-compared-with-the-human-decision")
 def test_adaptive_development_gets_a_good_default_and_no_limit() -> None:
     must, defaults = raw(TIERS).split("\n## Failure", 1)[0].split("\nGood defaults:\n", 1)
-    assert_rule(defaults, "takes away an option", "combined result", *LINK)
+    assert_rule(defaults, EFFECTS, "combined result", *LINK)
     assert "Check a change" not in must
     limits = _section(DELEGATION, "Limits")
     assert re.findall(r"^(\d+)\.", limits, re.MULTILINE) == ["1", "2", "3", "4"]

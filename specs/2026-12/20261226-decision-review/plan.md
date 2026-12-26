@@ -36,7 +36,8 @@ Deviations from the drafts in `target-docs.md`:
 
 1. A lookup that finds no decision says "stop here" instead of "Go on and report nothing", so that an ordinary change ends
    the comparison at step 2.
-2. Step 5 of `planning.md` keeps "in `proposal.md`", because `test_role_contracts.py` checks where `dev_effort` stands. Two
+2. The entry in `tiers.md` names the four effects of its capability rule, because the draft left out a new permission.
+3. Step 5 of `planning.md` keeps "in `proposal.md`", because `test_role_contracts.py` checks where `dev_effort` stands. Two
    other phrases of that step are shorter instead, with the same meaning.
 
 Deviations of the export of run 2 from `MAT-decision-review-missed-case`, which asks for the integrated tree:
