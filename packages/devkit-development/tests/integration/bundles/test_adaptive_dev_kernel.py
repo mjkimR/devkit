@@ -131,6 +131,7 @@ def test_the_host_chooses_any_orchestration() -> None:
     assert_rule(delegation, "whatever orchestration you judge best", "pattern", "number and kind of subagents")
     assert_rule(delegation, "no role, sequence, team", "record or worktree is required")
     patterns = _delegation("Choose a pattern")
+    assert_rule(patterns, "Work directly when a separate context adds nothing")
     for pattern in ("Parallel implementers", "Leads", "Competing attempts", "Scouts", "Builder and verifier"):
         assert f"**{pattern}**" in patterns
     assert_rule(_delegation("Aids"), "arrange separate ones when that helps")
