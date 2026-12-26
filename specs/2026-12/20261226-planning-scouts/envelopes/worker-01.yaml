@@ -1,0 +1,25 @@
+kind: worker
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T07:56:05.836369Z'
+status: needs_input
+summary: Specified the paired Scout trial and recorded independent AC-03 checks in evidence.md. Ordinary Planning remains in force while user consent is pending.
+findings: []
+unverified_areas:
+- AC-01 and AC-02 paired edits, accuracy, elapsed time and token use. No adoption claim.
+- Full repository checks, code review, reconciliation and final report await resumed Development.
+checks:
+  sync_start: PASS exit=0
+  specify: PASS Unit rules exit=0 and sequential checklist
+  AC-03: PASS local lexical and source checks at 2013c75cf, see evidence.md
+  trial: SKIP permission pending
+diff_scope:
+  base: 62d3be7d35bc37dba22d4cf27902f06a2e745563
+  head: 2013c75cfba98c6b7c831ea2b2207fb2b52e70a6
+problem:
+  cause: Automatic approval review blocked the Host trial pending explicit user consent to transmit private decision and capability excerpts, settled-decisions guidance and fixture replies to new Codex CLI sessions.
+  attempts:
+  - Prepared the pinned specification, plan and tasks. Checked local lexical misses, unavailable evidence, a stale head and conflicting claims. No trial calls by the worker.
+  recovery: Obtain an explicit user decision before transmitting any material. If authorized, the Host can pin the checkout, run the four matched pairs, and resume Development with the results and resolution.
+activity_effort: medium
