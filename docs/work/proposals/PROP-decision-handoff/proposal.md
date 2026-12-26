@@ -2,7 +2,7 @@
 id: PROP-decision-handoff
 title: Carry required decision sources into development
 summary: "Carry the original clauses behind settled decisions from SDD acceptance criteria to the developer who must apply them, even after a restart."
-status: reviewing
+status: accepted
 created_at: 2026-12-26
 target_area: behavior/capabilities/delivery/
 priority: high
