@@ -1,0 +1,24 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-26T13:39:12.640098Z'
+status: completed
+review: review-01.yaml
+summary: Implementer verified AC-04 within the existing documents feature and approved scope. NamespaceScope applies the readable anchor's existing membership to scan warnings. Three hidden proposal and spec cases failed before the fix, then passed, including selected-package visibility and unknown anchors.
+findings:
+- issue: AC-04 fails when a hidden package owns a proposal or spec bundle through its anchor.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py:437-444 excludes only registered docs roots. repositories/choices.py:33-36,48-51 treats docs/work/proposals as global. CAP-DOCS-namespaces §3.2(2) and services/namespaces.py:94-108 assign bundle descendants to their anchor's namespace. A CliRunner probe showed a mobile proposal's private directory in both global commands' notices and a mobile spec's private directory in list, all strict exit 1.
+  failure_condition: A registered package outside the selection owns a bundle with a readable spec.md or proposal.md and a directory in the bundle fails to scan.
+  suggested_action: Apply established namespace membership to scan warnings for descendants of readable anchors. Keep unestablished anchors visible. Test strict global and selected-package queries.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS uv run pytest -q for test_scan.py, test_namespaces.py, test_index.py and documents E2E passed 56. Scan-only rerun passed 12.
+  lint: PASS just lint-check, just check devkit-docs, uv run devkit rules check --ci --base main and git diff --check
+  build: PASS uv build --wheel --offline --package devkit-docs --out-dir .devkit/transient/build
+  affected: FAIL just test-affected 5679 passed, 1 skipped, 5 failures during concurrent suites. Require a clean lower-concurrency recheck before final report.
+  retest: PASS uv run pytest -q test_content_engine.py test_content_matrix.py test_graph_engine.py test_read_access.py passed all 41 serially without changing tests or timeout limits
+diff_scope:
+  base: aee54febf3aa58a1071ae1e6d5b6b44efa8a1934
+  head: c34dccd92c3dcf9a3dd37e531a7adaa9e0eab487
