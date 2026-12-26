@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-26T05:31:03.238107Z'
+status: completed
+summary: AC-02 and AC-03 pass with the optional hint and all three handoff cases. AC-01 leaves 628 bytes free but weakens the glossary ownership condition. No check loosened.
+findings:
+- issue: The shorter synonym instruction permits a local Avoid entry in the global glossary.
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md:149-151 loses the owning file condition of ADR-namespace-steering-registers §4. CAP-DOCS-document-search#glossary-expansion reads global synonyms in all namespaces.
+  failure_condition: Only the global YAML exists with a cluster for a locally redefined term, so adding the local synonym affects searches outside its namespace.
+  suggested_action: Add Avoid entries only to an existing glossary.yaml beside the owning glossary. Retain both example paths.
+  resolution: open
+  severity: P1
+assumptions:
+- Independent reviewer used emulated isolation with absolute paths and matching tree, HEAD and real index snapshots. No outside reads reported.
+unverified_areas:
+- Reviewer used supplied check logs. Abbreviated output omitted the skipped test name.
+checks:
+  tests: SKIP supplied 5765 passed, 1 skipped and 12 lifecycle passes at f0d15cd8f15e3a8a14c2e45cfe8963441a040c34
+  lint: SKIP supplied rules CI at f0d15cd8f15e3a8a14c2e45cfe8963441a040c34 and lint and type checks for identical Python inputs
+  sync: PASS source and managed copies match receipt hashes
+diff_scope:
+  base: d9182c73a30a667566dbd47a61ea7400d996e52f
+  head: f0d15cd8f15e3a8a14c2e45cfe8963441a040c34
