@@ -1,0 +1,30 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-26T10:37:26.064604Z'
+status: completed
+review: challenger-01.yaml
+summary: The Planning worker verified bundle membership against CAP-DOCS-namespaces and its resolver, separated protected discretion from unresolved conflict in AC-03, and limited physical deduplication to one lookup in AC-04 per DESIGN-choice-identity.
+findings:
+- issue: A package-owned spec or proposal can silently lose all package path matches.
+  evidence: target-docs.md lines 79–84 assign files outside package source and docs directories to global. CAP-DOCS-namespaces lines 61–72 assign bundle files to their declared package.
+  failure_condition: A shop proposal declares namespace shop and the shop Intent covers **. A query of its supporting file yields only global coverage.
+  suggested_action: Apply bundle membership before directory fallback. Exercise the proposal, supporting file and global control.
+  resolution: resolved
+  severity: P1
+- issue: AC-03 conflates a package restriction outside its grant with a genuinely unresolved conflict.
+  evidence: proposal.md lines 129–135, CAP-DOCS-documentation-ownership lines 97–104 and 117–125 and ADR-human-decision-authority section 4.
+  failure_condition: A local restriction removes a project freedom without permission. The grant already settles which commitment stands.
+  suggested_action: Preserve the protected freedom, reject the restriction and separately test competing decisions without precedence.
+  resolution: resolved
+  severity: P2
+- issue: AC-04 requires physical passage identities to survive edits that can change their offsets.
+  evidence: proposal.md lines 139–143, target-docs.md lines 40–45 and DESIGN-choice-identity lines 17–20 and 53–57.
+  failure_condition: A purpose line before Priority shifts its passage despite unchanged meaning and consumers.
+  suggested_action: Compare owner, fragment, text, application, status and consumers across edits. Refresh coordinates and deduplicate within the snapshot.
+  resolution: resolved
+  severity: P2
+checks:
+  controls: PASS eight routing assertions and six membership results
+  rules: PASS proposal, blueprint, PADR and materials
