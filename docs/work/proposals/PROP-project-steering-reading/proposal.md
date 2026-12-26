@@ -2,7 +2,7 @@
 id: PROP-project-steering-reading
 title: Read project Steering before framing design options
 summary: Give people and agents the project goals before they compare designs while keeping routine tasks lightweight.
-status: reviewing
+status: accepted
 created_at: 2026-12-26
 size: M
 target_area: behavior/capabilities/harness/
