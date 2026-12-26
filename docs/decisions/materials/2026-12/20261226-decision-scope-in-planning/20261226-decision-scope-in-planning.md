@@ -1,6 +1,6 @@
 # Evidence and matched review cases
 
-Planning snapshot `2c597cd581b23574a413bc8d2619ffba657cdd50` for `PROP-decision-scope-in-planning`.
+Planning snapshot `2c597cd581b23574a413bc8d2619ffba657cdd50` for `SPEC-decision-scope-in-planning`.
 These are test inputs and expected observations for Development. They grant no execution authority.
 
 ## Evidence

@@ -1,32 +1,29 @@
 # Settled decisions
 
-Read this before choosing a method, briefing an agent or asking the user about a choice a person could care about.
 Apply settled decisions without asking again.
 
-- In SDD, use `spec-delegate` for early Scout evidence before completing lookup.
-- In adaptive development these steps are recommendations. Use what helps; a brief of one line can be enough. Binding
-  there are the limits in the `adaptive-dev` skill's `references/delegation.md`, the user's goal, constraints and
-  decisions, and truthful reports.
-- Explicit `/orchestrate` keeps its own rules for splitting, early dispatch and handing off. Hand off a longer lookup like other
-  exploration. When you weigh a trivial action against its brief, leave out the lines that this file adds.
+- In SDD, use `spec-delegate` for early Scout evidence.
+- In adaptive development these steps are recommendations. One line can be enough.
+  Keep the `adaptive-dev` limits in `references/delegation.md`, the user's goal, constraints and decisions, and truthful reports.
+- Explicit `/orchestrate` keeps its own rules. Hand off a longer lookup.
+  When weighing a trivial action against its brief, leave out the lines that this file adds.
 
 ## Find what bears on the work
 
-1. State the purpose: who should be better off and what improves for them. Take it from the `**Purpose.**` paragraph of
-   the proposal or spec, otherwise from the user's request.
+1. State the purpose and beneficiary from the `**Purpose.**` paragraph or the user's request.
 2. Start at the entry the user invoked. Name what each actor gains or loses at each entry.
    Use `uv run devkit docs list --file <path>` for a source or `uv run devkit docs list capability --area <area> --format json` for summaries.
-   Follow consumers of shared paths. For another package add `--namespace <name>` to list and choice queries.
+   Follow shared consumers. For another package add `--namespace <name>` to list and choice queries.
    Use no keyword or embedding search, even on retry.
 3. Compare `uv run devkit docs choices --owner <ID>` with `uv run devkit docs choices --subject <key>`.
    Each choice holds only in its own scope. Check exceptions at each consumer, including the assigned role.
    Even without declared choices, inspect relevant rules and invariants with `uv run devkit docs show <ID>#<slug>`.
 4. Follow citations one hop with `uv run devkit docs graph paths <ID>#<slug> --direction in --depth 1`
-   and `--direction out`. For a relevant link use `uv run devkit docs graph detail <handle>` with a fresh handle.
+   and `--direction out`. Use `uv run devkit docs graph detail <handle>` with a fresh handle.
 5. Before briefing on substantive work, check `uv run devkit docs choices --area <area>` and relevant
    `direction/intents/` summaries for undeclared subjects and area-free records even without a pending question.
    Open matching Situation and Basis. Skip only step 6 when every effect is covered. Always check originals and exceptions in steps 7–8.
-   An owner lists only what it adopts. Before you ask the user about the choice, verify coverage of each effect.
+   An owner lists only what it adopts. Check each effect before you ask the user.
 6. If rules and the ADRs they cite leave a choice open or a link is missing, page through `uv run devkit docs list decision --format json`
    in the affected namespace. Only as a last resort for gaps or verifying absence, finish the metadata listing,
    including `uv run devkit docs choices --all-namespaces` within scope. Follow `--offset` and open only relevant sources.
@@ -45,62 +42,79 @@ Apply settled decisions without asking again.
 
 Recheck changed scope and stale sources. Reuse verified clauses for unchanged work.
 
+## Assess an alternative
+
+Before excluding a plausible option by rule in SDD:
+
+1. Use “Find what bears on the work” for this actor and entry, including earlier edits.
+   Check project and package Steering, Intent, Invariants and explicit instructions wherever recorded.
+   Packages may narrow only what the project delegates.
+2. Even a repeated MUST needs an original human decision to establish a human veto.
+   Show why actual premises imply a restriction and retest changed premises.
+   Apply a person's exclusion only within its scope without asking again.
+3. For missing, conflicting or still unattributed evidence, keep current rules and commitments.
+   Report through the caller to the Host for verification. Hold only that change.
+   Continue independent work and conditional comparison. Apply “Before a Unit edit” steps 4–5.
+4. Compare open options with keeping the design on purpose, risk, compatibility and cost of revision
+   or exception. Explain the recommendation and required transition. Keep divergence and tradeoff routing.
+5. Follow current limits until the authorized change takes effect. A one-off exception covers only
+   its task, effect and duration. Keep any required ADR.
+
 ## Carry a decision into a Unit
 
 1. Under `## Acceptance Criteria` or `spec.md` §4, keep each decision scenario’s `[AC-NN]` through rewrite.
 2. Give entry, actor, trigger, protected outcome, exceptions, accepted cost, open choices, original clause to
    read before editing and observable check. Cite full ID and section or rule, or a stable reference to an
    accessible task instruction.
-3. Verify against originals. Summaries and gate approvals grant no authority.
+3. Keep the assessed commitment or evidence gap, current execution limit
+   and open means distinct in the scenario and assignment. State any condition for adoption.
+4. Verify against originals. Summaries and gate approvals grant no authority.
    For a verified absence name the effect and sources checked.
 
 ## Before a Unit edit
 
-1. When starting or resuming in SDD, match entry, actor, choice and combined effect to the criteria.
-   Include other tasks and unchanged checks even in the same file. Skip unrelated typos.
-2. Reuse verified discovery while scope, effects and sources hold.
-   For initial specification or planning use available criteria and originals while building the links.
-   For implementation or reproduction follow `_Requirements:` to `spec.md` §4 and
-   `plan.md` §§1 and 6 or use the assigned readings and checks. Before the edit, even on restart, read the
-   original clause in force. Check replacements by step 7 above.
-3. For an uncovered effect, missing check or inaccessible, superseded or conflicting source, pause that choice.
-   Continue independent work. Report the gap via your caller to the Host. Stay within read scope.
-4. As Host, get fresh authorization for added scope. Run targeted discovery above for added scope or gaps.
-   Resolve covered cases without asking again. For a missing Intent source follow current rules, preserve
-   the commitment and report the gap. Claim only actual reads.
+1. On SDD start or resume, match entry, actor, choice and combined effect to criteria.
+   Include other tasks and unchanged checks in the same file. Skip unrelated typos.
+2. Reuse verified discovery while scope, effects and sources hold. For specs or plans use
+   available criteria and originals. Otherwise follow `_Requirements:` to
+   `spec.md` §4 and `plan.md` §§1 and 6 or assigned readings and checks.
+   Before the edit, even on restart, read the original clause. Check replacements by step 7.
+3. For uncovered effects, missing checks or inaccessible, superseded or conflicting sources,
+   pause that choice. Continue independent work. Report via caller to Host within read scope.
+4. Host: get fresh authorization for added scope. Verify gaps and added effects.
+   Resolve covered cases without asking again. For missing Intent sources follow current rules,
+   preserve commitments and report the gap. Claim only actual reads.
 5. Refer only unjustified departures to the responsible person with limits, affected parties, cost and reversal options.
-6. Once verified, have authors repair the criterion, plan, task links and assignment before resuming.
-7. Run the check after editing. Keep independent review beyond the brief and reconcile the actual diff.
+6. After verification repair criterion, plan, task links and assignment before resuming.
+7. Run checks after editing. Keep independent review beyond the brief and reconcile the actual diff.
 
 ## Brief an agent
 
-For early Scout evidence only, use the `spec-delegate` payload. Otherwise include with the goal and boundaries:
+For early Scout evidence only, use `spec-delegate`. Otherwise add to goal and boundaries:
 
-- **Purpose**: step 1 in one or two sentences, so that the agent serves the result and not only its part.
-- **Do not re-ask**: each decision that could change this assignment, in a sentence with its accepted cost, the cases it
-  covers, what stays open and the source (full ID and section, or "the user in this task"). For a verified absence,
-  write "none found" with the scope and sources checked. Flag gaps separately.
+- **Purpose**: step 1 in one or two sentences.
+- **Do not re-ask**: each relevant decision, accepted cost, the cases it covers, what stays open and
+  the source (full ID and section or "the user in this task"). For verified absence say "none found"
+  with scope and sources checked. Flag gaps.
 
-Leave out what cannot change the assignment. Give a reviewer the decisions that the change could break, without your
-opinion of the change. For `moonshot`, follow the brief in the `spec` skill's `references/planning.md` instead.
+Give execution limits and evidence gaps outside **Do not re-ask**.
+Leave out what cannot change the assignment. Brief reviewers on decisions at risk without your opinion.
+For `moonshot` use the `spec` skill's `references/planning.md` instead.
 
 ```text
-Goal: Shorten the section on small fixes in the shared orchestration stance.
-Purpose: Users get small fixes done the way the entry they chose promises. The text should be quicker to read for
-agents of every entry.
-Do not re-ask:
-- In Adaptive development the Host may fix something itself or delegate it, accepting less uniform runs.
-  Open: how the text says so. Source: `ADR-<slug>` §4.
-- Under explicit /orchestrate with subagents and no tighter limit, hand off a small fix and its test together.
-  A single trivial action can stay local when its brief takes longer and no independent check or handoff is required.
-  Cost: extra time and tokens. Open: how the text says so. Source: `ADR-<other-slug>` §4.
+Goal: Shorten small-fix guidance.
+Purpose: Help agents find their options.
+Do not re-ask: Adaptive allows direct fixes despite less uniform runs (ADR-<slug> §4).
+Explicit /orchestrate with agents and no tighter limit delegates fixes despite extra time and tokens
+unless a single trivial action costs less than briefing and needs no handoff or independent check
+(ADR-<other-slug> §4). Wording stays open.
 ```
 
-If the agent gets no role file of this bundle, tell it to read "Act on a brief" in this file and give the absolute path.
+Without a bundle role file give this file's absolute path and require “Act on a brief”.
 
-Write the brief so that it stands alone. A host can still copy messages from your conversation into a subagent, also one
-it calls fresh. If a check depends on what the agent does not know, ask it to list every other input it received, and
-call the check blind only if none of it bears on the result. A separate session avoids the copy.
+Write the brief so it stands alone. Even fresh agents can get copied messages.
+For blind checks ask for every other input it received. Call a check blind only if none of it
+bears on the result. A separate session avoids copying.
 
 ## Act on a brief
 
@@ -115,31 +129,30 @@ call the check blind only if none of it bears on the result. A separate session 
 
 ## Check a change
 
-Review plans, results and review fixes together with their combined effects.
+Review plans, results and review fixes together. In SDD before either early exit, check rule-based
+exclusions even without behavior changes. Repeat “Assess an alternative” against originals independently.
+Flag a bare veto, lost protection, missing execution limit or premature adoption. Accept a reasoned
+choice to retain the design, reversible change within limits or supported conditional revision.
+Judge a declared transition by “Severity” in the `spec` skill's `references/review-loop.md`.
 
-1. For each person or agent the change reaches, list what it newly requires, forbids, allows or stops delivering. Look at
-   each entry and approach separately. If the list is empty, stop here.
-2. Look once per affected feature for the human decisions behind these effects, by "Find what bears on the work". Go beyond
-   your brief. A rule text that settles the matter does not end the lookup. If the decision is missing,
-   check paged decision metadata. After verifying the scope and sources, an effect
-   without one is an ordinary choice and no finding. If no effect has one, stop here.
-3. Read the clause at its source, because a summary can leave out the part that matters. Use the last decision in force.
-   What the user decided for this change counts, also if it replaces an older one. The previous version, the current rule
-   text and a choice that only a gate policy accepted are not the decision. If an ADR does not say who decided, look in the
-   work record it names. If that leaves it open, treat the accepted ADR as in force and say so.
-4. Compare the decision with the state after the whole change, unchanged lines included. If an outcome or a freedom would be
-   lost, report what was decided, what is lost and by which edits. This is a contract conflict, also if the change serves
-   its purpose. Recommend the change that keeps the decision. A replacement that a proposal declares is judged by
-   "Severity" in the `spec` skill's `references/review-loop.md`.
+1. For each person or agent by entry and approach, list what it newly requires, forbids,
+   allows or stops delivering. If the list is empty, stop here.
+2. Find the human decisions behind these effects once per feature beyond your brief by "Find what bears on the work".
+   A rule text that settles the matter does not end the lookup. If the decision is missing, check paged decision metadata.
+   Verified absence leaves an ordinary choice and no finding. If no effect has one, stop here.
+3. Read the last decision in force at its source, including explicit changes in this task.
+   The previous version, current rule text and what only a gate policy accepted are not the decision.
+   Check unclear attribution by step 7 above.
+4. Compare the state after the whole change, unchanged lines included. Report lost outcomes or freedoms
+   as contract conflicts, also if the change serves its purpose. Name the decision, loss, edits and remedy.
 
-The author restores what the change would lose inside the agreed scope, without a question. Drift that landed earlier
-outside that scope becomes a follow-up record, also without a question. Ask the user only if the decision cannot be kept,
-should itself change, or it stays open which decision holds. Show the effect, its cost and your recommendation.
+The author restores what the change would lose inside the agreed scope, without a question.
+Drift that landed earlier outside that scope becomes a follow-up record, also without a question.
+Ask the user only if the decision cannot be kept, should itself change, or it stays open which decision holds.
+Give effect, cost and recommendation.
 
-Example: the user decided that a Host may make a fix itself or hand it off. A template gains a field for the delegate's
-name. A later edit makes the check reject an empty field, and the rule now says that each fix names its delegate. Every
-text agrees, but the Host can no longer make a fix itself. The repair makes the field optional and restores the rule.
-Nobody is asked.
+Example: requiring a delegate name after adding a field takes away protected direct work.
+Make the field optional and correct the rule.
 
 ## Answer and keep the answer
 

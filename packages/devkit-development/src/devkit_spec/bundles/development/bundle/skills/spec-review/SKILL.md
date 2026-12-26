@@ -60,6 +60,7 @@ apply only to a Unit with `plan.md` and `tasks.md`; a `session` task reviews ite
 6. If the change newly requires, forbids, allows or stops delivering something, compare the result as a whole with the
    human decision behind it by "Check a change" in `.devkit/managed/development/context/settled-decisions.md`. A plan or
    a rule text that agrees with the result does not settle it.
+   Also run "Check a change" for rule-based exclusions even when behavior stays unchanged, including after fixes.
 
 ### Step 3: Checks
 

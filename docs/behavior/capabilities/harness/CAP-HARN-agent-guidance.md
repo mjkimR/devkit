@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "Agent guidance routes task instructions through SDD and adaptive development, whose Host chooses its own orchestration, and keeps idea discovery and deep research outside development intake. SDD planners trace effects to governing clauses and exceptions through progressively disclosed evidence."
+summary: "Agent guidance routes task instructions through SDD and adaptive development, whose Host chooses its own orchestration, and keeps idea discovery and deep research outside development intake. SDD agents trace effects to original clauses and assess alternatives separately from execution authority."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -224,6 +224,21 @@ After explicit selection, sync deploys the common constitution and task-specific
     even within the same file.
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`
+36. **Assessment of alternatives**: WHEN a current rule would exclude a plausible way to serve the
+    proposal's purpose, SDD guidance MUST direct the planner to assess it against the applicable human
+    decision, verified premises, purpose, risks, compatibility and cost of an authorized revision or exception.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
+37. **Scope carried into work**: WHEN an assessed option affects an SDD Unit edit, guidance MUST keep
+    the applicable human commitment or evidence status, binding execution constraint and open choices
+    distinguishable in its acceptance scenario and relevant developer assignment.
+    Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/templates/proposal.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md`
+38. **Review of exclusions**: WHEN a plan or result excludes a plausible alternative on the basis of a
+    rule, SDD guidance MUST direct review to check the stated reason against the original evidence
+    and remaining freedoms even if the proposed behavior stays unchanged.
+    Test: `packages/devkit-development/tests/integration/bundles/test_change_against_decision_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-review/SKILL.md`
 
 ## 4. Interfaces & Data Contracts
 

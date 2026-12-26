@@ -52,7 +52,9 @@ Exclusions nested under Proposed Design & Impact stay in Carried Proposal Notes.
 <!-- Before review, check that each settled decision has a scenario under the level-two heading
 `## Acceptance Criteria`. Use one heading such as `### [AC-01] Keep the choice of method` per scenario.
 Give the trigger, protected outcome, accepted cost, open choices, original clause to read before editing
-and observable check. Follow "Carry a decision into a Unit" in `.devkit/managed/development/context/settled-decisions.md`. -->
+and observable check. For an assessed option, distinguish the commitment or evidence gap,
+current execution limit and open means. Give any condition for adoption.
+Follow "Carry a decision into a Unit" in `.devkit/managed/development/context/settled-decisions.md`. -->
 <!-- 
 - On Acceptance: recorded with devkit spec proposal accept-plan after Planning, or devkit spec proposal accept --direct for an eligible draft in Backlog; handed off to a spec bundle on dev-<slug>; the proposal is deleted there and its decisions become ADRs
 - On Rejection: no worker runs and status: rejected is never written on the base; one base commit deletes the proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback, the prerequisite disposition) with the user's decision and reason as a decision sentence in its message; then devkit worktree finish plan-<slug> --discard deletes the Planning branch unmerged
