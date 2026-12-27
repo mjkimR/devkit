@@ -53,7 +53,7 @@ def test_one_routing_table_of_seventeen_fact_types_matches_the_capability() -> N
         for row in rows
     )
     assert any(row.startswith("| How an ID, key, hash, token or name is derived | Design;") for row in rows)
-    assert any("| Intent record, which follows the decision it cites;" in row for row in rows)
+    assert any("| Intent record as the original or a summary governed by its cited decision" in row for row in rows)
     assert any(row.startswith("| Actor goal, scenario and success contract | Use case |") for row in rows)
     assert _fact_rows(capability) == rows  # the canonical copy in this repository's Living Spec
     for document in (guide, capability):

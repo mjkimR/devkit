@@ -1,7 +1,7 @@
 ---
 id: CAP-DLV-delivery-workflows
 title: Delivery Workflows
-summary: "SDD stages govern delivery, approval and final verification. An activity orchestrator admits disjoint assignments in one spec checkout, verifies combined changes and releases dependents from committed wave handoffs."
+summary: "SDD stages govern delivery, retention of human answers, approval and final verification. An activity orchestrator admits disjoint assignments in one spec checkout, verifies combined changes and releases dependents from committed wave handoffs."
 area: delivery
 status: active
 created_at: 2026-10-13
@@ -146,8 +146,8 @@ Applies: global/intent/documentation-drift
     add, edit or delete `[planned]` rules of capability and invariant documents, a `Replaces **<current name>**.`
     replacement included, and create or edit documents with frontmatter `status: planned`, when it changes no
     production code and, in a document of another status, nothing but `[planned]` rules. A planned rule in the `model` list of a model's manifest is excluded. WHEN the user gives an answer for later cases during a
-    session, the session MAY also add, in a commit of its own, an ADR that states it and an Intent record that cites the
-    ADR, or widen one, beside production code or not. Removing a `[planned]` marker, an answer that supersedes an ADR or
+    session, the session MAY add or widen an Intent record in a commit of its own, with an ADR only when
+    independently required, whether or not production code changes. Removing a `[planned]` marker, an answer that supersedes an ADR or
     changes a current rule, any other lasting design record, a contract change and any other Living Spec change raise
     the depth to `spec` (`ADR-blueprint-held-direction`, `ADR-decision-context`).
 14. **Proposal Planning ends at handoff** (`CAP-DLV-proposal-planning`): `sdd-proposal` declares no `next`
@@ -446,11 +446,13 @@ Applies: global/intent/documentation-drift
     misses the purpose is a finding at `P2`, disposed of only by a record that
     `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_plan_completeness_guidance.py`.
-48. **One recorder for a lasting answer**: WHEN the user answers a question that a run of a proposal or spec Unit
-    recorded, and answers it for later cases, the run that folds the answer MUST write its decision record and Intent
-    record, and the `answer` envelope MUST name the decision record. No other actor records it again. In Planning the
-    records are a PADR and a draft in `target-docs.md`. IF the proposal is rejected or the Unit is closed, THEN the
-    commit that drops the work MUST carry the ADR and the Intent record of such an answer to the base.
+48. **One recorder for a lasting answer**: WHEN the user settles a choice for later cases, the run that folds it
+    MUST record the answer once in Intent. For a recorded question the `answer` envelope names the Intent key
+    and any required decision ID. Planning puts the complete draft and destination in `target-docs.md`.
+    Development applies the carried draft even without a PADR. IF work is rejected, abandoned or otherwise
+    dropped, THEN the same base commit MUST preserve each answer in Intent and any supporting ADR.
+    The independent decision procedures still apply (`ADR-intent-decision-source`).
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/worker-records.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-sync/SKILL.md`
     Evidence: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 49. **Change compared with the human decision**: WHEN a `challenger` reviews a design or a `spec-review` reviews a result,
     at every effort and depth, and the change newly requires, forbids, allows or stops delivering something, the reviewer

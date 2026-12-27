@@ -52,6 +52,8 @@ def test_the_constitution_leads_the_caller_to_the_reference() -> None:
     assert_rule(find, "state the purpose", "`**Purpose.**` paragraph", "the user's request")
     assert_rule(find, "docs list --file <path>", "the entry the user invoked")
     assert_rule(find, "docs choices --owner <ID>", "docs choices --subject <key>", "only in its own scope")
+    assert_rule(find, "current contracts and relevant Intent", "docs list --file")
+    assert_rule(find, "direct decision", "cited as a source", "conflicts", "unclear", "changing", "rationale")
     assert_rule(find, "the ADRs they cite", "list decision", "metadata listing")
 
 
@@ -140,11 +142,33 @@ def test_the_host_answers_from_a_settled_decision() -> None:
 def test_one_run_records_a_lasting_answer_and_dropped_work_keeps_it() -> None:
     assert_rule(raw(RECORDS), "covers later cases", "the run that folds it", "once", "names that record")
     keep = _section(CONTEXT, "Answer and keep the answer")
-    for work in ("Proposal Planning", "`spec` Unit", "SDD `session`", "Adaptive"):
-        assert_rule(keep, f"| {work} |", "ADR", "Intent")
+    assert_rule(keep, "one Intent record", "without an ADR or PADR", "`decision-writing`", "approvals separate")
+    for work, action in (
+        ("Proposal Planning", "`target-docs.md`"),
+        ("`spec` Unit", "carried draft"),
+        ("SDD `session`", "section 4"),
+        ("Adaptive", "`references/documents.md`"),
+    ):
+        assert_rule(keep, f"| {work} |", "ADR", "Intent", action)
+    assert_rule(raw(RECORDS), "Intent record once", "by key", "any required ADR or PADR")
+    assert_rule(raw("skills/spec/references/planning.md"), "any answer", "planning-folding.md", "Intent")
+    folding = raw("skills/spec/references/planning-folding.md")
+    assert_rule(folding, "without a recorded question or PADR", "complete Intent", "target-docs.md")
+    assert_rule(raw("skills/spec-sync/SKILL.md"), "Intent draft", "without a promoted PADR", "docs choices")
+    assert_rule(raw("skills/adaptive-dev/references/documents.md"), "later cases in Intent", "without an ADR")
+    retirement = raw("skills/spec/references/feedback-retirement.md")
+    assert_rule(retirement, "lasting answer", "same commit", "without a PADR")
     assert_rule(keep, "if the work is dropped", "carry its record to the base")
+    discard = raw("skills/spec/references/branches.md").split("**Discard**", 1)[1]
+    before, after = discard.split("Only then", 1)
+    assert_rule(before, "accepted proposal", "depth-and-close.md", "proposal-rejection.md")
+    assert_rule(before, "direct spec", "session", "remote-only", "already available", "existing authority")
+    assert_rule(before, "branch-only lasting answer", "Intent", "supporting source", "base", "keep the branch")
+    assert_rule(after, "close its pull request", "discard steps")
     for close in ("proposal-rejection", "depth-and-close"):
-        assert_rule(raw(f"skills/spec/references/{close}.md"), "the user gave for later cases", "Intent record")
+        route = raw(f"skills/spec/references/{close}.md")
+        assert_rule(route, "the user gave for later cases", "Intent record", "without a PADR", "target-docs.md")
+        assert_rule(route, "supporting", "ADR", "citations")
 
 
 @pytest.mark.contract("CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts")
@@ -153,7 +177,12 @@ def test_both_session_texts_state_the_same_exception_for_a_lasting_answer() -> N
     texts = [text(path).replace("`session` task", "session") for path in ("context/sdd.md", SESSION)]
     first, second = (exception.search(entry) for entry in texts)
     assert first and second and first[0] == second[0]
-    for token in ("commit of its own", "add the ADR", "add or widen the Intent record", "supersedes an ADR or changes"):
+    for token in (
+        "commit of its own",
+        "add or widen the Intent record",
+        "add an ADR only when required",
+        "supersedes an ADR or changes a current rule",
+    ):
         assert token in first[0]
 
 

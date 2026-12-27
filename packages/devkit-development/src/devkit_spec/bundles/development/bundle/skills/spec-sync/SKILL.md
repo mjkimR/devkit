@@ -32,6 +32,9 @@ The `spec` skill's references own the record and verification rules this skill a
      with the bounded reason; never both for one role. The body keeps the detailed assessment.
    - Screens: if `spec.md` has a `Screens` section, write its drafts and register rows by
      [screens](references/screens.md).
+   - Apply each Intent draft from `target-docs.md` to its named destination even without a promoted PADR.
+     Check the original decision, preserve any promoted source ID and verify the result with `devkit docs choices`.
+     Record the destination in `reconcile.md`. Keep a direct decision independent of the completed spec.
    - Rule drafts: write each `target-docs.md` rule draft the change delivers into its owner document, capability or
      invariant, as a current rule, or as a `[planned]` rule for a part the spec defers.
      - A draft a build task already wrote for its contract-marked tests stays: check it against the delivered

@@ -5,9 +5,12 @@ from __future__ import annotations
 
 import re
 
+import pytest
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from distsupport.guidance import assert_rule
 from docs_support.bundle_text import BUNDLE, raw, text
+
+from devkit_docs.features.documents.models.traces import outcome_traces
 
 INSTRUCTIONS = {
     "shared-backlog",
@@ -75,23 +78,32 @@ def test_the_decision_guide_and_template_keep_a_partly_replaced_adr_accepted() -
     assert "Superseded in part by" not in template and "stay Accepted" not in template
 
 
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#technical-rationale")
+@pytest.mark.contract("CAP-DOCS-document-model#outcome-traces")
 def test_the_decision_guide_and_template_mark_normative_outcome_clauses() -> None:
     guide = raw("instructions/decision-writing.md")
     assert_rule(guide, "one list item per clause", "declarative sentence without an rfc 2119 keyword")
-    assert_rule(guide, "backticked id", "section or rule that holds it", "keyword that document uses")
-    assert_rule(guide, "`cap-<area>-<slug>#<rule-slug>` (must)")
+    assert_rule(guide, "backticked id", "section or rule that holds it", "before the arrow")
+    assert_rule(guide, "no trailing prose or IDs", "continuation lines", "MUST, SHOULD and MAY", "keyword traces")
     assert not re.search(r"\brule \d", guide)
     assert_rule(guide, "no document restates", "rationale or context only")
-    assert_rule(guide, "follow the restating document", "where and how strongly")
+    assert_rule(guide, "follow the restating document", "current rule and its strength")
     assert_rule(guide, "**confirmation**", "restating ids")
     assert "Split a multi-part decision" not in guide
     assert "Give a normative clause one RFC 2119 keyword" not in guide
-    assert_rule(guide, "an adr and to a padr alike", "at least one holds")
-    for criterion in ("costly to reverse", "more than one package", "more than one viable option", "existing contract"):
-        assert_rule(guide, criterion)
-    assert_rule(guide, "meets none of them", "work record", "selected development approach")
+    assert_rule(guide, "an ADR and to a PADR", "exception procedure", "supersession")
+    assert_rule(guide, "lasting technical rationale", "current contracts and Intent")
+    assert_rule(guide, "costly to reverse", "cross-cutting", "rejected alternative", "Counting options")
+    assert_rule(guide, "`intent-writing`", "selected development approach", "work record")
     template = raw("templates/decision.md")
-    assert_rule(template, "<declarative clause>. → `cap-<area>-<slug>#<rule-slug>` (<must|should|may>)")
+    clause = "- <declarative clause>. → `CAP-<AREA>-<slug>#<rule-slug>`"
+    assert clause + "\n" in template
+    example = clause.replace("<declarative clause>", "See `ADR-context`").replace("<AREA>-<slug>#<rule-slug>", "X-y#z")
+    direct, legacy = outcome_traces(f"## Decision Outcome\n{example}\n{example} (MUST). See `ADR-more`.")
+    assert direct.keyword is None and legacy.keyword == "MUST"
+    assert direct.targets == legacy.targets
+    (target,) = direct.targets
+    assert target.document == "CAP-X-y" and target.slugs == ("z",)
     assert_rule(template, "never its number")
     assert_rule(template, "`arch-<id>`", "rationale clause carries no trace")
 

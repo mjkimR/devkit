@@ -30,8 +30,7 @@ Apply the draft procedures below only to formal proposals.
 - When a draft, milestone exit item or decomposer child states a count or a claim about existing code or guidance, cite its source (`path:line` or the count method) or mark it unverified; carry the parent's evidence pointer to each child of a decomposition. Planning's first-turn recheck remains the verification.
 - Commit Backlog edits in the current checkout with only their agreed files, outside the worktree and PR policies. Commit a direct acceptance or a reclassification deletion only on the base checkout, once you know you can push to the base. Undo a stranded commit with `git revert`.
 
-Before any proposal deletion without handoff, follow [feedback retirement](feedback-retirement.md) for
-the moves, command-scoped declaration and decision commit trailer.
+Before deletion without handoff follow [feedback retirement](feedback-retirement.md) for Intent, moves, declaration and trailer.
 
 ## Size estimates and the split screen
 
@@ -74,12 +73,13 @@ A draft skips Planning when its direction is settled, no comparison, spike quest
 
 ## Session reclassification of a queued draft
 
-When the user picks a queued draft whose work needs nothing settled first, the Host may run it as a `session` task within the authorized goal, scope and constraints, stating the reason. A worker only recommends it.
+At pickup the Host may run a queued draft as a `session` task within the authorized goal, scope and constraints if nothing needs settling. State why. Workers only recommend.
 
 - Require push access to the base, a passing `devkit spec proposal check <slug>`, no `PADR-*.md` in `decisions/`, and no `needs_decompose`, `supersedes` or depth escalation; the `size` never prevents it. If the user asks to keep the proposal, keep it.
 - If only `plan-<slug>` makes the check fail, follow [claimed draft](proposal-rejection.md#session-reclassification-of-a-claimed-draft).
 - After [feedback retirement](feedback-retirement.md) and the prerequisite disposition below, delete the draft in one base commit "depth proposal -> session on the user's decision: <reason>" and name the commit to the user.
-- The session takes a new slug and names the deletion commit in its final report; if it never integrates, `git revert` the deletion.
+- The session takes a new slug and names the deletion commit in its final report.
+  If it never integrates, [recover by `git revert`](proposal-rejection.md#session-recovery) on the user's decision.
 
 ## Prerequisite disposition
 

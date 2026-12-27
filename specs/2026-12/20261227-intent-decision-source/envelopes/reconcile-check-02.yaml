@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T04:19:36.749652Z'
+status: completed
+summary: Closes reconcile-check-01 finding 1. The implementer rechecked all 15 targets, attribution, traces, draft recovery and retained answers. Guidance and use case now preserve known decisions under existing authority before direct-spec, session or remote-only disposal and route accepted proposals to close first.
+findings: []
+checks:
+  targets: PASS 15 changed files match and both support links resolve
+  tests: PASS 27 settled decisions tests including branch disposal sequencing
+  lint: PASS asset hygiene, ruff and pyright on edited guidance or test, sync --check clean
+diff_scope:
+  base: 1f5f4dba8d6bd1a3da02e7ac0bee68196fb42ca6
+  head: c489b093b06b3262d6a9f454c20c4c2a730d88fd

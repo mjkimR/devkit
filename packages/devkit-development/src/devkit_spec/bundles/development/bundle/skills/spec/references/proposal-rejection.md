@@ -8,7 +8,9 @@ Run these steps in this order. A draft without a Planning branch takes the same 
 
 1. While `plan-<slug>` still exists, write the Backlog commit. It:
    1. writes a rejection ADR under `docs/decisions/records/` only when the rejection is a lasting decision expected to come up again (a direction deliberately not taken), restating the decision and reason and naming the proposal as a deleted document (`~~PROP-<slug>~~`), never a branch commit;
-   2. keeps each PADR whose decision the user gave for later cases as an ADR that does not name the proposal, with its Intent record;
+   2. keeps the Intent record of each answer the user gave for later cases, even without a PADR.
+      Read `target-docs.md` and any answers on the branch before discard. Preserve each supporting PADR as an ADR,
+      update its citations and omit the deleted proposal from these records.
    3. copies research still useful into the rejection ADR's evidence or a `docs/decisions/materials/` document;
    4. moves the open proposal feedback per [feedback retirement](feedback-retirement.md);
    5. applies the prerequisite disposition ([backlog](backlog.md)) to every incoming `depends_on` edge;
@@ -33,7 +35,16 @@ authorization first. The conditions of [backlog](backlog.md) apply to the propos
    that covers the deletion and the branch.
 2. Prepare the deletion commit as [backlog](backlog.md) says. [Feedback retirement](feedback-retirement.md) also moves the
    open feedback that exists only on the branch. Copy research still useful into a `docs/decisions/materials/` document.
+   Keep lasting answers in the same commit by step 1.2 above.
 3. Right before you publish the deletion, and again before you delete the branch, compare its tip with the one you showed. If
    it moved, stop and ask again.
 4. Discard the branch by steps 2-4 of the rejection above.
 5. Name the deletion commit to the user, and the branch tip as a recovery point.
+
+## Session recovery
+
+If it never integrates, on the user's decision use `git revert` to restore the draft.
+Run `git revert --no-commit <deletion-commit>` from a clean base checkout.
+Keep each lasting Intent and its supporting sources in the recovery commit, including answers from the discarded branch.
+Compare against the base before recovery and preserve subsequent decisions. Resolve conflicts with the user.
+Verify the restored draft, feedback and references. Review a milestone closed since pickup before committing.

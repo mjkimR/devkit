@@ -261,8 +261,8 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ### Scenario 14: A session that needs a contract change is raised to `spec`
 - **Covers**: \*a
-- **Given**: a `session` task turns out to need a contract change or a Living Spec change during Development, beyond an
-  ADR and an Intent record of a lasting answer that changes no current rule, and the policy reports
+- **Given**: a `session` task turns out to need a contract change or a Living Spec change during Development, beyond the
+  separate commit recording a lasting answer in Intent with any required ADR and changing no current rule or ADR decision, and the policy reports
   `[ROUTING_POLICY: depth_escalation=auto]`
 - **When**: the agent raises its depth
 - **Then**: it adds a spec Unit with `devkit spec new <slug>` on `dev-<slug>` in the current work environment (first

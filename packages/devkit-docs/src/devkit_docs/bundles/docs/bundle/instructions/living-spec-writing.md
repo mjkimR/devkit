@@ -30,7 +30,7 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 
 ## Decision Placement
 
-- Record decisions and reasons in ADRs. Link by ID elsewhere. Cite sources (ADR, MAT, SPEC) where reasons matter.
+- Start with current contracts and relevant Intent. Follow `intent-writing` for sources and `decision-writing` for ADRs.
 - Keep decisions and ADR links out of always-loaded guidance (constitutions, guidance blocks).
   Include only the minimum operational rule needed before decision search to prevent a named failure.
 
@@ -77,8 +77,8 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   | How an ID, key, hash, token or name is derived | Design; what the identity means belongs to the domain model |
   | Local mechanism, internal processing order, algorithm, pseudocode or worked example | Design, or the source alone |
   | Concept meaning, identity and relationships, and what each lifecycle state means | Domain model; glossary for terms |
-  | Enduring choice, rationale and rejected options | ADR |
-  | Priority, accepted cost and open choices of a settled trade-off that recurs | Intent record, which follows the decision it cites; the reasons stay in the ADR, the rules with their owners |
+  | Lasting technical rationale and rejected alternatives missing elsewhere | ADR |
+  | Recurring human decision, scope, reason, accepted cost and freedoms | Intent record as the original or a summary governed by its cited decision |
   | Measurement, experiment or assumption | Materials |
   | Actor goal, scenario and success contract | Use case |
   | Human interface element and interaction | UX |

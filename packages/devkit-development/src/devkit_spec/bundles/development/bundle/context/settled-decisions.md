@@ -1,18 +1,16 @@
 # Settled decisions
 
-Apply settled decisions without asking again.
-
 - In SDD the Host or current activity worker may ask Scouts directly with an open question.
   Use no intermediary for lookup. Reconcile evidence before decisions and substantive briefs.
 - In adaptive development these steps are recommendations except for “Read project Steering” in `.devkit/managed/development/context/project-steering.md`. One line can be enough.
-  Keep the `adaptive-dev` limits in `references/delegation.md`, the user's goal, constraints and decisions, and truthful reports.
+  Keep `adaptive-dev` `references/delegation.md` limits, user goals, constraints, decisions and truthful reports.
 - Explicit `/orchestrate` keeps its own rules. Hand off a longer lookup.
-  When weighing a trivial action against its brief, leave out the lines that this file adds.
+  For a trivial action leave out the lines that this file adds when weighing its brief.
 
 ## Find what bears on the work
 
 1. State the purpose and beneficiary from the `**Purpose.**` paragraph or the user's request.
-2. At the entry the user invoked, name each actor's gains and losses.
+2. Start with current contracts and relevant Intent. For the entry the user invoked list each actor’s gains and losses.
    Use `uv run devkit docs list --file <path>` or `uv run devkit docs list capability --area <area> --format json`.
    Follow consumers. For another package add `--namespace <name>` to list and choice queries.
    No keyword or embedding search, even on retry.
@@ -31,6 +29,8 @@ Apply settled decisions without asking again.
    and area-free records. Verify Situation and Basis. Explain exclusions.
    If all effects are covered, skip only step 6. Always check originals and exceptions.
    An owner adds only what it adopts. Check each effect before you ask the user.
+   Read a direct decision in Intent. Open ADRs cited as a source, for conflicts or unclear evidence,
+   when changing a choice or for needed rationale.
 6. If rules and the ADRs they cite leave a choice open or links are missing, page through
    `uv run devkit docs list decision --format json` in that namespace. Check fitting `<root>/intent/<key>` owners.
    Last resort for gaps or verifying absence: finish the metadata listing across allowed namespaces
@@ -38,14 +38,14 @@ Apply settled decisions without asking again.
    Follow `--offset`. Open only relevant sources. Use `--history` as needed.
 7. Read the original clause for this actor, entry and effect. Check who decided, protected outcomes, accepted cost,
    exceptions and freedoms. Compare Steering to the project grant and package limits.
-   Follow `uv run devkit docs refs <ID> --supersedes --direction in` through replacements.
+   For ADRs follow `uv run devkit docs refs <ID> --supersedes --direction in` through replacements.
    Keep clauses outside a partial replacement. Apply explicit task decisions within scope.
-   Check unclear attribution in the work record. If unresolved, follow the accepted ADR in force and report the gap.
+   Check attribution gaps in work records. Preserve current rules and accepted ADRs. Report gaps.
    Gate policy proves no human decision.
 8. Finish relevant pages. Check hidden history as needed. Retry stale citations or incomplete queries
    or read the source directly. For any unchecked owner, source, replacement or page or a conflict,
    name the choice and gap or both sources. Preserve the commitment and continue independent work.
-   For negative findings name verified scope and sources checked.
+   Bound negatives to verified scope and sources checked.
 
 Reuse verified clauses unless scope or sources change.
 
@@ -54,7 +54,7 @@ Reuse verified clauses unless scope or sources change.
 Before excluding a plausible option by rule in SDD:
 
 1. Use “Find what bears on the work” for this actor and entry, including earlier edits.
-   Check project and package Steering, Intent, Invariants and explicit instructions wherever recorded.
+   Check project and package Steering, Intent, Invariants and all explicit instructions.
    Packages may narrow only what the project delegates.
 2. Even a repeated MUST needs an original human decision to establish a human veto.
    Show why actual premises imply a restriction and retest changed premises.
@@ -71,8 +71,7 @@ Before excluding a plausible option by rule in SDD:
 
 1. Under `## Acceptance Criteria` or `spec.md` §4, keep each decision scenario’s `[AC-NN]` through rewrite.
 2. Give entry, actor, trigger, protected outcome, exceptions, accepted cost, open choices, original clause to
-   read before editing and observable check. Cite full ID and section or rule, or a stable reference to an
-   accessible task instruction.
+   read before editing and observable check. Cite full ID or Intent key and section, rule ID or stable reference to accessible task instructions.
 3. Keep the assessed commitment or evidence gap, current execution limit
    and open means distinct in the scenario and assignment. State any condition for adoption.
 4. Verify against originals. Summaries and gate approvals grant no authority.
@@ -97,11 +96,11 @@ Before excluding a plausible option by rule in SDD:
 
 ## Brief an agent
 
-For early Scout evidence only, use `spec-delegate`. Otherwise add to goal and boundaries:
+For early Scout evidence only, use `spec-delegate`. Otherwise add:
 
 - **Purpose**: step 1 in one or two sentences.
 - **Do not re-ask**: each relevant decision, accepted cost, the cases it covers, what stays open and
-  the source (full ID and section or "the user in this task"). For verified absence say "none found"
+  the source (full ID and section, Intent key and section or "the user in this task"). For verified absence say "none found"
   with scope and sources checked. Flag gaps.
 
 Give execution limits and evidence gaps outside **Do not re-ask**.
@@ -127,7 +126,7 @@ bears on the result. A separate session avoids copying.
 
 - Treat **Do not re-ask** as the user's decisions. Apply them to every case they cover, also one that no example names.
 - For an SDD Unit edit, follow “Before a Unit edit” above.
-- Choose reversible means inside your assignment yourself.
+- Choose reversible means yourself within scope.
 - Return a question only if going on would change such a decision, two of them conflict, or an open choice would set a
   new value, a lasting cost or a protected freedom. Look at the named sources first. Name the effect and your
   recommendation, and finish the work that does not depend on the answer.
@@ -158,21 +157,21 @@ Drift that landed earlier outside that scope becomes a follow-up record, also wi
 Ask the user only if the decision cannot be kept, should itself change, or it stays open which decision holds.
 Give effect, cost and recommendation.
 
-Example: requiring a delegate name after adding a field takes away protected direct work.
-Make the field optional and correct the rule.
+Example: keep a delegate field optional to protect direct work.
 
 ## Answer and keep the answer
 
 1. Answer from settled decisions. Do not pass the question on. For
    `Direction tradeoff:`, follow the `spec` skill's `references/worker-records.md` section 2.
 2. Ask the user the rest in one round. Follow `intent-writing` for options and records.
-3. For later cases, the run that folds the answer writes both records once.
+3. Record each answer for later cases once in one Intent record without an ADR or PADR unless `decision-writing` requires one.
+   Keep approvals separate.
 
    | Work | Where |
    | --- | --- |
-   | Proposal Planning | a PADR, and the Intent text in `target-docs.md` for Development |
-   | `spec` Unit | an ADR and an Intent record among the Unit's Living Spec changes; as Host, add both paths to a worker's write scope |
-   | SDD `session` | an ADR and an Intent record, within the limits of `.devkit/managed/development/context/sdd.md` section 4 |
-   | Adaptive | an ADR and an Intent record, by the `adaptive-dev` skill's `references/documents.md` |
+   | Proposal Planning | Intent draft in `target-docs.md` and any PADR |
+   | `spec` Unit | Host scopes Intent and any ADR for the worker. Apply the carried draft. |
+   | SDD `session` | Intent and any ADR per `sdd.md` section 4 |
+   | Adaptive | Intent and any ADR per `adaptive-dev` `references/documents.md` |
 
-4. If the work is dropped, the answer still holds: carry its record to the base with the commit that drops the work.
+4. If the work is dropped, carry its record to the base in the same commit.

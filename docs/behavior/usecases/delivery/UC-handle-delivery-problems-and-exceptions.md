@@ -74,7 +74,7 @@ capabilities:
   reports a blocker and the use case ends.
 - **5c.** The recovery needs the agreed goal, scope or contract changed, or the direction is unviable: the user
   decides a close (depth escalation to a new draft, supersede or abandon), committed to the base as Backlog work
-  after feedback retirement, with the ADR and Intent record of each answer the user gave for later cases
+  after feedback retirement, with the Intent record of each answer for later cases and any supporting ADR
   (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`); the agent closes the pull request and remote branch and drops the unmerged branch with
   `devkit worktree finish --discard`, which never removes a worktree with uncommitted changes
   (`CAP-HARN-agent-guidance`, `CAP-WT-task-worktrees`); the use case ends.

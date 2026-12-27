@@ -58,10 +58,11 @@ capabilities:
    (`CAP-HARN-agent-guidance#sdd-design-reading`). Early evidence gathering can proceed independently.
 3. The agent gathers evidence through `scout` and criticism through `challenger` as the Planning effort requires,
    records change-specific formal responsibility/source/maintenance impact in the blueprint, records their returns,
-   records preliminary decisions as PADRs, and writes each rule of a capability or invariant document the
+   records qualifying technical choices as PADRs, and writes each rule of a capability or invariant document the
    proposal adds or changes as a rule draft in the blueprint, listing its owner document in the blueprint's `targets`;
    those documents stay untouched until Development (`CAP-DLV-delivery-workflows`, `CAP-DLV-proposal-planning`).
-4. The agent puts every open question to the user in one round, folds the answers into the proposal and its PADRs,
+4. The agent puts every open question to the user in one round, folds the answers into the proposal,
+   drafting lasting answers in the blueprint and updating applicable PADRs,
    refines the Development effort hint, and records fresh feedback-sweep coverage before each return to the user
    (`CAP-DLV-delivery-workflows`).
 5. After the final Planning commit, the agent reviews the proposal, PADRs and envelopes, and presents findings to the user
@@ -75,7 +76,7 @@ capabilities:
 8. With `proposal-handoff` authority, the agent starts `dev-<slug>` and hands the proposal off: the system creates the
    spec bundle bound to `sdd-spec-<task_kind>`, promotes the PADRs to accepted ADRs and writes the "Superseded in
    part by" line into each ADR a PADR's `supersedes` names that is not `superseded`, moves materials and open
-   feedback, carries the `plan-accept` record by name, rewrites what pointed into the proposal and
+   feedback, copies the blueprint including any Intent draft, carries the `plan-accept` record by name, rewrites what pointed into the proposal and
    removes it (`CAP-DLV-proposal-planning`, `CAP-DLV-spec-bundles`).
 9. The agent rereads the rewritten references and fixes unresolved links: after the composed handoff, which committed
    its own transaction, in a later Host commit on `dev-<slug>` before a worker starts; after the plain handoff, in
@@ -118,7 +119,9 @@ sequenceDiagram
 - **2c.** At pickup the user decides that a queued draft without PADRs is `session` work: the agent deletes the
   draft in one base commit that preserves its open feedback, and does the work as a session under a new slug
   (`INV-request-ownership#session-reclassification`). If a Planning branch claims the draft, the user's confirmation covers
-  that branch too, and the agent discards it after the deletion; the use case ends.
+  that branch too. The agent keeps lasting answers from the branch in Intent before discarding it.
+  If the session ends without integration and the user chooses recovery, the agent restores the draft
+  while retaining the decisions and their sources (`ADR-delivery-classification`). The use case ends.
 - **2d.** Planning finds that the proposal must be split: the run restores the capability and invariant documents its
   blueprint targets to their merge-base content, returns the proposal as a draft marked for decomposition and closes its
   open questions; the agent integrates the return, removes the Planning branch, and Backlog creates the
@@ -126,7 +129,7 @@ sequenceDiagram
   exists, Backlog changes are refused with `SPEC_PROPOSAL_IN_PLANNING`, except a rejection (5a) and
   a confirmed session reclassification (2c); the use case ends.
 - **5a.** The user rejects the direction: from the base checkout the agent writes one base commit that carries the
-  rejection ADR when the rejection is lasting, the ADR and Intent record of each answer the user gave for later cases
+  rejection ADR when the rejection is lasting, the Intent record of each answer for later cases and any supporting ADR
   (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`), the research still useful, the open feedback and the prerequisite
   disposition, deletes the draft, and states the user's decision and reason as a decision sentence, never a quote,
   in its message; it then discards the Planning branch unmerged with `devkit worktree finish plan-<slug> --discard`
@@ -221,7 +224,7 @@ sequenceDiagram
 - **Given**: an accepted proposal whose unit recorded `gate:plan-accept` by the user
 - **When**: the agent hands it off
 - **Then**: the spec holds only the acceptance request as a decision record with note `PROP-<slug>: <the record's note>`
-  (`PROP-<slug>` when the record has none), reported as `[CARRIED_GATE: ...]`; no intent record is carried,
+  (`PROP-<slug>` when the record has none), reported as `[CARRIED_GATE: ...]`; no intent approval record is carried,
   and `plan-accept` satisfies no spec stage
 
 ### Scenario 3: References into the proposal follow it

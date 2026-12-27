@@ -9,6 +9,8 @@ created_at: 2026-12-26
 
 # [ADR-intent-records] Record a settled trade-off once and act on it
 
+Superseded in part by `ADR-intent-decision-source`: the §4 source requirement insofar as it requires a separate original for a new explicit recurring answer or treats illustrative examples as human decisions.
+
 ## 1. Context & Problem Statement
 
 A person's priority and the cost they accept stand in the consequences of an ADR, while the lookup at the point of choice

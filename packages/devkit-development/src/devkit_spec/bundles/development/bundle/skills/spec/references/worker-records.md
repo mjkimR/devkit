@@ -70,7 +70,7 @@ devkit workflow envelope answer --unit <dir> --stage <stage> --summary "q1, q2 d
   --answers-to worker-NN.yaml --answers-file -    # - { question: q1, choice: a, decision: "...", constraints: [...], by: user }
 ```
 
-- If the user's answer covers later cases, the run that folds it writes the decision record and the Intent record once, by "Answer and keep the answer" in `.devkit/managed/development/context/settled-decisions.md`, and its `decision` names that record.
+- If the user's answer covers later cases, the run that folds it writes the Intent record once, by "Answer and keep the answer" in `.devkit/managed/development/context/settled-decisions.md`, and its `decision` names that record by key and any required ADR or PADR by ID.
 - One decision sentence per question; `choice: null` for an answer outside the options; `constraints` only for what the answer adds.
 - Close a question a re-plan supersedes with `choice: null`, the reason as the decision and `by: host`.
 - Name who decided each answer in its `by`: `user` for the user's decision, `host` for the Host's own decision within approved scope, `policy` for one a policy settles. The Host's rewritten answers name `by` per answer, and the recording run copies it; there is no `--by` flag.

@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T04:41:21.041725Z'
+status: completed
+summary: Use plain Basis to record a recurring human decision in Intent. The technical ADR changes the recording and trace rules. Existing authority, older records and lifecycle permissions remain in force.
+findings: []
+assumptions:
+- The owner gave no cost bound. Broader source coverage relies on author review of the decision and its scope.
+checks:
+  tests: PASS just test-affected -- -n 4 (5816 passed, one skipped) at source 1836022eb. After the branch guidance clarification 27 settled decision tests passed. All 124 selected E2E IDs matched PASS lines across batches (59, 47, 11 and 8 with one repeat). Two batches ended with exit 143 before the summary. Earlier concurrent failures did not reproduce in the final batches.
+  build: PASS just check, final changed test Pyright, devkit sync --check
+  lint: PASS just lint-check, final test Ruff, guidance hygiene and CI rules against b4cdc3add
+diff_scope:
+  base: 1f5f4dba8d6bd1a3da02e7ac0bee68196fb42ca6
+  head: 760157bb31644d79361acbf9330a2b85bc4232ee

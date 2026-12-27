@@ -98,9 +98,13 @@ def test_the_lowering_rule_names_the_session_reclassification() -> None:
     for rule in (
         ("queued draft", "`session` task", "within the authorized goal, scope and constraints"),
         ("require", "no `padr-*.md` in `decisions/`"),
-        ("session takes a new slug", "never integrates", "`git revert` the deletion"),
+        ("session takes a new slug", "never integrates", "user's decision", "`git revert`", "#session-recovery"),
     ):
         assert_rule(backlog, *rule)
+    recovery = raw("skills/spec/references/proposal-rejection.md").split("## Session recovery")[1]
+    assert_rule(recovery, "never integrates", "restore the draft", "git revert --no-commit", "lasting Intent")
+    assert_rule(recovery, "supporting sources", "discarded branch", "preserve subsequent decisions")
+    assert_rule(recovery, "recovery commit", "conflicts with the user", "feedback and references")
     assert "session reclassification" in text("skills/spec/references/feedback-retirement.md")
     assert "session reclassification" in text("skills/spec-next/references/next-work.md")
 
