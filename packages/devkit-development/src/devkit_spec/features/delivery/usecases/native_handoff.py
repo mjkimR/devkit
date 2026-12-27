@@ -81,6 +81,8 @@ def _commit_handoff(root: Path, slug: str, base: str) -> str:
     HEAD for verification.
     """
     dirty = dirty_paths(root, optional_locks=True)
+    if run_git_text(root, "rev-parse", "HEAD") != base:
+        raise HandoffStaleError("the Development worktree moved during handoff. Inspect its changes before committing")
     run_git_text(root, "add", "-A")
     subject = HANDOFF_SUBJECT.format(slug=slug)
     try:

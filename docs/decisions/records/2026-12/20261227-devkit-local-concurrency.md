@@ -39,9 +39,8 @@ The project owner chose the following design priorities for future concurrency d
 - Avoid inferring exclusive use of a proposal from a local or remote branch.
   Prefer the risk of duplicate effort to tracking active sessions across clones.
 
-The current draft claim in `ADR-request-ownership-cases` §4 item 4 and the publication
-rules in `INV-request-ownership` §§2.3–2.4 still govern existing commands and workflows.
-Changing those contracts requires a coordinated revision.
+The coordinated revision in `ADR-single-owner-backlog` applies these priorities to
+draft edits, request transfers and workspace creation.
 
 ## 5. Consequences
 

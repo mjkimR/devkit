@@ -47,9 +47,10 @@ def _meta(path: Path) -> dict[str, object]:
 
 @pytest.mark.contract("CAP-DLV-proposal-handoff#spec-bundle", "CAP-DLV-proposal-handoff#rewriting")
 def test_handoff_carries_translates_and_rewrites_aliases(workspace: Path, write: Write) -> None:
-    _proposal(workspace, "carry", "PROP-carry-old")
+    proposal = workspace / CreateProposalUseCase().execute(workspace, "carry", today=TODAY).path
     _padr(workspace, "carry", "Choice", "PADR-choice-old")
     _padr(workspace, "carry", "Cite", "PADR-cite-old", "\nSee `PADR-choice-old` and `PROP-carry-old`.\n")
+    accept(proposal, "\naliases: [PROP-carry-old]")
     adr = write(
         "docs/decisions/records/2026-01/20260101-earlier.md",
         "---\nid: ADR-earlier\nstatus: accepted\n---\n# [ADR-earlier] Earlier\n\n`PROP-carry-old` `PADR-choice-old`\n",
@@ -81,8 +82,9 @@ def test_handoff_refuses_a_translated_alias_that_is_taken(workspace: Path, write
 
 
 def test_handoff_refuses_a_graduating_adr_that_is_an_existing_alias(workspace: Path, write: Write) -> None:
-    proposal = _proposal(workspace, "shadow")
+    proposal = workspace / CreateProposalUseCase().execute(workspace, "shadow", today=TODAY).path
     CreateProposalDecisionUseCase().execute(workspace, "shadow", "Same")
+    accept(proposal)
     write(
         "docs/decisions/records/2026-01/20260101-kept.md",
         "---\nid: ADR-kept\nstatus: accepted\naliases: [ADR-same]\n---\n",
@@ -93,9 +95,10 @@ def test_handoff_refuses_a_graduating_adr_that_is_an_existing_alias(workspace: P
 
 
 def test_handoff_refuses_two_padrs_declaring_one_alias(workspace: Path) -> None:
-    proposal = _proposal(workspace, "pair")
+    proposal = workspace / CreateProposalUseCase().execute(workspace, "pair", today=TODAY).path
     _padr(workspace, "pair", "One", "PADR-shared")
     _padr(workspace, "pair", "Two", "PADR-shared")
+    accept(proposal)
     with pytest.raises(ProposalTargetExistsError) as raised:
         handoff_proposal(workspace, "pair", today=TODAY)
     assert raised.value.target_files == ("ADR-shared",)
@@ -163,8 +166,10 @@ def _cite(proposal: Path, text: str) -> None:
 
 def test_handoff_rewrites_carried_references_to_a_handed_off_sibling(workspace: Path, write: Write) -> None:
     _handed_off_sibling(write)
-    _cite(_proposal(workspace, "later"), "Builds on `PROP-sibling`, see also [PROP-sibling].")
+    proposal = workspace / CreateProposalUseCase().execute(workspace, "later", today=TODAY).path
+    _cite(proposal, "Builds on `PROP-sibling`, see also [PROP-sibling].")
     _padr(workspace, "later", "Pick", "", "\nAs `PROP-sibling` decided.\n")
+    accept(proposal)
     result = handoff_proposal(workspace, "later", today=TODAY)
     spec = (spec_dir(workspace, "later") / "spec.md").read_text(encoding="utf-8")
     adr = (workspace / result.decisions[0].path).read_text(encoding="utf-8")

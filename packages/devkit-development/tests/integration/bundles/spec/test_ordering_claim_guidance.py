@@ -19,11 +19,11 @@ def test_backlog_checks_named_proposals_before_committing_the_draft() -> None:
             "base `status`",
             BRANCH_CHECK,
         ),
-        ("claims its handoff precedes", "fetch only within existing network authorization", "never implicitly"),
-        ("a `dev-<slug>` branch or a `spec-<slug>`", "handed off", "rewrite the premise"),
+        ("claims its handoff precedes", "local and already fetched sources only"),
+        ("a `spec-<slug>` record", "handed off", "rewrite the premise"),
         (
             "still `accepted`",
-            "no `dev-<slug>` branch",
+            "no handoff evidence",
             "user decision in force",
             "without either, ask the user to sequence",
             "state the decision and source in the draft",
@@ -37,7 +37,7 @@ def test_first_planning_turn_rechecks_ordering_claims() -> None:
     assert_rule(planning, "on the first turn", "after the host refreshes the branch", "head-pinned evidence")
     assert_rule(planning, "names as following it", BRANCH_CHECK, "`accepted`", "until its development integrates")
     assert_rule(planning, "names as following it", "cost depends on", BRANCH_CHECK, "update the stale premise")
-    assert_rule(planning, BRANCH_CHECK, "still `accepted` with no branch", "user decision in force")
+    assert_rule(planning, BRANCH_CHECK, "still `accepted` with no handoff evidence", "user decision in force")
     assert_rule(planning, BRANCH_CHECK, "else ask the user in the question round")
     assert_rule(planning, "head-pinned evidence", "before the first planning decision")
 

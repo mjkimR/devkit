@@ -132,7 +132,7 @@ Each `items` entry is the single-job return unchanged, with its original `cli_re
 unavailable host approval carries a host-permission blocker code and the null CLI result; one stopped by a moved base
 ref is `needs_input` with the changed-ref blocker and the null CLI result. Each `not_attempted` entry names the
 item's identity and intended effects with the null CLI result. Report a non-error notice such as
-`WORKTREE_REMOTE_UNCHECKED` on its item; that item is `completed` only when its `checks.worker_input` and effects say
+`WORKTREE_BRANCH_AHEAD` on its item; that item is `completed` only when its `checks.worker_input` and effects say
 so. The list status is `completed` only when every listed item is `completed`, else `needs_input` when any attempted
 item is `needs_input`, else `failed`; add no `partial` status.
 

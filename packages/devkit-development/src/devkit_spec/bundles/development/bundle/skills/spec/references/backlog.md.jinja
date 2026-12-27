@@ -6,7 +6,7 @@
    For lookup or deferral, stop before delivery intake. Queue incidental ideas only on an explicit decision.
 2. For deferred work, save the request and rationale with `status: queued` and `approach: unassigned`.
    Leave task selection, workflow binding and effort until pickup.
-3. Before changing a neutral request, verify the published source is still unclaimed and no conflicting branch exists.
+3. Before changing a neutral request, verify the published source is still unclaimed and has no successor.
    Use the shared publication procedure for edits, deferral, split, replacement or drop.
    Keep the last valid owner if any decision, material, reference or open feedback lacks a destination.
 4. Keep legacy proposals on their existing route. If ownership evidence conflicts, stop for repair.
@@ -20,10 +20,12 @@
 
 Apply the draft procedures below only to formal proposals.
 
-- Before editing, splitting or deleting a draft, fetch (within existing network authorization) and run `devkit spec proposal check <slug>`; on `SPEC_PROPOSAL_IN_PLANNING`, leave the draft to its Planning branch. Only a [rejection](proposal-rejection.md) and a confirmed [session reclassification of a claimed draft](proposal-rejection.md#session-reclassification-of-a-claimed-draft) delete it despite that branch.
-- If a draft claims its handoff precedes another proposal's, or its cost depends on another proposal's or spec's state, check each named one before committing the draft: its base `status` and `git branch -a --list 'dev-<slug>' '*/dev-<slug>'`. Read local and already fetched branches; fetch only within existing network authorization, never implicitly.
-  - If a `dev-<slug>` branch or a `SPEC-<slug>` exists, the proposal was handed off: rewrite the premise.
-  - If it is still `accepted` with no `dev-<slug>` branch, take the order from a declared prerequisite or a user decision in force; without either, ask the user to sequence them before committing. State the decision and source in the draft's body.
+- Before editing, splitting or deleting a draft, run `devkit spec proposal check <slug>`. Use its actual status.
+  Before writing, follow "Protect local edits" in `shared-backlog`.
+  On rejection, preserve feedback per [rejection](proposal-rejection.md).
+- If a draft claims its handoff precedes another proposal's, or its cost depends on another proposal's or spec's state, check each named one before committing the draft: its base `status` and `git branch -a --list 'dev-<slug>' '*/dev-<slug>'`. Read local and already fetched sources only.
+  - Confirm a handoff from a `SPEC-<slug>` record, including its branch and revision for branch-only work. If handed off, rewrite the premise.
+  - If it is still `accepted` with no handoff evidence, take the order from a declared prerequisite or a user decision in force. Without either, ask the user to sequence them before committing. State the decision and source in the draft's body.
 - Promote open feedback into drafts only through the `feedback-hygiene` playbook.
 - Decompose with `devkit spec proposal new <child> --decomposed-from PROP-<parent>`: keep the parent's `--milestone MS-<slug>`, choose each child's effort hints afresh, and delete the parent in the same commit after [feedback retirement](feedback-retirement.md).
 - Delegate the split to the `decomposer` only from Backlog, never on your own initiative: for a `needs_decompose` draft once its Planning return is merged, on the user's request to split a draft, and for a draft whose screen found separate goals.
@@ -69,14 +71,15 @@ A draft skips Planning when its direction is settled, no comparison, spike quest
 1. If the draft has no purpose, write it by [purpose](proposals-catalog.md#purpose) and commit it. In the base checkout, run `devkit spec proposal accept <slug> --by user --direct --check --note "<reason>"` (read-only) and resolve any failed condition.
 2. Present the purpose with its `Assumed:` marks, the eligibility reason, `task_kind`, Planning skipped, the PADRs to promote, the selected `dev_effort`, and any missing PR review under `pull_request = required`. Under `plan-accept=ask`, obtain or reuse explicit direction acceptance.
 3. Sweep this session at `collect-feedback` (`spec-feedback`).
-4. Run `devkit spec proposal accept <slug> --by user|policy --direct --note "<reason>"` and commit. If it is refused after the sweep, remove that sweep envelope first.
+4. Recheck the proposal and decisions from step 2. Reconsider any changes before accepting.
+   Run `devkit spec proposal accept <slug> --by user|policy --direct --note "<reason>"` and commit. On refusal remove only your unchanged sweep envelope.
 
 ## Session reclassification of a queued draft
 
 At pickup the Host may run a queued draft as a `session` task within the authorized goal, scope and constraints if nothing needs settling. State why. Workers only recommend.
 
 - Require push access to the base, a passing `devkit spec proposal check <slug>`, no `PADR-*.md` in `decisions/`, and no `needs_decompose`, `supersedes` or depth escalation; the `size` never prevents it. If the user asks to keep the proposal, keep it.
-- If only `plan-<slug>` makes the check fail, follow [claimed draft](proposal-rejection.md#session-reclassification-of-a-claimed-draft).
+- If the user also requests discarding Planning work, follow [draft with Planning work](proposal-rejection.md#session-reclassification-of-a-draft-with-planning-work).
 - After [feedback retirement](feedback-retirement.md) and the prerequisite disposition below, delete the draft in one base commit "depth proposal -> session on the user's decision: <reason>" and name the commit to the user.
 - The session takes a new slug and names the deletion commit in its final report.
   If it never integrates, [recover by `git revert`](proposal-rejection.md#session-recovery) on the user's decision.

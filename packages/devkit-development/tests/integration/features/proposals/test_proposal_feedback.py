@@ -137,7 +137,7 @@ def test_failure_after_feedback_move_restores_sources(
     def fail_after_feedback(
         src: Path,
         dst: Path,
-        written: list[Path],
+        written: specs_module.Written,
         moved: list[tuple[Path, Path]],
         leftovers: list[Path],
     ) -> None:

@@ -1,6 +1,6 @@
 # Choose the next repository work
 
-Use idle selection when no work is in progress (a fetched formal plan-/dev- branch for the slug also counts).
+Use idle selection when no work is in progress. Verify work on a branch from its records before offering continuation.
 Recommend without selecting a task, starting work, accepting a proposal or activating a milestone.
 
 ## Base snapshot

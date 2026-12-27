@@ -53,7 +53,6 @@ from devkit_agt.features.worktree.models.errors import (
     LockedError,
     NestedError,
     NotFoundError,
-    RemoteUncheckedWarning,
     RemoveFailedError,
     RunFromBaseError,
     SetupFailedWarning,
@@ -81,7 +80,6 @@ _log = get_logger(__name__)
 ACTIVITY_PREFIXES = ("plan", "dev")  # Planning and Development activity branches: plan-<slug>, dev-<slug>
 BRANCH = re.compile(rf"(?:{'|'.join(ACTIVITY_PREFIXES)})-[a-z0-9][a-z0-9_-]*")
 BRANCH_LIMIT = 64  # characters of the whole branch name, prefix included
-LS_REMOTE_TIMEOUT = 30.0  # seconds to ask one remote whether it has the branch
 SETUP_TIMEOUT = 900.0  # seconds for the `setup` command (dependency installs)
 SYNC_TIMEOUT = 300.0  # seconds for `devkit sync --locked` in a new worktree
 CHECKOUT_TIMEOUT = 1800.0  # seconds for `git worktree add` and `remove`: a large checkout (LFS, slow hooks) takes long
@@ -241,10 +239,10 @@ def start(
 ) -> StartResult:
     """Create the activity branch's worktree from the base HEAD.
 
-    With ``revision``, resolve a commit before the remote checks and pass that exact commit to Git for creation:
+    With ``revision``, resolve a commit before checking the local branch and pass that exact commit to Git for creation:
     setup never executes a later ambient base HEAD. Without it, creation uses the base HEAD as before.
 
-    A branch that already exists, locally or on a remote (``_remote_holders``), is refused
+    An existing local branch is refused
     (``WORKTREE_BRANCH_EXISTS``), also when its worktree is already registered: an existing branch is continued only
     through ``attach`` (``--existing-branch``), which checks it and reuses that worktree. A new worktree is a fresh
     checkout without the base's ignored files, so two steps follow its creation:
@@ -289,11 +287,12 @@ def start(
             )
     if path.exists() or path.is_symlink():
         raise ConflictError(f"{path} exists and is not a worktree of this repository")
-    notices = _refuse_existing(position.base, branch)
+    _refuse_existing(position.base, branch)
     captured_local = _local_snapshot(position.base)
     _add(position.base, path, branch, revision=revision)
     _log.info("created worktree %s on %s", path, branch)
     _copy_local_snapshot(path, captured_local)
+    notices: list[AdvisoryError] = []
     setup_ran, synced = prepare_worktree(path, setup, sync, notices)
     return StartResult(branch, path, position.base, True, setup_ran, synced, notices)
 
@@ -330,12 +329,12 @@ def prepare_worktree(
     return setup, synced
 
 
-def _attach_fix(base: Path, branch: str, source: str | None = None) -> dict[str, Any]:
+def _attach_fix(base: Path, branch: str) -> dict[str, Any]:
     """The ``fix`` and ``what_to_report`` of ``WORKTREE_BRANCH_EXISTS``: continuing ``branch`` or choosing another slug
     is the user's decision. ``[FIX]`` attaches it when its unit directory is recorded (``devkitUnit``); otherwise the
     unit is the user's answer too, so there is no ``[FIX]``."""
     unit = branch_marker(base, branch, UNIT_KEY)
-    attach = devkit_command(f"worktree start {branch} --existing-branch {source or branch} --unit")
+    attach = devkit_command(f"worktree start {branch} --existing-branch {branch} --unit")
     if unit:
         return {
             "fix": f"{attach} {shlex.quote(unit)}",
@@ -348,49 +347,10 @@ def _attach_fix(base: Path, branch: str, source: str | None = None) -> dict[str,
     }
 
 
-def _refuse_existing(base: Path, branch: str) -> list[AdvisoryError]:
-    """Refuse a new ``branch`` that exists locally or on a remote; the warnings of remotes that could not be asked."""
+def _refuse_existing(base: Path, branch: str) -> None:
+    """Protect local branches even when no worktree has them checked out."""
     if _succeeds(base, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"):
         raise BranchExistsError(f"branch {branch} already exists", **_attach_fix(base, branch))
-    holders, notices = _remote_holders(base, branch)
-    if holders:
-        raise BranchExistsError(
-            f"branch {branch} already exists on {', '.join(holders)}",
-            **_attach_fix(base, branch, f"{holders[0]}/{branch}"),
-        )
-    return notices
-
-
-def _remote_holders(base: Path, branch: str) -> tuple[list[str], list[AdvisoryError]]:
-    """The remotes that have ``branch``, and a warning for each remote that could not be asked.
-
-    Each configured remote is asked with ``git ls-remote --heads`` (no prompts, within ``LS_REMOTE_TIMEOUT``); one
-    that cannot be reached is judged by its remote-tracking ref ``refs/remotes/<remote>/<branch>`` from the last
-    fetch instead, and reported as ``WORKTREE_REMOTE_UNCHECKED``.
-    """
-    holders: list[str] = []
-    notices: list[AdvisoryError] = []
-    for remote in run_git_text(base, "remote").splitlines():
-        try:
-            listed = os.fsdecode(
-                run_git(base, "ls-remote", "--heads", remote, f"refs/heads/{branch}", timeout=LS_REMOTE_TIMEOUT)
-            ).strip()
-        except GitError as exc:
-            tracked = _succeeds(base, "rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}/{branch}")
-            notices.append(
-                RemoteUncheckedWarning(
-                    f"could not ask {remote} whether it has {branch}: {exc.stderr or exc.message}; judged by"
-                    f" refs/remotes/{remote}/{branch} from the last fetch ({'present' if tracked else 'absent'})",
-                    fix=f"Once {remote} is reachable, git -C {shlex.quote(str(base))} ls-remote --heads {remote}"
-                    f" {branch}; if it lists the branch, continue it with --existing-branch {remote}/{branch}",
-                )
-            )
-            if tracked:
-                holders.append(remote)
-            continue
-        if listed:
-            holders.append(remote)
-    return holders, notices
 
 
 class StartBranch(BaseUseCase):
@@ -400,7 +360,7 @@ class StartBranch(BaseUseCase):
         """Create the activity branch at the current HEAD and switch the current checkout to it, without a worktree.
 
         ``git switch -c`` carries uncommitted changes over to the branch. The same name rule and refusals as ``start``
-        apply: a branch that exists locally or on a remote is ``WORKTREE_BRANCH_EXISTS``. The branch gets the marker
+        apply: a branch that exists locally is ``WORKTREE_BRANCH_EXISTS``. The branch gets the marker
         (the checkout's path) and ``devkitBase``, the branch the checkout was on, so local integration lands it
         from the base once the checkout is back on that branch. It runs in the base checkout (``WORKTREE_NESTED`` in a
         linked worktree, which ``finish`` would remove) on a branch (``WORKTREE_BASE_DETACHED`` otherwise: nothing would
@@ -423,7 +383,7 @@ class StartBranch(BaseUseCase):
                 raise BranchExistsError(
                     f"branch {branch} is checked out at {entry.path}", **_attach_fix(position.base, branch)
                 )
-        notices = _refuse_existing(position.base, branch)
+        _refuse_existing(position.base, branch)
         try:
             run_git(position.root, "switch", "--quiet", "--no-track", "-c", branch)
         except GitError as exc:
@@ -436,7 +396,7 @@ class StartBranch(BaseUseCase):
         run_git(position.base, "config", "--local", marker_key(branch), str(position.root))
         run_git(position.base, "config", "--local", marker_key(branch, BASE_KEY), position.branch)
         _log.info("switched %s to the new branch %s from %s", position.root, branch, position.branch)
-        return BranchStartResult(branch, position.root, position.branch, notices)
+        return BranchStartResult(branch, position.root, position.branch)
 
 
 def attach(

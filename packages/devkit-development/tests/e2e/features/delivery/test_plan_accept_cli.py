@@ -533,3 +533,19 @@ def test_cleanup_only_acceptance_retry_keeps_actual_no_ff_landing(pending, clean
     assert payload["continuation"]["landed_sha"] == landed and payload["continuation"]["activity_effort"] == "high"
     assert git(repo, "rev-parse", "HEAD") == landed and not planning.exists()
     assert len(cleanup_fails_once) == 2
+
+
+def test_a_refusing_hook_cannot_lose_a_newer_edit(pending, tmp_path):
+    repo, planning = pending
+    hooks = tmp_path / "hooks"
+    hooks.mkdir()
+    hook = hooks / "pre-commit"
+    hook.write_text("#!/bin/sh\necho 'later edit' >> docs/work/proposals/PROP-idea/proposal.md\nexit 1\n")
+    hook.chmod(0o755)
+    git(repo, "config", "core.hooksPath", str(hooks))
+    result = CliRunner().invoke(
+        proposal_group,
+        ["accept-plan", "idea", "--by", "user", "--mode", "accept_only", "-w", str(repo), "--format", "json"],
+    )
+    assert "SPEC_PROPOSAL_APPROVAL_STALE" in result.output, result.output
+    assert (planning / "docs/work/proposals/PROP-idea/proposal.md").read_text().endswith("later edit\n")

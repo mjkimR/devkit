@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -17,7 +18,7 @@ from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.services.workspace import classify_workspace, neutral_sections
 
 from devkit_spec.base.axes import DEFAULT_EFFORT, PROPOSAL_WORKFLOW
-from devkit_spec.base.errors import ProposalInPlanningError, ProposalInvalidError
+from devkit_spec.base.errors import ProposalInvalidError
 
 
 def require_formal(root: Path, anchor: Path) -> None:
@@ -54,7 +55,7 @@ def require_formal(root: Path, anchor: Path) -> None:
             )
 
 
-def _inventory(root: Path, bundle: Path, source: str) -> dict[str, str]:
+def _inventory(root: Path, bundle: Path, source: str, *, evidence: bytes | None = None) -> dict[str, str]:
     """Check both staged and working files, including ignored material and symlinks."""
     folder = bundle.relative_to(root).as_posix()
     listing = run_git(root, "--no-lazy-fetch", "ls-tree", "-rz", "--name-only", source, "--", folder)
@@ -66,6 +67,8 @@ def _inventory(root: Path, bundle: Path, source: str) -> dict[str, str]:
         name = entry.relative_to(root).as_posix()
         if entry.is_symlink() or not is_safe_relpath(name, canonical=True):
             raise ProposalInvalidError(f"{name}: unsafe source path", target_files=[name])
+        if evidence is not None and entry == bundle / "materials/pickup.yaml" and entry.read_bytes() == evidence:
+            continue
         if entry.is_dir():
             continue
         if (
@@ -107,8 +110,30 @@ class Adoption:
     draft: dict[str, Any]
     record: dict[str, Any]
 
+    def _check_source(self, root: Path, anchor: Path, evidence: bytes | None = None) -> None:
+        source = self.record["source"]
+        path = anchor.relative_to(root).as_posix()
+        try:
+            if evidence is not None:
+                _inventory(root, anchor.parent, source, evidence=evidence)
+            if (
+                anchor.resolve() == anchor
+                and not (anchor.parent / "materials").is_symlink()
+                and run_git_text(root, "rev-parse", "HEAD") == source
+                and anchor.read_bytes() == self.text.encode()
+                and (evidence is None or (anchor.parent / "materials/pickup.yaml").read_bytes() == evidence)
+            ):
+                return
+        except (GitError, OSError, UnicodeError, ProposalInvalidError):
+            pass
+        raise ProposalInvalidError(
+            f"{path}: queue source changed during adoption",
+            target_files=[path],
+            fix="Reread the queue bundle and reconsider adoption against the current source",
+        )
+
     def apply(self, root: Path, anchor: Path) -> None:
-        """Record evidence first, then replace the anchor atomically. Never overwrite an existing claim."""
+        """Record evidence first, then replace the anchor atomically. Never overwrite existing evidence."""
         # Use the shared field editor so comments, line endings and the request body stay intact.
         updated = set_field(self.text, "approach", PROPOSAL_WORKFLOW, keep_comment=False)
         updated = updated.replace(f"\napproach: {PROPOSAL_WORKFLOW}", f"\nworkflow: {PROPOSAL_WORKFLOW}", 1)
@@ -118,26 +143,33 @@ class Adoption:
             raise ProposalInvalidError("Cannot safely update the queued frontmatter", target_files=[anchor.name])
         evidence = yaml.safe_dump(self.record, allow_unicode=True, sort_keys=False)
         pickup = anchor.parent / "materials/pickup.yaml"
-        if (
-            run_git_text(root, "rev-parse", "HEAD") != self.record["source"]
-            or anchor.read_bytes() != self.text.encode()
-        ):
-            path = anchor.relative_to(root).as_posix()
-            raise ProposalInvalidError(f"{path}: queue source changed during adoption", target_files=[path])
+        self._check_source(root, anchor)
         created = not pickup.parent.exists()
         pickup.parent.mkdir(exist_ok=True)
         try:
-            handle = pickup.open("x", encoding="utf-8")
+            try:
+                handle = pickup.open("x", encoding="utf-8")
+            except FileExistsError as exc:
+                path = pickup.relative_to(root).as_posix()
+                raise ProposalInvalidError(
+                    f"{path}: pickup evidence appeared during adoption",
+                    target_files=[path],
+                    fix="Reread the current proposal and its pickup evidence before continuing",
+                ) from exc
             try:
                 with handle:
                     handle.write(evidence)
+                self._check_source(root, anchor, evidence.encode())
                 atomic_write_text(anchor, updated)
             except BaseException:
-                pickup.unlink()
+                with suppress(OSError):
+                    if not pickup.is_symlink() and pickup.read_bytes() == evidence.encode():
+                        pickup.unlink()
                 raise
         except BaseException:
             if created:
-                pickup.parent.rmdir()
+                with suppress(OSError):
+                    pickup.parent.rmdir()
             raise
 
 
@@ -163,13 +195,6 @@ def prepare_adoption(root: Path, anchor: Path, index: DocumentIndex, task: dict[
         if field in data and not isinstance(data[field], str):
             raise ProposalInvalidError(f"{path}: {field} must be a proposal ID", target_files=[path])
     aliases = data.get("aliases", [])
-    branches = [
-        f"{prefix}-{name.removeprefix('PROP-')}" for name in (data["id"], *aliases) for prefix in ("plan", "dev")
-    ]
-    refs = run_git_text(root, "for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes")
-    for ref in refs.splitlines():
-        if ref.rsplit("/", 1)[-1] in branches:
-            raise ProposalInPlanningError(f"{path} has a competing activity branch {ref}", target_files=[path])
     links = data.get("links", [])
     sections = neutral_sections(text)
     record = {

@@ -85,7 +85,7 @@ local or fetched branch. The operator sees the same draft state and eligibility 
 a network check for competing work. Include queued adoption, splitting and next-work
 recommendations. A real non-draft state still prevents draft edits. Independent sessions
 may duplicate effort. The presentation of branch evidence stays open.
-Read `ADR-devkit-local-concurrency` §4 and `INV-request-ownership#draft-claim` before changing this rule.
+Read `ADR-devkit-local-concurrency` §4 and `INV-request-ownership#draft-state` before changing this rule.
 
 ### [AC-02] A second start preserves the existing workspace
 

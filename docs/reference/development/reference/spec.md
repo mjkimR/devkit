@@ -34,6 +34,7 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 | Command | Effect |
 | --- | --- |
 | `devkit spec proposal new <slug>` | Scaffold `docs/work/proposals/PROP-<slug>/`; `--milestone MS-<slug>` assigns a milestone (only direct PROP anchors are members); `--decomposed-from PROP-<parent>` preserves the original draft's identity |
+| `devkit spec proposal check <slug>` | Check the recorded draft status. A local or fetched Planning branch is informational. Before manual edits or deletion, compare the affected files with what you read. If they changed, reread and reconsider. |
 | `devkit spec proposal accept-plan <slug> --by user --mode accept_only\|accept_and_handoff` | Record the user's acceptance after Planning and merge the Planning branch |
 | `devkit spec proposal accept <slug> --by user --direct --note <reason>` | Accept an eligible draft on the base checkout without Planning; `accept` without `--direct` is refused |
 | `devkit spec proposal handoff <slug>` | Hand an accepted proposal off to a spec bundle (`CAP-DLV-proposal-handoff`) |

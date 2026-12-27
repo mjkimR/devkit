@@ -1,24 +1,23 @@
 ----------------------------- MODULE Decisions -----------------------------
 (* Completeness of INV-request-ownership: one total function Outcome over    *)
 (* States \X Events. TLC evaluates the ASSUMEs and prints the holes.        *)
-(* The Subject table has 8 states; Draft is split by draft-claim into        *)
-(* DraftWaiting (no plan branch) and DraftClaimed (plan branch exists), and  *)
+(* The Subject table has 8 states. The model splits                         *)
 (* Conflicting by approved-repair and disputed-end into ConflictingLive,      *)
 (* ConflictingEnded (the evidence shows that the attempt ended) and           *)
 (* ConflictingDisputed (the evidence leaves open whether it ended).           *)
 EXTENDS Naturals, Sequences, FiniteSets, TLC
 
-StateOrder == <<"Queued","DraftWaiting","DraftClaimed","Active","Paused","Completed","Returned","Disposed","ConflictingLive","ConflictingEnded","ConflictingDisputed">>
-N == 11
+StateOrder == <<"Queued","Draft","Active","Paused","Completed","Returned","Disposed","ConflictingLive","ConflictingEnded","ConflictingDisputed">>
+N == 10
 States == {StateOrder[i] : i \in 1..N}
 
 RuleIds == {
  "one-owner","neutral-record","formal-by-default","conflicting-evidence","visible-conflict",
  "no-invented-owner","reading-claims-nothing","approved-repair","disputed-end",
  "capture","queue-on-decision","immediate-work","no-expiry","unclaimed-before-change","take-before-work",
- "single-publication","provisional-candidate","no-forced-ref","other-checkouts","last-valid-owner","landing-check",
+ "source-comparison","single-publication","provisional-candidate","no-forced-ref","other-checkouts","last-valid-owner","landing-check",
  "fresh-task","adaptive-pickup","sdd-pickup","sdd-depth","refused-sdd-pickup","no-fallback-binding",
- "protected-records","standalone-workspace","draft-claim","leftover-branch",
+ "protected-records","standalone-workspace","draft-state","leftover-branch",
  "original-task","resume-match","retry-reuses","retry-rebuilds","competing-claim","unknown-outcome",
  "pause-keeps-the-claim","reported-refusal","ordered-change","resume-before-work","sessions-of-one-task",
  "request-content","outgoing-prerequisites","incoming-prerequisites","explicit-waiver","projected-graph",
@@ -53,7 +52,7 @@ Events == {
  "read","recommend","prereqCheck","age","userDefers","edit","scopeChange_ownerTask","scopeChange_other",
  "feedback","feedback_staleTip","referenceRewrite",
  "adaptivePickup","pickup_usedTask","pickup_ownerTask","sddPickup","sddPickup_mismatch","fallbackBind",
- "claimDraft","releaseDraftClaim_ownerTask","releaseDraftClaim_other","changeQueued_strayPlanBranch",
+ "sourceChanged","rollbackChanged",
  "removeLeftoverBranch_ownerTask","removeLeftoverBranch_otherApproved","removeLeftoverBranch_otherUnapproved","takeOver_otherOrdered",
  "workFromCandidate","publishChange_staleTip","forceRef","changeOwner_noDurableDestination",
  "work_ownerTask","work_second","work_other","work_otherOrdered",
@@ -64,7 +63,7 @@ Events == {
  "return_ownerTask","return_otherOrdered_confirmed","return_otherOrdered_unconfirmed","return_noUserDecision",
  "drop_ownerTask","drop_otherOrdered_confirmed","drop_otherOrdered_unconfirmed","drop_noUserDecision",
  "splitOrReplace_user",
- "sessionReclass_ownerTask","sessionReclass_otherOrdered_confirmed","sessionReclass_otherOrdered_unconfirmed",
+ "sessionReclass_ownerTask",
  "sessionReclass_reviewedOrAccepted",
  "formalOpOrCleanup",
  "retry_ownChangeLanded","retry_notLanded_stillAllowed","retry_notLanded_notAllowed","retry_refUnreadable","retry_historyIncomplete",
@@ -90,150 +89,132 @@ OP == Out(Planning)
 OH == Out(Handoff)
 
 
-Same(rs) == [i \in 1..9 |-> Allow({StateOrder[i]}, rs)]
-All(c)   == [i \in 1..9 |-> c]
+Same(rs) == [i \in 1..8 |-> Allow({StateOrder[i]}, rs)]
+All(c)   == [i \in 1..8 |-> c]
 
-(* Columns: Queued, DraftWaiting, DraftClaimed, Active, Paused, Completed, Returned, Disposed, ConflictingLive.    *)
-(* Columns 10 and 11, ConflictingEnded and ConflictingDisputed, follow from column 9. *)
-LiveStates == {"Queued","DraftWaiting","DraftClaimed","Active","Paused"}
+(* Columns: Queued, Draft, Active, Paused, Completed, Returned, Disposed, ConflictingLive.    *)
+(* Columns 9 and 10, ConflictingEnded and ConflictingDisputed, follow from column 8. *)
+LiveStates == {"Queued","Draft","Active","Paused"}
 EndedStates == {"Completed","Returned"}
 Row(e) == CASE
-    e = "read" -> [Same({"reading-claims-nothing"}) EXCEPT ![8] = NR,
-        ![9] = Allow({"ConflictingLive"}, {"conflicting-evidence","visible-conflict","approved-repair"})]
- [] e = "recommend" -> [All(Out(Backlog)) EXCEPT ![7] = Refuse({"returned-is-inactive"}), ![8] = NR, ![9] = CB]
+    e = "read" -> [Same({"reading-claims-nothing"}) EXCEPT ![7] = NR,
+        ![8] = Allow({"ConflictingLive"}, {"conflicting-evidence","visible-conflict","approved-repair"})]
+ [] e = "recommend" -> [All(Out(Backlog)) EXCEPT ![6] = Refuse({"returned-is-inactive"}), ![7] = NR, ![8] = CB]
  [] e = "prereqCheck" -> [All(Refuse({"unproven-completion"})) EXCEPT
-        ![6] = Allow({"Completed"}, {"completion-proof"}), ![7] = Refuse({"returned-is-inactive"}),
-        ![8] = Refuse({"absence-is-no-delivery"}), ![9] = RR]
- [] e = "age" -> [Same({"no-expiry"}) EXCEPT ![6] = Allow({"Completed"}, {"unchanged-history"}),
-        ![7] = Allow({"Returned"}, {"unchanged-history"}), ![8] = NR]
- [] e = "userDefers" -> <<Imp("the work is already deferred"), Allow({"DraftWaiting"}, {"draft-claim"}),
-        Allow({"DraftClaimed"}, {"draft-claim"}), Allow({"Paused"}, {"ways-out","pause-keeps-the-claim"}),
+        ![5] = Allow({"Completed"}, {"completion-proof"}), ![6] = Refuse({"returned-is-inactive"}),
+        ![7] = Refuse({"absence-is-no-delivery"}), ![8] = RR]
+ [] e = "age" -> [Same({"no-expiry"}) EXCEPT ![5] = Allow({"Completed"}, {"unchanged-history"}),
+        ![6] = Allow({"Returned"}, {"unchanged-history"}), ![7] = NR]
+ [] e = "userDefers" -> <<Imp("the work is already deferred"), Allow({"Draft"}, {"draft-state"}), Allow({"Paused"}, {"ways-out","pause-keeps-the-claim"}),
         Allow({"Paused"}, {"ways-out","pause-keeps-the-claim"}),
         Allow({"Completed"}, {"no-reopening"}), Allow({"Returned"}, {"no-reopening"}),
         Allow({"Queued"}, {"capture"}), RR>>
- [] e = "edit" -> <<Allow({"Queued"}, {"unclaimed-before-change","single-publication"}), OP, OP,
+ [] e = "edit" -> <<Allow({"Queued"}, {"unclaimed-before-change","single-publication"}), OP,
         Refuse({"fixed-original"}), Refuse({"fixed-original"}), UH, UH, ST, RR>>
- [] e = "scopeChange_ownerTask" -> <<NT, OP, OP, Allow({"Active"}, {"fixed-original"}),
+ [] e = "scopeChange_ownerTask" -> <<NT, OP, Allow({"Active"}, {"fixed-original"}),
         Allow({"Paused"}, {"fixed-original"}), UH, UH, ST, RR>>
- [] e = "scopeChange_other" -> <<M("scopeChange_ownerTask"), M("scopeChange_ownerTask"), CC,
+ [] e = "scopeChange_other" -> <<M("scopeChange_ownerTask"), M("scopeChange_ownerTask"),
         Refuse({"fixed-original"}), Refuse({"fixed-original"}), M("scopeChange_ownerTask"),
         M("scopeChange_ownerTask"), M("scopeChange_ownerTask"), M("scopeChange_ownerTask")>>
  [] e = "feedback" -> [Same({"single-publication"}) EXCEPT
-        ![6] = Allow({"Completed"}, {"unchanged-history"}), ![7] = Allow({"Returned"}, {"unchanged-history"}),
-        ![8] = Allow({"Disposed"}, {"open-feedback"}), ![9] = RR]
+        ![5] = Allow({"Completed"}, {"unchanged-history"}), ![6] = Allow({"Returned"}, {"unchanged-history"}),
+        ![7] = Allow({"Disposed"}, {"open-feedback"}), ![8] = RR]
  [] e = "feedback_staleTip" -> [Same({"single-publication"}) EXCEPT
-        ![6] = Allow({"Completed"}, {"single-publication","unchanged-history"}),
-        ![7] = Allow({"Returned"}, {"single-publication","unchanged-history"}),
-        ![8] = M("feedback"), ![9] = M("feedback")]
+        ![5] = Allow({"Completed"}, {"single-publication","unchanged-history"}),
+        ![6] = Allow({"Returned"}, {"single-publication","unchanged-history"}),
+        ![7] = M("feedback"), ![8] = M("feedback")]
  [] e = "referenceRewrite" -> [Same({"protected-records"}) EXCEPT
-        ![4] = Allow({"Active"}, {"protected-records","fixed-original"}),
-        ![5] = Allow({"Paused"}, {"protected-records","fixed-original"}), ![6] = UH, ![7] = UH, ![8] = ST, ![9] = RR]
+        ![3] = Allow({"Active"}, {"protected-records","fixed-original"}),
+        ![4] = Allow({"Paused"}, {"protected-records","fixed-original"}), ![5] = UH, ![6] = UH, ![7] = ST, ![8] = RR]
  [] e = "adaptivePickup" -> <<Allow({"Active"}, {"adaptive-pickup","fresh-task"}),
-        Refuse({"session-reclassification"}), Refuse({"session-reclassification","competing-claim"}),
+        Refuse({"session-reclassification"}),
         CC, CC, RO, RO, ST, CB>>
  [] e = "pickup_usedTask" -> [All(M("adaptivePickup")) EXCEPT ![1] = Refuse({"fresh-task"})]
- [] e = "pickup_ownerTask" -> [All(M("adaptivePickup")) EXCEPT ![1] = NT, ![4] = Refuse({"fresh-task"}),
-        ![5] = Refuse({"fresh-task"})]
- [] e = "sddPickup" -> <<Allow({"DraftWaiting"}, {"sdd-pickup","fresh-task","draft-claim"}),
-        Refuse({"refused-sdd-pickup"}), Refuse({"refused-sdd-pickup","competing-claim"}),
+ [] e = "pickup_ownerTask" -> [All(M("adaptivePickup")) EXCEPT ![1] = NT, ![3] = Refuse({"fresh-task"}),
+        ![4] = Refuse({"fresh-task"})]
+ [] e = "sddPickup" -> <<Allow({"Draft"}, {"sdd-pickup","fresh-task","draft-state"}),
+        Refuse({"refused-sdd-pickup"}),
         Refuse({"refused-sdd-pickup","competing-claim"}), Refuse({"refused-sdd-pickup","competing-claim"}),
         RO, RO, ST, CB>>
  [] e = "sddPickup_mismatch" -> All(Refuse({"refused-sdd-pickup"}))
  [] e = "fallbackBind" -> All(Refuse({"no-fallback-binding"}))
- [] e = "claimDraft" -> <<Refuse({"draft-claim"}), Allow({"DraftClaimed"}, {"draft-claim"}),
-        CC, Refuse({"protected-records"}), Refuse({"protected-records"}), Refuse({"protected-records"}),
-        Refuse({"protected-records"}), ST, CB>>
- [] e = "releaseDraftClaim_ownerTask" -> [All(M("removeLeftoverBranch_ownerTask")) EXCEPT
-        ![3] = Allow({"DraftWaiting"}, {"draft-claim"})]
- [] e = "releaseDraftClaim_other" -> [All(M("removeLeftoverBranch_otherUnapproved")) EXCEPT ![3] = CC]
- (* A branch beside a draft claims it and is no leftover. *)
- [] e = "removeLeftoverBranch_ownerTask" -> [Same({"leftover-branch"}) EXCEPT
-        ![2] = Imp("no plan branch exists"), ![3] = M("releaseDraftClaim_ownerTask"),
-        ![8] = Allow({"Disposed"}, {"leftover-branch"}), ![9] = RR]
- [] e = "removeLeftoverBranch_otherApproved" -> [All(M("removeLeftoverBranch_ownerTask")) EXCEPT
-        ![3] = M("releaseDraftClaim_other")]
- [] e = "removeLeftoverBranch_otherUnapproved" -> [All(Refuse({"leftover-branch"})) EXCEPT
-        ![2] = Imp("no plan branch exists"), ![3] = M("releaseDraftClaim_other"), ![9] = RR]
- [] e = "changeQueued_strayPlanBranch" -> [All(Imp("a stray plan branch is one beside a queued request")) EXCEPT
-        ![1] = Refuse({"unclaimed-before-change","refused-sdd-pickup"})]
- [] e = "takeOver_otherOrdered" -> <<M("adaptivePickup"), M("claimDraft"), CC, OC, OC, M("adaptivePickup"),
+ [] e \in {"sourceChanged","rollbackChanged"} -> All(Refuse({"source-comparison"}))
+ [] e = "removeLeftoverBranch_ownerTask" -> [Same({"leftover-branch"}) EXCEPT ![8] = RR]
+ [] e = "removeLeftoverBranch_otherApproved" -> All(M("removeLeftoverBranch_ownerTask"))
+ [] e = "removeLeftoverBranch_otherUnapproved" -> [All(Refuse({"leftover-branch"})) EXCEPT ![8] = RR]
+ [] e = "takeOver_otherOrdered" -> <<M("adaptivePickup"), OP, OC, OC, M("adaptivePickup"),
         M("adaptivePickup"), M("adaptivePickup"), M("adaptivePickup")>>
  [] e = "workFromCandidate" -> All(Refuse({"provisional-candidate"}))
  [] e = "publishChange_staleTip" -> All(Refuse({"single-publication"}))
  [] e = "forceRef" -> All(Refuse({"no-forced-ref"}))
  [] e = "changeOwner_noDurableDestination" -> [All(Refuse({"last-valid-owner"})) EXCEPT
-        ![6] = UH, ![7] = UH, ![8] = ST, ![9] = CB]
- [] e = "work_ownerTask" -> <<NT, OP, OP, Out(Adaptive), Refuse({"resume-before-work"}), RO, RO,
+        ![5] = UH, ![6] = UH, ![7] = ST, ![8] = CB]
+ [] e = "work_ownerTask" -> <<NT, OP, Out(Adaptive), Refuse({"resume-before-work"}), RO, RO,
         Refuse({"session-reclassification"}), CB>>
- [] e = "work_second" -> [All(M("work_ownerTask")) EXCEPT ![4] = Allow({"Active"}, {"sessions-of-one-task"})]
- [] e = "work_other" -> <<Refuse({"take-before-work"}), M("work_ownerTask"), CC, CC,
+ [] e = "work_second" -> [All(M("work_ownerTask")) EXCEPT ![3] = Allow({"Active"}, {"sessions-of-one-task"})]
+ [] e = "work_other" -> <<Refuse({"take-before-work"}), M("work_ownerTask"), CC,
         Refuse({"competing-claim","resume-before-work"}), M("work_ownerTask"), M("work_ownerTask"),
         Imp("without a record this is new work"), M("work_ownerTask")>>
- [] e = "work_otherOrdered" -> [All(M("work_other")) EXCEPT ![3] = OC, ![4] = OC, ![5] = OC]
- [] e = "land_ownerTask" -> <<NT, OH, OH, Allow({"Active"}, {"landing-check"}), Refuse({"resume-before-work"}), LC, LC, LC, CB>>
+ [] e = "work_otherOrdered" -> [All(M("work_other")) EXCEPT ![3] = OC, ![4] = OC]
+ [] e = "land_ownerTask" -> <<NT, OH, Allow({"Active"}, {"landing-check"}), Refuse({"resume-before-work"}), LC, LC, LC, CB>>
  [] e = "landAndComplete_ownerTask" -> [All(M("land_ownerTask")) EXCEPT
-        ![4] = Allow({"Completed"}, {"landing-check","retained-outcome"})]
- [] e = "land_other" -> <<Refuse({"take-before-work"}), M("land_ownerTask"), CC, CC, Refuse({"competing-claim","resume-before-work"}),
+        ![3] = Allow({"Completed"}, {"landing-check","retained-outcome"})]
+ [] e = "land_other" -> <<Refuse({"take-before-work"}), M("land_ownerTask"), CC, Refuse({"competing-claim","resume-before-work"}),
         M("land_ownerTask"), M("land_ownerTask"), M("land_ownerTask"), M("land_ownerTask")>>
- [] e = "land_otherOrdered" -> [All(M("land_other")) EXCEPT ![3] = OC, ![4] = OC, ![5] = OC]
- [] e = "pause_ownerTask" -> <<NT, M("userDefers"), M("userDefers"), Allow({"Paused"}, {"pause-keeps-the-claim"}),
+ [] e = "land_otherOrdered" -> [All(M("land_other")) EXCEPT ![3] = OC, ![4] = OC]
+ [] e = "pause_ownerTask" -> <<NT, M("userDefers"), Allow({"Paused"}, {"pause-keeps-the-claim"}),
         Allow({"Paused"}, {"pause-keeps-the-claim"}), RU, RU, ST, RR>>
- [] e = "pause_other" -> [All(M("pause_ownerTask")) EXCEPT ![2] = M("userDefers"), ![3] = CC, ![4] = CC, ![5] = CC]
+ [] e = "pause_other" -> [All(M("pause_ownerTask")) EXCEPT ![2] = M("userDefers"), ![3] = CC, ![4] = CC]
  [] e = "pause_otherOrdered_confirmed" -> [All(M("pause_ownerTask")) EXCEPT ![2] = M("userDefers"),
-        ![3] = M("userDefers"), ![4] = Allow({"Paused"}, {"ordered-change","pause-keeps-the-claim"}),
-        ![5] = Allow({"Paused"}, {"ordered-change","pause-keeps-the-claim"})]
- [] e = "pause_otherOrdered_unconfirmed" -> [All(M("pause_ownerTask")) EXCEPT ![2] = M("userDefers"), ![3] = OC, ![4] = OC,
-        ![5] = OC]
- [] e = "resume_ownerTask" -> <<NT, OP, OP, Allow({"Active"}, {"resume-match","original-task"}),
+        ![3] = Allow({"Paused"}, {"ordered-change","pause-keeps-the-claim"}),
+        ![4] = Allow({"Paused"}, {"ordered-change","pause-keeps-the-claim"})]
+ [] e = "pause_otherOrdered_unconfirmed" -> [All(M("pause_ownerTask")) EXCEPT ![2] = M("userDefers"), ![3] = OC,
+        ![4] = OC]
+ [] e = "resume_ownerTask" -> <<NT, OP, Allow({"Active"}, {"resume-match","original-task"}),
         Allow({"Active"}, {"resume-match","original-task","resume-before-work"}), RO, RO, ST, CB>>
- [] e = "resume_other" -> [All(M("resume_ownerTask")) EXCEPT ![3] = CC, ![4] = Refuse({"original-task","ordered-change"}),
-        ![5] = Refuse({"original-task","ordered-change"})]
- [] e = "resume_noMatch" -> [All(M("resume_ownerTask")) EXCEPT ![4] = Refuse({"resume-match"}),
-        ![5] = Refuse({"resume-match"})]
- [] e = "complete_ownerTask" -> <<Refuse({"take-before-work"}), OH, OH, Allow({"Completed"}, {"retained-outcome"}),
+ [] e = "resume_other" -> [All(M("resume_ownerTask")) EXCEPT ![3] = Refuse({"original-task","ordered-change"}),
+        ![4] = Refuse({"original-task","ordered-change"})]
+ [] e = "resume_noMatch" -> [All(M("resume_ownerTask")) EXCEPT ![3] = Refuse({"resume-match"}),
+        ![4] = Refuse({"resume-match"})]
+ [] e = "complete_ownerTask" -> <<Refuse({"take-before-work"}), OH, Allow({"Completed"}, {"retained-outcome"}),
         Refuse({"resume-before-work"}), UH, RU, ST, CB>>
- [] e = "complete_unproven" -> [All(M("complete_ownerTask")) EXCEPT ![4] = Refuse({"unproven-completion"}),
-        ![5] = Refuse({"unproven-completion","resume-before-work"})]
- [] e = "complete_other" -> [All(M("complete_ownerTask")) EXCEPT ![3] = CC, ![4] = CC,
-        ![5] = Refuse({"competing-claim","resume-before-work"})]
- [] e = "complete_otherOrdered" -> [All(M("complete_ownerTask")) EXCEPT ![3] = OC, ![4] = OC,
-        ![5] = Refuse({"ordered-change","resume-before-work"})]
- [] e = "return_ownerTask" -> <<NT, Refuse({"draft-claim"}), Refuse({"draft-claim"}),
+ [] e = "complete_unproven" -> [All(M("complete_ownerTask")) EXCEPT ![3] = Refuse({"unproven-completion"}),
+        ![4] = Refuse({"unproven-completion","resume-before-work"})]
+ [] e = "complete_other" -> [All(M("complete_ownerTask")) EXCEPT ![3] = CC,
+        ![4] = Refuse({"competing-claim","resume-before-work"})]
+ [] e = "complete_otherOrdered" -> [All(M("complete_ownerTask")) EXCEPT ![3] = OC,
+        ![4] = Refuse({"ordered-change","resume-before-work"})]
+ [] e = "return_ownerTask" -> <<NT, Refuse({"draft-state"}),
         Allow({"Returned"}, {"explicit-return","one-successor"}),
         Allow({"Returned"}, {"explicit-return","one-successor"}), UH, UH, ST, CB>>
  [] e = "return_otherOrdered_confirmed" -> [All(M("return_ownerTask")) EXCEPT
-        ![4] = Allow({"Returned"}, {"ordered-change","explicit-return","one-successor"}),
-        ![5] = Allow({"Returned"}, {"ordered-change","explicit-return","one-successor"})]
- [] e = "return_otherOrdered_unconfirmed" -> [All(M("return_ownerTask")) EXCEPT ![4] = OU, ![5] = OU]
- [] e = "return_noUserDecision" -> [All(M("return_ownerTask")) EXCEPT ![4] = Refuse({"explicit-return"}),
-        ![5] = Refuse({"explicit-return"})]
- [] e = "drop_ownerTask" -> <<Allow({"Disposed"}, {"authorized-disposition"}), OP, OP,
+        ![3] = Allow({"Returned"}, {"ordered-change","explicit-return","one-successor"}),
+        ![4] = Allow({"Returned"}, {"ordered-change","explicit-return","one-successor"})]
+ [] e = "return_otherOrdered_unconfirmed" -> [All(M("return_ownerTask")) EXCEPT ![3] = OU, ![4] = OU]
+ [] e = "return_noUserDecision" -> [All(M("return_ownerTask")) EXCEPT ![3] = Refuse({"explicit-return"}),
+        ![4] = Refuse({"explicit-return"})]
+ [] e = "drop_ownerTask" -> <<Allow({"Disposed"}, {"authorized-disposition"}), OP,
         Allow({"Returned"}, {"drop-of-taken-work","authorized-disposition"}),
         Allow({"Returned"}, {"drop-of-taken-work","authorized-disposition"}), UH, UH, ST, CB>>
  [] e = "drop_otherOrdered_confirmed" -> [All(M("drop_ownerTask")) EXCEPT
-        ![4] = Allow({"Returned"}, {"ordered-change","drop-of-taken-work"}),
-        ![5] = Allow({"Returned"}, {"ordered-change","drop-of-taken-work"})]
- [] e = "drop_otherOrdered_unconfirmed" -> [All(M("drop_ownerTask")) EXCEPT ![3] = OU, ![4] = OU, ![5] = OU]
- [] e = "drop_noUserDecision" -> [All(Refuse({"authorized-disposition"})) EXCEPT ![6] = M("drop_ownerTask"),
-        ![7] = M("drop_ownerTask"), ![8] = M("drop_ownerTask"), ![9] = M("drop_ownerTask")]
- [] e = "splitOrReplace_user" -> <<Allow({"Disposed"}, {"authorized-disposition"}), OP, OP,
+        ![3] = Allow({"Returned"}, {"ordered-change","drop-of-taken-work"}),
+        ![4] = Allow({"Returned"}, {"ordered-change","drop-of-taken-work"})]
+ [] e = "drop_otherOrdered_unconfirmed" -> [All(M("drop_ownerTask")) EXCEPT ![3] = OU, ![4] = OU]
+ [] e = "drop_noUserDecision" -> [All(Refuse({"authorized-disposition"})) EXCEPT ![5] = M("drop_ownerTask"),
+        ![6] = M("drop_ownerTask"), ![7] = M("drop_ownerTask"), ![8] = M("drop_ownerTask")]
+ [] e = "splitOrReplace_user" -> <<Allow({"Disposed"}, {"authorized-disposition"}), OP,
         Refuse({"ways-out","authorized-disposition"}), Refuse({"ways-out","authorized-disposition"}), UH, UH, ST, CB>>
  [] e = "sessionReclass_ownerTask" -> <<Refuse({"session-reclassification"}),
-        Allow({"Disposed"}, {"session-reclassification"}), Allow({"Disposed"}, {"session-reclassification"}),
+        Allow({"Disposed"}, {"session-reclassification"}),
         WO, WO, UH, UH, ST, CB>>
- [] e = "sessionReclass_otherOrdered_confirmed" -> [All(M("sessionReclass_ownerTask")) EXCEPT
-        ![3] = Allow({"Disposed"}, {"ordered-change","session-reclassification"})]
- [] e = "sessionReclass_otherOrdered_unconfirmed" -> [All(M("sessionReclass_ownerTask")) EXCEPT ![3] = OU]
  [] e = "sessionReclass_reviewedOrAccepted" -> [All(M("sessionReclass_ownerTask")) EXCEPT
         ![2] = Refuse({"session-reclassification"}), ![3] = Refuse({"session-reclassification"})]
- [] e = "formalOpOrCleanup" -> [All(Refuse({"protected-records"})) EXCEPT ![2] = OP, ![3] = OP, ![8] = ST]
+ [] e = "formalOpOrCleanup" -> [All(Refuse({"protected-records"})) EXCEPT ![2] = OP, ![7] = ST]
  [] e = "retry_ownChangeLanded" -> [Same({"retry-reuses"}) EXCEPT
-        ![9] = Allow({"ConflictingLive"}, {"retry-reuses","approved-repair"})]
+        ![8] = Allow({"ConflictingLive"}, {"retry-reuses","approved-repair"})]
  [] e = "retry_notLanded_stillAllowed" -> <<
-        Allow({"Queued","DraftWaiting","Active","Disposed"}, {"retry-rebuilds"}),
-        (* a claim or its release is never rebuilt: a removed plan branch leaves no history *)
-        Allow({"DraftWaiting","Disposed"}, {"retry-rebuilds"}),
-        Allow({"DraftClaimed","Disposed"}, {"retry-rebuilds"}),
+        Allow({"Queued","Draft","Active","Disposed"}, {"retry-rebuilds"}),
+        Allow({"Draft","Disposed"}, {"retry-rebuilds"}),
         Allow({"Active","Paused","Completed","Returned"}, {"retry-rebuilds"}),
         Allow({"Active","Paused","Returned"}, {"retry-rebuilds"}),
         (* feedback on an ended attempt; a capture of a request that has no record *)
@@ -242,25 +223,25 @@ Row(e) == CASE
         Allow({"Queued"}, {"retry-rebuilds","capture"}), M("repair_approved")>>
  [] e = "retry_notLanded_notAllowed" -> All(Refuse({"reported-refusal"}))
  [] e = "retry_refUnreadable" -> All(Refuse({"unknown-outcome","reported-refusal"}))
- [] e = "retry_historyIncomplete" -> [All(Refuse({"retry-rebuilds","reported-refusal"})) EXCEPT ![9] = RR]
+ [] e = "retry_historyIncomplete" -> [All(Refuse({"retry-rebuilds","reported-refusal"})) EXCEPT ![8] = RR]
  [] e = "contradictionFound" -> [All(Allow({"ConflictingLive"}, {"conflicting-evidence"})) EXCEPT
+        ![3] = Allow({"ConflictingLive","ConflictingDisputed"}, {"conflicting-evidence","disputed-end"}),
         ![4] = Allow({"ConflictingLive","ConflictingDisputed"}, {"conflicting-evidence","disputed-end"}),
-        ![5] = Allow({"ConflictingLive","ConflictingDisputed"}, {"conflicting-evidence","disputed-end"}),
+        ![5] = Allow({"ConflictingEnded","ConflictingDisputed"}, {"conflicting-evidence","visible-conflict","disputed-end"}),
         ![6] = Allow({"ConflictingEnded","ConflictingDisputed"}, {"conflicting-evidence","visible-conflict","disputed-end"}),
-        ![7] = Allow({"ConflictingEnded","ConflictingDisputed"}, {"conflicting-evidence","visible-conflict","disputed-end"}),
-        ![8] = NR]
- [] e = "repair_approved" -> [All(NC) EXCEPT ![8] = NR,
-        ![9] = Allow(LiveStates, {"approved-repair","no-invented-owner"})]
+        ![7] = NR]
+ [] e = "repair_approved" -> [All(NC) EXCEPT ![7] = NR,
+        ![8] = Allow(LiveStates, {"approved-repair","no-invented-owner"})]
  [] e = "repair_approved_reactivating" -> All(M("repair_approved"))
- [] e = "repair_unapproved" -> [All(M("repair_approved")) EXCEPT ![9] = RR]
- [] e = "repair_withoutEvidence" -> [All(M("repair_approved")) EXCEPT ![9] = Refuse({"no-invented-owner"})]
+ [] e = "repair_unapproved" -> [All(M("repair_approved")) EXCEPT ![8] = RR]
+ [] e = "repair_withoutEvidence" -> [All(M("repair_approved")) EXCEPT ![8] = Refuse({"no-invented-owner"})]
  [] e \in {"repair_endUndecided","repair_userFindsLive","repair_userFindsLive_successorPublished","repair_userFindsEnded"} ->
         All(M("repair_approved"))
 
 Idx(s) == CHOOSE i \in 1..N : StateOrder[i] = s
 (* ConflictingEnded: the same bars as ConflictingLive, but a repair leaves    *)
 (* the attempt ended (approved-repair).                                       *)
-Tenth(e) == LET c == Row(e)[9] IN
+Ninth(e) == LET c == Row(e)[8] IN
   CASE e = "repair_approved" -> Allow({"Completed","Returned"}, {"approved-repair","no-invented-owner","unchanged-history"})
     [] e = "repair_approved_reactivating" -> Refuse({"approved-repair","no-reopening"})
     [] e \in {"repair_userFindsLive","repair_userFindsLive_successorPublished"} -> M("repair_approved_reactivating")
@@ -268,7 +249,7 @@ Tenth(e) == LET c == Row(e)[9] IN
     [] OTHER -> c
 (* ConflictingDisputed: the same bars, but the user first decides whether the *)
 (* attempt ended (disputed-end).                                              *)
-Eleventh(e) == LET c == Row(e)[9] IN
+Tenth(e) == LET c == Row(e)[8] IN
   CASE e \in {"repair_approved","repair_approved_reactivating"} -> M("repair_endUndecided")
     [] e = "repair_endUndecided" -> Refuse({"disputed-end"})
     [] e = "repair_userFindsLive" -> Allow({"Active","Paused"}, {"approved-repair","disputed-end"})
@@ -276,7 +257,7 @@ Eleventh(e) == LET c == Row(e)[9] IN
     [] e = "repair_userFindsEnded" -> Allow(EndedStates, {"approved-repair","disputed-end","no-invented-owner"})
     [] c.next = {"ConflictingLive"} -> [c EXCEPT !.next = {"ConflictingDisputed"}]
     [] OTHER -> c
-Table == [e \in Events |-> [i \in 1..N |-> CASE i = 10 -> Tenth(e) [] i = 11 -> Eleventh(e) [] OTHER -> Row(e)[i]]]
+Table == [e \in Events |-> [i \in 1..N |-> CASE i = 9 -> Ninth(e) [] i = 10 -> Tenth(e) [] OTHER -> Row(e)[i]]]
 Raw(s,e) == Table[e][Idx(s)]
 Step(s,e) == IF Raw(s,e).kind = "merged" THEN Raw(s,e).why ELSE e
 Outcome(s,e) == Raw(s, Step(s, Step(s, e)))     \* a chain of merged cells has at most two links
@@ -287,11 +268,11 @@ O(c) == Outcome(c[1], c[2])
 ----------------------------------------------------------------------------
 UsedInOwnership == {
  "one-owner","single-publication","provisional-candidate","no-forced-ref","other-checkouts","landing-check",
- "fresh-task","adaptive-pickup","sdd-pickup","draft-claim","original-task","resume-match","retry-reuses",
+ "fresh-task","adaptive-pickup","sdd-pickup","draft-state","original-task","resume-match","retry-reuses",
  "retry-rebuilds","competing-claim","pause-keeps-the-claim","reported-refusal","ordered-change",
  "resume-before-work","explicit-return","one-successor","no-reopening","retained-outcome","unchanged-history",
  "authorized-disposition","session-reclassification","drop-of-taken-work","conflicting-evidence",
- "approved-repair","sessions-of-one-task","disputed-end","leftover-branch","unclaimed-before-change"}
+ "approved-repair","sessions-of-one-task","disputed-end"}
 Static == {"neutral-record","formal-by-default","standalone-workspace","outgoing-prerequisites",
  "incoming-prerequisites","projected-graph","milestone-membership","placement-on-return",
  "origin-is-history","independent-successor","reserved-identities","sdd-depth"}
@@ -301,7 +282,7 @@ Modelled == Cited \cup UsedInOwnership
 OfKind(k) == {c \in Cells : R(c).kind = k}
 
 ----------------------------------------------------------------------------
-ASSUME RuleCount == Cardinality(RuleIds) = 67
+ASSUME RuleCount == Cardinality(RuleIds) = 68
 ASSUME Total == \A e \in Events : /\ DOMAIN Table[e] = 1..N
                                   /\ \A s \in States : Raw(s,e).kind \in Kinds
 ASSUME MergedResolves == \A c \in OfKind("merged") : R(c).why \in Events /\ O(c).kind # "merged"
@@ -325,10 +306,10 @@ ASSUME EndedStaysEndedAfterRepair == \A e \in Events :
 ASSUME OnlyUserFindsLive == \A e \in Events :
      Outcome("ConflictingDisputed",e).next \cap LiveStates # {} => e = "repair_userFindsLive"
 (* leftover-branch: removing a leftover branch changes no state. *)
-ASSUME CleanupChangesNothing == \A s \in States \ {"DraftClaimed"},
+ASSUME CleanupChangesNothing == \A s \in States,
      e \in {"removeLeftoverBranch_ownerTask","removeLeftoverBranch_otherApproved"} : Outcome(s,e).next \subseteq {s}
-(* draft-claim: a draft never returns to Queued. *)
-ASSUME DraftNeverQueued == \A s \in {"DraftWaiting","DraftClaimed"}, e \in Events :
+(* draft-state: a draft never returns to Queued. *)
+ASSUME DraftNeverQueued == \A s \in {"Draft"}, e \in Events :
                               "Queued" \notin Outcome(s,e).next
 (* resume-before-work: a workspace on hold is never completed directly. *)
 ASSUME PausedNeverCompleted == \A e \in Events : "Completed" \notin Outcome("Paused",e).next

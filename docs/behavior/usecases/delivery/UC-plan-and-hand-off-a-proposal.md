@@ -112,22 +112,21 @@ sequenceDiagram
 - **2a.** The draft's direction is settled and nothing needs Planning: on the user's explicit acceptance the agent
   checks eligibility read-only on the base checkout, sweeps the acceptance session and records a direct acceptance,
   with no Planning branch, run, effort or `worker` envelope (`CAP-DLV-proposal-planning`); resumes at step 7.
-- **2b.** A direct acceptance fails a condition (`needs_decompose`, `supersedes`, a
-  Planning branch, an envelope hold, a checkout other than the base): the system refuses with `SPEC_PROPOSAL_NOT_ELIGIBLE`,
+- **2b.** A direct acceptance fails a condition (`needs_decompose`, `supersedes`, an envelope hold,
+  a checkout other than the base): the system refuses with `SPEC_PROPOSAL_NOT_ELIGIBLE`,
   listing every failed condition, and writes nothing (`CAP-DLV-proposal-planning`); resumes at step 2 or the use
   case ends.
 - **2c.** At pickup the user decides that a queued draft without PADRs is `session` work: the agent deletes the
   draft in one base commit that preserves its open feedback, and does the work as a session under a new slug
-  (`INV-request-ownership#session-reclassification`). If a Planning branch claims the draft, the user's confirmation covers
+  (`INV-request-ownership#session-reclassification`). If reclassification discards Planning work, the user's confirmation covers
   that branch too. The agent keeps lasting answers from the branch in Intent before discarding it.
   If the session ends without integration and the user chooses recovery, the agent restores the draft
   while retaining the decisions and their sources (`ADR-delivery-classification`). The use case ends.
 - **2d.** Planning finds that the proposal must be split: the run restores the capability and invariant documents its
   blueprint targets to their merge-base content, returns the proposal as a draft marked for decomposition and closes its
   open questions; the agent integrates the return, removes the Planning branch, and Backlog creates the
-  child drafts once the proposal check passes on the base (`CAP-DLV-proposal-planning`); while the Planning branch
-  exists, Backlog changes are refused with `SPEC_PROPOSAL_IN_PLANNING`, except a rejection (5a) and
-  a confirmed session reclassification (2c); the use case ends.
+  child drafts once the proposal check passes on the base (`CAP-DLV-proposal-planning`). A leftover branch
+  has no effect on eligibility. The use case ends.
 - **5a.** The user rejects the direction: from the base checkout the agent writes one base commit that carries the
   rejection ADR when the rejection is lasting, the Intent record of each answer for later cases and any supporting ADR
   (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`), the research still useful, the open feedback and the prerequisite
@@ -243,7 +242,7 @@ sequenceDiagram
 
 ### Scenario 5: A settled draft is accepted directly
 - **Covers**: 2a
-- **Given**: an explicitly requested draft with no `needs_decompose`, `supersedes` or Planning branch, no
+- **Given**: an explicitly requested draft with neither `needs_decompose` nor `supersedes`, no
   envelope hold, a swept acceptance session, in the base checkout on its base branch
 - **When**: after the user's explicit acceptance the agent runs `devkit spec proposal accept <slug> --by user --direct
   --note "<reason>"`
@@ -266,11 +265,11 @@ sequenceDiagram
 - **Then**: open feedback is preserved once in the month-level backlog with retrievable historical context and valid
   current references; invalid input, collisions or unresolved live dependencies prevent deletion
 
-### Scenario 8: Backlog leaves a proposal in Planning alone
+### Scenario 8: Backlog checks the draft even when a Planning branch exists
 - **Covers**: 2d
 - **Given**: a draft whose `plan-<slug>` branch exists locally or as a fetched remote branch
 - **When**: the agent runs `devkit spec proposal check <slug>` before splitting it
-- **Then**: the command refuses with `SPEC_PROPOSAL_IN_PLANNING`, and the draft is left to its Planning branch
+- **Then**: an unchanged, eligible draft passes. If the source changes before splitting, reread it and reconsider the split.
 
 ### Scenario 9: A rejected proposal never reaches the base
 - **Covers**: 5a

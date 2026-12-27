@@ -27,7 +27,7 @@ Text output (paths are relative to the workspace root):
   ``verification=``; ``accept-plan --mode accept_and_handoff`` adds ``handoff=not_started``. ``handoff --effort``
   adds ``commit=``: the handoff's own commit, ``-`` when none landed (``SPEC_HANDOFF_COMMIT_REFUSED``).
 - ``check``: ``[PROPOSAL: <id> path= status=draft editable=yes]`` when Backlog may edit, split or delete the proposal;
-  ``SPEC_PROPOSAL_IN_PLANNING`` (exit ``1``) while its ``plan-<slug>`` exists or once it left ``draft``.
+  ``SPEC_PROPOSAL_IN_PLANNING`` (exit ``1``) when its local status is not ``draft``.
 - ``handoff``: ``[HANDOFF: <proposal id> spec= dir= workflow=]`` (with ``dev_effort=`` when the proposal declared it),
   then ``[TARGET_DOCS: <path>]``,
   ``[MATERIALS: <dir>]`` (``merged=yes`` when the materials were merged into an existing directory), one
@@ -626,9 +626,9 @@ def settle_conflicts_cmd(workspace_root: str | None, output_format: str) -> None
 @FORMAT_OPTION
 @boundary
 def check_cmd(slug: str, workspace_root: str | None, output_format: str) -> None:
-    """Check that Backlog may edit, split or delete proposal SLUG: a draft without a plan-<slug> branch.
+    """Check that proposal SLUG is a local draft Backlog may edit, split or delete.
 
-    Run it before every Backlog change of a proposal. Remote branches count once fetched (git fetch first).
+    Before applying a manual change, compare the files with what you read. Reread and reconsider any changes.
     """
     checked = CheckBacklogUseCase().execute(resolve_root(workspace_root), slug)
     if is_json(output_format):

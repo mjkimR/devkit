@@ -275,8 +275,8 @@ def test_a_recording_failure_is_a_warning(workspace: Path, monkeypatch: pytest.M
 def test_historical_record_citations(workspace: Path, write: Write, history: str) -> None:
     proposal = _proposal(workspace, "history")
     _answered(workspace, "history")
-    accept(proposal)
     CreateProposalDecisionUseCase().execute(workspace, "history", "Record evidence")
+    accept(proposal)
     record = write("docs/work/proposals/PROP-history/envelopes/answer-01.yaml", "kind: answer\n")
     padr = proposal.parent / "decisions/PADR-record-evidence.md"
     padr.write_text(

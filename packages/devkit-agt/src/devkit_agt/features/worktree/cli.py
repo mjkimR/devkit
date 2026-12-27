@@ -138,7 +138,7 @@ def start_cmd(
 ) -> None:
     """Create <parent>/<repo>-wt-<BRANCH> on the new activity branch BRANCH (plan-<slug> or dev-<slug>).
 
-    A branch that exists locally or on a remote is refused; continue it with --existing-branch BRANCH --unit DIR,
+    A branch that exists locally is refused; continue it with --existing-branch BRANCH --unit DIR,
     which attaches a worktree to it after checking that the branch is in sync with its remote and holds the unit.
     --no-worktree creates the branch in this checkout instead. A new worktree runs the [worktree] setup command,
     then `devkit sync --locked` to restore the managed files a fresh checkout lacks; continue the task in the

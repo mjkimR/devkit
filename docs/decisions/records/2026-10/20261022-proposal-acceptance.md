@@ -14,6 +14,8 @@ aliases:
 
 # [ADR-proposal-acceptance] Proposal acceptance, review reports and proposal records
 
+Superseded in part by `ADR-single-owner-backlog`: the absence of a local or fetched Planning branch for direct acceptance and the unconditional restoration of status on gate refusal.
+
 Superseded in part by `ADR-purpose-grouped-docs`: the proposal anchor, capability area fallback and Planning feedback prefixes.
 
 Superseded in part by `ADR-paired-development-installation`: the owning bundle for the proposal boundary rule only.

@@ -174,11 +174,11 @@ def test_an_incomplete_roll_back_says_so(workspace: Path, monkeypatch: pytest.Mo
     def write_binding(*_: object) -> None:
         raise error
 
-    def rmtree(path: object, *_: object, **__: object) -> None:
+    def rmdir(path: Path) -> None:
         raise OSError("simulated failure")
 
     monkeypatch.setattr("devkit_spec.features.proposals.usecases.specs.write_binding", write_binding)
-    monkeypatch.setattr("devkit_spec.features.proposals.usecases.specs.shutil.rmtree", rmtree)
+    monkeypatch.setattr(Path, "rmdir", rmdir)
     with pytest.raises(SpecWriteError) as raised:
         create_spec(workspace, "broken", day=TODAY)
     assert "roll-back was incomplete" in raised.value.message and "were removed" not in raised.value.message

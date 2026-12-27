@@ -117,7 +117,7 @@ def test_deferral_and_adoption_preserve_the_delivery_boundary() -> None:
     assert_rule(backlog, "shared-backlog", "lookup or deferral", "stop before delivery intake", "explicit decision")
     assert_rule(backlog, "published unclaimed request", "New request once", "retries", "original task")
     assert_rule(backlog, "request and rationale", "status: queued", "approach: unassigned", "until pickup")
-    assert_rule(backlog, "published source", "unclaimed", "conflicting branch", "shared publication")
+    assert_rule(backlog, "published source", "unclaimed", "no successor", "shared publication")
     adoption = raw("skills/spec/references/proposals-catalog.md")
     assert_rule(adoption, "matching SDD continuation", "sdd-proposal")
     assert_rule(

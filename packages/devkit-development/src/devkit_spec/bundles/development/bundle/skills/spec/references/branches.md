@@ -5,7 +5,7 @@ Read this to start an activity's branch without a worktree, continue an existing
 ## 1. Names
 
 - Proposal Planning runs on `plan-<slug>`; proposal Development and a `session` task bound for a PR on `dev-<slug>`. Pass the full branch name to every `devkit worktree` command.
-- One slug's activity runs in one place only: continue an existing branch (§3), never start it again.
+- Use §3 for explicit continuation. A new start protects local branches and worktrees. Remote branch names do not reserve a draft.
 
 ## 2. Branch only (`direct`, no worktree)
 

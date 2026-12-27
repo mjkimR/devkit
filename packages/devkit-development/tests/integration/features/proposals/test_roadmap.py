@@ -109,7 +109,7 @@ def test_decomposition_rejects_noneditable_parent(workspace: Path) -> None:
     assert not (workspace / "docs/work/proposals/PROP-child").exists()
 
 
-def test_decomposition_rejects_planning_branch(workspace: Path) -> None:
+def test_decomposition_allows_planning_branch(workspace: Path) -> None:
     CreateProposalUseCase().execute(workspace, "parent")
     subprocess.run(["git", "init", "-q", str(workspace)], check=True)
     subprocess.run(
@@ -129,8 +129,7 @@ def test_decomposition_rejects_planning_branch(workspace: Path) -> None:
         check=True,
     )
     subprocess.run(["git", "-C", str(workspace), "branch", "plan-parent"], check=True)
-    with pytest.raises(ProposalInPlanningError):
-        CreateProposalUseCase().execute(workspace, "child", decomposed_from="PROP-parent")
+    assert CreateProposalUseCase().execute(workspace, "child", decomposed_from="PROP-parent").id == "PROP-child"
 
 
 @pytest.mark.parametrize("status", ["done", "dropped", "active", "planned"])

@@ -39,7 +39,7 @@ def test_report_and_publication_use_separate_sources() -> None:
     assert_rule(publication, "expected old tip", "serialized queue", "provisional")
     assert_rule(publication, "lost acknowledgment", "surviving candidate commit", "published history")
     assert_rule(publication, "published evidence", "original proposal ID", "source revision", "unchanged task")
-    assert_rule(publication, "competing claim", "report its owner")
+    assert_rule(publication, "competing transition", "current owner or terminal state")
     assert_rule(publication, "preserve both", "recovery gap")
     assert_rule(publication, "projected graph", "retain the last valid owner")
 
@@ -65,7 +65,7 @@ def test_a_published_change_carries_an_identifier_that_a_retry_searches() -> Non
     assert_rule(publication, "rebuild only if you know the ID", "complete history", "still allowed")
     assert_rule(publication, "candidate or its trailer is gone", "never rebuild", "`pickup.yaml` or `returned_to`")
     assert_rule(publication, "neither reuse nor rebuild", "report the published state", "stop")
-    assert_rule(publication, "`plan-<slug>` branch as observed", "one atomic step")
+    assert_rule(publication, "no condition on a Planning branch")
     assert_rule(publication, "new feedback needs none")
 
 
@@ -76,9 +76,11 @@ def test_who_may_act_on_a_request() -> None:
     assert_rule(acting, "several sessions of the owning task")
     assert_rule(acting, "paused", "publish its resume before", "land its work or complete it")
     assert_rule(acting, "another task's session", "show the current owner", "one confirmation")
-    assert_rule(acting, "first publishes its `plan-<slug>` branch", "adoption records its task but claims nothing")
+    assert_rule(acting, "check the draft itself", "branch reserves nothing")
+    assert_rule(acting, "compare the affected files", "reread and reconsider", "matching your own output")
+    assert_rule(guide, "recorded draft status", "branch-only work", "eligibility or ranking")
     assert_rule(acting, "a draft never returns to the queue")
-    assert_rule(acting, "without a published formal proposal or spec", "only after the user's approval")
+    assert_rule(acting, "existing path", "confirm authority and recheck its tip")
     assert_rule(guide, "attempt is still open", "keep the work unlanded", "a merge without conflicts")
 
 

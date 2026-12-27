@@ -6,13 +6,13 @@ after explicit acceptance or owning policy delegation. Its form follows from the
 - ``planning``: a proposal in review (``status: reviewing``) on its ``plan-<slug>``, the acceptance after Planning;
   on the CLI only ``devkit spec proposal accept-plan`` reaches it (``PlanAcceptUseCase``);
 - ``direct``: an eligible draft (``ADR-eligibility-for-direct-acceptance``) on the base checkout, Backlog work
-  without a Planning branch or run;
+  without a Planning run;
 - ``repair``: with ``direct``, a proposal already ``accepted`` that has no effective ``gate:plan-accept`` and no
   ``worker`` envelope (no Planning ran), held to every direct condition except the status.
 
 It writes ``status: accepted`` (not for a repair) and records ``gate:plan-accept`` through devkit's
 ``record_answer``, so the workflow decides whether ``collect-feedback`` holds, is switched off or is skipped by
-policy; when the workflow does not open the gate it restores ``proposal.md`` byte-for-byte and reports the unmet
+policy; when the workflow does not open the gate it restores an unchanged write and reports the unmet
 checks and hold reasons. ``check`` runs every check and writes nothing. It never commits, merges or hands off.
 
 ``DirectAcceptProposalUseCase`` is ``devkit spec proposal accept``: it keeps only the ``direct`` and ``repair`` forms
@@ -38,7 +38,7 @@ from devkit_agt.features.workflow import (
 )
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
-from devkit_core.core import FrontmatterError
+from devkit_core.core import FrontmatterError, atomic_write_bytes
 from devkit_core.core.frontmatter import parse
 from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
@@ -47,6 +47,7 @@ from devkit_spec.base.axes import DEFAULT_TASK_KIND, TASK_KINDS
 from devkit_spec.base.branches import PLANNING_PREFIX
 from devkit_spec.base.errors import (
     ProposalAcceptRefusedError,
+    ProposalApprovalStaleError,
     ProposalGateNotOpenError,
     ProposalInvalidError,
     ProposalNotEligibleError,
@@ -56,7 +57,7 @@ from devkit_spec.base.errors import (
 )
 from devkit_spec.base.units import proposal_anchor
 from devkit_spec.features.policy import require_sdd
-from devkit_spec.features.policy.repositories.branches import base_checkout_problem, checkout, planning_branches
+from devkit_spec.features.policy.repositories.branches import base_checkout_problem, checkout
 from devkit_spec.features.policy.usecases.approvals import approval_policy
 from devkit_spec.features.proposals.services.adoption import require_formal
 from devkit_spec.features.proposals.services.status import accepted_text
@@ -165,7 +166,7 @@ def _form(slug: str, status: str, direct: bool, recorded: bool, rel: str, by: st
 
 
 def _direct_conditions(
-    root: Path, bundle: Path, slug: str, meta: dict[str, Any], form: str, workspace: Workspace, unit: UnitRef
+    root: Path, bundle: Path, meta: dict[str, Any], form: str, workspace: Workspace, unit: UnitRef
 ) -> list[str]:
     """Every failed blocking condition of a direct acceptance or repair, in a fixed order."""
     failed: list[str] = []
@@ -175,9 +176,6 @@ def _direct_conditions(
         failed.append(
             f"{SUPERSEDES}: {text_value(meta.get(SUPERSEDES))} (a supersede decides its direction in Planning)"
         )
-    branch = planning_branches(root).get(slug)
-    if branch is not None:
-        failed.append(f"Planning branch {branch} exists (Planning runs there)")
     kind = meta.get(TASK_KIND, DEFAULT_TASK_KIND)
     if not (isinstance(kind, str) and kind.strip() in TASK_KINDS):
         failed.append(f"{TASK_KIND} {kind!r} is not one of {' | '.join(TASK_KINDS)}")
@@ -207,13 +205,26 @@ def _note(meta: dict[str, Any], form: str, reason: str) -> str:
     return f"direct acceptance, Planning skipped: {reason}; task_kind {kind} confirmed"
 
 
-def _write_status(path: Path, original: bytes, rel: str) -> None:
+def _require_current(path: Path, expected: bytes, rel: str) -> None:
+    """Compare the affected anchor just before a write. This does not serialize concurrent editors."""
+    if path.is_symlink() or not path.is_file() or path.read_bytes() != expected:
+        raise ProposalApprovalStaleError(
+            f"{rel} changed during acceptance. The newer state was kept",
+            target_files=[rel],
+            fix="Reread the proposal and gate records and reconsider acceptance before retrying",
+        )
+
+
+def _write_status(path: Path, original: bytes, rel: str) -> bytes:
     text = original.decode("utf-8")
     try:
         updated = accepted_text(text)
     except ValueError as exc:
         raise ProposalInvalidError(f"{rel} has no status line to change", target_files=[rel]) from exc
-    path.write_bytes(updated.encode("utf-8"))
+    result = updated.encode("utf-8")
+    _require_current(path, original, rel)
+    atomic_write_bytes(path, result)
+    return result
 
 
 def _not_open_details(workspace: Workspace, unit: UnitRef, exc: AdvisoryError) -> list[str]:
@@ -253,7 +264,7 @@ class AcceptProposalUseCase(BaseUseCase):
         ``ProposalAcceptRefusedError`` (a form the status does not allow, a single-file or unbound proposal),
         ``ProposalWrongWorktreeError`` (the Planning form off ``plan-<slug>``) and ``ProposalNotEligibleError`` (every
         failed direct condition in its details; with ``check`` those conditions are returned as ``pending`` instead). After writing the status: ``ProposalGateNotOpenError``, with the status
-        restored.
+        restored unless the anchor changed (then ``ProposalApprovalStaleError`` preserves it).
         """
         require_sdd(root, task_context=task_context)
         if by not in {ACTOR, "policy"}:
@@ -323,7 +334,7 @@ class AcceptProposalUseCase(BaseUseCase):
                     f" {_accept_plan_command(slug, by)}; accept an eligible draft with --direct",
                 )
         else:
-            blocking = _direct_conditions(root, bundle, slug, meta, form, workspace, unit)
+            blocking = _direct_conditions(root, bundle, meta, form, workspace, unit)
             if blocking and check:
                 # The check answers negatively instead of refusing: eligible=no with the conditions, exit 1.
                 return AcceptResult(f"PROP-{slug}", rel, form, status, True, pending=tuple(blocking))
@@ -338,8 +349,11 @@ class AcceptProposalUseCase(BaseUseCase):
             return AcceptResult(f"PROP-{slug}", rel, form, status, True)
 
         recorded = _note(meta, form, reason)
-        if form != REPAIR:
-            _write_status(path, original, rel)
+        if form == REPAIR:
+            _require_current(path, original, rel)
+            written = None
+        else:
+            written = _write_status(path, original, rel)
         try:
             if workspace.config.policy("plan-accept") == "auto":
                 evaluation = workspace.evaluate_unit(unit, lint=False)
@@ -360,13 +374,13 @@ class AcceptProposalUseCase(BaseUseCase):
             else:
                 decision = record_answer(workspace, unit, ACCEPT_GATE, "accept", note=recorded, by=by, lint=False)
         except BaseException as exc:
-            # Any failure (the gate not open, a write error, an interruption, also while collecting the reasons below)
-            # leaves no status without its record: the original bytes are restored before anything is raised.
+            # Restore only our own status change, even if gathering gate details fails.
             try:
                 details = _not_open_details(workspace, unit, exc) if isinstance(exc, AdvisoryError) else []
             finally:
-                if form != REPAIR:
-                    path.write_bytes(original)
+                if written is not None:
+                    _require_current(path, written, rel)
+                    atomic_write_bytes(path, original)
             if not isinstance(exc, AdvisoryError):
                 raise
             undone = "nothing was recorded" if form == REPAIR else "the status was restored"

@@ -42,9 +42,9 @@ reviews and the delivered result against it.
    against the published source. Preserve outgoing prerequisites and any ordering exception separately.
 4. Publish through `shared-backlog` before Planning or direct acceptance. On retry, search the published history for the
    `Request-Change` identifier of your candidate commit, as that instruction describes. Reuse a found change, and stop
-   and report on a competing claim. If the candidate is gone, reuse only an adoption whose
+   and report on a conflicting pickup. If the candidate is gone, reuse only an adoption whose
    `materials/pickup.yaml` matches your original proposal ID, source revision and task identity.
-   Adoption claims nothing: the task that first publishes `plan-<slug>` claims the draft.
+   Adoption records provenance. Evaluate later changes against the current draft.
 5. Apply the [split screen](backlog.md#size-estimates-and-the-split-screen) and the normal SDD gates.
    At handoff verify the pickup record in dated materials.
 

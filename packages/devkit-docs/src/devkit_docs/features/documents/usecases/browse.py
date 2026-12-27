@@ -105,8 +105,8 @@ def _text(value: object) -> str:
 OVERLAY_GROUP = "devkit.docs.status_overlay"
 """Entry-point group of the status overlays a delivery process registers: each value is a callable
 ``overlay(root, documents) -> {document ID: {field: text}}`` whose ``status`` replaces the shown status and whose
-other fields are added to the document's ``list`` line. devkit-development shows a draft proposal whose ``plan-<slug>``
-branch exists as ``reviewing`` with its ``planning_branch``."""
+other fields are added to the document's ``list`` line. devkit-development adds ``planning_branch`` without changing
+the recorded draft status."""
 
 Overlay = Callable[[Path, Sequence[Document]], Mapping[str, Mapping[str, str]]]
 

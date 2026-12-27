@@ -261,7 +261,7 @@ def test_requires_a_bindable_projected_anchor_before_any_write(queued: Path, mod
 
 
 @pytest.mark.parametrize(
-    "case", ["stripped", "uncommitted", "alias", "branch", "pickup", "symlink", "support", "workflow", "gate"]
+    "case", ["stripped", "uncommitted", "alias", "pickup", "symlink", "support", "workflow", "gate"]
 )
 def test_conflicting_sources_stay_untouched(queued: Path, case: str) -> None:
     write_workflow(queued, "sdd-proposal", PROPOSAL_WORKFLOW)
@@ -275,8 +275,6 @@ def test_conflicting_sources_stay_untouched(queued: Path, case: str) -> None:
         anchor.write_text(QUEUED + "New terms.\n")
     elif case == "alias":
         write(queued, "specs/2026-12/20261202-stop/spec.md", "---\nid: SPEC-stop\nstatus: returned\n---\n")
-    elif case == "branch":
-        git(queued, "branch", "plan-cancel")
     elif case == "pickup":
         write(queued, f"{BUNDLE}/materials/pickup.yaml", "old: evidence\n")
     elif case == "symlink":
@@ -356,3 +354,56 @@ def test_failed_anchor_write_removes_only_new_evidence(queued: Path, monkeypatch
     with pytest.raises(OSError, match="write failed"):
         _adopt(queued)
     assert _files(queued) == before
+
+
+@pytest.mark.parametrize("ref", ["refs/heads/plan-cancel", "refs/remotes/origin/dev-stop"])
+def test_adoption_ignores_branch_names(queued: Path, ref: str) -> None:
+    write_workflow(queued, "sdd-proposal", PROPOSAL_WORKFLOW)
+    git(queued, "update-ref", ref, "HEAD")
+    _adopt(queued)
+    assert "status: draft" in (queued / BUNDLE / "proposal.md").read_text()
+
+
+@pytest.mark.parametrize("name", ["materials/import.md", "materials/extra.md", "proposal.md"])
+def test_adoption_rechecks_bundle(queued: Path, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    write_workflow(queued, "sdd-proposal", PROPOSAL_WORKFLOW)
+    apply = adoption.Adoption.apply
+
+    def changed(self: adoption.Adoption, root: Path, anchor: Path) -> None:
+        (anchor.parent / name).write_text("new edit")
+        apply(self, root, anchor)
+
+    monkeypatch.setattr(adoption.Adoption, "apply", changed)
+    before = _files(queued)
+    with pytest.raises(ProposalInvalidError, match="changed during adoption"):
+        _adopt(queued)
+    assert _files(queued) == {**before, name: b"new edit"}
+
+
+def test_adoption_preserves_edited_evidence_on_failure(queued: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    write_workflow(queued, "sdd-proposal", PROPOSAL_WORKFLOW)
+    pickup = queued / BUNDLE / "materials/pickup.yaml"
+
+    def fail(*_: object) -> None:
+        pickup.write_text("new evidence")
+        raise OSError("write failed")
+
+    monkeypatch.setattr(adoption, "atomic_write_text", fail)
+    with pytest.raises(OSError, match="write failed"):
+        _adopt(queued)
+    assert pickup.read_text() == "new evidence"
+
+
+def test_adoption_does_not_replace_concurrent_pickup(queued: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    write_workflow(queued, "sdd-proposal", PROPOSAL_WORKFLOW)
+    apply = adoption.Adoption.apply
+
+    def changed(self: adoption.Adoption, root: Path, anchor: Path) -> None:
+        (anchor.parent / "materials/pickup.yaml").write_text("other pickup")
+        apply(self, root, anchor)
+
+    monkeypatch.setattr(adoption.Adoption, "apply", changed)
+    before = _files(queued)
+    with pytest.raises(ProposalInvalidError, match="pickup evidence"):
+        _adopt(queued)
+    assert _files(queued) == {**before, "materials/pickup.yaml": b"other pickup"}

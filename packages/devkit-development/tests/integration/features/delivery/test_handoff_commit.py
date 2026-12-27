@@ -20,8 +20,9 @@ from devkit_core.core import StatusRecord, dirty_paths, status_records
 from spec_support.delivery import _cli, _complete_proposal, _copy_repo, _start_worktree
 from spec_support.scope import git
 
+from devkit_spec.base.errors import HandoffStaleError
 from devkit_spec.features.delivery.cli.proposals import proposal_group
-from devkit_spec.features.delivery.usecases.native_handoff import HandoffBaseDirtyError, HandoffUseCase
+from devkit_spec.features.delivery.usecases.native_handoff import HandoffBaseDirtyError, HandoffUseCase, _commit_handoff
 
 SUBJECT = "spec: hand off idea to Development"
 
@@ -287,3 +288,14 @@ def test_reused_checkout_policy_is_validated_before_setup(base: Path, monkeypatc
     with pytest.raises(AdvisoryError) as error:
         HandoffUseCase(base).execute("idea", "medium", task_context=context)
     assert error.value.code == "SPEC_CONFIG_INVALID"
+
+
+def test_handoff_does_not_stage_changes_on_a_moved_tip(base: Path) -> None:
+    previous = git(base, "rev-parse", "HEAD")
+    git(base, "commit", "--allow-empty", "-m", "newer work")
+    path = base / "notes.md"
+    path.write_text("pending")
+    with pytest.raises(HandoffStaleError, match="moved during handoff"):
+        _commit_handoff(base, "idea", previous)
+    assert git(base, "diff", "--cached", "--name-only") == ""
+    assert path.read_text() == "pending"

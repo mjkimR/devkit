@@ -19,10 +19,13 @@ PADR's ``summary`` stays in its promoted ADR. A PADR offers a commented ``supers
 from __future__ import annotations
 
 import json
+import os
 import re
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from devkit.advisory import AdvisoryError
 from devkit_agt.features.workflow import write_binding
@@ -56,7 +59,7 @@ from devkit_spec.base.errors import (
 )
 from devkit_spec.base.units import proposal_anchor, proposal_unit
 from devkit_spec.features.policy import require_sdd
-from devkit_spec.features.policy.repositories.branches import SLUG_LIMIT, planning_branch_elsewhere
+from devkit_spec.features.policy.repositories.branches import SLUG_LIMIT, checkout
 from devkit_spec.features.proposals.services.adoption import prepare_adoption, require_formal
 from devkit_spec.features.proposals.usecases.binding import check_generated_binding, resolve_binding, unbound_guidance
 
@@ -517,29 +520,55 @@ created_at: {created}
 """
 
 
-def _require_not_in_planning(root: Path, slug: str, what: str) -> None:
-    """``ProposalInPlanningError`` when ``plan-<slug>`` exists and the checkout at ``root`` is not on it: ``what``
-    (for example ``a PADR``) is written on that branch only."""
-    branch = planning_branch_elsewhere(root, slug)
-    if branch is None:
-        return
-    rel = (bundle_dir(root, slug) / PROPOSAL_FILE).relative_to(root).as_posix()
+def _extension_source(root: Path, slug: str, proposal: Path) -> tuple[bytes, dict[str, object]]:
+    """Only drafts and the current Planning checkout's review can take new files."""
+    rel = proposal.relative_to(root).as_posix()
+    try:
+        source = proposal.read_bytes()
+        meta = parse(source.decode()).data or {}
+    except (FrontmatterError, OSError, UnicodeError) as exc:
+        raise ProposalInvalidError(f"{rel} cannot be read: {exc}", target_files=[rel]) from exc
+    require_formal(root, proposal)
+    status = meta.get("status")
+    if status == "draft":
+        return source, meta
+    if status == "reviewing" and (position := checkout(root)) and position[1] == f"plan-{slug}":
+        return source, meta
     raise ProposalInPlanningError(
-        f"PROP-{slug} is in Planning on {branch}; {what} is written on that branch only",
+        f"PROP-{slug} cannot be extended here with status {status!r}",
         target_files=[rel],
-        fix=f"Run it in the checkout of {branch} ({DEVKIT} worktree start plan-{slug} --existing-branch {branch}"
-        f" --unit {proposal_unit(slug)} attaches one), or wait until that branch is merged and removed",
+        fix=f"Extend a draft or continue a reviewing proposal in its plan-{slug} checkout",
     )
 
 
-def _existing_meta(root: Path, proposal: Path) -> dict[str, object]:
-    """The frontmatter of an existing ``proposal.md``; ``ProposalInvalidError`` when it cannot be read or parsed."""
-    rel = proposal.relative_to(root).as_posix()
+def _extend(root: Path, proposal: Path, source: bytes, path: Path, text: str) -> None:
+    """Create only a missing file, removing a short write only if its bytes still match."""
+    if not proposal.is_file() or proposal.read_bytes() != source:
+        rel = proposal.relative_to(root).as_posix()
+        raise ProposalInvalidError(
+            f"{rel} changed before adding {path.name}",
+            target_files=[rel],
+            fix="Reread the proposal and reconsider the addition",
+        )
+    path.parent.mkdir(exist_ok=True)
     try:
-        data = parse(proposal.read_text("utf-8")).data
-    except (FrontmatterError, OSError, UnicodeError) as exc:
-        raise ProposalInvalidError(f"{rel} cannot be read: {exc}", target_files=[rel]) from exc
-    return data if isinstance(data, dict) else {}
+        handle = path.open("xb", buffering=0)
+    except FileExistsError as exc:
+        error = ProposalExistsError if path.name == TARGET_DOCS else ProposalDecisionExistsError
+        rel = path.relative_to(root).as_posix()
+        raise error(f"{rel} already exists", target_files=[rel], fix="Review the existing file before editing") from exc
+    data = text.encode()
+    written = 0
+    with handle:
+        try:
+            written = os.write(handle.fileno(), data)
+            if written != len(data):
+                raise OSError(f"Incomplete write to {path}")
+        except BaseException:
+            with suppress(OSError):
+                if os.path.samestat(path.lstat(), os.fstat(handle.fileno())) and path.read_bytes() == data[:written]:
+                    path.unlink()
+            raise
 
 
 def _text(meta: dict[str, object], key: str) -> str:
@@ -551,7 +580,7 @@ def _add_target_docs(root: Path, slug: str, given: list[str], today: date | None
     """Add ``target-docs.md`` to the existing bundle of ``slug``, checking everything before the one write.
 
     Raises ``ArgumentError`` when ``given`` names creation-only options (``[TARGET]`` lists them),
-    ``ProposalInPlanningError`` when ``plan-<slug>`` exists and the checkout is not on it, ``ProposalExistsError``
+    ``ProposalInPlanningError`` when the proposal cannot be extended here, ``ProposalExistsError``
     when ``target-docs.md`` exists and ``ProposalInvalidError`` when ``proposal.md`` cannot be read. The result reports
     the existing ``proposal.md``: its binding, effort hints and namespace (the field, else ``global`` in a project that
     registers namespaces).
@@ -565,7 +594,6 @@ def _add_target_docs(root: Path, slug: str, given: list[str], today: date | None
             fix=f"Rerun {DEVKIT} spec proposal new {slug} --with-target-docs without {' '.join(given)}; set those"
             f" fields in {(bundle / PROPOSAL_FILE).relative_to(root).as_posix()} instead",
         )
-    _require_not_in_planning(root, slug, "target-docs.md")
     target_docs = bundle / TARGET_DOCS
     rel_target = target_docs.relative_to(root).as_posix()
     if target_docs.exists():
@@ -575,21 +603,13 @@ def _add_target_docs(root: Path, slug: str, given: list[str], today: date | None
             fix="Edit the existing target-docs.md named in [TARGET]",
         )
     proposal = bundle / PROPOSAL_FILE
-    require_formal(root, proposal)
-    meta = _existing_meta(root, proposal)
+    source, meta = _extension_source(root, slug, proposal)
     namespace = _text(meta, "namespace") or (GLOBAL if read_docs_config(root).namespaces else None)
     planning, dev = _text(meta, "planning_effort"), _text(meta, "dev_effort")
     if namespace and namespace != GLOBAL and namespace in known_namespaces(root):
         check_docs_root(root / "docs/packages" / namespace)
     text = _target_docs(slug, _text(meta, "title") or slug, (today or date.today()).isoformat())
-    from devkit_spec.features.proposals.usecases.specs import roll_back
-
-    try:
-        target_docs.write_text(text, encoding="utf-8")
-    except BaseException:
-        # A partial target-docs.md would refuse the rerun with ProposalExistsError.
-        roll_back([target_docs])
-        raise
+    _extend(root, proposal, source, target_docs, text)
     return CreatedProposal(
         id=f"PROP-{slug}",
         dir=bundle.relative_to(root).as_posix(),
@@ -754,13 +774,11 @@ class CreateProposalUseCase(BaseUseCase):
         created = (today or date.today()).isoformat()
         # Only files are scaffolded: Git tracks no empty directory, so a Planning worktree would lack them anyway.
         # ``padr`` creates ``decisions/`` and the first material ``materials/``; devkit's record writers create their own.
-        from devkit_spec.features.proposals.usecases.specs import make_dirs, roll_back
 
         target_docs = bundle / TARGET_DOCS if with_target_docs else None
         if adoption:
             adoption.apply(root, proposal)
         else:
-            written: list[Path] = []
             text = _proposal(
                 slug,
                 title,
@@ -778,17 +796,28 @@ class CreateProposalUseCase(BaseUseCase):
             )
             blueprint = _target_docs(slug, title, created) if target_docs else ""
             check_generated_binding(root, proposal, text, binding)
-            try:
-                make_dirs(bundle, written)
-                proposal.write_text(text, encoding="utf-8")
+            # Keep binding and rollback private. A failed rename cannot remove another writer's files.
+            bundle.parent.mkdir(parents=True, exist_ok=True)
+            with TemporaryDirectory(dir=bundle.parent) as folder:
+                staged = Path(folder) / bundle.name
+                staged.mkdir()
+                anchor = staged / PROPOSAL_FILE
+                anchor.write_text(text, encoding="utf-8")
                 if binding is not None:
-                    write_binding(proposal, binding)
+                    write_binding(anchor, binding)
                 if target_docs is not None:
-                    target_docs.write_text(blueprint, encoding="utf-8")
-            except BaseException:
-                # A partial bundle would refuse the rerun with ProposalExistsError; what cannot be removed is logged.
-                roll_back(written)
-                raise
+                    (staged / TARGET_DOCS).write_text(blueprint, encoding="utf-8")
+                try:
+                    if bundle.exists():
+                        raise FileExistsError(bundle)
+                    staged.rename(bundle)
+                except OSError as exc:
+                    if not bundle.exists():
+                        raise
+                    rel = bundle.relative_to(root).as_posix()
+                    raise ProposalExistsError(
+                        f"proposal PROP-{slug} already exists: {rel}", target_files=[rel]
+                    ) from exc
         result = CreatedProposal(
             id=f"PROP-{slug}",
             dir=bundle.relative_to(root).as_posix(),
@@ -841,8 +870,8 @@ class CreateProposalDecisionUseCase(BaseUseCase):
         title stays free text, so ``"2024 roadmap"`` works with ``padr_slug="roadmap-2024"``. ``summary`` is written only
         when given; the promoted ADR keeps it. Raises ``ProposalSlugError`` for a slug without letters or digits or a
         PADR slug whose first segment has no letter, ``ArgumentError`` for a ``summary`` that is empty, not English or
-        longer than 300 stripped characters, ``ProposalNotFoundError`` when the bundle does not exist, ``ProposalInPlanningError`` when ``plan-<slug>`` exists
-        and the checkout is not on it (a proposal in Planning is changed on that branch only),
+        longer than 300 stripped characters, ``ProposalNotFoundError`` when the bundle does not exist,
+        ``ProposalInPlanningError`` when the proposal cannot be extended here,
         ``ProposalDecisionExistsError`` when any document already declares the PADR ID. ``LifecycleInactiveError`` first,
         before any check or write, when the task resolves to ``adaptive-dev``.
         """
@@ -870,8 +899,8 @@ class CreateProposalDecisionUseCase(BaseUseCase):
                 target_files=[rel],
                 fix=f"Create the bundle first with {DEVKIT} spec proposal new {slug}",
             )
-        _require_not_in_planning(root, slug, "a PADR")
-        require_formal(root, bundle / PROPOSAL_FILE)
+        proposal = bundle / PROPOSAL_FILE
+        source, _ = _extension_source(root, slug, proposal)
         path = bundle / DECISIONS / f"{padr_id}.md"
         existing = [document.path for document in DocumentIndex.load(root).declares(padr_id)]
         if path.exists() and path.relative_to(root).as_posix() not in existing:
@@ -881,6 +910,5 @@ class CreateProposalDecisionUseCase(BaseUseCase):
                 f"PADR ID {padr_id} already exists: {', '.join(existing)}", target_files=existing
             )
         created = (today or date.today()).isoformat()
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(_padr(padr_id, title, summary, slug, created), encoding="utf-8")
+        _extend(root, proposal, source, path, _padr(padr_id, title, summary, slug, created))
         return CreatedDecision(id=padr_id, path=path.relative_to(root).as_posix(), proposal=f"PROP-{slug}")

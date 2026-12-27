@@ -240,7 +240,7 @@ supersession pairs instead; without it `refs` output is unchanged.
    declared status. Without a registered overlay, `list` shows the declared status.
 8. **Planning status overlay**: devkit-development registers `spec =
    devkit_spec.features.proposals.services.planning:planning_overlay`: a `draft` proposal whose `plan-<slug>` branch
-   exists, locally or fetched, is shown with `status=reviewing` and `planning_branch`
+   exists, locally or fetched, keeps `status=draft` and shows `planning_branch` as source information
    (`CAP-DLV-proposal-planning#discovery-is-dynamic`, `ADR-document-system`).
 
 ### 3.7 Active-Work Overlay (`show`, `list --active-work`, the rollup's `active_work`)

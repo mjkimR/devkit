@@ -41,5 +41,5 @@ open. Examples include adding a service to track active sessions or assigning wo
 - Ordinary case. A second start would recreate a local worktree. Show its path and
   prevent the duplicate creation (`ADR-devkit-local-concurrency` §4).
 - Boundary case. An old planning branch can outlive its session. When redesigning draft
-  edits, distinguish that signal from a draft that changed after it was read. Today the
-  published claim still applies (`INV-request-ownership#draft-claim`).
+  edits, distinguish that signal from a draft that changed after it was read. Check the actual
+  draft state (`INV-request-ownership#draft-state`).

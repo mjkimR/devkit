@@ -19,7 +19,7 @@ from devkit_agt.features.integration.usecases.service import IntegrationService
 from devkit_agt.features.workflow import Workspace
 from devkit_agt.features.worktree import locate
 from devkit_core.base.usecase import BaseUseCase
-from devkit_core.core import GitError, dirty_paths, run_git, run_git_text
+from devkit_core.core import GitError, atomic_write_bytes, dirty_paths, run_git, run_git_text
 from devkit_core.core.frontmatter import parse
 from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.invocation import devkit_command
@@ -281,12 +281,27 @@ class _Acceptance:
         changed = set(run_git_text(self.source, "diff", "--cached", "--name-only").splitlines())
         if changed != set(expected):
             raise ProposalApprovalStaleError("index contains changes outside the exact acceptance delta")
+        previous = request.context.finish.source_sha
+        staged = run_git(self.source, "ls-files", "--stage", "--", *paths)
         try:
             run_git_text(self.source, "commit", "-m", f"spec: accept proposal {self.slug}")
         except GitError as exc:
-            # Nothing landed: withdraw this service's own two writes so the worktree is clean for the rerun.
+            # A refusing hook or a second editor may have changed either the index or the files.
+            if (
+                run_git_text(self.source, "rev-parse", "HEAD") != previous
+                or run_git(self.source, "ls-files", "--stage", "--", *paths) != staged
+                or any(
+                    path.is_symlink() or not path.is_file() or path.read_bytes() != data
+                    for name, data in expected.items()
+                    for path in [self.source / name]
+                )
+            ):
+                raise ProposalApprovalStaleError(
+                    "acceptance changed during the failed commit. Inspect the worktree and index before retrying",
+                    target_files=paths,
+                ) from exc
             run_git_text(self.source, "reset", "-q", "--", *paths)
-            anchor.write_bytes(original)
+            atomic_write_bytes(anchor, original)
             (self.source / accepted.decision).unlink()
             self.completed.remove("acceptance_record")
             raise ProposalAcceptCommitRefusedError(
@@ -300,7 +315,6 @@ class _Acceptance:
         head = run_git_text(self.source, "rev-parse", "HEAD")
         self.acceptance_sha = head
         self.completed.append("acceptance_commit")
-        previous = request.context.finish.source_sha
         if (
             run_git_text(self.source, "rev-list", "--parents", "-n", "1", head).split() != [head, previous]
             or set(run_git_text(self.source, "diff", "--name-only", previous, head).splitlines()) != set(expected)

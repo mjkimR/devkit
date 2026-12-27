@@ -47,6 +47,7 @@ blueprint.
 from __future__ import annotations
 
 import filecmp
+import hashlib
 import os
 import re
 import shutil
@@ -135,16 +136,17 @@ from devkit_spec.features.proposals.usecases.scaffold import (
 )
 from devkit_spec.features.proposals.usecases.specs import (
     SPEC_FILE,
+    Written,
     handoff_binding,
     make_dirs,
     move_path,
-    remove_paths,
     roll_back,
     spec_dir,
     spec_files,
     spec_only,
     text_value,
     text_values,
+    write_output,
     write_spec_bundle,
 )
 
@@ -338,6 +340,37 @@ class _MaterialsPlan:
     duplicates: list[tuple[Path, Path]] = field(default_factory=list)
 
 
+def _retirement_files(source: Path) -> dict[Path, bytes]:
+    """Fingerprint only the tree being retired. Never follow links or open special files."""
+    files = {}
+    pending = [source]
+    try:
+        while pending:
+            path = pending.pop()
+            mode = path.lstat().st_mode
+            if stat.S_ISDIR(mode):
+                pending.extend(path.iterdir())
+            elif stat.S_ISREG(mode):
+                with path.open("rb") as stream:
+                    files[path] = b"file:" + hashlib.file_digest(stream, "sha256").digest()
+            elif stat.S_ISLNK(mode):
+                files[path] = b"link:" + os.fsencode(os.readlink(path))
+            else:
+                files[path] = str(mode).encode()
+    except OSError as exc:
+        raise ProposalHandoffError(f"Cannot verify {source} before removal: {exc}") from exc
+    return files
+
+
+def _require_unchanged(source: Path, expected: dict[Path, bytes]) -> None:
+    """Catch changes since the original read, up to this check. No lock excludes later writes."""
+    if _retirement_files(source) != expected:
+        raise ProposalHandoffError(
+            f"{source} changed during handoff. The remaining source was kept",
+            fix="Inspect the proposal and any handoff files. Reconsider the handoff against the newer contents",
+        )
+
+
 def _read(path: Path, root: Path) -> str:
     try:
         return path.read_text(encoding="utf-8")
@@ -439,6 +472,8 @@ def handoff_proposal(
         raise ProposalNotFoundError(f"proposal PROP-{slug} not found", target_files=[f"PROP-{slug}"])
     proposal_rel = proposal_path.relative_to(root).as_posix()
     _require_lettered_slug(f"PROP-{slug}", slug, proposal_rel, "SPEC")
+    retiring = bundle if is_bundle else single
+    original_files = _retirement_files(retiring)
     text = _read(proposal_path, root)
     try:
         meta: dict[str, Any] = parse(text).data or {}
@@ -552,22 +587,24 @@ def handoff_proposal(
 
     _check_dependency_projection(index, source, target_dir.relative_to(root).as_posix() + "/spec.md", files[SPEC_FILE])
 
-    written: list[Path] = []
+    _require_unchanged(retiring, original_files)
+    written: Written = {}
     moved: list[tuple[Path, Path]] = []
-    edited: list[tuple[Path, str]] = []  # pre-existing ADRs given a pointer, with their original text
+    edited: list[tuple[Path, str, str]] = []  # pre-existing ADRs given a pointer, with their original text
     leftovers: list[Path] = []  # sources copied across file systems, removed once every write succeeded
     promoted: dict[str, str] = {}
     try:
         write_spec_bundle(root, target_dir, files, binding, written)
         if target_docs_text is not None:
-            (target_dir / TARGET_DOCS).write_text(target_docs_text, encoding="utf-8")
+            write_output(target_dir / TARGET_DOCS, target_docs_text, written)
         for decision in decisions:
             make_dirs(decision.target.parent, written)
-            written.append(decision.target)
-            decision.target.write_text(decision.text, encoding="utf-8")
+            write_output(decision.target, decision.text, written)
             promoted[str(decision.padr)] = str(decision.target)
         for target, (original, final) in _pointer_texts(pointers).items():
-            edited.append((target, original))
+            if target.is_symlink() or _read(target, root) != original:
+                raise ProposalHandoffError(f"{target} changed during handoff. Reread it before retrying")
+            edited.append((target, original, final))
             target.write_text(final, encoding="utf-8")
         # Every destination was absent in preflight: no pre-existing path enters written or moved.
         for source, destination in materials.moves:
@@ -591,7 +628,13 @@ def handoff_proposal(
             else "the roll-back was incomplete; inspect the paths in the details before retrying"
         )
         raise ProposalHandoffError(f"handoff of PROP-{slug} failed; {what}", str(exc), *problems) from exc
-    remove_paths(leftovers)
+    # A cross-filesystem copy leaves its original in place for the final guarded removal.
+    relocated = {source for _, source in moved}
+    remaining = {
+        path: data
+        for path, data in original_files.items()
+        if path not in relocated and relocated.isdisjoint(path.parents)
+    }
 
     plan = RelocationPlan(proposal=str(bundle if is_bundle else single))
     if is_bundle:
@@ -635,6 +678,7 @@ def handoff_proposal(
     report_residual_links(root, sources, plan, report)
 
     notices: list[AdvisoryError] = []
+    _require_unchanged(retiring, remaining)
     try:
         if is_bundle:
             shutil.rmtree(bundle)
@@ -893,11 +937,14 @@ def _pointer_texts(pointers: list[_Pointer]) -> dict[Path, tuple[str, str]]:
     return {pointer.target: (pointer.original, pointer.text) for pointer in pointers}
 
 
-def _restore(edited: list[tuple[Path, str]]) -> list[str]:
+def _restore(edited: list[tuple[Path, str, str]]) -> list[str]:
     """Write each edited file's original text back, newest first; returns what could not be restored."""
     problems = []
-    for target, original in reversed(edited):
+    for target, original, final in reversed(edited):
         try:
+            if target.is_symlink() or target.read_bytes() != final.encode():
+                problems.append(f"{target} changed during handoff and was kept")
+                continue
             target.write_text(original, encoding="utf-8")
         except OSError as exc:
             problems.append(f"{target} could not be restored to its text before the handoff: {exc}")

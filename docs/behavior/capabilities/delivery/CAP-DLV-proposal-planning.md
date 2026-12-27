@@ -174,11 +174,9 @@ Applies: global/intent/recurring-decisions
    (`SPEC_PROPOSAL_REJECTED_PENDING`, the `devkit.hygiene` extension) until the same procedure removes it, its
    commit also reverting what the merged Planning branch changed outside the proposal directory, planned rules
    included.
-10. **Discovery is dynamic**: active proposals are listed with `devkit docs list proposal`, never through catalog
-    tables maintained in README files. A `draft` whose `plan-<slug>` exists, locally or fetched from a remote, is
-    listed as `reviewing` with its `planning_branch` through devkit-development's status overlay
-    (`CAP-DOCS-document-lookup` section 3.6): Planning is running there. Only the display changes;
-    the base's `status` is never written for it, and a branch made elsewhere shows once it is fetched.
+10. **Discovery is dynamic**: WHEN `devkit docs list proposal` finds a draft with a locally known Planning ref,
+    the status overlay MUST leave `status: draft` intact and expose the ref as `planning_branch`
+    (`CAP-DOCS-document-lookup` section 3.6). A ref alone establishes no activity.
 11. **Hand off on the slug's Development branch**: at either `[tool.spec] worktree` level, a handoff in a checkout,
     linked or base, whose branch is not `dev-<slug>` (a detached HEAD included) MUST be refused before anything is
     read or written (`SPEC_PROPOSAL_WRONG_WORKTREE`), so the spec bundle never lands on another task's branch and the
@@ -190,15 +188,13 @@ Applies: global/intent/recurring-decisions
     the acceptance audit trail. An unbound spec
     records nothing. A recording failure returns `SPEC_PROPOSAL_GATE_NOT_CARRIED` without undoing the handoff;
     restore the acceptance audit record from history after resolving the cause. No intent decision is carried.
-13. **Backlog changes only a draft not in Planning**: A neutral request follows `INV-request-ownership#unclaimed-before-change`. Backlog edits, splits and deletes formal proposals by hand, so before
-    each such change the agent MUST run `devkit spec proposal check <slug>`, which refuses
-    (`SPEC_PROPOSAL_IN_PLANNING`) while `plan-<slug>` exists locally or as a fetched remote branch (Planning changes the
-    proposal on that branch only), and for a proposal that is no longer `draft`. Fetch first to see a
-    branch made elsewhere. The list display of `CAP-DLV-proposal-planning#discovery-is-dynamic` is not the check:
-    Planning may start right after a listing.
-    `padr` and `new --with-target-docs` on an existing bundle apply the branch half of the guard themselves: while
-    `plan-<slug>` exists they write a PADR or `target-docs.md` only from the checkout of that branch
-    (`SPEC_PROPOSAL_IN_PLANNING` elsewhere). Beside its edits Backlog may accept an eligible
+13. **Backlog changes only a draft not in Planning**: A neutral request follows `INV-request-ownership#unclaimed-before-change`.
+    Before manually editing, splitting or deleting a formal draft, the Host MUST run `devkit spec proposal check <slug>`
+    on the source and follow `INV-request-ownership#source-comparison`. The check refuses a status other than
+    `draft` (`SPEC_PROPOSAL_IN_PLANNING`). Neither local nor fetched branches change draft eligibility
+    (`INV-request-ownership#draft-state`). The same status check applies to a decomposition parent.
+    `padr` and `new --with-target-docs` can extend a draft in any checkout or a `reviewing` proposal in its own
+    `plan-<slug>` checkout. Other statuses refuse extension. Backlog may accept an eligible
     draft directly (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`), the one status change it makes, and, on
     the user's decision, reclassify it as a `session` task (`INV-request-ownership#session-reclassification`,
     `ADR-delivery-classification`); both commit only on the base checkout. The
@@ -219,13 +215,9 @@ Applies: global/intent/recurring-decisions
     materials and answers closing pending questions; before that commit it restores each capability or invariant
     document its `target-docs.md` `targets` list to its content at the branch's merge base, so the return lands no
     planned rule (`CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint`). The Host integrates that
-    return and removes local and fetched Planning branch blockers under existing merge, cleanup and network authority,
-    then reruns the Backlog check on
-    the base before creating children. Changing status alone is insufficient. The decomposition refusal retains
-    `SPEC_PROPOSAL_IN_PLANNING` and directs the caller to this Host-managed return, never to retry on the plan branch.
-    Two changes delete the draft on the base while `plan-<slug>` exists, because they discard that branch: a rejection
-    (`CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`) and a session reclassification that the user
-    confirmed for a claimed draft (`INV-request-ownership#session-reclassification`).
+    return and reruns the Backlog check on the base before creating children. A branch left after integration
+    does not block decomposition. Rejection follows `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`.
+    Reclassification follows `INV-request-ownership#session-reclassification`.
 14. **One writer of an acceptance**: One acceptance writer records the user's acceptance in one step, after the
     user's explicit acceptance (`--by user`) or validated owning policy delegation (`--by policy`). Its form follows
     from the route and the status: `planning` for a proposal in review on its `plan-<slug>`, on the CLI reached only
@@ -236,7 +228,7 @@ Applies: global/intent/recurring-decisions
     `SPEC_PROPOSAL_ACCEPT_REFUSED`; for a proposal in review its `[FIX]` names `accept-plan`. A direct acceptance and a repair MUST hold every
     condition of `ADR-proposal-acceptance` the tool checks, all reported at once
     (`SPEC_PROPOSAL_NOT_ELIGIBLE`, one `blocking:` detail each): no
-    `needs_decompose: true`, no `supersedes`, no local or fetched `plan-<slug>`, `task_kind` `feature` or `bugfix`
+    `needs_decompose: true`, no `supersedes`, `task_kind` `feature` or `bugfix`
     (absent: `feature`), no envelope hold, and the base checkout: the main worktree on a branch that is not `plan-*`
     or `dev-*` and, when `origin/HEAD` resolves, is its target (outside Git not checked). `size` is not a condition,
     as `ADR-proposal-acceptance` states. A repair also refuses a
@@ -244,8 +236,9 @@ Applies: global/intent/recurring-decisions
     the record's note becomes `direct acceptance, Planning skipped: <reason>; task_kind <kind> confirmed`. The
     writer writes `status: accepted` (not for a repair; only the value changes) and records `gate:plan-accept`
     through devkit's `record_answer`, so the workflow decides whether `collect-feedback` passed, is switched off or is
-    skipped by policy; when the gate does not open it restores `proposal.md` byte-for-byte and reports the unmet
-    checks and hold reasons (`SPEC_PROPOSAL_GATE_NOT_OPEN`). `accept --check` runs every eligibility check and writes
+    skipped by policy. The writer compares the anchor before writing and before restoring it
+    (`INV-request-ownership#source-comparison`). A changed anchor remains intact (`SPEC_PROPOSAL_APPROVAL_STALE`).
+    Otherwise a closed gate restores the original bytes and reports unmet checks (`SPEC_PROPOSAL_GATE_NOT_OPEN`). `accept --check` runs every eligibility check and writes
     nothing; no intent prerequisite or pending-intent condition exists. `accept` never commits, merges or hands off,
     and Backlog commits a direct acceptance on the base; `accept-plan` composes the acceptance, its commit, the
     Planning merge and an optional handoff (`CAP-DLV-proposal-acceptance` §4.5).
@@ -495,7 +488,7 @@ This table describes formal proposals. Adoption takes the request metadata from 
 | `planning_effort` | `low`, `medium` (scaffolded default) or `high` (`--planning-effort`): non-authoritative Planning `activity-effort` hint, stated at intake; not carried to `spec.md`. |
 | `dev_effort` | `low`, `medium` (scaffolded default) or `high` (`--dev-effort`): non-authoritative Development `activity-effort` hint, provisional in Backlog and refined during Planning before `plan-accept`; returned by `handoff` (`dev_effort`) and not carried to `spec.md`. |
 | `supersedes` | Optional (`--supersedes PROP-<old>`): the accepted proposal a close by supersede replaces; it must exist (`SPEC_PROPOSAL_NOT_FOUND`) and be `accepted` (`SPEC_PROPOSAL_NOT_APPROVED`). |
-| `decomposed_from` | Optional (`--decomposed-from PROP-<source>`): an editable draft source; another slug, existing, draft, and without a Planning branch. Carried as provenance even after source deletion. |
+| `decomposed_from` | Optional (`--decomposed-from PROP-<source>`): an editable draft source; another slug with an existing draft. Carried as provenance even after source deletion. |
 | `needs_decompose` | Optional (`--needs-decompose`): `true` marks a draft Backlog splits before Planning starts. |
 | `workflow` | devkit's binding of the proposal unit (`sdd-proposal`). |
 

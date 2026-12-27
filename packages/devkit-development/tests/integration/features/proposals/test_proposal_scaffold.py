@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -536,36 +537,96 @@ def test_with_target_docs_refuses_an_unreadable_proposal(workspace: Path, write:
     "CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning",
     "CAP-DLV-proposal-authoring#planning-policy",
 )
-def test_with_target_docs_refuses_a_proposal_in_planning_elsewhere(workspace: Path) -> None:
-    CreateProposalUseCase().execute(workspace, "fast-engine")
+@pytest.mark.parametrize(
+    "status, on_plan, allowed",
+    [
+        ("draft", False, True),
+        ("draft", True, True),
+        ("reviewing", False, False),
+        ("reviewing", True, True),
+        ("accepted", False, False),
+        ("accepted", True, False),
+    ],
+)
+def test_additions_follow_status(workspace: Path, status: str, on_plan: bool, allowed: bool) -> None:
+    proposal = workspace / CreateProposalUseCase().execute(workspace, "fast-engine").path
+    proposal.write_text(proposal.read_text().replace("status: draft", f"status: {status}"))
     git(workspace, "init", "-q", "-b", "main")
     git(workspace, "add", "-A")
     git(workspace, "commit", "-q", "-m", "init")
     git(workspace, "branch", "plan-fast-engine")
-    target = workspace / "docs/work/proposals/PROP-fast-engine/target-docs.md"
-    with pytest.raises(ProposalInPlanningError) as raised:
+    if on_plan:
+        git(workspace, "switch", "-q", "plan-fast-engine")
+    if allowed:
+        assert CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True).target_docs
+        assert CreateProposalDecisionUseCase().execute(workspace, "fast-engine", "Pick").path
+    else:
+        with pytest.raises(ProposalInPlanningError):
+            CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True)
+        with pytest.raises(ProposalInPlanningError):
+            CreateProposalDecisionUseCase().execute(workspace, "fast-engine", "Pick")
+        assert not (proposal.parent / "target-docs.md").exists()
+        assert not (proposal.parent / "decisions").exists()
+
+
+@pytest.mark.parametrize("file", ["proposal.md", "target-docs.md"])
+def test_extension_preserves_concurrent_edit(workspace: Path, monkeypatch: pytest.MonkeyPatch, file: str) -> None:
+    proposal = workspace / CreateProposalUseCase().execute(workspace, "fast-engine").path
+    other = proposal.parent / file
+    render = scaffold._target_docs
+
+    def edit(slug: str, title: str, created: str) -> str:
+        other.write_text("concurrent")
+        return render(slug, title, created)
+
+    monkeypatch.setattr(scaffold, "_target_docs", edit)
+    with pytest.raises((ProposalExistsError, ProposalInvalidError)):
         CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True)
-    assert raised.value.code == "SPEC_PROPOSAL_IN_PLANNING" and "plan-fast-engine" in raised.value.message
-    assert raised.value.target_files == ("docs/work/proposals/PROP-fast-engine/proposal.md",)
-    assert not target.exists()
-    git(workspace, "switch", "-q", "plan-fast-engine")
-    assert CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True).target_docs
-    assert target.is_file()
+    assert other.read_text() == "concurrent"
+    if file == "proposal.md":
+        assert not (proposal.parent / "target-docs.md").exists()
 
 
-def test_with_target_docs_removes_a_partial_blueprint(workspace: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("edited", [False, True])
+def test_with_target_docs_removes_only_its_own_partial_blueprint(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch, edited: bool
+) -> None:
     CreateProposalUseCase().execute(workspace, "fast-engine")
     bundle = workspace / "docs/work/proposals/PROP-fast-engine"
+    target = bundle / "target-docs.md"
     before = _bundle_bytes(bundle)
-    real = Path.write_text
+    real = os.write
 
-    def partial(self: Path, data: str, *args: object, **kwargs: object) -> int:
-        real(self, data[:10], encoding="utf-8")
-        raise OSError("disk full")
+    def partial(fd: int, data: bytes) -> int:
+        if not target.exists():
+            return real(fd, data)
+        written = real(fd, data[:10])
+        if edited:
+            target.write_text("another session")
+        return written
 
     with monkeypatch.context() as patch:
-        patch.setattr(Path, "write_text", partial)
-        with pytest.raises(OSError, match="disk full"):
+        patch.setattr(os, "write", partial)
+        with pytest.raises(OSError, match="Incomplete write"):
             CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True)
-    assert _bundle_bytes(bundle) == before
-    assert CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True).target_docs
+    if edited:
+        assert target.read_text() == "another session"
+    else:
+        assert _bundle_bytes(bundle) == before
+        assert CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True).target_docs
+
+
+def test_creation_preserves_another_session_bundle(workspace: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    proposal = workspace / "docs/work/proposals/PROP-fast-engine/proposal.md"
+    render = scaffold._target_docs
+
+    def edit(slug: str, title: str, created: str) -> str:
+        proposal.parent.mkdir(parents=True)
+        proposal.write_text("other draft")
+        return render(slug, title, created)
+
+    monkeypatch.setattr(scaffold, "_target_docs", edit)
+    with pytest.raises(ProposalExistsError):
+        CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True)
+    assert proposal.read_text() == "other draft"
+    assert not (proposal.parent / "target-docs.md").exists()

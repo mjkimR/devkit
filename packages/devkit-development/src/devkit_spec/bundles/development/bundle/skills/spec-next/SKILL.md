@@ -36,8 +36,8 @@ with a fresh snapshot of the local base before listing candidates.
 
 - Critical open feedback: recommend a feedback hygiene pass first (the user invokes `/devkit-playbook` or names
   `development/feedback-hygiene` when the project has one), then the stage recommendation. Other open feedback gets one line.
-- Count a formal plan-/dev- branch, reviewing/accepted proposal, incomplete SDD spec or active or paused Adaptive workspace as in progress.
-- Exclude neutral requests, idle formal drafts and returned attempts from work in progress.
+- Count a reviewing/accepted proposal, incomplete SDD spec or active or paused Adaptive workspace as in progress.
+- Exclude neutral requests, idle formal drafts and returned attempts from work in progress. A branch name alone is insufficient.
 
 | State | Recommend |
 | :--- | :--- |

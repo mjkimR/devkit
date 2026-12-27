@@ -10,6 +10,8 @@ created_at: 2026-12-22
 
 # [ADR-shared-request-ownership] Separate queued requests from their delivery workspaces
 
+Superseded in part by `ADR-single-owner-backlog`: the interpretation of single validated publication as excluding independent offline draft work in §5. The transfer itself still needs one validated publication.
+
 ## 1. Context & Problem Statement
 
 A deferred request may outlive its checkpoint. Binding it to SDD on capture would prevent

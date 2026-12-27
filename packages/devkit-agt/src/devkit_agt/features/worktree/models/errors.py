@@ -146,7 +146,7 @@ class ConflictError(_Interaction):
 
 
 class BranchExistsError(_Interaction):
-    """The activity branch already exists locally or on a remote, or is checked out elsewhere (``INTERACTION``).
+    """The activity branch already exists locally, or is checked out elsewhere (``INTERACTION``).
 
     A new ``start`` never takes over an existing branch. ``[REPORT]`` asks whether to continue it or choose another
     slug; ``[FIX]`` is the exact ``--existing-branch`` command that attaches it when its unit directory is recorded.
@@ -386,16 +386,6 @@ class BranchAheadNotice(WorktreeError):
     code = "WORKTREE_BRANCH_AHEAD"
     level = Level.NOTICE
     brief = True  # informational: nothing to do, so no [ACTION] line
-
-
-class RemoteUncheckedWarning(WorktreeError):
-    """``start`` could not ask a remote whether it has the branch (unreachable, timed out; ``WARNING``).
-
-    The remote-tracking refs fetched before stood in for it; the branch was created when none of them had it.
-    """
-
-    code = "WORKTREE_REMOTE_UNCHECKED"
-    level = Level.WARNING
 
 
 class StaleBranchWarning(WorktreeError):

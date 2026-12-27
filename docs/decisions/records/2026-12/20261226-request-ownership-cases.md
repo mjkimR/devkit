@@ -10,6 +10,8 @@ created_at: 2026-12-25
 
 # [ADR-request-ownership-cases] Settle the open cases of request ownership
 
+Superseded in part by `ADR-single-owner-backlog`: the plan branch claim, dedicated claim commit and retention of the claim on postponement in §4 item 4, and the claimed draft confirmation and automatic branch discard in item 5.
+
 Supersedes in part `ADR-delivery-classification`: the conditions that no `plan-<slug>` exists and that Planning has not begun for a session reclassification, so far as the user confirms it for a claimed draft and its branch.
 
 ## 1. Context & Problem Statement

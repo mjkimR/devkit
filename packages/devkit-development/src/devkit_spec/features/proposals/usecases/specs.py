@@ -25,7 +25,6 @@ from typing import Any
 
 from devkit.advisory import AdvisoryError
 from devkit_agt.features.workflow import Binding, write_binding
-from devkit_core.core import remove_empty_tree
 from devkit_core.core.frontmatter import locate, scalar
 from devkit_core.core.logs import get_logger
 from devkit_dist.base.docs_layout import check_docs_root
@@ -230,54 +229,70 @@ def spec_only(binding: Binding | None) -> bool:
     return binding is not None and binding.workflow == BUGFIX_WORKFLOW
 
 
+# Only individual outputs are removed on failure. None records a directory we created.
+Written = dict[Path, tuple[int, int, int, int] | None]
+
+
+def _revision(path: Path) -> tuple[int, int, int, int]:
+    info = path.lstat()
+    return info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns
+
+
+def write_output(path: Path, content: str, written: Written) -> None:
+    """Record a new output, including a partial write if interrupted."""
+    if os.path.lexists(path):
+        raise FileExistsError(path)
+    try:
+        path.write_text(content, encoding="utf-8")
+    finally:
+        if os.path.lexists(path):
+            written[path] = _revision(path)
+
+
 def write_spec_bundle(
-    root: Path, directory: Path, files: dict[str, str], binding: Binding | None, written: list[Path]
+    root: Path, directory: Path, files: dict[str, str], binding: Binding | None, written: Written
 ) -> None:
     """Create ``directory`` (recorded in ``written``), write ``files`` and bind ``spec.md``."""
     check_generated_binding(root, directory / SPEC_FILE, files[SPEC_FILE], binding)
     make_dirs(directory, written)
     for name, content in files.items():
-        (directory / name).write_text(content, encoding="utf-8")
+        write_output(directory / name, content, written)
     if binding is not None:
-        write_binding(directory / SPEC_FILE, binding)
+        anchor = directory / SPEC_FILE
+        write_binding(anchor, binding)
+        written[anchor] = _revision(anchor)
 
 
-def make_dirs(path: Path, written: list[Path]) -> None:
-    """Create ``path`` and its parents, recording the outermost directory created for a roll-back."""
-    missing = path
-    while not missing.parent.exists():
-        missing = missing.parent
+def make_dirs(path: Path, written: Written) -> None:
+    """Record each newly created directory so rollback only removes it when empty."""
     if path.exists():
         return
+    make_dirs(path.parent, written)
     try:
-        path.mkdir(parents=True)
-        written.append(missing)
+        path.mkdir()
+        written[path] = None
     except FileExistsError:
         raise
     except BaseException:
-        # An interrupt can arrive before the record. ``rmdir`` keeps a directory another run has filled meanwhile.
-        if missing not in written:
-            for directory in (path, *path.parents):
-                with suppress(OSError):
-                    directory.rmdir()
-                if directory == missing:
-                    break
+        with suppress(OSError):
+            path.rmdir()
         raise
 
 
 def move_path(
     source: Path,
     destination: Path,
-    written: list[Path],
+    written: Written,
     moved: list[tuple[Path, Path]],
     leftovers: list[Path],
 ) -> None:
     """Move ``source`` to the absent ``destination`` so that ``roll_back`` undoes it whichever step fails.
 
-    A rename is recorded in ``moved`` before it runs, so an interrupt right after it is undone too. Across file systems (``EXDEV``) ``source`` is copied instead: ``destination``
-    is recorded in ``written`` before the copy starts, so a partial copy is removed on roll-back, and the untouched
-    ``source`` is appended to ``leftovers`` for the caller to remove (``remove_paths``) once every write succeeded.
+    Record a rename before attempting it so an interrupt after it is reversible. Across filesystems
+    record only copy destinations from the source tree. Originals stay until guarded retirement.
     """
+    if os.path.lexists(destination):
+        raise FileExistsError(destination)
     moved.append((destination, source))
     try:
         os.rename(source, destination)
@@ -287,24 +302,20 @@ def move_path(
             raise
     else:
         return
-    written.append(destination)
-    if source.is_dir() and not source.is_symlink():
-        shutil.copytree(source, destination, symlinks=True)
-    else:
-        shutil.copy2(source, destination, follow_symlinks=False)
+    tree = source.is_dir() and not source.is_symlink()
+    copies = [destination]
+    if tree:
+        copies.extend(destination / path.relative_to(source) for path in source.rglob("*"))
+    try:
+        if tree:
+            shutil.copytree(source, destination, symlinks=True)
+        else:
+            shutil.copy2(source, destination, follow_symlinks=False)
+    finally:
+        for path in copies:
+            if os.path.lexists(path):
+                written[path] = None if path.is_dir() and not path.is_symlink() else _revision(path)
     leftovers.append(source)
-
-
-def remove_paths(paths: Sequence[Path]) -> None:
-    """Remove each of ``paths`` (a directory with its contents), newest first; a failure is logged, not raised."""
-    for path in reversed(paths):
-        try:
-            if path.is_dir() and not path.is_symlink():
-                shutil.rmtree(path)
-            else:
-                path.unlink(missing_ok=True)
-        except OSError as exc:
-            _log.info("%s could not be removed: %s", path, exc)
 
 
 def _relocate(path: Path, moves: Sequence[tuple[Path, Path]]) -> Path:
@@ -315,12 +326,12 @@ def _relocate(path: Path, moves: Sequence[tuple[Path, Path]]) -> Path:
     return path
 
 
-def roll_back(written: list[Path], moved: Sequence[tuple[Path, Path]] = ()) -> list[str]:
+def roll_back(written: Written, moved: Sequence[tuple[Path, Path]] = ()) -> list[str]:
     """Undo a failed write: move each ``(new, old)`` of ``moved`` back, newest first, then remove what was written,
     newest first; returns what could not be undone (also logged), ``[]`` when everything was.
 
     A written path a move-back carried along (a directory ``make_dirs`` created inside a moved directory) is followed
-    to where it went: a file is removed there, a directory only when it holds no file (``remove_empty_tree``). A
+    to where it went. Only unchanged outputs and empty directories are removed. A
     written directory that holds something whose move-back failed is never removed, so nothing moved is lost; such a
     path is reported where it is after the later move-backs, which may have carried it along too.
     """
@@ -332,6 +343,8 @@ def roll_back(written: list[Path], moved: Sequence[tuple[Path, Path]] = ()) -> l
         if not os.path.lexists(new) and os.path.lexists(old):
             continue  # interrupted before the rename: the source never left
         try:
+            if os.path.lexists(old):
+                raise FileExistsError("source path was recreated")
             shutil.move(new, old)
         except OSError as exc:
             stuck.append((new, old, exc, len(back)))
@@ -340,19 +353,20 @@ def roll_back(written: list[Path], moved: Sequence[tuple[Path, Path]] = ()) -> l
     kept = [_relocate(path, back[ran:]) for path, _, _, ran in stuck]
     for here, (_, old, exc, _) in zip(kept, stuck, strict=True):
         problems.append(f"{here} could not be moved back to {old}: {exc}")
-    for path in reversed(written):
+    for path, revision in reversed(written.items()):
         here = _relocate(path, back)
         holding = [item for item in kept if item == here or item.is_relative_to(here)]
         try:
             if holding:
                 problems.append(f"{here} was kept: it holds {', '.join(map(str, holding))}, not moved back")
-            elif here != path and here.is_dir() and not here.is_symlink():
-                if not remove_empty_tree(here) and here.exists():
-                    problems.append(f"{here} was kept: it is not empty")
-            elif here.is_dir() and not here.is_symlink():
-                shutil.rmtree(here)
+            elif not os.path.lexists(here):
+                continue
+            elif revision is None:
+                here.rmdir()
+            elif _revision(here) != revision:
+                problems.append(f"{here} was kept: it changed after creation")
             else:
-                here.unlink(missing_ok=True)
+                here.unlink()
         except OSError as exc:
             problems.append(f"{here} could not be removed: {exc}")
     for problem in problems:
@@ -457,7 +471,7 @@ def create_spec(
         # sdd-spec-bugfix writes plan.md and tasks.md in its plan-tasks stage; a skeleton tasks.md would have to match the
         # characterized spec's criteria for the characterize stage's lint-clean exit.
         files = {SPEC_FILE: files[SPEC_FILE]}
-    written: list[Path] = []
+    written: Written = {}
     try:
         write_spec_bundle(root, directory, files, binding, written)
     except BaseException as exc:

@@ -112,7 +112,7 @@ def test_new_with_target_docs_refuses_what_it_cannot_add(workspace: Path) -> Non
     "CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning",
     "CAP-DLV-proposal-authoring#planning-policy",
 )
-def test_new_with_target_docs_refuses_a_proposal_in_planning_elsewhere(workspace: Path) -> None:
+def test_new_with_target_docs_allows_a_draft_with_a_branch(workspace: Path) -> None:
     assert _proposal(workspace, "new", "late").exit_code == 0
     git(workspace, "init", "-q", "-b", "main")
     git(workspace, "add", "-A")
@@ -120,9 +120,10 @@ def test_new_with_target_docs_refuses_a_proposal_in_planning_elsewhere(workspace
     git(workspace, "branch", "plan-late")
     before = _bundle_bytes(workspace / "docs/work/proposals/PROP-late")
     result = _proposal(workspace, "new", "late", "--with-target-docs", "--format", "json")
-    error = json.loads(result.stdout)["error"]
-    assert result.exit_code == 2 and error["code"] == "SPEC_PROPOSAL_IN_PLANNING" and "plan-late" in error["message"]
-    assert _bundle_bytes(workspace / "docs/work/proposals/PROP-late") == before
+    assert result.exit_code == 0, result.output
+    after = _bundle_bytes(workspace / "docs/work/proposals/PROP-late")
+    assert after.pop("target-docs.md")
+    assert after == before
 
 
 def test_new_json(workspace: Path) -> None:

@@ -282,7 +282,7 @@ def test_list_return_wraps_the_single_job_return_per_item() -> None:
             "else `failed`",
             "no `partial` status",
         ),
-        ("non-error notice", "`WORKTREE_REMOTE_UNCHECKED`", "only when its `checks.worker_input` and effects"),
+        ("non-error notice", "`WORKTREE_BRANCH_AHEAD`", "only when its `checks.worker_input` and effects"),
     ):
         assert_rule(contract_return, *tokens)
 

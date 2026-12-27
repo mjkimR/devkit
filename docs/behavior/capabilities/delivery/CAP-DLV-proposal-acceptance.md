@@ -7,6 +7,7 @@ status: active
 created_at: 2026-12-03
 usecases:
   - UC-plan-and-hand-off-a-proposal
+invariants: [INV-request-ownership]
 entrypoints:
   - packages/devkit-development/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-development/src/devkit_spec/features/proposals/usecases/accept.py
@@ -114,7 +115,8 @@ Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an adviso
 | `SPEC_PROPOSAL_POLICY_NOT_AUTO` | `ERROR` (`BLOCKED`) | `ProposalPolicyNotAutoError` | `accept --by policy` or `accept-plan --by policy` while the owning `plan-accept` policy is not `auto`; nothing written. The composed form checks it before the checkout, and every command a composed refusal names keeps the caller's own `--by`. `[REPORT]` says the user accepts explicitly or changes the policy; no fix suggests `--by user`. |
 | `SPEC_PROPOSAL_ACCEPT_REFUSED` | `ERROR` (`INPUT_ERROR`) | `ProposalAcceptRefusedError` | `accept`: no `--direct` (`[FIX]` names `accept-plan` for a proposal in review), or the status does not allow the form (a proposal in review, an accepted proposal whose record exists, a legacy rejected one), or the proposal is single-file or unbound (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`). |
 | `SPEC_PROPOSAL_NOT_ELIGIBLE` | `ERROR` (`INTERACTION`) | `ProposalNotEligibleError` | `accept --direct`: one or more direct-acceptance conditions fail, each a `blocking:` detail; nothing written. `[FIX]` names the exact `worktree start plan-<slug>` command. `accept --check` reports the same conditions under `pending` as `eligible=no` and exits `1`. |
-| `SPEC_PROPOSAL_GATE_NOT_OPEN` | `ERROR` (`INTERACTION`) | `ProposalGateNotOpenError` | `accept --direct`: the workflow did not open `gate:plan-accept` (a missing sweep, a hold); the status is restored, `[DETAIL]` lists the unmet checks and hold reasons and `[TARGET]` the proposal; the user resolves them with the agent before the same command reruns. |
+| `SPEC_PROPOSAL_APPROVAL_STALE` | `ERROR` (`INTERACTION`) | `ProposalApprovalStaleError` | The anchor changed before acceptance or rollback. Preserve the newer contents and reconsider the operation from a fresh read (`INV-request-ownership#source-comparison`). |
+| `SPEC_PROPOSAL_GATE_NOT_OPEN` | `ERROR` (`INTERACTION`) | `ProposalGateNotOpenError` | `accept --direct`: the workflow did not open `gate:plan-accept` (a missing sweep, a hold); the writer restores its own unchanged status edit, `[DETAIL]` lists the unmet checks and hold reasons and `[TARGET]` the proposal; the user resolves them with the agent before the same command reruns. |
 | `SPEC_PROPOSAL_WRONG_WORKTREE` | `ERROR` (`INPUT_ERROR`) | `ProposalWrongWorktreeError` | The acceptance writer's planning form on another branch than `plan-<slug>` (no CLI path reaches it). The composed `accept-plan` off the retained base checkout, with the exact command in `[FIX]`. |
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | devkit's `ArgumentError` | `accept`: `--direct` with a blank `--note`. |
 
@@ -197,10 +199,13 @@ changes.
 Partial progress returns completed steps, source/acceptance/landed SHAs, integration progress, worktree results and
 a next action. No executable credential survives a return or restart. The Host retains its existing decision for unchanged authorized handoff scope; changed effects need revalidation. Fresh decisions cover only additional effects: accepted Planning commits are never replayed, and strictly matched clean pinned worktrees can retry
 setup/handoff. Dirty or mismatched partial state requires inspection; it is never rolled back or treated as completed
-merely because a branch exists. The one exception is the acceptance commit itself: when the commit gate refuses
-it, nothing has landed, so the service withdraws its own two acceptance writes (the status change and the gate
-record), leaves the Planning worktree as it was and reports `SPEC_PROPOSAL_ACCEPT_COMMIT_REFUSED` with the gate's
-output as details. See `ADR-proposal-acceptance` and `ADR-delivery-approval-and-lifecycle-authority`.
+merely because a branch exists. When the commit gate refuses an acceptance commit, the service checks
+that `HEAD` still points to the reviewed source, both staged entries still match the ones it staged and the
+proposal and gate record still contain exactly the bytes it wrote. Only then does it unstage the two paths,
+restore the original proposal, remove the gate record and report `SPEC_PROPOSAL_ACCEPT_COMMIT_REFUSED` with the
+gate output. On any mismatch it leaves the index and working files untouched and reports
+`SPEC_PROPOSAL_APPROVAL_STALE` for inspection before retrying.
+See `ADR-proposal-acceptance` and `ADR-delivery-approval-and-lifecycle-authority`.
 
 `proposal report` checks the slug and `--source-sha` before it reads the checkout, so a missing proposal is never
 reported as a dirty tree.
@@ -216,7 +221,7 @@ reported as a dirty tree.
 | `SPEC_PROPOSAL_APPROVAL_NOT_READY` | `INTERACTION` | The composed acceptance: Planning on `plan-<slug>` has unmet checks, problems, open questions or holds, needs decomposition, is not in review at `direction-handoff`, or `plan-<slug>` does not exist; or the moved target changes the reviewed proposal directory; `[DETAIL]` lists each condition and `[TARGET]` the proposal or branch. | After the user agrees, finish Planning there and rerun; for a changed proposal scope, merge the base into `plan-<slug>`, run `devkit rules fix` on the proposal, commit and rerun. |
 | `SPEC_PROPOSAL_ACCEPT_COMMIT_REFUSED` | `INPUT_ERROR` | The composed acceptance: the commit gate refused the acceptance commit on `plan-<slug>` (`[TARGET]`); the writes were withdrawn and `[DETAIL]` carries the gate's output. | Run `uv run devkit rules check` there, fix and commit, then rerun. |
 | `SPEC_PROPOSAL_APPROVAL_REPLY_INVALID` | `INPUT_ERROR` | The requested or confirmed mode is not `accept_only` or `accept_and_handoff`, `accept_and_handoff` has no `low`, `medium` or `high` effort, or a reply widens `accept_only`; `[TARGET]` is `--mode` and `--effort`, only `--effort` for a missing effort. | The caller corrects the mode or effort and reruns. |
-| `SPEC_PROPOSAL_APPROVAL_STALE` | `INTERACTION` | Reviewed scope or exact acceptance delta changed. | Report what changed and the completed effects; after the user approves again, rerun for the remaining scope. |
+| `SPEC_PROPOSAL_APPROVAL_STALE` | `INTERACTION` | Reviewed scope or exact acceptance delta changed, including a moved `HEAD` or changed staged entries or files before withdrawal. | Report what changed and the completed effects; after the user approves again, rerun for the remaining scope. |
 | `SPEC_CONFIG_INVALID` | `INPUT_ERROR` | The composed acceptance: the retained base's integration policy cannot run it (`INTEGRATION_CONFIG_INVALID` in `[DETAIL]`). | Correct `.devkit/config.toml` of the base checkout. |
 
 ### 4.7 Policy-aware decision boundaries

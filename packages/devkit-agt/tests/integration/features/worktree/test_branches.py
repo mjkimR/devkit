@@ -1,4 +1,4 @@
-"""Activity branches: remote duplicates, ``start_branch`` (``--no-worktree``), ``attach`` (``--existing-branch``) and
+"""Activity branches: local creation, ``start_branch`` (``--no-worktree``), ``attach`` (``--existing-branch``) and
 the cleanup of a landed branch."""
 
 from __future__ import annotations
@@ -74,32 +74,39 @@ def remote_branch(repo: Path, tmp_path: Path, branch: str, unit: str = "docs/spe
     return git(other, "rev-parse", "HEAD")
 
 
-# -- new branches: duplicates on a remote ------------------------------------------------------------------------
-
-
-def test_start_refuses_a_branch_a_remote_has(repo: Path, tmp_path: Path) -> None:
+@pytest.mark.parametrize("branch_only", [False, True])
+def test_start_ignores_remote_branches_and_makes_no_probe(
+    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, branch_only: bool
+) -> None:
     with_remote(repo, tmp_path)
-    remote_branch(repo, tmp_path, "dev-demo")  # never fetched: only ls-remote sees it
-    for begin in (lambda: start(locate(repo), "dev-demo"), lambda: StartBranch().execute(locate(repo), "dev-demo")):
-        with pytest.raises(BranchExistsError, match="already exists on origin") as raised:
-            begin()
-        assert raised.value.fix is None  # no recorded unit: continuing it, and with which unit, is the user's answer
-        assert raised.value.what_to_report is not None
-        assert "--existing-branch origin/dev-demo --unit" in raised.value.what_to_report
-    assert git(repo, "branch", "--list", "dev-demo") == "" and git(repo, "branch", "--show-current") == "main"
-
-
-def test_an_unreachable_remote_is_judged_by_its_tracking_ref_with_a_warning(repo: Path, tmp_path: Path) -> None:
-    with_remote(repo, tmp_path)
-    remote_branch(repo, tmp_path, "dev-seen")
+    remote_tip = remote_branch(repo, tmp_path, "plan-demo")
     git(repo, "fetch", "-q", "origin")
-    git(repo, "remote", "set-url", "origin", str(tmp_path / "gone.git"))
-    with pytest.raises(BranchExistsError, match="exists on origin"):
-        start(locate(repo), "dev-seen")
-    result = start(locate(repo), "dev-fresh")
-    [warning] = result.notices
-    assert warning.code == "WORKTREE_REMOTE_UNCHECKED" and warning.mode is ActionMode.CONTINUE
-    assert "refs/remotes/origin/dev-fresh" in warning.message and result.created
+    base = git(repo, "rev-parse", "HEAD")
+    trace = tmp_path / "git.trace"
+    monkeypatch.setenv("GIT_TRACE", str(trace))
+    if branch_only:
+        StartBranch().execute(locate(repo), "plan-demo")
+    else:
+        start(locate(repo), "plan-demo")
+    assert "ls-remote" not in trace.read_text()
+    assert git(repo, "rev-parse", "refs/heads/plan-demo") == base
+    assert git(repo, "rev-parse", "refs/remotes/origin/plan-demo") == remote_tip
+
+
+def test_duplicate_start_preserves_local_work(repo: Path) -> None:
+    path = start(locate(repo), "plan-demo").path
+    commit(path, "docs/specs/demo/spec.md")
+    tip = git(path, "rev-parse", "HEAD")
+    write(path, "wip.txt", "unfinished")
+    with pytest.raises(BranchExistsError) as exc:
+        start(locate(repo), "plan-demo")
+    assert str(path) in exc.value.message
+    assert git(path, "rev-parse", "HEAD") == tip
+    assert (path / "wip.txt").read_text() == "unfinished"
+    with pytest.raises(ConflictError, match="uncommitted changes"):
+        attach(locate(repo), "plan-demo", source="plan-demo", unit="docs/specs/demo")
+    commit(path, "wip.txt", "unfinished")
+    assert attach(locate(repo), "plan-demo", source="plan-demo", unit="docs/specs/demo").path == path
 
 
 # -- start_branch -----------------------------------------------------------------------------------------------

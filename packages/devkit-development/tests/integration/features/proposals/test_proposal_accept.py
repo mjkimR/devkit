@@ -18,7 +18,7 @@ from spec_support.proposals import TODAY, write_workflow
 from spec_support.scope import git, write
 
 import devkit_spec
-from devkit_spec.base.errors import ProposalWrongWorktreeError
+from devkit_spec.base.errors import ProposalApprovalStaleError, ProposalWrongWorktreeError
 from devkit_spec.features.proposals import AcceptProposalUseCase, CreateProposalUseCase
 from devkit_spec.features.proposals.usecases import accept as accept_module
 
@@ -156,8 +156,8 @@ def test_every_failed_condition_is_listed_and_nothing_is_written(tmp_path: Path)
 
     assert error["code"] == "SPEC_PROPOSAL_NOT_ELIGIBLE" and error["mode"] == "INTERACTION"
     details = error["details"]
-    assert [line.split(":", 1)[0] for line in details] == ["blocking"] * 5
-    for expected in ("needs_decompose", "supersedes: PROP-older", "origin/plan-small", "'chore'", "the tool broke"):
+    assert [line.split(":", 1)[0] for line in details] == ["blocking"] * 4
+    for expected in ("needs_decompose", "supersedes: PROP-older", "'chore'", "the tool broke"):
         assert any(expected in line for line in details), expected
     assert not any("gate:plan-intent" in line for line in details)
     assert _snapshot(root, "small") == before
@@ -521,3 +521,46 @@ def test_policy_cannot_accept_when_owning_policy_requires_user(tmp_path: Path) -
     assert "fix" not in error and "plan-accept" in error["what_to_report"]
     assert _snapshot(root, "small") == before
     assert not _plan_accepts(root, "small")
+
+
+@pytest.mark.parametrize("ref", ["refs/heads/plan-small", "refs/remotes/origin/plan-small"])
+def test_a_branch_alone_does_not_prevent_direct_acceptance(tmp_path: Path, ref: str) -> None:
+    root = _repo(tmp_path)
+    _draft(root)
+    git(root, "update-ref", ref, "HEAD")
+    for check in (True, False):
+        result = AcceptProposalUseCase().execute(root, "small", by="user", note="settled", direct=True, check=check)
+        assert result.eligible
+
+
+@pytest.mark.parametrize("phase", ["before-write", "rollback", "unrelated"])
+def test_acceptance_preserves_newer_edits(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, phase: str) -> None:
+    root = _repo(tmp_path)
+    anchor = _draft(root)
+    other = _draft(root, "other")
+    target = other if phase == "unrelated" else anchor
+    original = target.read_bytes()
+    newer = original + b"\nAnother edit\n"
+    render = accept_module.accepted_text
+
+    def edit(text: str) -> str:
+        target.write_bytes(newer)
+        return render(text)
+
+    def fail(*args: object, **kwargs: object) -> None:
+        assert b"status: accepted" in anchor.read_bytes()
+        target.write_bytes(newer)
+        raise OSError("write failed")
+
+    if phase == "rollback":
+        monkeypatch.setattr(accept_module, "record_answer", fail)
+    else:
+        monkeypatch.setattr(accept_module, "accepted_text", edit)
+    if phase == "unrelated":
+        AcceptProposalUseCase().execute(root, "small", by="user", note="settled", direct=True)
+        assert _plan_accepts(root, "small")
+    else:
+        with pytest.raises(ProposalApprovalStaleError, match="changed during acceptance"):
+            AcceptProposalUseCase().execute(root, "small", by="user", note="settled", direct=True)
+        assert not _plan_accepts(root, "small")
+    assert target.read_bytes() == newer

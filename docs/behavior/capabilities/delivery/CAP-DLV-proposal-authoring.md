@@ -61,8 +61,12 @@ Exclude title, summary, area, milestone, namespace, effort, ancestry, decomposit
 `CreateProposalUseCase.execute` accepts `from_queue=True` with `task_kind` and `task_context`. Success keeps the ordinary proposal output,
 sets both efforts to medium and writes `materials/pickup.yaml` (`DESIGN-proposal-handoff`).
 `INV-request-ownership#sdd-pickup` and `INV-request-ownership#refused-sdd-pickup` decide the result.
-Existing argument, missing proposal, invalid source, competition, collision and workflow errors apply. Check the published owner before retrying a refusal.
+Before writing, adoption rechecks the commit, index and working files of the request, including supporting files.
+Existing argument, missing proposal, invalid source, collision and workflow errors apply. Check the published owner before retrying a refusal.
 
+
+When extending a proposal with a PADR or `target-docs.md`, recheck the anchor bytes before adding the file.
+A changed anchor gives `SPEC_PROPOSAL_INVALID`. Preserve any destination created in the meantime.
 
 Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and `--strict` (`CAP-HARN-command-mount`).
 
@@ -84,7 +88,7 @@ uv run devkit spec proposal check fast-engine                        # before an
 | `--title/-t` | `new` | Title (default: the slug). |
 | `--target-area/-a` | `new` | Capability area the proposal targets (default `behavior/capabilities/<area>/`); also the owned boundary. |
 | `--milestone/-m` | `new` | One existing MS ID at the global or a namespace roadmap root, or one of its aliases, written as the canonical ID; otherwise ARGUMENT_INVALID before writes, with a fix naming `devkit docs list milestone --all-namespaces`. Proposal membership only; not carried to `spec.md`. |
-| `--decomposed-from` | `new` | Editable draft PROP ID; checks source existence, draft status and absence of a Planning branch before writing. |
+| `--decomposed-from` | `new` | Editable draft PROP ID; checks source existence and draft status before writing. |
 | `--task-kind` | `new` | Write `task_kind: feature\|bugfix` (default `feature`); anything else is `ARGUMENT_INVALID`. |
 | `--planning-effort` | `new` | Write `planning_effort: low\|medium\|high` (default `medium`); anything else is `ARGUMENT_INVALID`. |
 | `--dev-effort` | `new` | Write `dev_effort: low\|medium\|high` (default `medium`); anything else is `ARGUMENT_INVALID`. |
@@ -93,7 +97,7 @@ uv run devkit spec proposal check fast-engine                        # before an
 | `--namespace` | `new` | Write `namespace: <name>`: `global` or registered in `[[tool.docs.namespaces]]`, else `ARGUMENT_INVALID` with the valid names in `[FIX]`. Omitted: the namespace the current directory lies in (`CAP-DOCS-namespaces`), else no field and the bundle is global. |
 | `--slug` | `padr` | The PADR slug for its ID and file name (default: the title's slug); refused when its first segment has no letter. |
 | `--summary` | `new`, `padr` | Write `summary: <text>`. After stripping surrounding whitespace, empty, longer than 300 characters, or with a letter outside the Latin script: `ARGUMENT_INVALID` (`[TARGET] --summary`), nothing written. A promoted ADR keeps its PADR's summary. |
-| `--with-target-docs` | `new` | Also write `target-docs.md`. When `docs/work/proposals/PROP-<slug>/proposal.md` exists, write only `target-docs.md` (the creation template, titled from `proposal.md`'s `title`, else the slug) and leave every other bundle file unchanged; any other option of `new` except `-w`, `--format`, `-q`, `-v` and `--strict` is then `ARGUMENT_INVALID`, an existing `target-docs.md` `SPEC_PROPOSAL_EXISTS` and a `plan-<slug>` the checkout is not on `SPEC_PROPOSAL_IN_PLANNING`; nothing written. This add branch reports no notices (no `SPEC_PROPOSAL_UNBOUND` or `SPEC_PROPOSAL_MILESTONE_INACTIVE`) and reads `[tool.docs]` only when `proposal.md` has no `namespace` field. |
+| `--with-target-docs` | `new` | Also write `target-docs.md`. When `docs/work/proposals/PROP-<slug>/proposal.md` exists, write only `target-docs.md` (the creation template, titled from `proposal.md`'s `title`, else the slug) and leave every other bundle file unchanged; any other option of `new` except `-w`, `--format`, `-q`, `-v` and `--strict` is then `ARGUMENT_INVALID`, an existing `target-docs.md` `SPEC_PROPOSAL_EXISTS` and an ineligible status `SPEC_PROPOSAL_IN_PLANNING`; nothing written. This add branch reports no notices (no `SPEC_PROPOSAL_UNBOUND` or `SPEC_PROPOSAL_MILESTONE_INACTIVE`) and reads `[tool.docs]` only when `proposal.md` has no `namespace` field. |
 
 ### 4.2 Output
 
@@ -145,7 +149,7 @@ Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an adviso
 | `SPEC_PROPOSAL_SLUG_CONFLICT` | `ERROR` (`INTERACTION`) | `ProposalSlugConflictError` | `SPEC-<slug>` exists (`[TARGET]`); the user picks another slug or drops the duplicate. |
 | `SPEC_PROPOSAL_NOT_FOUND` | `ERROR` (`INPUT_ERROR`) | `ProposalNotFoundError` | No bundle or single-file proposal has the slug (`padr`: no bundle); `new`: `--supersedes` names a proposal that does not exist. Also applies to `--from-queue` when the root proposal anchor is missing. |
 | `SPEC_PROPOSAL_REJECTED_PENDING` | `WARNING` | `ProposalRejectedPendingWarning` | `rules check -p hygiene` (whole workspace): a proposal with `status: rejected` is on the base, merged before the rejection procedure or by mistake; `[FIX]` finds the commit that set the status and its reason, then applies the rejection procedure of `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch` in one base commit (rejection ADR when lasting, feedback retirement, prerequisite disposition, deletion) and reverts what the merged Planning branch changed outside the proposal directory, planned rules included. |
-| `SPEC_PROPOSAL_IN_PLANNING` | `ERROR` (`BLOCKED`) | `ProposalInPlanningError` | `check` (exit `1`, its negative answer): Backlog may not change the proposal, because its `plan-<slug>` exists (locally or fetched; `CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`, whose one exception is the rejection procedure of `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`) or it is no longer `draft`. `padr`, `new --with-target-docs` on an existing bundle and `new --decomposed-from` (exit `2`): `plan-<slug>` exists and the checkout is not on it, or the parent left `draft`. Also applies to `--from-queue` when a local or known remote plan or development branch exists for the ID or an alias. |
+| `SPEC_PROPOSAL_IN_PLANNING` | `ERROR` (`BLOCKED`) | `ProposalInPlanningError` | `check` (exit `1`) and `new --decomposed-from` (exit `2`) require a draft. `padr` and `new --with-target-docs` (exit `2`) allow a draft or a reviewing proposal in its own Planning checkout. |
 | `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. The proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; `new --with-target-docs` reads an existing bundle's `proposal.md`. Also applies to `--from-queue` when the bundle differs from its committed inventory, includes unsafe paths or pickup evidence, lacks verifiable neutral ownership or has incomplete history. |
 | `SPEC_PROPOSAL_NOT_APPROVED` | `ERROR` (`INTERACTION`) | `ProposalNotApprovedError` | `new`: the proposal `--supersedes` names is not `accepted`; a supersede replaces an accepted proposal only. |
 | `SPEC_PROPOSAL_MILESTONE_INACTIVE` | `NOTICE` | `ProposalMilestoneInactiveNotice` | `new --milestone`: the canonical milestone is done or dropped; creation succeeds and the notice names its ID and state and advises membership review. Milestone status and completion assertions are unchanged; no approval gate is added and `--strict` still exits `0` for this notice. |

@@ -18,9 +18,9 @@ On older clients, keep mixed trees read-only until readers and fixers support bo
    Read transferred priority and historical placement from pickup evidence.
    Filter after joining by state and milestone, e.g. paused work formerly in `MS-<slug>`.
    Count only direct proposal members.
-3. Preserve SDD overlays. Show drafts with a local or fetched `plan-<slug>` as reviewing.
-   Prefer the checkout on that activity branch, else local `dev-<slug>`, local `plan-<slug>`, then checkout.
-   Include branch-only work. Prefer specs over same-slug proposals.
+3. Keep the recorded draft status. Report `planning_branch` separately as a source.
+   Include branch-only work with its ref and revision. Read the actual proposal or spec before offering continuation.
+   Prefer specs over same-slug proposals. A branch name alone never changes eligibility or ranking.
    Label missing, skipped or unavailable sources and conflicting identities for repair.
    This view cannot prove publication.
 4. For a former ID, match one origin in `pickup.yaml` by proposal or original alias.
@@ -60,17 +60,23 @@ On older clients, keep mixed trees read-only until readers and fixers support bo
 2. Several sessions of the owning task may work at once. The state at landing decides whose work counts ("Publish each change" step 6).
 3. While a workspace is paused, publish its resume before you work on it, land its work or complete it.
    Judge local work by the ref you last read, landing and completion by the integration tip.
-4. When the user orders a pause, a return, a drop or session work for a draft from another task's session, show the
+4. When the user orders a pause, a return, a drop or a change to an Adaptive workspace from another task's session, show the
    current owner and get one confirmation before you apply it. Leave work, landing and completion to the owning task.
    Another task takes over Adaptive work only by a return and a fresh pickup.
-5. A formal draft belongs to the task that first publishes its `plan-<slug>` branch where every clone sees it, and only
-   while that branch exists. Adoption records its task but claims nothing, and another task may claim later.
-   Start the branch with a commit of its own that names the task and carries the trailer of "Publish each change" step 5,
-   so that two claims never publish the same commit.
-   A draft never returns to the queue. Postponing it keeps the draft and its claim. Reject abandoned work.
-6. Report a `plan-<slug>` branch without a published formal proposal or spec. The task that published it may remove it.
-   From another task's session, or if that task is unknown, remove it only after the user's approval.
-   Make the removal conditional on the integration tip and the branch as observed.
+5. Check the draft itself before editing, splitting or accepting it. A local or fetched branch reserves nothing.
+   Start Planning without fetching for claims, making a claim commit or publishing a branch to reserve the draft.
+   A draft never returns to the queue. Postponing it keeps the draft. Reject abandoned work.
+6. Preserve existing workspaces and branches. Show the existing path on a duplicate start.
+   Report a plan branch without a published formal proposal or spec. Check both the integration and branch tips.
+   When the publishing task is different or unknown, remove it only after the user's approval.
+   Continue an existing workspace explicitly. Before discarding work, confirm authority and recheck its tip.
+
+## Protect local edits
+
+Before replacing, accepting or deleting work, compare the affected files with the versions you read.
+For a directory removal include added and missing files. On a change, preserve the newer work, reread and reconsider.
+For manual edits make the comparison immediately before applying the edit. It cannot detect a later write.
+On failure restore only files still matching your own output. Leave unrelated files alone.
 
 ## Publish each change
 
@@ -80,7 +86,7 @@ For every transition below, including queue edits, follow these steps.
    Prepare one isolated candidate from its observed commit.
    Retain the source as parent. Leave other checkouts untouched.
 2. Check the published source and its history for prior bindings.
-   Before queue edits exclude competing branches, claims and published successors.
+   Before queue edits exclude published successors and verify the request is still neutral.
    Only a valid bundle with both `status: queued` and `approach: unassigned` is neutral.
    Keep unmarked, single-file and legacy unbound drafts on their existing route.
    After published adoption follow SDD draft approvals, branch rules and handoff.
@@ -96,8 +102,7 @@ For every transition below, including queue edits, follow these steps.
    Keep the ID when you rebuild the change and the line when you squash it.
    Integrate the entire authorized change conditional on the expected old tip,
    or via a serialized queue rechecking that tip and source.
-   For a draft make it also conditional on its `plan-<slug>` branch as observed, in one atomic step.
-   A claim meets the same condition. New feedback needs none.
+   New feedback needs none. A draft change requires no condition on a Planning branch.
    A local lock cannot serialize clones. Never force a ref.
    Without authority, access or serialization keep the candidate provisional and start no delivery or Planning.
    Verify one owner or the terminal state on the published ref.
@@ -109,16 +114,16 @@ For every transition below, including queue edits, follow these steps.
 
 1. Reread the agreed ref after a race, lost acknowledgment or interruption.
    Take the `Request-Change` ID from your surviving candidate commit and search the complete commit messages of the
-   published history for it (`git log --fixed-strings --grep='Request-Change: <id>' <ref>`), for a claim on its
-   `plan-<slug>` branch. Never compare commit hashes alone, because integration can rewrite them.
+   published history for it (`git log --fixed-strings --grep='Request-Change: <id>' <ref>`).
+   Never compare commit hashes alone, because integration can rewrite them.
 2. If the history holds the ID, reuse that exact published result once, even if later changes followed.
 3. Rebuild only if you know the ID, the complete history would show it and does not, and the change is still allowed at the
-   observed tip. A shallow history or a removed plan branch shows nothing.
+   observed tip. A shallow history cannot prove absence.
    Reconcile only your authorized provisional changes on that tip, keep the ID and rerun all checks with the original task.
 4. If the candidate or its trailer is gone, never rebuild. Reuse only a pickup or return whose published evidence
    proves it is yours: match original proposal ID, source revision, project and unchanged task in `pickup.yaml`
    or `returned_to`.
-5. For a competing claim stop and report its owner, except for a change the user ordered ("Who may act" step 4).
+5. Stop on a competing transition and report the current owner or terminal state.
 6. If neither side can be established, preserve both and report the recovery gap.
    Whenever you neither reuse nor rebuild, report the published state, or that it cannot be read, and stop.
 

@@ -1674,3 +1674,87 @@ def test_handoff_checks_package_rewrite_roots_before_mutation(workspace: Path, w
     old.rename(workspace / "saved" if mixed else current)
     handoff_proposal(workspace, "move", today=TODAY)
     assert "SPEC-move" in current.read_text()
+
+
+@pytest.mark.parametrize("name", ["proposal.md", "late.md"])
+def test_handoff_keeps_a_changed_source_before_cleanup(
+    workspace: Path, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    proposal = _new(workspace, "changing")
+    accept(proposal)
+    target = proposal.parent / name
+
+    def change(*args: object) -> None:
+        target.write_bytes(b"newer work")
+
+    monkeypatch.setattr("devkit_spec.features.proposals.usecases.handoff.report_residual_links", change)
+    with pytest.raises(ProposalHandoffError, match="changed during handoff"):
+        handoff_proposal(workspace, "changing", today=TODAY)
+    assert target.read_bytes() == b"newer work"
+    assert proposal.exists()
+
+
+def test_rollback_preserves_newer_pointer_edits(workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch) -> None:
+    target = write(OLD_ADR, OLD_TEXT)
+    proposal = _superseding(workspace, "stop", "Pick A", "[ADR-old]")
+    accept(proposal)
+    write("docs/work/proposals/PROP-stop/materials/a.md", "# a\n")
+
+    def change(*args: object) -> None:
+        target.write_bytes(b"newer work")
+        raise OSError("move failed")
+
+    monkeypatch.setattr("devkit_spec.features.proposals.usecases.handoff.move_path", change)
+    with pytest.raises(ProposalHandoffError, match="incomplete"):
+        handoff_proposal(workspace, "stop", today=TODAY)
+    assert target.read_bytes() == b"newer work"
+    assert proposal.exists()
+
+
+def test_a_changed_pointer_target_stops_handoff_before_replacement(
+    workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = write(OLD_ADR, OLD_TEXT)
+    proposal = _superseding(workspace, "stop", "Pick A", "[ADR-old]")
+    accept(proposal)
+
+    def change(*args: object) -> None:
+        write_bundle: Callable[..., None] = specs_module.write_spec_bundle
+        write_bundle(*args)
+        target.write_bytes(b"newer work")
+
+    monkeypatch.setattr("devkit_spec.features.proposals.usecases.handoff.write_spec_bundle", change)
+    with pytest.raises(ProposalHandoffError, match="changed during handoff"):
+        handoff_proposal(workspace, "stop", today=TODAY)
+    assert target.read_bytes() == b"newer work"
+    assert proposal.exists()
+    assert not spec_dir(workspace, "stop").exists()
+
+
+@pytest.mark.parametrize("conflict", ["recreated", "unrelated", "edited"])
+def test_rollback_keeps_other_work(
+    workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch, conflict: str
+) -> None:
+    proposal = _new(workspace, "race")
+    source = write("docs/work/proposals/PROP-race/a.md", "original")
+    write("docs/work/proposals/PROP-race/z.md", "last")
+    accept(proposal)
+    spec = spec_dir(workspace, "race")
+    target = {"recreated": source, "unrelated": spec.parent / "other.md", "edited": spec / "plan.md"}[conflict]
+
+    def fail(path: Path) -> bool:
+        if path.name != "z.md":
+            return False
+        target.write_text("newer work")
+        return True
+
+    monkeypatch.setattr("devkit_spec.features.proposals.usecases.handoff.move_path", _failing_move(fail))
+    with pytest.raises(ProposalHandoffError, match="incomplete") as raised:
+        handoff_proposal(workspace, "race", today=TODAY)
+    assert target.read_text() == "newer work"
+    assert not (spec / "spec.md").exists()
+    if conflict == "recreated":
+        assert any("source path was recreated" in detail for detail in raised.value.details)
+        assert (workspace / f"docs/decisions/materials/{MONTH}/{STAMP}-race/a.md").read_text() == "original"
+    else:
+        assert source.read_text() == "original"

@@ -41,7 +41,7 @@ spec = "devkit_spec.features.delivery.usecases.attach:attach_check"
 spec-planned-rules = "devkit_spec.features.governance.usecases.hygiene:planned_rules"
 spec-rejected-proposals = "devkit_spec.features.governance.usecases.hygiene:rejected_proposals"
 
-# Status overlay: `devkit docs list` shows a draft proposal whose plan-<slug> branch exists as reviewing.
+# Status overlay: `devkit docs list` reports a planning branch separately from the recorded draft status.
 [project.entry-points."devkit.docs.status_overlay"]
 spec = "devkit_spec.features.proposals.services.planning:planning_overlay"
 

@@ -17,6 +17,8 @@ aliases:
 
 # [ADR-roadmap-and-milestones-ledger] Repository-owned roadmap, milestone documents, merging and archive
 
+Superseded in part by `ADR-single-owner-backlog`: the Next work condition that a plan or development branch alone makes a Unit in progress.
+
 Superseded in part by `ADR-purpose-grouped-docs`: the remaining direct roadmap directory references in the milestone file, validation and skeleton clauses.
 
 Superseded in part by `ADR-shared-request-ownership`: the draft-only representation of unstarted requests, the prohibition on carrying historical milestone identity to a workspace, the completed-status-only readiness test for transferred Adaptive work, and the Next work clauses limiting candidates to drafts and treating every incomplete spec as in progress.
