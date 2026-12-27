@@ -1822,7 +1822,7 @@
     },
     ".claude/agents/moonshot-designer.md": {
       "mode": 420,
-      "sha256": "6eb6befb3ea9b67e1e09f6b53de50e95ad64e81184477564bb8c22b0bf74a001"
+      "sha256": "73a699b0aaf06c6216e5a311e0fa1fadbf0eda0f7fe3f6d71749a9b0f6b8a126"
     },
     ".claude/agents/planning-worker.md": {
       "mode": 420,
@@ -2278,7 +2278,7 @@
     },
     ".codex/agents/moonshot-designer.toml": {
       "mode": 420,
-      "sha256": "31fd827008aa011b5e352f789b38e1fe53ff9ed5a99819888da8a89ed549423a"
+      "sha256": "52abb746f68c5f469536b0217c95871a0e273c9aa14941a11fa38c1c77ae8b7b"
     },
     ".codex/agents/planning-worker.toml": {
       "mode": 420,
@@ -3390,7 +3390,7 @@
     },
     ".devkit/managed/essential/moonshot.md": {
       "mode": 420,
-      "sha256": "5280dadf546e9477425f0ca7a41d9c822957add8ecc4d0dc85e0ea7844dc7e74"
+      "sha256": "98cbcd367d838cfd4995297667abd68df7a96ae1f5beff9aa2fc6bb8794ec563"
     },
     ".devkit/managed/essential/orchestration.md": {
       "mode": 420,
@@ -3422,7 +3422,7 @@
     },
     ".devkit/managed/essential/subagents/moonshot-designer.md": {
       "mode": 420,
-      "sha256": "7454130de6befcbc53544ccf1f31d1b1acdb5fd55b10e33087446d097ca488db"
+      "sha256": "330ce8b0caa455e9ace4ed902479861a5471a2708a47c1fc3ba44d80b3a2a153"
     },
     ".devkit/managed/essential/subagents/reviewer.md": {
       "mode": 420,

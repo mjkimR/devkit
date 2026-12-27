@@ -154,3 +154,29 @@ def test_caller_protects_the_test_budget_and_keeps_evidence_from_failed_designs(
     assert_rule(text, "other than the designer", "riskiest assumption", "authority", "untested hypothesis")
     assert_rule(text, "work shifted", "even on failure", "reusable mechanisms")
     assert_rule(text, "stop", "evidence", "budget", "noise", "inconclusive")
+
+
+@pytest.mark.contract(RULE)
+def test_designer_plans_the_experiment_without_settling_for_tuning() -> None:
+    body = _contract().body
+    assert_rule(body, "expect to miss", "low odds", "change the mechanism")
+    assert_rule(body, "falsification test", "end-to-end candidate", "what to vary")
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#moonshot-brief")
+def test_caller_calibrates_privately_and_protects_low_odds_exploration() -> None:
+    text = CORE.read_text()
+    assert_rule(text, "unreachable", "tuning", "privately", "absolute number", "expect a miss")
+    assert_rule(text, "reserve time", "build and revise", "strongest reasoning", "regardless of the odds")
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#protected-experiment")
+def test_the_same_tester_can_iterate_or_trace_cases_until_evidence_runs_out() -> None:
+    text = CORE.read_text()
+    assert_rule(text, "same tester", "extreme goal", "withhold the baseline", "competing answers")
+    assert_rule(text, "edits are authorized", "build a candidate", "measure it end to end", "revision", "retest")
+    assert_rule(text, "read-only exploration", "counterexample", "revise the plan", "replay the cases")
+    assert_rule(
+        text, "evidence rules out", "materially different", "within noise", "stop variants", "verify the best state"
+    )
+    assert_rule(text, "best reproducible state", "failed hypotheses", "partial gain")

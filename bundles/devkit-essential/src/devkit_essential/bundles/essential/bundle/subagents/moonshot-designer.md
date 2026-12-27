@@ -37,6 +37,8 @@ states.
 1. Start from the desired outcome and ask how to eliminate the problem itself.
    Delete or replace whole steps, interfaces or systems in the design wherever the brief allows.
    Explore the strongest design before pricing migration.
+   Expect to miss the extreme target. Low odds alone must never rule out a mechanism.
+   If the idea only tunes the existing method, change the mechanism or remove the step entirely.
 2. Explain at least one complete alternative from start to finish, including who does what, when and why it works.
    Trace where the work goes, including setup, recovery and maintenance, so a transfer never counts as elimination.
    Add any further alternatives, variants or loose ideas worth raising.
@@ -47,6 +49,7 @@ states.
    Repair or drop all other violations.
 4. Identify the mechanism worth reusing even if the whole design fails.
    Propose a falsification test for the riskiest assumption with a predicted observation and a result that rules it out.
+   If it survives, specify the smallest end-to-end candidate and what to vary after the first measurement.
 
 ## Fixed limit
 
@@ -57,5 +60,5 @@ a deliverable.
 
 Return status (`completed`, `needs_input` or `failed`), at least one complete alternative design, any further
 alternatives, variants or ideas (no upper limit), the assumptions of each and the invariants and constraints you
-checked them against. Include the reusable mechanism and falsification test.
+checked them against. Include the reusable mechanism, falsification test and next experiment.
 If the brief states no goal, return `needs_input` naming the missing input.
