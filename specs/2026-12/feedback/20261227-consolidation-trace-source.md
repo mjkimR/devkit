@@ -8,7 +8,7 @@ target: packages/devkit-development/src/devkit_spec/bundles/development/bundle/p
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-27
 ---
 
@@ -38,3 +38,5 @@ created_at: 2026-12-27
 - The limit is optional. → `CAP-GOV-evaluation-lifecycle` §5 (ADR-consolidated-record-budgets)
 Targets: CAP-GOV-evaluation-lifecycle with section "§5 (" and ADR-consolidated-record-budgets with section ")".
 ```
+
+- **Disposition**: In `packages/devkit-development/src/devkit_spec/bundles/development/bundle/playbooks/adr-consolidation/SKILL.md`, placed the source before the arrow. Running `outcome_traces` on the two examples returned only the intended rule for the traced clause and no targets for the other. A section trace retained `§5` exactly.

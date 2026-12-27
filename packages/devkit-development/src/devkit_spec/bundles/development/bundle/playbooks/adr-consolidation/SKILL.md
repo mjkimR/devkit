@@ -39,9 +39,16 @@ Write `docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, dated today, from
 - Frontmatter: `status: accepted`, `created_at` today, `aliases:` every member ID and every alias a member declared;
   no `proposal`. Write no `supersedes` unless a member partially superseded an ADR kept outside the run; then read
   [kept ADRs](references/kept-adrs.md).
-- Section 4 lists only clauses in effect, each ending with its source ID in parentheses. Take replaced clauses from
-  the superseder's `Supersedes in part` statement and leave them out of the earlier ADR's replacement; carry each
-  such statement as its own item without the source citation.
+- In Section 4, list only clauses in effect. End each clause's prose with its source ID in parentheses.
+  If the clause has a trace, put `→` after the source ID and end the item with the trace.
+
+  ```markdown
+  - Exports use UTF-8. (ADR-example-encoding) → `CAP-EXAMPLE-exports#encoding`
+  - UTF-8 keeps exports compatible with the first client. (ADR-example-encoding)
+  ```
+
+- Omit the clauses named in the superseder's `Supersedes in part` statement from the earlier ADR's replacement.
+  Carry each such statement as its own item without the source citation.
 - Considered options keep each option a member rejected, labelled by that member. No History section.
 - For a crossing pair, the target's replacement leaves out the replaced clauses; the superseding replacement states
   what it replaced and cites the target's replacement ID.

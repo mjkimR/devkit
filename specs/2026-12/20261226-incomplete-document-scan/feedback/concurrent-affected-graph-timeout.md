@@ -8,7 +8,7 @@ target: scripts/module.sh
 origin: agent
 severity: workaround
 recurring: true
-status: open
+status: resolved
 created_at: 2026-12-26
 ---
 
@@ -48,3 +48,5 @@ Document graph query exceeded 10 seconds.
 Serial run of test_content_engine.py, test_content_matrix.py, test_graph_engine.py and test_read_access.py
 41 passed in 49.21s
 ```
+
+- **Disposition**: In `docs/reference/development/ci-cd.md`, documented running one large suite at a time with `just test-affected -- -n 4`. Selection previews matched with and without the override against `origin/main`. The four-worker run recorded above passed without changing the graph deadline.

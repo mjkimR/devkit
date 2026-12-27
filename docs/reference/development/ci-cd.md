@@ -97,6 +97,12 @@ Run each example from its package root after workspace setup.
 `-n auto --maxprocesses 8 --dist worksteal`: up to eight workers, sharing work as workers become available.
 Extra pytest arguments follow these defaults, so `just test all -n0` runs serially.
 
+Each `just test-affected` run uses the same worker defaults. When worktrees share a host, overlapping
+suites can trigger `DOCS_GRAPH_TIMEOUT` in graph query tests. Run one large suite at a time and use
+`just test-affected -- -n 4` to limit pytest to four workers. Keep any `--base` and `--tier` options
+before `--`. The override preserves test selection and the ten-second graph query deadline.
+Fewer workers can slow an isolated run.
+
 Development, review and integration use affected tests without a separate mandatory local `just test`.
 Before integration, run `just test-affected --base <base-ref>` on the source branch and save the target SHA before
 the first merge. After approved Git landing and cleanup, synchronize the landed dependencies with `just init` and
