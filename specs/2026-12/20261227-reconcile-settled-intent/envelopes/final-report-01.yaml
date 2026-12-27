@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T01:33:33.870943Z'
+status: completed
+summary: Settled intent now directs both authorized repair paths. The sweep recommends without applying. Two settled timeout examples require zero repeat intent questions, down from two under the prior checklist. Ambiguity still requires a decision. Independent review and reconciliation passed. Source 06e7cb7a2d2708fdcf2c7648bea36bab5e0a4a8a is unchanged.
+findings: []
+checks:
+  tests: PASS just test-affected -- -n 4 selected 21 paths, 280 passed. Sweep integration module 31 passed. No deferred E2E.
+  build: PASS just check and uv run devkit sync --check
+  lint: PASS just lint-check and uv run devkit rules check --ci --base a5470e3104e4d29899087ffbf05723c724bc2a39
+  choices: PASS subject and owner lookups in sdd and adaptive modes
+diff_scope:
+  base: 534e6ffa43c8b767cfd9c3200ba91f1acf675bab
+  head: bf451933edae5d7a4396c9313cab0c646b39568f
