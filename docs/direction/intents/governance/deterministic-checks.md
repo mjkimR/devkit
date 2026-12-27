@@ -39,4 +39,4 @@ open. Examples include relying on agent memory for a deterministic check or bloc
 - Ordinary case. A reference that requires a unique target resolves to two documents.
   Code can establish the violation and stop the affected change (`ADR-devkit-deterministic-checks` §4).
 - Boundary case. Code can detect equal function bodies. An agent reviews whether the
-  duplication is justified (`ADR-function-copy-check` §4).
+  duplication is justified (`ADR-shared-code-discovery` §4).

@@ -123,7 +123,7 @@ Applies: global/intent/documentation-drift
    has affected IDs, source identity, sole statement owner, action and evidence, or a bounded unaffected reason.
    The `reconcile.md` frontmatter indexes that body assessment: affected IDs per role in `related_designs`,
    `related_domains` or `related_operations`, or `formal_docs.<role>: "none: <reason>"`, which
-   `RULE-reconcile-contract` requires when a commit newly resolves the record (`ADR-recorded-formal-docs-assessment`).
+   `RULE-reconcile-contract` requires when a commit newly resolves the record (`ADR-formal-document-review`).
    Core identity and role policy remain with `CAP-DOCS-document-model` and `CAP-DOCS-documentation-ownership`.
    Per-feature `spec-sync` reflects the core contract delta. The docs drift area of the separately invoked
    `code-sweep` skill (`CAP-DLV-maintenance-sweep`) reviews accumulated drift; it adds no delivery stage
@@ -171,7 +171,7 @@ Applies: global/intent/documentation-drift
     For what `diff_scope` adds or changes, never for older gaps, `reconcile-reviewer` reports recorded role coverage
     the diff contradicts (P1), a new persisted format, identity derivation or ordering without a statement in its
     owner (P2), a new code without a documented trigger condition (P2) and new capability text that restates
-    mechanism (P3) (`ADR-recorded-formal-docs-assessment`).
+    mechanism (P3) (`ADR-formal-document-review`).
     Only medium permits omitting the initial reconcile reviewer when all affected contracts and documents are
     identified, agreement with the actual diff is directly demonstrated, and no unresolved contract interpretation or
     cross-component impact remains (behavior or agent-facing text changed in more than one package, in more than one
@@ -451,7 +451,7 @@ Applies: global/intent/documentation-drift
     and any required decision ID. Planning puts the complete draft and destination in `target-docs.md`.
     Development applies the carried draft even without a PADR. IF work is rejected, abandoned or otherwise
     dropped, THEN the same base commit MUST preserve each answer in Intent and any supporting ADR.
-    The independent decision procedures still apply (`ADR-intent-decision-source`).
+    The independent decision procedures still apply (`ADR-intent-sources`).
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/settled-decisions.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/worker-records.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-sync/SKILL.md`
     Evidence: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 49. **Change compared with the human decision**: WHEN a `challenger` reviews a design or a `spec-review` reviews a result,

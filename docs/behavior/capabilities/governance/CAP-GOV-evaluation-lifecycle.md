@@ -149,7 +149,7 @@ max_bytes = 98304
    phase and severity remain hygiene and warning (`file_length/tests/test_rule.py`, rules evaluator tests).
 
 The metric is raw bytes, normally UTF-8 for Markdown, not characters, normalized lines or tokens.
-`ADR-byte-based-file-budgets` records the metric and setting migration.
+`ADR-record-size-budgets` records the metric and setting migration.
 
 ### Rule-local consolidated record budget
 
@@ -168,8 +168,8 @@ The metric is raw bytes, normally UTF-8 for Markdown, not characters, normalized
    actual/limit bytes and topic-review remediation preserving retained decisions and outcomes (`file_length/tests/test_rule.py`).
 
 ADR selection is a heuristic: repeated renames can produce two aliases without consolidation. It grants no editing
-or consolidation authority. `ADR-consolidated-record-budgets` records eligibility and rule-local selection;
-`ADR-byte-based-file-budgets` replaces its units and setting names. The rule keeps the hygiene phase, warning
+or consolidation authority. `ADR-record-size-budgets` records eligibility, rule-local selection
+and the change of units and setting names. The rule keeps the hygiene phase, warning
 severity and extension filtering. Internal `None` disables the option; TOML has no null literal, so omit the key to disable it. Boolean, string,
 zero and negative configured values fail with `RULES_SETTINGS_INVALID`, the rule ID and exit 2.
 

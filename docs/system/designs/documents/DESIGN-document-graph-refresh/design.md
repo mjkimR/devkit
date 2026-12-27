@@ -14,7 +14,7 @@ entrypoints:
 
 A change to an alias or a rule can break citations in files Git reports as untouched.
 `GraphChangesUseCase` retains the evidence for each occurrence so a reviewer can open a group
-and locate both versions. `ADR-recompute-document-graph-comparisons` explains why every run projects both inputs.
+and locate both versions. `ADR-document-graph-comparisons` explains why every run projects both inputs.
 
 ## Capturing a pair
 

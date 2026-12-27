@@ -12,7 +12,7 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: `ADR-devkit-agent-autonomy` §4 records the project owner's aim for autonomy and quality checks.
+Basis: `ADR-delegated-work-control` §4 records the project owner's aim for autonomy and quality checks.
 
 ## Situation
 
@@ -36,6 +36,6 @@ open. Requiring the person to prescribe every implementation step would remove t
 ## Examples
 
 - Ordinary case. A reviewer notices that a requested export omits one field even though the implementation
-  passes its tests. The implementer chooses how to fix it (`ADR-devkit-agent-autonomy` §4).
+  passes its tests. The implementer chooses how to fix it (`ADR-delegated-work-control` §4).
 - Boundary case. The value of a second perspective alone does not require a separate reviewer for every
   Adaptive fix (`CAP-DLV-adaptive-development#host-discretion`).

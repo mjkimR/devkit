@@ -26,8 +26,8 @@ interview, conversation default and uncertainty routing do not change this resea
 
 `ADR-adaptive-development-and-research` owns the bundle split and role ownership, and the retained material and its
 citation. `ADR-skill-local-research-roles` owns skill-local role distribution.
-`ADR-deliverable-driven-research` owns deliverable framing, selective verification and proportionate recovery/follow-up.
-`ADR-user-mediated-cloud-research` owns inspectable cloud requests, report intake and pending-result resume.
+`ADR-research-delivery` owns deliverable framing, selective verification and proportionate recovery,
+inspectable cloud requests, report intake and pending-result resume.
 
 ## 2. Scope and Boundary
 

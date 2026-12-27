@@ -17,9 +17,9 @@ every time repeats decisions already available to the agent.
 
 ## 2. Decision Drivers
 
-- Use project knowledge in both SDD and Adaptive development (`ADR-devkit-document-priority` §4).
-- Preserve the person's intent while reducing interruptions (`ADR-devkit-human-interaction` §4).
-- Keep agents free to choose methods within their authority (`ADR-devkit-agent-autonomy` §4).
+- Use project knowledge in both SDD and Adaptive development (`ADR-documentation-purpose` §4).
+- Preserve the person's intent while reducing interruptions (`ADR-delegated-work-control` §4).
+- Keep agents free to choose methods within their authority (`ADR-delegated-work-control` §4).
 
 ## 3. Considered Options
 

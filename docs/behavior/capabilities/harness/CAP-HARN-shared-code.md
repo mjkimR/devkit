@@ -16,8 +16,8 @@ created_at: 2026-12-25
 
 A marker above a definition names the topic of a shared symbol, the situation it serves and the one it excludes. `devkit shared map` shows the
 marked symbols by topic and the unmarked functions of one package, in steps and without a query. A plan records whether it uses, extends or
-separates from an existing symbol. Opt-in rules check the markers and report equal copies of a function. `ADR-shared-code-map` and
-`ADR-function-copy-check` hold the reasons.
+separates from an existing symbol. Opt-in rules check the markers and report equal copies of a function.
+`ADR-shared-code-discovery` explains both decisions.
 
 ## 2. Scope
 

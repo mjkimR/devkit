@@ -148,7 +148,7 @@ resolves: worker-02.yaml     # the run whose problem it resolves
 ### 1.2 Development Scope Extensions
 
 A worker MAY carry optional `scope_extensions` evidence under
-`ADR-recorded-adjacent-path-extensions-for-development-workers`. Each item MUST have exactly `path`, `task`,
+`ADR-worker-scope-extensions`. Each item MUST have exactly `path`, `task`,
 `reason` and `requirements`: an exact literal repository-relative file path, positive checklist scanner task ordinal,
 one nonempty reason line without parentheses, and a nonempty list of unique AC IDs (AC-01 shape). Paths MUST be
 canonical relative POSIX paths without absolute roots, parent traversal, globs, backslashes, NUL or line breaks;

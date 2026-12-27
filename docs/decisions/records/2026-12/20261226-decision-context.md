@@ -14,11 +14,11 @@ Superseded in part by `ADR-project-steering-reading`: the recommendation in §4 
 
 Superseded in part by `ADR-direct-scout-discovery`: the requirement in §4 to complete decision lookup and supply its results before briefing a Scout solely to find that evidence.
 
-Superseded in part by `ADR-intent-decision-source`: the §4 recording and session clauses only where they pair every lasting answer with an ADR or PADR.
+Superseded in part by `ADR-intent-sources`: the §4 recording and session clauses only where they pair every lasting answer with an ADR or PADR.
 
 ## 1. Context & Problem Statement
 
-`ADR-intent-records` settled that agents act on a settled trade-off without asking again and keep an answer for later
+`ADR-intent-sources` settled that agents act on a settled trade-off without asking again and keep an answer for later
 cases. Its instruction reaches only an agent that loads the docs context. A delegate knows what its brief says, and
 briefs carry settled decisions only for one role and never the purpose of the work. An agent without them optimizes
 its part or asks what the person has already decided. An answer given in a `session` task needs a decision record, which

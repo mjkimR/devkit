@@ -90,7 +90,7 @@ class GraphSchemaUseCase(BaseUseCase):
                         "MATCH (:Document {id: $id})<-[:REFERENCES*1..2]-(d:Document) "
                         "RETURN DISTINCT d.id AS source ORDER BY source LIMIT 50"
                     ),
-                    "params": {"id": "ADR-document-graph-projection"},
+                    "params": {"id": "ADR-document-graph-comparisons"},
                 },
                 {
                     "statement": (

@@ -267,7 +267,7 @@ A Decision Outcome item ends each restated clause with a trace after `→` that 
 (the `decision-writing` instruction). devkit-docs parses these traces and computes their state on every read; no
 decision stores it (`ADR-area-rollup`). Put contextual citations before the arrow and end the item with
 the rule ID or architecture ID and section. The current contract supplies the strength. A trace can omit
-the keyword (`ADR-intent-decision-source`).
+the keyword (`ADR-intent-sources`).
 
 1. **Outcome traces**: the document model MUST read, from each list item of a decision's Decision Outcome section,
    every trace that follows `→`: one or more target document IDs, each with an optional rule fragment, section text,
@@ -335,7 +335,7 @@ traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related
 13. **Purpose ancestry**: The declared links MUST form a directed acyclic graph.
     Test: `packages/devkit-docs/tests/unit/features/documents/test_purposes.py`.
 14. **Association basis**: Authors MUST ground each path and purpose association in the human decision
-    named in the record's `Basis` (`ADR-intent-records`). Review only.
+    named in the record's `Basis` (`ADR-intent-sources`). Review only.
 
 Keep a single optional Purpose section separate from the five required sections. Write one
 unindented link per line to a unique current owner in the same root or `global`. The key names
@@ -503,7 +503,7 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
    where the fragment ends; any other reference has no fragment.
 
 8. **Graph projection**: The document graph MUST resolve document and alias identities through the index built
-   from Markdown on each invocation (`ADR-document-graph-projection`).
+   from Markdown on each invocation (`ADR-document-graph-comparisons`).
 9. **Graph citation identity**: Each edge MUST preserve the physical source path and ID, field, position, written
    target and any source rule from the citation's extent and target fragment as written.
 10. **Graph target resolution**: IF a target cannot be uniquely resolved, THEN the graph MUST record the failure

@@ -177,7 +177,7 @@ A temporary exception retains any applicable ADR requirement.
 2. **Independent usefulness**: Before writing, authors SHOULD settle the one reader question a document answers and
    split or drop a document that has none. The document SHOULD open with the problem it answers (the problem the
    mechanism solves, the concepts readers confuse or the observed symptom) with no question section or label
-   (`ADR-problem-first-formal-document-openings`). A design SHOULD close with `## Authority boundary`, naming the
+   (`ADR-formal-document-structure`). A design SHOULD close with `## Authority boundary`, naming the
    rules it explains and their owners by full ID, also when the body cites them inline, and `## Update triggers`. A
    domain or operations document SHOULD close with `## Update triggers`, preceded by `## Authority boundary` only for
    owners its table and body do not name and what the document or its evidence cannot conclude. A boundary SHOULD
@@ -186,7 +186,7 @@ A temporary exception retains any applicable ADR requirement.
    `## Update triggers` names the source changes that make the document stale, by public entry point, use case, field,
    code or capability section, and a command that rechecks a worked example when there is one. A route to another
    document belongs in the body or `related_*`, not in a closing; an operations fallback for evidence that matches no
-   row belongs under `## Routing` (`ADR-formal-document-closings`). An independent detail, worked example or datasheet
+   row belongs under `## Routing` (`ADR-formal-document-structure`). An independent detail, worked example or datasheet
    has its own question/update seam and formal peer ID.
 3. **Supporting artifacts**: A design's parent-owned support MUST live inside its bundle beside `design.md`, at any
    depth; domain and operations support MUST live under `<PARENT-ID>/artifacts/` beside the parent file, with one

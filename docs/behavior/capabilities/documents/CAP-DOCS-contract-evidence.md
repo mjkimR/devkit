@@ -27,12 +27,11 @@ which proves a link, never verification. `devkit docs show` assembles one rule's
 entrypoints, tests and text (`ADR-rule-show`), and for a Living Spec document ID the active proposals and specs
 targeting it and each rule's document (`ADR-active-work-overlay`). Missing evidence and every status are data: no
 check blocks a rule without tests. A suite pytest does not collect counts through declared evidence sources, commands
-writing the index format that devkit validates and merges with the pytest collection (`ADR-external-evidence-sources`);
-a source declaring the capabilities its tests name runs only for a selection holding one
-(`ADR-scoped-evidence-sources`).
+writing the index format that devkit validates and merges with the pytest collection.
+A source declaring the capabilities its tests name runs only for a selection holding one.
 A source that cannot run on this host is reported unavailable and the rules only it could link have no status, an
 invalid key it writes is dropped with a warning, and a broken source fails the report
-(`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, `ADR-evidence-source-failure`).
+(`ADR-external-evidence` §4).
 
 ## 2. Scope & Boundary
 
@@ -261,10 +260,9 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
 ### 3.7 Evidence sources
 
 An evidence source is a project command that collects tests of a suite pytest does not collect and writes their
-rule IDs in the index format of 4.5; devkit validates and merges what it writes (`ADR-external-evidence-sources`,
-`ADR-evidence-source-failure`), runs it only for the capabilities it declares (`ADR-scoped-evidence-sources`), reports
-it unavailable when its toolchain is missing (`ADR-unavailable-evidence-source`) and drops an invalid key with a
-warning (`ADR-warning-source-keys`). The writer of a source belongs to the project; the viewer's is in
+rule IDs in the index format of 4.5. Devkit runs a scoped source only for the capabilities it declares.
+It validates and merges the results, reports a missing toolchain as unavailable and drops an invalid key
+with a warning (`ADR-external-evidence` §4). The writer of a source belongs to the project; the viewer's is in
 `CAP-VIEW-repository-viewer` section 6.
 
 1. **Evidence sources**: `[tool.docs.evidence]` of `.devkit/config.toml` MAY declare evidence sources as

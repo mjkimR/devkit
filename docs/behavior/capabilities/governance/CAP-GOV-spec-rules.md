@@ -399,7 +399,7 @@ so this hint is a rule of its own (`SPEC-open-feedback-and-progress`).
 - **Diff evidence**: in a snapshot run (`--staged`, `--ci`), a `resolved` record the diff changes MUST have every
   `modified` target changed or deleted by that diff. `--ci` judges the whole branch against its merge base. A record
   whose frontmatter is unchanged from the base is not rechecked. A plain `devkit rules check` checks the form only.
-- **Formal-document coverage** (`ADR-recorded-formal-docs-assessment`): each of the design, domain and operations
+- **Formal-document coverage** (`ADR-formal-document-review`): each of the design, domain and operations
   roles is covered by a nonempty `related_designs`, `related_domains` or `related_operations` list, or by
   `formal_docs.<role>: "none: <reason>"`, never both. In every run a present `formal_docs` MUST be reported when it
   is not a mapping, has a key other than the three roles, has a value not starting `none: `, has a reason of fewer

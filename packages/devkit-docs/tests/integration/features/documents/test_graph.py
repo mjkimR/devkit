@@ -235,8 +235,8 @@ def test_refusals_are_single_json_errors(project: Path, args: tuple[str, ...]) -
 
 @needs_engine
 def test_query_published_examples_and_bound_rows(project: Path) -> None:
-    write_file(project, "docs/decision.md", "---\nid: ADR-document-graph-projection\n---\n")
-    write_file(project, SOURCE, BODY + "\nSee `ADR-document-graph-projection`.\n")
+    write_file(project, "docs/decision.md", "---\nid: ADR-document-graph-comparisons\n---\n")
+    write_file(project, SOURCE, BODY + "\nSee `ADR-document-graph-comparisons`.\n")
     rule, bounded, incoming = _data(project, "schema")["examples"]
     assert _data(project, "query", incoming["statement"], "--params", json.dumps(incoming["params"]))["rows"] == []
     result = _data(project, "query", rule["statement"], "--params", json.dumps(rule["params"]))

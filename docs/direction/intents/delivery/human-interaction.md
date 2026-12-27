@@ -12,7 +12,7 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: `ADR-devkit-human-interaction` §4 records the project owner's choice about attention and control.
+Basis: `ADR-delegated-work-control` §4 records the project owner's choice about attention and control.
 
 ## Situation
 
@@ -38,7 +38,7 @@ open. Examples include requiring confirmation of every planning update or hiding
 
 - Ordinary case. A planner spots a conflict with a constraint and explores another option.
   The person can see why the plan changed without having to acknowledge the update
-  (`ADR-devkit-human-interaction` §4).
+  (`ADR-delegated-work-control` §4).
 - Boundary case. A person views a proposal while Planning is underway. If acceptance requires
   their approval, viewing the proposal leaves that decision open
   (`CAP-DLV-project-policy#decision-boundaries-and-task-intent`).

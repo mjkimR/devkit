@@ -167,7 +167,7 @@ dependencies to their selected actual versions (`ADR-selective-package-versions`
   rollup use case `AreaRollupUseCase`).
 - **Dependencies**: `devkit-agt`, `devkit-essential`, `devkit-dist`, `devkit-advisory`, `devkit-core`, `click` and `pyyaml` (internal wheels pinned to selected actual
   versions); its `search` extra requires `devkit-agt[search]`. Its optional `graph` extra supplies GraphQLite 1.0.0 for
-  disposable read-only Cypher queries (`ADR-document-graph-projection`). It never imports `devkit_spec` (`ADR-document-system`).
+  disposable read-only Cypher queries (`ADR-document-graph-comparisons`). It never imports `devkit_spec` (`ADR-document-system`).
 - **Contracts**: `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`.
 
 #### `devkit-development` (`packages/devkit-development`)

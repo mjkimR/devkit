@@ -242,7 +242,7 @@ two reference hops from the graph decision.
 ```bash
 uv run devkit docs graph query \
   'MATCH (:Document {id: $id})<-[:REFERENCES*1..2]-(d:Document) RETURN DISTINCT d.id AS source ORDER BY source LIMIT 50' \
-  --params '{"id":"ADR-document-graph-projection"}' --format json
+  --params '{"id":"ADR-document-graph-comparisons"}' --format json
 ```
 
 Before writing a statement, run `uv run devkit docs graph schema` for the node labels, relationships, properties, syntax,

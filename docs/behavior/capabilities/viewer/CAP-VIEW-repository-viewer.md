@@ -328,7 +328,7 @@ like any other unknown endpoint.
 ### 6.1 Frontend contract evidence
 
 The frontend suite is the evidence source `viewer` of `CAP-DOCS-contract-evidence` section 3.7, so a rule that only
-frontend tests verify gets a computed status (`ADR-vitest-rule-tags`, `ADR-opt-in-vitest-contract-tags`);
+frontend tests verify gets a computed status (`ADR-viewer-contract-evidence`);
 `devkit docs show <rule ID>` lists the tagged tests of each rule of section 4.5. Collecting it needs Node and
 the frontend dependencies (`just viewer install`; a task worktree without its own links the primary checkout's when
 that checkout has them); without them the source reports unavailable

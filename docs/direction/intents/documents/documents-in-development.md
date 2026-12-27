@@ -12,7 +12,7 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: `ADR-devkit-document-priority` §4 records the project owner's purpose for devkit-docs and both development methods. `ADR-devkit-document-depth` §4 sets the working target for coding agents.
+Basis: `ADR-documentation-purpose` §4 records the project owner's purpose for devkit-docs and both development methods, including the working target for coding agents.
 
 ## Situation
 
@@ -45,7 +45,7 @@ documentation or dropping needed information to meet a size target.
 ## Examples
 
 - Ordinary case. A proposal explains the effect of a choice in plain language.
-  An agent can follow its references to the exact rules needed for implementation (`ADR-devkit-document-priority` §4).
+  An agent can follow its references to the exact rules needed for implementation (`ADR-documentation-purpose` §4).
 - Boundary case. An agent can read the order of internal helper calls in the code.
   If that order determines which result a caller receives, keep the precedence rule
   discoverable in the documents (`CAP-DOCS-documentation-ownership` §3.1).

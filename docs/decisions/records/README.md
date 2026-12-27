@@ -2,7 +2,7 @@
 
 Start with current contracts and relevant Intent. Keep a recurring human answer directly in Intent.
 Use this ledger for lasting technical rationale missing elsewhere and for required decision changes.
-See `ADR-intent-decision-source`.
+See `ADR-intent-sources`.
 
 An accepted ADR decision is never changed in place: reversing, invalidating or changing a decision takes a new ADR that names the earlier one in `supersedes`; the earlier ADR becomes `superseded` with `superseded_by` only when all of its decisions are replaced, and otherwise stays `accepted` with a "Superseded in part by" line. The documents themselves may be edited without changing any decision's meaning: wording, format, stale names and references, metadata, and consolidation of related ADRs into one that lists their IDs in `aliases` (the `adr-consolidation` playbook) (`ADR-decision-ledger`).
 

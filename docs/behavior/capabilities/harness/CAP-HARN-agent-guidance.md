@@ -327,7 +327,7 @@ The `authoring` bundle's `agent-asset-writing` instruction applies to skills, pl
 subagents. Authors SHOULD load role-specific placement, delegation and path-resolution guidance from the
 skill-authoring playbook's `references/roles.md` only when authoring delegated work or role-file paths. The common
 instruction SHOULD retain only a conditional route to that reference; the playbook SHOULD link it at the
-applicable step (`ADR-role-authoring-reference`). Authors SHOULD keep a role used only within one skill in that skill's `roles/<role>.md`, unless
+applicable step (`ADR-role-authoring-guidance`). Authors SHOULD keep a role used only within one skill in that skill's `roles/<role>.md`, unless
 independent selection or required role-specific host settings justify registering a subagent. Authors SHOULD
 separate procedural instructions from native settings and state that Markdown does not enforce tool or sandbox
 permissions. The skill-authoring playbook retains its skill/playbook authoring trigger without expanding into

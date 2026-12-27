@@ -249,7 +249,7 @@ scratch files in an ignored path inside its worktree for removing the worktree t
 (`CAP-DLV-delivery-workflows#record-commits-per-actor-turn`) and,
 when it stops on questions or a problem, makes an emergency commit of the unfinished work with its `worker` envelope
 when record/commit access is permitted.
-Development worker write admission has three tiers (`ADR-recorded-adjacent-path-extensions-for-development-workers`):
+Development worker write admission has three tiers (`ADR-worker-scope-extensions`):
 
 - **Tier A, declared**: the initial payload's paths, task boundaries and reconcile targets. Literal files and narrow
   directory prefixes are supported; globs are not expanded.
@@ -258,7 +258,7 @@ Development worker write admission has three tiers (`ADR-recorded-adjacent-path-
   existing Living Spec documents restating the changed behavior qualify. Without a documented root use the declared
   file's parent; never infer package-wide ownership. A Living Spec reason MUST name the affected contract ID.
   An exact existing derived reference document also qualifies
-  (`ADR-derived-reference-documents-as-worker-scope-extensions`): a quick reference (`docs/reference/development/reference/`),
+  (`ADR-worker-scope-extensions`): a quick reference (`docs/reference/development/reference/`),
   a user guide (`guides/`) or the README of a package or tool that owns a source the unit changes, when its edited
   passages restate a public name, command or behavior the task changes. Its reason MUST name that symbol, command
   or contract ID; the edit MUST add no document or section and change only the restating passages. Agent
