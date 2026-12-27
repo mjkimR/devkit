@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T14:03:05.701681Z'
+status: completed
+summary: Host self-verification within devkit-essential. The sole capability, architecture inventory and bundle README match the local stance, five linked files and competition precedence in the skill, projection checks and wheel.
+findings: []
+assumptions:
+- One content package and capability area with no projection or policy changes outside the skill.
+checks:
+  tests: SKIP document comparison
+diff_scope:
+  base: e2d80f8659a14aade70f76fc84569eaa98d6ab14
+  head: a9747593ddbbf0dc720bdda0de0460b92a9c9580

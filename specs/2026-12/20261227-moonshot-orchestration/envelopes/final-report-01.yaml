@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T14:03:36.298470Z'
+status: completed
+summary: Moonshot reads the shared orchestration stance and retains its own design, resource and scoring rules. Single-design callers are unchanged.
+findings: []
+assumptions:
+- Local integration by policy. No changes to user-global files.
+unverified_areas:
+- No live competition on separate hosts.
+checks:
+  tests: PASS just test-affected --base main 276 passed and 229 Essential tests passed
+  build: PASS uv build --package devkit-essential --wheel
+  lint: PASS just lint-check and just check
+diff_scope:
+  base: e2d80f8659a14aade70f76fc84569eaa98d6ab14
+  head: ec60a6f5e4cae5cdbcf2ed134b2bc03cb26241b1

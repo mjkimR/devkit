@@ -66,6 +66,11 @@ def test_global_sync_projects_moonshot_and_orchestrate_for_explicit_use(tmp_path
         assert (root / "SKILL.md").is_file()
         policy = yaml.safe_load((root / "agents/openai.yaml").read_text())["policy"]
         assert policy["allow_implicit_invocation"] is False
+    moonshot = tmp_path / ".agents/skills/moonshot"
+    stance = (moonshot / "orchestration.md").read_bytes()
+    assert stance == (BUNDLE / "orchestration.md").read_bytes()
+    for pattern in (BUNDLE / "orchestration").glob("*.md"):
+        assert (moonshot / "orchestration" / pattern.name).read_bytes() == pattern.read_bytes()
     assert (tmp_path / ".codex/agents/moonshot-designer.toml").is_file() is (preset == "all")
 
 

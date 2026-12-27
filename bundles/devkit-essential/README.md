@@ -50,8 +50,9 @@ method can skip the pattern files.
 | Compare independent proposals on shared criteria | `council.md` |
 | Review distinct failure modes | `review-lenses.md` |
 
-The standalone `orchestrate` skill carries matching files in its own `orchestration/` directory.
-Keep the two sets identical when editing a pattern.
+The standalone `orchestrate` and `moonshot` skills each carry matching files under `orchestration/`.
+Keep both copies identical to the bundle patterns. The shared stance appears inline in
+`orchestrate/SKILL.md` and in `moonshot/orchestration.md` relative to the skills directory.
 
 ## Delegate a task
 
@@ -92,6 +93,10 @@ Use `/moonshot` on the current problem or supply a task. For example, in Codex, 
 
 > $moonshot Can we eliminate the manual reconciliation step while keeping every confirmed order and preventing duplicate charges? Design only.
 
+Invoke `/moonshot` on its own. It uses the shared orchestration rules for parallel work, separate
+write scopes and evidence collection. Invoking both skills runs one competition with one coordinator.
+Moonshot controls what each worker sees, the experiment budget, independent scoring and when to stop.
+
 The coordinator keeps the baseline and acceptance check private unless a value is itself a binding constraint.
 Two conventional attempts run alongside an independent
 designer who can discard the existing approach. A separate worker tests the design's riskiest assumption even if
@@ -101,8 +106,9 @@ Include any work moved to buyers or support. A lost payment acknowledgement foll
 a duplicate charge even when the normal path succeeds.
 
 The default allows four assignments per round for up to two rounds. Ask for deeper exploration to use two
-independent designers and two probes alongside the conventional attempts, up to three rounds. Give a smaller
-budget in plain language. The skill respects existing edit permissions and leaves unverified changes unapplied.
+independent designers and two probes alongside the conventional attempts, up to three rounds.
+With only two concurrent slots, a designer and a conventional attempt can start together. The remaining
+attempt and the probe queue until slots open. Give a smaller total budget in plain language. The skill respects existing edit permissions and leaves unverified changes unapplied.
 
 To commission one design from another workflow, read `.devkit/managed/essential/moonshot.md` when dispatching
 the `moonshot-designer` subagent. Keep the workflow's own budget, permissions and reporting. The optional skill carries

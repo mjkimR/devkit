@@ -8,8 +8,18 @@ description: Compare competing fixes or designs and test a radical alternative. 
 Run only when the user explicitly invokes this skill.
 Use the text after `/moonshot` as the task. With no argument, use the current task.
 If neither identifies a problem, ask for the problem.
-On every run read [the design brief and test procedure](references/core.md) relative to this file.
-Keep the active workflow's permissions, checks and approvals. Invocation alone grants no write or publication authority.
+Keep parent and workflow limits, permissions, checks and approvals. Invocation alone grants no write or publication authority.
+
+## Coordinate the competition
+
+On every run read the [orchestration stance](orchestration.md) and the [design brief and test procedure](references/core.md)
+relative to this file. Apply the stance to delegation, parallel launch, disjoint writes and evidence returns.
+Use the competition below as the method. Read a pattern only for a separate coordination decision or when requested.
+
+Where general guidance conflicts, Moonshot takes precedence for roles, briefs, resource allocation, probes, scoring and stopping.
+Run one competition with one coordinator even if the user also invokes `/orchestrate`.
+Keep the comparison and final decision with the coordinator.
+Independent scoring is required even after delegating the attempts.
 
 ## 1. Fix the comparison
 
@@ -30,8 +40,10 @@ Keep the active workflow's permissions, checks and approvals. Invocation alone g
    Give the designers different challenges, such as eliminating a step and changing the representation.
 2. Honor explicit budgets and tighter host or workflow limits.
    Where selectable, use the strongest reasoning that fits the budget.
-   Queue excess work. If the total budget is tighter, reduce breadth and rounds while protecting a probe
-   per designer and independent scoring.
+   Fill available slots with ready work. Queue excess work without cutting attempts or probes for a concurrency limit.
+   Start a designer in the first batch so its probe can start early.
+   If the total budget is tighter, reduce breadth and rounds while protecting a probe per designer and independent scoring.
+   If requested leads would displace an attempt or probe, dispatch directly and report the limit.
 3. State the roles, concurrency, round and assignment caps, time limits, probe allocation and isolation before dispatch.
    Proceed within authority without routine confirmation.
 4. For design-only work or without edit permission, test assumptions read-only against rubric cases or counterexamples.
@@ -51,6 +63,8 @@ Keep the active workflow's permissions, checks and approvals. Invocation alone g
 2. Give each orthodox worker the baseline, acceptance check and a distinct hypothesis.
    For example, test eliminating duplicate requests and reducing the cost of each request independently.
 3. In parallel give each `moonshot-designer` only the design brief from the linked procedure, even in later rounds.
+   Invite the designer to eliminate the task or replace any unbound method.
+   Withhold the baseline, thresholds and competing answers unless binding, even when a pattern calls for shared inputs.
    Keep the designer advisory and free of repository work, evaluation and edits.
 4. As each design arrives, assign a separate `scout` or `implementer` under the same permission rules
    to test its riskiest assumption. Run every reserved probe before declaring an orthodox win.
