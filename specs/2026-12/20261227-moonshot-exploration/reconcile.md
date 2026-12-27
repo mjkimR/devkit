@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-moonshot-exploration
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md
     resolution: modified
