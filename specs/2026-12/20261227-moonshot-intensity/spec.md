@@ -2,7 +2,7 @@
 id: SPEC-moonshot-intensity
 title: Honor user-selected Moonshot intensity
 summary: Let users override the default competition size and round budget while preserving independent experiments and caller limits.
-status: planned
+status: completed
 created: 2026-12-27
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
