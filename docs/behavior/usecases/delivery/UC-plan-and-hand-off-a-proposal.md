@@ -119,7 +119,9 @@ sequenceDiagram
 - **2c.** At pickup the user decides that a queued draft without PADRs is `session` work: the agent deletes the
   draft in one base commit that preserves its open feedback, and does the work as a session under a new slug
   (`INV-request-ownership#session-reclassification`). If a Planning branch claims the draft, the user's confirmation covers
-  that branch too, and the agent discards it after the deletion; the use case ends.
+  that branch too. The agent keeps lasting answers from the branch in Intent before discarding it.
+  If the session ends without integration and the user chooses recovery, the agent restores the draft
+  while retaining the decisions and their sources (`ADR-delivery-classification`). The use case ends.
 - **2d.** Planning finds that the proposal must be split: the run restores the capability and invariant documents its
   blueprint targets to their merge-base content, returns the proposal as a draft marked for decomposition and closes its
   open questions; the agent integrates the return, removes the Planning branch, and Backlog creates the

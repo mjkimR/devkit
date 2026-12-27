@@ -82,7 +82,12 @@ When the user picks a queued draft whose work needs nothing settled first, the H
 - Require push access to the base, a passing `devkit spec proposal check <slug>`, no `PADR-*.md` in `decisions/`, and no `needs_decompose`, `supersedes` or depth escalation; the `size` never prevents it. If the user asks to keep the proposal, keep it.
 - If only `plan-<slug>` makes the check fail, follow [claimed draft](proposal-rejection.md#session-reclassification-of-a-claimed-draft).
 - After [feedback retirement](feedback-retirement.md) and the prerequisite disposition below, delete the draft in one base commit "depth proposal -> session on the user's decision: <reason>" and name the commit to the user.
-- The session takes a new slug and names the deletion commit in its final report; if it never integrates, `git revert` the deletion.
+- The session takes a new slug and names the deletion commit in its final report.
+  If it never integrates, on the user's decision use `git revert` to restore the draft.
+  Run `git revert --no-commit <deletion-commit>` from a clean base checkout.
+  Keep each lasting Intent and its supporting sources in the recovery commit, including answers from the discarded branch.
+  Compare against the base before recovery and preserve subsequent decisions. Resolve conflicts with the user.
+  Verify the restored draft, feedback and references. Review a milestone closed since pickup before committing.
 
 ## Prerequisite disposition
 

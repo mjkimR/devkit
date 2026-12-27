@@ -1694,7 +1694,7 @@
     },
     ".agents/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "285abe8f15893c8b68582a881b20123044a7d7fd93beddafffefc40ac3e0b95b"
+      "sha256": "636c184e0b14da8539aa9abea00636a2ff5963427e9e785f7c5853a73c8dec98"
     },
     ".agents/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2150,7 +2150,7 @@
     },
     ".claude/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "285abe8f15893c8b68582a881b20123044a7d7fd93beddafffefc40ac3e0b95b"
+      "sha256": "636c184e0b14da8539aa9abea00636a2ff5963427e9e785f7c5853a73c8dec98"
     },
     ".claude/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2894,7 +2894,7 @@
     },
     ".devkit/managed/development/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "285abe8f15893c8b68582a881b20123044a7d7fd93beddafffefc40ac3e0b95b"
+      "sha256": "636c184e0b14da8539aa9abea00636a2ff5963427e9e785f7c5853a73c8dec98"
     },
     ".devkit/managed/development/skills/spec/references/branches.md": {
       "mode": 420,
