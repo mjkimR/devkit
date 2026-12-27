@@ -2,7 +2,7 @@
 id: SPEC-shared-moonshot
 title: Shared moonshot exploration and explicit skill
 summary: Give users a dedicated moonshot competition and let existing workflows reuse its ambitious, brief-only design method.
-status: planned
+status: completed
 created: 2026-12-27
 related_capabilities: [CAP-DIST-essential-bundle, CAP-DIST-agent-projections, CAP-DLV-proposal-planning]
 related_usecases: []
