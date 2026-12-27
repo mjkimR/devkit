@@ -72,7 +72,9 @@ with `--namespace NAME` or span packages with `--all-namespaces`.
 Declare the source in one paragraph of consecutive lines outside code. Leave a blank line between
 declarations. A stable record key is the file stem. Moving its area keeps that key.
 For an Intent record, start from `.devkit/managed/docs/templates/intent.md`, which holds the declaration, and read
-`intent-writing`.
+`intent-writing`. A direct original can use plain text such as
+`Basis: The project owner chose complete exports over faster delivery for every final export.`
+A summary of an ADR decision cites the governing clause. In either case verify the original and its scope.
 Use `Choice: #fragment | exact clause` to narrow a heading or rule to one unique literal clause.
 For a heading spanning different statuses, select one clause at a time. A clause inside a rule
 requires a valid, unique rule ID and carries that rule's status.

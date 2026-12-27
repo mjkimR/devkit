@@ -72,7 +72,7 @@ capabilities:
   report warns about it again (`CAP-WT-task-worktrees`); the use case ends.
 - **5c.** The branch carries the Development of an accepted proposal that is still in the base: discarding it is a
   close; the user decides a supersede or an abandon, and the agent commits the close to the base as Backlog work,
-  with the ADR and Intent record of each answer the user gave for later cases (`CAP-HARN-agent-guidance`,
+  with the Intent record of each answer for later cases and any supporting ADR (`CAP-HARN-agent-guidance`,
   `CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`); resumes at step 6.
 - **6a.** The branch exists only on a remote: the warning names no local discard, and once its remote copies are
   deleted nothing is left to drop (`CAP-WT-task-worktrees`); the use case ends.

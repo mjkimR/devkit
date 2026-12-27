@@ -16,7 +16,9 @@
 
 1. Before you land work that changed retained behavior, structure or choices, take the document targets and uncovered paths from `uv run devkit adaptive plan --tier batch --base <batch base>`: each target is a current document whose `entrypoints` cover a changed path; each uncovered path is a changed path no document and no `docs.ignore` prefix covers.
 2. Update them yourself or give them to a `documenter`.
-3. Update the current-state documents the subject warrants: retained behavior in a capability, an invariant document or a use case, structure and boundaries in architecture, and a retained choice in a decision when its reason or reopening condition matters later. A documenter returns `undocumented` for a path that warrants a document still missing.
+3. Update the current-state documents the subject warrants: retained behavior in a capability, an invariant document or a use case, structure and boundaries in architecture, and lasting technical rationale under `decision-writing`. A documenter returns `undocumented` for a path that warrants a document still missing.
+   Keep each explicit answer for later cases in Intent by `intent-writing` even without an ADR or retained experiment.
+   With the docs bundle opted out, keep it in the project's durable equivalent. Link the original from current context.
 4. Describe the current state, not iteration history; write nothing for a discarded experiment.
    - To record agreed direction before the code that delivers it is retained, write a `status: planned` document or a planned rule of a capability or invariant document; no SDD proposal or spec is needed.
    - When the work delivers planned direction, remove the rule's `[planned]` marker or set the document `active` with it. When the direction is dropped, remove the planned rule, or delete or retire the planned document; retire by the retirement procedure of `living-spec-writing` (`status: retired`, moved to its docs root's `_archive/`).

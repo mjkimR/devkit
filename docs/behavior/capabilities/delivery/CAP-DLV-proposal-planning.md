@@ -127,7 +127,8 @@ removes it.
      deliberately not taken); the Host judges and names its judgment in the rejection report, and the user may ask
      for or against an ADR. The ADR restates the user's decision and reason and references the proposal as a deleted
      document (`~~PROP-<slug>~~`), never a branch commit;
-   - keeps each PADR whose decision the user gave for later cases as an ADR, with its Intent record
+   - keeps the Intent for each answer given for later cases, including drafts without a PADR, and preserves
+     each supporting PADR as an ADR
      (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`);
    - copies research still useful into the rejection ADR's evidence or a `docs/decisions/materials/` document, reading it from the
      branch (`git show <ref>:<path>`, `<ref>` being `plan-<slug>`, or `origin/plan-<slug>` when only the fetched

@@ -1,6 +1,7 @@
 # Architecture Decision Records (ADR)
 
-Record important choices and their reasons. The selected development approach defines how decisions are revised and retained.
+Use ADRs for lasting technical rationale missing from current contracts and Intent.
+A recurring human answer can stand in Intent alone. The selected development approach defines how decisions are revised and retained.
 
 Keep no ADR catalog table in this README; tools discover ADRs from their frontmatter.
 

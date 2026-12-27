@@ -1,13 +1,14 @@
 ---
 id: CAP-DOCS-documentation-ownership
 title: Documentation ownership and linked entries
-summary: "Assigns one owner per normative statement and requires verified evidence of who may change a commitment. Routes readers to observable contracts, formal design, domain and operations documents and their supporting detail."
+summary: "Assigns one owner per normative statement and requires attribution for direct and cited Intent decisions. Routes readers to observable contracts, formal design, domain and operations documents and their supporting detail."
 area: documents
 status: active
 usecases: []
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/intent-writing.md
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/decision-writing.md
 ---
 
 # [CAP-DOCS-documentation-ownership] Documentation ownership and linked entries
@@ -50,8 +51,8 @@ composition are distinct roles alongside architecture and behavioral contracts. 
 | How an ID, key, hash, token or name is derived | Design; what the identity means belongs to the domain model |
 | Local mechanism, internal processing order, algorithm, pseudocode or worked example | Design, or the source alone |
 | Concept meaning, identity and relationships, and what each lifecycle state means | Domain model; glossary for terms |
-| Enduring choice, rationale and rejected options | ADR |
-| Priority, accepted cost and open choices of a settled trade-off that recurs | Intent record, which follows the decision it cites; the reasons stay in the ADR, the rules with their owners |
+| Lasting technical rationale and rejected alternatives missing elsewhere | ADR |
+| Recurring human decision, scope, reason, accepted cost and freedoms | Intent record as the original or a summary governed by its cited decision |
 | Measurement, experiment or assumption | Materials |
 | Actor goal, scenario and success contract | Use case |
 | Human interface element and interaction | UX |
@@ -125,13 +126,15 @@ entry or UX register can point to that decision. Its location confers no authori
     that one, THEN agents MUST follow the decision in force and correct the record.
 13. **Missing source**: IF the source of an Intent record cannot be found, THEN agents MUST follow the current rules,
     report the gap and leave the commitment unchanged.
-14. **Sourced statements**: WHEN writing or changing an Intent record, agents MUST write only priorities, costs and
-    freedoms that a decision of the responsible person states, name where that decision is recorded and leave out their
-    own inferences and choices that only a gate policy accepted.
+14. **Sourced statements**: WHEN recording a recurring human choice, authors MUST identify the decision maker and
+    explicit decision in `Basis` directly or cite the governing source for each part.
+    State scope, priority, reason, accepted cost, freedoms and the basis of revisions as given.
+    Mark missing limits as unstated. Illustrations, inferences and gate policy confer no human authority.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_intent_guidance.py`.
 15. **No repeated confirmation**: WHERE every such statement has a source, agents MAY add or correct an Intent record
     without asking the person to confirm it.
 16. **Kept answer**: WHEN the responsible person settles a trade-off for later cases, the agent that received the answer
-    MUST record it before its task ends, also when the answer leads to no other change.
+    MUST keep it in Intent before its task ends, even without another change, an ADR or a surviving work log.
 17. **Scope in the question**: WHEN asking a person to settle a trade-off that can come back, agents SHOULD name in each
     option the cases it covers.
 18. **Evidence for applicability**: WHEN citing a human decision as authority for an effect, agents MUST
@@ -141,6 +144,14 @@ entry or UX register can point to that decision. Its location confers no authori
 20. **Reconciling drift**: WHEN the applicable decision settles a disagreement between code and documentation,
     agents authorized to make the correction MUST repair the stale document or the code that violates the
     decision without asking the person to decide again (`ADR-reconcile-settled-intent`).
+
+21. **Technical rationale**: Unless a specific revision or exception procedure requires a record, authors SHOULD
+    reserve ADRs and PADRs for durable technical rationale missing from current contracts and Intent, such as
+    costly reversal, a cross-cutting trade-off or a rejected alternative likely to recur.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_writing_guidance.py`.
+
+Scope: all
+Applies: global/intent/recurring-decisions
 
 Scope: all
 Applies: global/intent/documentation-drift

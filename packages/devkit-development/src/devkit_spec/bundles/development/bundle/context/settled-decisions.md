@@ -12,7 +12,7 @@ Apply settled decisions without asking again.
 ## Find what bears on the work
 
 1. State the purpose and beneficiary from the `**Purpose.**` paragraph or the user's request.
-2. At the entry the user invoked, name each actor's gains and losses.
+2. Start with current contracts and relevant Intent. At the entry the user invoked, name each actor's gains and losses.
    Use `uv run devkit docs list --file <path>` or `uv run devkit docs list capability --area <area> --format json`.
    Follow consumers. For another package add `--namespace <name>` to list and choice queries.
    No keyword or embedding search, even on retry.
@@ -31,6 +31,8 @@ Apply settled decisions without asking again.
    and area-free records. Verify Situation and Basis. Explain exclusions.
    If all effects are covered, skip only step 6. Always check originals and exceptions.
    An owner adds only what it adopts. Check each effect before you ask the user.
+   Read the Intent itself for a direct decision. Read an applicable ADR when cited as a source, when evidence
+   conflicts or is unclear, when changing a choice or when you need its rationale.
 6. If rules and the ADRs they cite leave a choice open or links are missing, page through
    `uv run devkit docs list decision --format json` in that namespace. Check fitting `<root>/intent/<key>` owners.
    Last resort for gaps or verifying absence: finish the metadata listing across allowed namespaces
@@ -38,9 +40,9 @@ Apply settled decisions without asking again.
    Follow `--offset`. Open only relevant sources. Use `--history` as needed.
 7. Read the original clause for this actor, entry and effect. Check who decided, protected outcomes, accepted cost,
    exceptions and freedoms. Compare Steering to the project grant and package limits.
-   Follow `uv run devkit docs refs <ID> --supersedes --direction in` through replacements.
+   For ADRs follow `uv run devkit docs refs <ID> --supersedes --direction in` through replacements.
    Keep clauses outside a partial replacement. Apply explicit task decisions within scope.
-   Check unclear attribution in the work record. If unresolved, follow the accepted ADR in force and report the gap.
+   Check unclear attribution in the work record. If unresolved, preserve current rules and any accepted ADR in force and report the gap.
    Gate policy proves no human decision.
 8. Finish relevant pages. Check hidden history as needed. Retry stale citations or incomplete queries
    or read the source directly. For any unchecked owner, source, replacement or page or a conflict,
@@ -71,7 +73,7 @@ Before excluding a plausible option by rule in SDD:
 
 1. Under `## Acceptance Criteria` or `spec.md` §4, keep each decision scenario’s `[AC-NN]` through rewrite.
 2. Give entry, actor, trigger, protected outcome, exceptions, accepted cost, open choices, original clause to
-   read before editing and observable check. Cite full ID and section or rule, or a stable reference to an
+   read before editing and observable check. Cite full ID and section or rule, an Intent key and section or a stable reference to an
    accessible task instruction.
 3. Keep the assessed commitment or evidence gap, current execution limit
    and open means distinct in the scenario and assignment. State any condition for adoption.
@@ -101,7 +103,7 @@ For early Scout evidence only, use `spec-delegate`. Otherwise add to goal and bo
 
 - **Purpose**: step 1 in one or two sentences.
 - **Do not re-ask**: each relevant decision, accepted cost, the cases it covers, what stays open and
-  the source (full ID and section or "the user in this task"). For verified absence say "none found"
+  the source (full ID and section, Intent key and section or "the user in this task"). For verified absence say "none found"
   with scope and sources checked. Flag gaps.
 
 Give execution limits and evidence gaps outside **Do not re-ask**.
@@ -166,13 +168,16 @@ Make the field optional and correct the rule.
 1. Answer from settled decisions. Do not pass the question on. For
    `Direction tradeoff:`, follow the `spec` skill's `references/worker-records.md` section 2.
 2. Ask the user the rest in one round. Follow `intent-writing` for options and records.
-3. For later cases, the run that folds the answer writes both records once.
+3. For later cases, the run that folds the answer writes one Intent record. Keep the explicit decision there
+   without an ADR or PADR unless `decision-writing` or an independent revision procedure requires one.
+   Preserve the source of each cited choice. Keep approvals separate.
 
    | Work | Where |
    | --- | --- |
-   | Proposal Planning | a PADR, and the Intent text in `target-docs.md` for Development |
-   | `spec` Unit | an ADR and an Intent record among the Unit's Living Spec changes; as Host, add both paths to a worker's write scope |
-   | SDD `session` | an ADR and an Intent record, within the limits of `.devkit/managed/development/context/sdd.md` section 4 |
-   | Adaptive | an ADR and an Intent record, by the `adaptive-dev` skill's `references/documents.md` |
+   | Proposal Planning | Draft the Intent with its destination in `target-docs.md`. Add a PADR only if warranted. |
+   | `spec` Unit | Apply the carried draft or write the Intent in the Living Spec. As Host, scope its path and any required ADR for the worker. |
+   | SDD `session` | Commit the Intent and any required ADR under `.devkit/managed/development/context/sdd.md` section 4. |
+   | Adaptive | Keep the Intent and any required ADR by the `adaptive-dev` skill's `references/documents.md`. |
 
-4. If the work is dropped, the answer still holds: carry its record to the base with the commit that drops the work.
+4. If the work is dropped, carry its record to the base with the commit that drops the work.
+   Check the draft and any folded answer even without a PADR. Preserve the last valid source until transfer succeeds.

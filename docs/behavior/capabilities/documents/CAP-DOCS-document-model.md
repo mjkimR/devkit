@@ -265,7 +265,9 @@ ADRs follow `ADR-decision-ledger`; review of the diff, not a rule, checks both r
 
 A Decision Outcome item ends each restated clause with a trace after `→` that names the restating document or rule
 (the `decision-writing` instruction). devkit-docs parses these traces and computes their state on every read; no
-decision stores it (`ADR-area-rollup`).
+decision stores it (`ADR-area-rollup`). Put contextual citations before the arrow and end the item with
+the rule ID or architecture ID and section. The current contract supplies the strength. A trace can omit
+the keyword (`ADR-intent-decision-source`).
 
 1. **Outcome traces**: the document model MUST read, from each list item of a decision's Decision Outcome section,
    every trace that follows `→`: one or more target document IDs, each with an optional rule fragment, section text,
@@ -314,6 +316,8 @@ traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related
 8. **Intent record form**: An Intent record MUST be a Markdown file without an `id`, with `title` and an English
    `summary` in its frontmatter, one subject declaration and the sections `Situation`, `Priority`, `Left open`,
    `Ask first` and `Examples` (`CAP-DOCS-document-model#direction-placement`).
+   The existing `Basis` line accepts plain text for a direct answer and IDs for cited decisions
+   (`CAP-DOCS-documentation-ownership#sourced-statements`).
 9. **Project Steering topics**: Authors MUST keep project-wide direction in short, ID-free Markdown topics
    directly under the project root's `docs/direction/steering/` with no required header, sections or declaration.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_steering_guidance.py`.

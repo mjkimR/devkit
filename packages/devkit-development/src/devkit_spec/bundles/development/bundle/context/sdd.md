@@ -61,12 +61,12 @@ instructions take precedence. Never end the user's session on your own.
   (`docs/packages/<name>/`), `list` and `search` cover it plus global documents; `--all-namespaces` adds
   cross-package impact.
 - Refer to ID-bearing documents by full ID, never by path (`devkit docs resolve <ID>`, `devkit docs refs <ID>`).
-- In SDD, a changed decision is a new ADR with `supersedes`; wording, metadata and reference repairs and ADR consolidation
+- In SDD, changing an accepted ADR decision requires a new ADR with `supersedes`; wording, metadata and reference repairs and ADR consolidation
   may edit an existing ADR without changing its decision.
 - Before you plan or write code that adds a function, class or component, or that merges copies of one, read
   `.devkit/managed/development/context/shared-code.md` once per agent context, also in a `session` task.
-- Implement no Non-Goal and no unrequested feature, refactor or speculative scope. A lasting policy change or an
-  exception to a MUST needs an ADR; state a one-off exception within the approved scope in the review or final report.
+- Implement no Non-Goal and no unrequested feature, refactor or speculative scope. Apply `decision-writing` to lasting policy changes. An
+  exception to a MUST needs an ADR. State a one-off exception within the approved scope in the review or final report.
 - A task's `_Boundary:_` is the expected scope; explain a necessary extension in the report. A delegated role's write
   boundaries are strict.
 
@@ -103,8 +103,7 @@ instructions take precedence. Never end the user's session on your own.
   lane: with no production code change, a `session` task MAY add, edit or delete `[planned]` rules of
   capability and invariant documents (`Replaces` replacements included) and create or edit `status: planned` documents,
   changing nothing but `[planned]` rules in a document of another status. A planned rule in the `model` list of a model's manifest is excluded. Lasting answer: when the user settles something for later cases, a `session`
-  task MAY, in a commit of its own, add the ADR and add or widen the Intent record that cites it; one that supersedes an
-  ADR or changes a current rule raises it. Removing a `[planned]` marker or any other Living Spec change raises it.
+  task MAY, in a commit of its own, add or widen the Intent record and add an ADR only when required. An answer that supersedes an ADR or changes a current rule raises it. Removing a `[planned]` marker or any other Living Spec change raises it.
 - Completion, commit, integration and ending the session are separate events.
 
 ## 5. Managed Files

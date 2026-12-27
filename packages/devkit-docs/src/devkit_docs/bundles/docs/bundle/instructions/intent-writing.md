@@ -5,14 +5,13 @@ description: Read before writing, changing or acting on an Intent record (direct
 
 # Intent Writing
 
-An Intent record holds one trade-off that a person has settled and that features or tasks meet again, so that agents
-act on it and the person is not asked twice. If one rule already gives the answer and the accepted cost wherever the
-choice comes up, link the rule and write no record. A cost that stands only in an ADR is a reason for a record. Decide
-yourself whether a record is worth writing.
+Use one Intent record for a trade-off a person settles for later cases. It can hold the original decision.
+When documenting an existing choice, if one rule already gives the answer and the accepted cost wherever it
+applies, link the rule and write no record. Keep a new answer by the procedure below.
 
 ## Act on a record
 
-1. Before you ask about a trade-off, look for a record from the affected entry.
+1. Before you ask about a trade-off, read the current contracts and look for a record from the affected entry.
    Start with `uv run devkit docs choices --owner <ID>`. Compare the scope with
    `uv run devkit docs choices --subject <key>` and `uv run devkit docs choices --area <area>`.
    Check relevant `direction/intents/` summaries for area-free or unadopted records.
@@ -21,6 +20,9 @@ yourself whether a record is worth writing.
    Use matches for discovery and follow purposes for context. Neither grants authority or implies adoption.
    Open the matching Situation and Basis, including incomplete records. Check the original clause in force,
    actor, entry, exceptions and partial replacements. Use no keyword or embedding search, even on retry.
+   For a direct decision, read the record itself. Open an ADR when it supplies a source, decisions conflict,
+   attribution or scope is unclear, the choice changes or you need the technical rationale.
+   Follow `uv run devkit docs refs <ID> --supersedes --direction in` and keep every unaffected clause.
 2. If no record covers the choice, follow relevant rules and their citations. For a missing link,
    page through `uv run devkit docs list decision --format json` in the affected namespace.
    Only as a last resort for gaps or absence, finish all relevant metadata pages, including
@@ -40,27 +42,29 @@ yourself whether a record is worth writing.
 
 ## Record what is already settled
 
-1. Collect the decisions of the responsible person: an ADR that says the owner chose or accepted it, or that a person
-   accepted, or an explicit instruction. From an ADR take the decision outcome and the accepted downside. Drivers
-   explain them and set no priority of their own. A habit, a passing check, an agent's note and a choice that only a
-   gate policy accepted are no sources; leave the last in its ADR. `status: accepted` does not show who accepted an
-   ADR. If neither its text nor the records of its work name the person, follow the ADR, write no record from it and
-   report the gap.
-2. Write only what a source says. Name in `Basis` the ADR that holds the decision, never the record itself. If only a
-   work record or an instruction holds it, write the ADR first: when a cited work record completes, the lookup drops
-   the Intent record.
-3. If the sources state no bound for the cost, write "no bound stated". If they name no bearer, leave the bearer out.
-   Do not ask for either unless the present work depends on it.
-4. Leave out anything you infer and list it for the caller.
-5. If every priority, cost and freedom has a source, add the record without asking for confirmation. Quote its
-   `Priority` in your report so that the person can correct it.
+1. Verify an explicit instruction by the responsible person or an attributable decision in force.
+   A habit, an inference and a choice that only a gate policy accepted are no sources.
+   An ADR's `status: accepted` does not show who accepted it. Check its outcome, accepted downside and,
+   if needed, attribution in the work record. Drivers alone establish no priority.
+   If attribution remains unclear, follow the accepted ADR, write no record from it and report the gap.
+2. For a direct decision, name who decided and what they explicitly settled in plain `Basis` text.
+   Example: `Basis: The project owner chose complete exports over faster delivery for every final export.`
+   Keep the decision intelligible without a chat, completed spec or self-citation.
+   For a decision drawn from an ADR, cite its ID and clause in `Basis`. Preserve each source for the part it governs.
+3. Record the stated reason, accepted cost, bearer, limits and freedoms. Mark missing details as unstated.
+   For an unknown limit write "no bound stated". Ask only if the present choice depends on it.
+   Leave out anything you infer about the person's decision. Label examples and explanations as illustrations.
+4. When the responsible person explicitly revises a choice, name who changed what, the basis and the affected scope.
+   Preserve unaffected cases and update examples and contracts together. Follow `decision-writing` for ADR changes.
+   Review records as their topics change. Leave unrelated records and historical links intact.
+5. Add a fully sourced record without asking for confirmation. Quote its `Priority` in your report for correction.
 
 ## Keep a new answer
 
 1. In a question to the person, name any rule that an option departs from, and put the cases it covers into each option.
    If the choice can come back, offer an option for all later cases.
-2. If the answer covers later cases, record it before the task ends, also when it leads to no other change. Write the
-   decision in an ADR under the project's development approach, then widen or add one Intent record that cites it.
+2. If the answer covers later cases, record it before the task ends, also when it leads to no other change. Add or
+   update one Intent record. Apply `decision-writing` separately. A direct answer needs no ADR or PADR by itself.
 3. If neither the question nor the answer names later cases, apply the answer to this task only. If the same choice
    comes back, ask once more with an option for all later cases.
 
@@ -71,12 +75,12 @@ Start from the `intent` template at `direction/intents/<area>/<key>.md`. If the 
 its ID.
 
 - `Situation`: who is affected and when, wide enough for later cases that the decision covers.
-- `Priority`: which goal comes first and the accepted cost.
+- `Priority`: which goal comes first, why and at what accepted cost.
 - `Left open`: the freedoms that this trade-off touches, not everything the rules leave open. If the sources name
   none, write "none stated".
 - `Ask first`: the fixed sentence of the template, which follows from the priority and needs no source. Then name the
   typical changes that cross it and any further case that a source reserves for the person.
-- `Examples`: one ordinary case and one boundary case, each with the governing rule, or the ADR when no rule exists.
+- `Examples`: illustrate an ordinary case and a boundary case. Cite the governing rule or source where available.
 
 If priorities differ between two situations, write two records with the same `Subject` and different `Scope`. Delete
 the `Owning area` line when another source of the subject declares it, because a subject has one per docs root. When a

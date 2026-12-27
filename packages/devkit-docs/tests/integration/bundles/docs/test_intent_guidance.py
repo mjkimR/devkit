@@ -23,7 +23,7 @@ SECTIONS = ("Situation", "Priority", "Left open", "Ask first", "Examples")
 RECORD = "global/intent/export-completeness"
 
 
-def _record() -> str:
+def _record(*, direct: bool = True) -> str:
     """The shipped template, filled the way an author fills it."""
     text = re.sub(r"<!--.*?-->", "", raw("templates/intent.md"), flags=re.DOTALL)
     for placeholder, value in {
@@ -33,8 +33,11 @@ def _record() -> str:
         "<subject-key>": "export-completeness",
         "<area, or none>": "exports",
         "<mode-key or all>": "all",
-        "ADR-<slug>": "ADR-export-retries",
-        "<what the responsible person settled there>": "puts completeness first",
+        "<who explicitly decided what for later cases>": (
+            "The project owner chose complete final exports over speed"
+            if direct
+            else "`ADR-export-retries` §4 records the owner's choice of completeness over speed"
+        ),
         "<responsible person>": "the project owner",
         "<changes>": "a file with a gap",
         "<case and outcome>": "an unreadable page is retried",
@@ -85,14 +88,16 @@ def test_authors_can_enable_sourced_patterns_and_two_whole_record_purposes() -> 
 
 
 @pytest.mark.contract("CAP-DOCS-docs-bundle#intent-writing")
+@pytest.mark.parametrize("direct", [False, True])
 def test_the_lookup_reads_a_filled_template_by_subject_and_through_an_adopting_feature(
-    workspace: Path, write: Write
+    workspace: Path, write: Write, direct: bool
 ) -> None:
-    write("docs/direction/intents/exports/export-completeness.md", _record())
-    write(
-        "docs/decisions/records/2026-01/20260101-export-retries.md",
-        "---\nid: ADR-export-retries\nstatus: accepted\n---\nThe owner accepts longer exports.\n",
-    )
+    write("docs/direction/intents/exports/export-completeness.md", _record(direct=direct))
+    if not direct:
+        write(
+            "docs/decisions/records/2026-01/20260101-export-retries.md",
+            "---\nid: ADR-export-retries\nstatus: accepted\n---\n## 4. Decision Outcome\nThe owner accepts longer exports.\n",
+        )
     guide = raw("instructions/intent-writing.md")
     adoption = guide.rsplit("```text\n", 1)[1].split("```", 1)[0]
     adoption = adoption.replace("<mode-key or all>", "all").replace("<root>/intent/<key>", RECORD)
@@ -102,6 +107,13 @@ def test_the_lookup_reads_a_filled_template_by_subject_and_through_an_adopting_f
         payload = _choices(workspace, *seed)
         assert {item["owner"] for item in payload["items"]} == expected, seed
         assert payload["notices"] == [], seed
+    for mode in ("sdd", "adaptive"):
+        payload = _choices(workspace, "--owner", "CAP-EXP-files", "--mode", mode)
+        assert not payload["notices"]
+        assert {item["owner"] for item in payload["items"]} == expected
+        for item in payload["items"]:
+            assert item["status"] == "active"
+            assert ("The project owner" if direct else "ADR-export-retries") in item["basis"]
 
 
 def test_the_instruction_directs_agents_to_proceed_and_names_the_only_reasons_to_ask() -> None:
@@ -114,6 +126,8 @@ def test_the_instruction_directs_agents_to_proceed_and_names_the_only_reasons_to
     assert_rule(guide, "source cannot be found", "current rules", "leave the commitment unchanged")
 
 
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#sourced-statements")
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#kept-answer")
 def test_the_instruction_keeps_inferences_out_and_answers_in() -> None:
     guide = raw("instructions/intent-writing.md")
     assert_rule(guide, "one rule already gives the answer and the accepted cost", "write no record")
@@ -121,8 +135,14 @@ def test_the_instruction_keeps_inferences_out_and_answers_in() -> None:
     assert_rule(guide, "gate policy", "no sources")
     assert_rule(guide, "does not show who accepted", "write no record from it", "report the gap")
     assert_rule(guide, "without asking for confirmation", "quote its `priority`")
-    assert_rule(guide, "`basis` the adr", "write the adr first", "the lookup drops")
-    assert_rule(guide, "answer covers later cases", "record it before the task ends", "no other change", "in an adr")
+    assert_rule(guide, "who decided", "plain `Basis`", "without a chat, completed spec", "cite its ID and clause")
+    assert_rule(guide, "stated reason", "accepted cost", "no bound stated", "illustrations")
+    assert_rule(guide, "who changed what", "basis", "affected scope", "unaffected cases")
+    assert_rule(guide, "direct decision", "source", "conflict", "unclear", "rationale", "--supersedes", "unaffected")
+    assert_rule(
+        guide, "answer covers later cases", "record it before the task ends", "no other change", "no ADR or PADR"
+    )
+    assert "write the ADR first" not in guide
     assert_rule(guide, "neither the question nor the answer names later cases", "this task only")
 
 

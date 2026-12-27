@@ -132,6 +132,20 @@ def test_lifecycle(workspace: Path) -> None:
     assert _codes(result) == ["SPEC_PROPOSAL_UNBOUND", "SPEC_PROPOSAL_REFS_REWRITTEN"]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#blueprint")
+def test_intent_draft_survives_without_a_padr(workspace: Path) -> None:
+    proposal = _new(workspace, "exports", title="Exports", with_target_docs=True)
+    draft = "\n## docs/direction/intents/files/exports.md\nBasis: The owner chose completeness over speed.\n"
+    with (proposal.parent / "target-docs.md").open("a", encoding="utf-8") as handle:
+        handle.write(draft)
+    accept(proposal)
+
+    result = handoff_proposal(workspace, "exports", today=TODAY)
+
+    assert result.decisions == [] and not proposal.parent.exists()
+    assert result.target_docs and (workspace / result.target_docs).read_text(encoding="utf-8").endswith(draft)
+
+
 def test_without_target_docs(workspace: Path) -> None:
     accept(_new(workspace, "lean-idea", title="Lean Idea"))
     result = handoff_proposal(workspace, "lean-idea", today=TODAY)

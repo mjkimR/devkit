@@ -2,7 +2,7 @@
 id: SPEC-intent-decision-source
 title: Record recurring human decisions directly in Intent
 summary: Use Intent for recurring human choices, reserve ADRs for durable technical rationale and keep existing decision evidence and contract keywords readable.
-status: planned
+status: in-progress
 created: 2026-12-27
 related_capabilities: [CAP-DOCS-documentation-ownership, CAP-DOCS-document-model, CAP-DLV-delivery-workflows, CAP-DLV-proposal-planning]
 related_usecases: [UC-plan-and-hand-off-a-proposal, UC-handle-delivery-problems-and-exceptions, UC-resolve-stale-activity-branches, UC-route-development-intent]
