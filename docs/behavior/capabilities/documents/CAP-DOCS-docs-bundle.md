@@ -26,6 +26,9 @@ only when a project selects it. The bundle works under either development approa
 generic subagents and the orchestration stance belong to the `essential` bundle of devkit-essential, which devkit-docs
 requires (`ADR-essential-delegation-package`).
 
+Scope: all
+Applies: global/intent/documents-in-development
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: the `docs:core` and `docs:docs-skeleton` assets, the writing instructions' headers and ownership,

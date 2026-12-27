@@ -1,6 +1,6 @@
 ---
 title: Use project documents to guide development
-summary: "Read when deciding how much detail to document, where to maintain it and how agents and people use it across documents, code, SDD and Adaptive."
+summary: "Read when deciding how much to document, how agents use the source in SDD or Adaptive and what the viewer should make easy for people to read."
 ---
 
 # Use project documents to guide development
@@ -12,13 +12,14 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: `ADR-documentation-purpose` §4 records the project owner's purpose for devkit-docs and both development methods, including the working target for coding agents. The project owner chose one maintained source per fact, with the CLI helping agents and the viewer helping people read across sources.
+Basis: `ADR-documentation-purpose` §4 records the project owner's purpose for devkit-docs and both development methods, including the working target for coding agents. The project owner chose one maintained source per fact, with the CLI helping agents and the viewer helping people read across sources. The owner gave agent readability priority in source documents and chose the viewer for human reading comfort.
 
 ## Situation
 
 A designer is deciding what a document format or a development method should help a person or agent do.
 An author is deciding how much an agent should learn from the documents before opening the code.
-A reader needs facts that belong to several documents.
+A reader needs facts that belong to several documents. A layout that helps a person
+scan them can make the source harder for an agent to use.
 
 ## Priority
 
@@ -28,6 +29,10 @@ to find and apply in their work.
 
 Maintain each fact in one place. Help agents bring related material together through
 the CLI and help people do the same through the viewer.
+
+When reading needs differ, favor the agent in the source documents. Use the viewer
+to make the same material easy for people to read. Keep choices people must make
+clear wherever they encounter them.
 
 Explain the overall structure and intent so an agent can find the relevant code.
 Expect the agent to read that code for implementation details. Keep useful material
@@ -53,6 +58,9 @@ two independent definitions of a rule for reading convenience.
 - Ordinary case. An agent follows a rule ID with `devkit docs show`. A person follows
   the reference in the viewer. Both reach the same definition
   (`CAP-DOCS-documentation-ownership#unique-authority`).
+- A person wants related rules grouped for reading. Present that grouping in the
+  viewer while keeping stable rule IDs and references in the source
+  (`CAP-VIEW-repository-viewer`, `CAP-DOCS-document-lookup`).
 - Boundary case. An agent can read the order of internal helper calls in the code.
   If that order determines which result a caller receives, keep the precedence rule
   discoverable in the documents (`CAP-DOCS-documentation-ownership` §3.1).

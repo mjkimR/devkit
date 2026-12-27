@@ -17,6 +17,9 @@ usecases:
 
 # [CAP-DIST-sync-and-transactions] Synchronization and Transactions
 
+Scope: all
+Applies: global/intent/standalone-distribution
+
 ## 1. The Installation Receipt (`.devkit/installation.json`)
 
 The receipt is the single record of the installed state, committed to Git, `schema = 1`:

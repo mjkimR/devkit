@@ -36,6 +36,9 @@ Applies: global/intent/planned-direction
 Scope: all
 Applies: global/intent/spec-history
 
+Scope: all
+Applies: global/intent/documents-in-development
+
 ## 2. Scope & Boundary
 
 - **In-Scope**:

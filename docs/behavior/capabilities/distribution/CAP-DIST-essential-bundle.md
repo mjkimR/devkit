@@ -26,6 +26,12 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 (`CAP-DIST-content-packages`), so every docs, development or catalog installation also receives
 `essential:subagents`.
 
+Scope: all
+Applies: global/intent/bundle-placement
+
+Scope: all
+Applies: global/intent/essential-skill-invocation
+
 ## 2. Scope and Boundary
 
 - **In-Scope**: the `essential` bundle's registration and presets, the placement of the generic subagents, the

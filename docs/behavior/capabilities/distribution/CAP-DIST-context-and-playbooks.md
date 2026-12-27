@@ -18,6 +18,9 @@ usecases:
 
 # [CAP-DIST-context-and-playbooks] Context Loading and Playbook Discovery
 
+Scope: all
+Applies: global/intent/standalone-distribution
+
 ## 1. Progressive Disclosure
 
 Guidance in startup files costs tokens on every turn and dilutes rarely needed procedures. devkit therefore loads

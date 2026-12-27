@@ -23,6 +23,12 @@ registry, resolver or download cache of its own. The bundle itself is specified 
 Scope: all
 Applies: global/intent/release-compatibility
 
+Scope: all
+Applies: global/intent/standalone-distribution
+
+Scope: all
+Applies: global/intent/bundle-placement
+
 ## 1. Content Wheel Contract
 
 A content wheel registers a resource module under the `devkit.bundles` entry-point group:
