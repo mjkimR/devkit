@@ -31,13 +31,24 @@ The `essential:skills` preset includes both `/orchestrate` and `/moonshot`. The 
    Move a custom `subagents/moonshot.md` from the `docs` or `essential` override directory to
    `.devkit/overrides/essential/subagents/moonshot-designer.md` without overwriting an existing file.
    Update its `role` field to `moonshot-designer` and use that name in custom callers.
-2. If you selected the separate `moonshot` bundle before this change, save any customized skill files first.
+2. If you never selected the separate `moonshot` bundle, keep your presets and skip to step 4.
+   Otherwise, save any customized skill files before removing the bundle.
+   For a project override of `moonshot:moonshot`, move `.devkit/overrides/moonshot/skills/moonshot/`
+   to a fresh backup outside `.devkit/overrides/` to avoid `OVERRIDE_ORPHANED`.
+   Save its originals from `.devkit/overrides/.baseline/moonshot/skills/moonshot/` separately.
    Run `uv run devkit remove moonshot` to clear its installation record, then
    `uv run devkit add essential:skills` to select the shared preset. Keep the subagents preset for the designer.
    For a global installation, use `devkit remove --global moonshot` and
    `devkit add --global essential:subagents essential:skills` instead.
-3. Otherwise, keep your presets. Run `uv run devkit sync` for a project or `devkit sync --global` for a global
-   installation. Check that the host offers `moonshot-designer` where subagents are supported and selected.
+3. If you saved a project skill override, check `.devkit/overrides/essential/skills/moonshot/`.
+   If the directory is absent, run `uv run devkit override create essential:moonshot`.
+   Merge only your saved changes into the files there, preserving existing edits and the new baseline.
+   In `SKILL.md` and `references/core.md`, use `moonshot-designer` for the subagent and keep `/moonshot` for the skill.
+   Review `uv run devkit override diff essential:moonshot` for the intended changes.
+4. Run `uv run devkit sync` for a project or `devkit sync --global` for a global installation.
+   If you restored an override, verify your edits in each configured host's `.agents/skills/moonshot/`
+   or `.claude/skills/moonshot/` files.
+   Check that the host offers `moonshot-designer` where subagents are supported and selected.
    The old agent name is retired. Restart the session to reload the roster.
 
 ### Grouped document paths
