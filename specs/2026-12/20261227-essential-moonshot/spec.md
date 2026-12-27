@@ -2,7 +2,7 @@
 id: SPEC-essential-moonshot
 title: Ship moonshot with the essential skills
 summary: Make the explicit moonshot skill a peer of orchestrate and rename its independent designer without changing the exploration process.
-status: planned
+status: in-progress
 created: 2026-12-27
 related_capabilities: [CAP-DIST-essential-bundle, CAP-DIST-agent-projections]
 related_usecases: []
