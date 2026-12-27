@@ -1,0 +1,27 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T13:43:31.052044Z'
+status: completed
+review: review-01.yaml
+summary: Round 2. The migration now restores custom skill changes under essential. A project probe verified effective overrides and a second sync.
+findings:
+- issue: Migration leaves customized moonshot skills inactive.
+  evidence: guides/MIGRATION.md:34-38, guides/INSTALL_GUIDE.md:279 and packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/overrides.py:58-73
+  failure_condition: An existing moonshot:moonshot override remains under the former bundle while essential reads its own skill directory.
+  suggested_action: Merge saved edits into the new override without overwriting other changes, update designer references and verify after sync.
+  resolution: resolved
+  severity: P1
+- issue: The migration path skips the global shadowing check.
+  evidence: guides/MIGRATION.md:35-36 and docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:387-395
+  failure_condition: A global skill can take priority over the project copy when selecting the broader preset.
+  suggested_action: Link the existing preflight before the project add command.
+  resolution: waived
+  waiver: The user declined a duplicate preflight link. The existing essential selection guidance already covers global precedence and this change leaves that behavior intact.
+  severity: P2
+checks:
+  tests: PASS isolated old and new installations with both role and skill overrides
+diff_scope:
+  base: 34fb68195a4d15728d2826bfe245ac1417c7e1a4
+  head: bace50dbff730419233d032eb39eeeea6c270b86
