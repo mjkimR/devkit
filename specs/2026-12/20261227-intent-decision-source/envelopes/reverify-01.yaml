@@ -1,0 +1,19 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T04:10:07.671338Z'
+status: completed
+review: review-01.yaml
+summary: The recovery instructions now preserve direct and cited decisions before restoring a draft. Verified the conditional reference, use case and retention guidance against the rejection and close paths and reran the associated tests. No authority or write scope expanded.
+findings:
+- issue: Reverting a failed session reclassification removes the lasting decisions saved by the deletion commit.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/backlog.md.jinja:33-34,84-85 places Intent in the deletion commit then directs a revert. proposal-rejection.md:11-13,36-41 discards the branch after preserving branch-only answers. Conflicts with AC-03 and CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer.
+  failure_condition: A claimed draft without a PADR is reclassified and its answer first published at deletion. A clean revert when the session never integrates removes the answer, which the restored base draft lacks.
+  suggested_action: Preserve user-authorized draft restoration under ADR-delivery-classification §4 while keeping the lasting Intent and supporting sources on the recovered base. Test a branch-only answer and unsuccessful session.
+  resolution: resolved
+  severity: P1
+checks: {}
+diff_scope:
+  base: 1f5f4dba8d6bd1a3da02e7ac0bee68196fb42ca6
+  head: 1836022eb47b13a5d105145f89eaa964fa043703
