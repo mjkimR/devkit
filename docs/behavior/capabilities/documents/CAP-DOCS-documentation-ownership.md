@@ -138,6 +138,12 @@ entry or UX register can point to that decision. Its location confers no authori
     ground the claim in the original clause in force for the affected actor, entry and scope.
 19. **Limits of a negative finding**: WHEN reporting that no decision applies, agents MUST limit the
     conclusion to the scope whose owners, sources and relevant exceptions they verified.
+20. **Reconciling drift**: WHEN the applicable decision settles a disagreement between code and documentation,
+    agents authorized to make the correction MUST repair the stale document or the code that violates the
+    decision without asking the person to decide again (`ADR-reconcile-settled-intent`).
+
+Scope: all
+Applies: global/intent/documentation-drift
 
 A clear clause reference suffices. When a subject transfers, its rules and their bases travel together.
 An existing decision can authorize a particular effect. A plan approval, gate policy or passing model

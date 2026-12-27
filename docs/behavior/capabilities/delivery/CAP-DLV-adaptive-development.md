@@ -335,6 +335,9 @@ Basis: `ADR-adaptive-host-discretion` §4 leaves orchestration to the Host excep
 Scope: adaptive
 Applies: global/intent/adaptive-delegation
 
+Scope: adaptive
+Applies: global/intent/documentation-drift
+
 Subject: writing
 Owning area: delivery
 Scope: adaptive

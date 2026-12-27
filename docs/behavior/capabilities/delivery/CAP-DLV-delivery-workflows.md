@@ -35,6 +35,9 @@ evaluates the definitions (`CAP-DLV-workflow-orchestration`);
 definitions are the only source of stage order, checks, gates and returns: an executor reads them, never an ad-hoc
 sequence.
 
+Scope: sdd
+Applies: global/intent/documentation-drift
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: the five definitions (layout, anchor, stages, gates, entry and exit checks, returns, declared checks),

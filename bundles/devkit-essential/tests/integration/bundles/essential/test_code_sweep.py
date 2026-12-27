@@ -315,6 +315,7 @@ def test_test_findings_need_a_counterexample_or_evidence_of_cost() -> None:
     assert_rule(tests, "tier selection", "contract owner", "keep distinct boundary tests")
 
 
+@pytest.mark.contract(f"{CAP}#drift-recommendations")
 def test_general_drift_checks_trace_guidance_and_status_to_behavior() -> None:
     drift = _reference("docs-drift")
     general = drift[drift.index("## 2.") : drift.index("## 3.")]
@@ -322,6 +323,17 @@ def test_general_drift_checks_trace_guidance_and_status_to_behavior() -> None:
     assert_rule(general, "link resolves", "visible label")
     assert_rule(general, "documented status", "producer", "consumer", "intentional aliases")
     assert_rule(general, "current claim and code evidence", "code-only mismatches out")
+
+    advice = drift[drift.index("## 4.") :]
+    assert_rule(advice, "decision in force", "scope", "exceptions", "code and tests alone")
+    assert_rule(advice, "settles", "cite", "without asking again")
+    assert_rule(advice, "stale document", "correct the document")
+    assert_rule(advice, "code violates", "recommend a code fix", "tests expect the defect")
+    assert_rule(advice, "risk", "independent approvals", "withhold the risky remedy")
+    assert_rule(advice, "ask about intent only", "unclear", "intent would have to change")
+    assert_rule(advice, "one decision round", "disposition", "apply nothing")
+    assert "the user, not code or documentation, decides" not in " ".join(drift.lower().split())
+    assert "settled by code or tests" not in " ".join(drift.lower().split())
 
 
 @pytest.mark.parametrize(("area", "action"), [("docs-compress", "cut"), ("docs-split", "move")])

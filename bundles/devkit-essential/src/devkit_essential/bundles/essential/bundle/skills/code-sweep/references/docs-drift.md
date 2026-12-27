@@ -1,8 +1,7 @@
 # Docs drift checklist
 
-Find where documentation or agent guidance disagrees with code, tests or another current document. The user, not code
-or documentation, decides which side is intended. Changed paths, age, entrypoints and passing checks locate evidence
-but prove neither drift nor consistency; a failing check proves only its own condition.
+Find where documentation or agent guidance disagrees with code, tests or another current document.
+Use changed paths, age, entrypoints and passing checks to locate evidence. A failing check proves only its own condition.
 
 ## 1. Scope
 
@@ -29,8 +28,7 @@ but prove neither drift nor consistency; a failing check proves only its own con
 - Code fences are balanced and labeled.
 - Documented interfaces, terminology and behavior match the implementation, tests and guidance; cite `file:line` on
   both sides. Without evidence on the code side it is no finding; record a suspicion as an investigation gap.
-- Two current documents making incompatible claims about one rule: cite both, plus any code, test, decision or commit
-  that settles which side is current.
+- For incompatible claims in two current documents, cite both and check the decision behind each claim.
 - Volatile detail: a file list, directory tree, count or option enumeration that the code already defines drifts with
   every change; report one that already disagrees, and propose a pointer to the source or the stable rule behind it.
 
@@ -47,25 +45,23 @@ but prove neither drift nor consistency; a failing check proves only its own con
 
 ## 4. Which side changes
 
-Propose a side by the first rule that matches; the decision round decides:
+1. Check the decision in force, including explicit user instructions, scope, exceptions and later replacements.
+   Code and tests alone show behavior, and a disputed statement alone cannot settle intent.
+2. If the decision settles the mismatch, cite it and recommend the correction without asking again.
+   - If the code violates the decision, recommend a code fix even when tests expect the defect.
+   - For a stale document, recommend that the author correct the document, including a conflict between two documents.
+   - For unbuilt design, preserve the intent and propose marking the design as unimplemented.
+   - For missing public documentation, propose adding it beside related content. Add nothing for internal behavior.
+3. Ask about intent only if it remains unclear which side is wrong or intent would have to change.
+   Show both sides and leave the disputed choice open. For a changed decision, propose a new record and keep the accepted one.
+4. Flag any risk to callers, security, permissions or data. Preserve independent approvals.
+   If the decision settles the outcome but leaves a risk unresolved, withhold the risky remedy and state the limit.
+   Propose defer for a redesign or a fix in another repository.
+5. Use the one decision round for the user's disposition and any open intent question on presented findings.
+   Leave unanswered findings pending. Apply nothing.
 
-1. The document states an invariant, contract or security property, and the code violates it: a behavior change or
-   fix of the code. Check this rule first: never propose fixing a document to match code that is itself the bug.
-2. User-facing reference (README, help, changelog) where the code behavior is tested or changed on purpose (commit,
-   decision): fix the document.
-3. A design document that describes something never built: keep the intent and propose marking it not yet
-   implemented, never deleting it.
-4. Missing documentation for public behavior: add it next to related content; add nothing for internal behavior.
-5. A conflict between two current documents settled by code or tests: fix the other document; record a changed
-   decision as a new decision record, never by editing an accepted one.
-6. Otherwise, or when no test, commit or decision shows intent, the code looks accidental, either change breaks
-   callers, or a security, permission or data-loss property is involved: present both sides without a
-   recommendation.
-
-A document's own claims are no evidence of intent; intent comes from tests, commits and decisions. Keep each
-correction to the drifted lines (rewording the surrounding prose belongs to docs compress), and never delete a
-decision record or specification to resolve drift. Propose defer for drift that spans a redesign or whose fix belongs
-to another repository.
+Limit proposed edits to the drifted lines. Never propose deleting a decision record or specification to resolve drift. Leave surrounding prose
+to docs compress.
 
 Record per finding one label, expected and observed behavior and `deterministic` or `semantic-assessment` with its
 uncertainty; record a missing tool, document or evidence as a coverage gap. Labels:
