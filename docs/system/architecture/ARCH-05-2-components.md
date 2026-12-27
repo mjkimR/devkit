@@ -80,7 +80,8 @@ bundle under `devkit_essential/bundles/essential/bundle/`: its default `subagent
 `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot-designer` subagents and the bundle-root `orchestration.md`
 and `moonshot.md` documents, and its opt-in `skills` preset carries the user-invoked `orchestrate`, `moonshot`, `decision-brief`, `code-sweep`,
 `review-triage`, `polish-skill`, `retro` and `product-review` skills, with no runtime dependency or feature layer
-(`CAP-DIST-essential-bundle`). The `moonshot` skill carries the shared guidance in `references/core.md`.
+(`CAP-DIST-essential-bundle`). The `moonshot` skill carries the design guidance in `references/core.md` and the
+delegation stance in `orchestration.md` with its links resolved under the skill's own `orchestration/` directory.
 The content-only catalog owns the opt-in `deep-research` bundle under
 `devkit_catalog/deep_research/bundle/` and the `app-uiux-improve`, `design-explore` and `pilot-debrief` bundles below.
 The optional `devkit-development` distribution owns both regular packages and the explicitly selected `development` bundle.

@@ -75,10 +75,11 @@ Applies: global/intent/essential-skill-invocation
    work", "their limits bind over this stance" and "If you work with the user directly, orchestrate the current
    task".
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
-6. **One stance source**: The `orchestrate` skill MUST carry the orchestration stance from the same bundle source file
-   as the stance document, or, where the manifest cannot deploy one source twice, a test MUST assert that both
-   copies are byte-identical.
-   Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+6. **One stance source**: The `orchestrate` and `moonshot` skills MUST carry the shared orchestration stance.
+   Where the manifest cannot deploy one source twice, tests MUST verify byte parity with the bundle stance
+   and its linked patterns.
+   Tests: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py` and
+   `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py`.
 7. **Orchestrate routing**: The `orchestrate` skill MUST add to the stance a roster of the five generic subagents and
    routing by task type:
    - parallel read-only `scout` calls, one question each, for answers the coordinator needs to decide, split work or
@@ -229,7 +230,7 @@ Applies: global/intent/essential-skill-invocation
 36. **Triage stop**: WHEN a pass finds no `P1`, `review-triage` MUST stop after any repairs and checks.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 37. **Selective pattern loading**: WHEN a coordinator needs a collaboration method, the stance and standalone
-    skill MUST support a direct read of one named pattern or selection by decision, without requiring sibling
+    skills MUST support a direct read of one named pattern or selection by decision, without requiring sibling
     patterns or passing the routing instructions to leaf workers.
     Tests: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py` and
     `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py` check deployed files,
@@ -331,6 +332,11 @@ Applies: global/intent/essential-skill-invocation
     project checks in place and, on failure, report it and undo only its own application where safe.
 61. **Moonshot cleanup**: On every exit the skill MUST close its workers, remove only its own temporary materials
     within authority and report unfinished cleanup.
+62. **Moonshot coordination**: WHEN a user invokes `/moonshot` alone or with `/orchestrate`, one coordinator
+    MUST use the shared stance and design guidance for a single competition, giving Moonshot's roles,
+    brief isolation, resource allocation, independent probes, scoring and stopping rules precedence
+    over conflicting general advice within the caller's authority and budget.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_skill.py`.
 
 ### Choice scope
 
@@ -362,7 +368,10 @@ distinct review concerns. The active workflow retains its permissions, roles and
 With no argument, `/moonshot` uses the current task or asks for one. Each round compares two distinct conventional
 hypotheses with one independent design and a separate test of that design. The default limit is two rounds.
 An explicit request for deeper exploration uses two designers with distinct challenges and one test each for
-up to three rounds. Tighter budgets and permissions apply throughout. With no edit authority, compare cases
+up to three rounds. Start a designer in the first batch. A concurrency limit queues excess work,
+preserving four assignments per ordinary round or six per deep round. A smaller total budget can reduce
+breadth or rounds while retaining one probe per designer and independent scoring.
+Tighter budgets and permissions apply throughout. With no edit authority, compare cases
 read-only. Report the baseline, evidence, differences and reusable mechanisms. A missing tested side prevents
 declaring a winner. Stop on verified success, exhaustion of useful evidence or the round limit.
 Break ties within noise by lower risk then lower cost. Leave unresolved ties unapplied.

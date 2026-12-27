@@ -2,7 +2,7 @@
 id: SPEC-moonshot-orchestration
 title: Use shared orchestration in Moonshot
 summary: Keep Moonshot independently invocable and reuse the delegation stance while protecting ambitious exploration and the resources to test it.
-status: planned
+status: in-progress
 created: 2026-12-27
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
