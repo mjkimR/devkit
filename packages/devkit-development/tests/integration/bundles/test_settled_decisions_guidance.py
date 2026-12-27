@@ -156,7 +156,8 @@ def test_one_run_records_a_lasting_answer_and_dropped_work_keeps_it() -> None:
     assert_rule(folding, "without a recorded question or PADR", "complete Intent", "target-docs.md")
     assert_rule(raw("skills/spec-sync/SKILL.md"), "Intent draft", "without a promoted PADR", "docs choices")
     assert_rule(raw("skills/adaptive-dev/references/documents.md"), "later cases in Intent", "without an ADR")
-    assert_rule(raw("skills/spec/references/backlog.md"), "lasting answer", "same commit", "without a PADR")
+    retirement = raw("skills/spec/references/feedback-retirement.md")
+    assert_rule(retirement, "lasting answer", "same commit", "without a PADR")
     assert_rule(keep, "if the work is dropped", "carry its record to the base")
     for close in ("proposal-rejection", "depth-and-close"):
         route = raw(f"skills/spec/references/{close}.md")

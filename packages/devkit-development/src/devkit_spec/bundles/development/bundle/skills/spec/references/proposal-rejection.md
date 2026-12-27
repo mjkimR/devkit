@@ -40,3 +40,11 @@ authorization first. The conditions of [backlog](backlog.md) apply to the propos
    it moved, stop and ask again.
 4. Discard the branch by steps 2-4 of the rejection above.
 5. Name the deletion commit to the user, and the branch tip as a recovery point.
+
+## Session recovery
+
+If it never integrates, on the user's decision use `git revert` to restore the draft.
+Run `git revert --no-commit <deletion-commit>` from a clean base checkout.
+Keep each lasting Intent and its supporting sources in the recovery commit, including answers from the discarded branch.
+Compare against the base before recovery and preserve subsequent decisions. Resolve conflicts with the user.
+Verify the restored draft, feedback and references. Review a milestone closed since pickup before committing.

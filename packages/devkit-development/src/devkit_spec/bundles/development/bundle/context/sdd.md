@@ -61,7 +61,7 @@ instructions take precedence. Never end the user's session on your own.
   (`docs/packages/<name>/`), `list` and `search` cover it plus global documents; `--all-namespaces` adds
   cross-package impact.
 - Refer to ID-bearing documents by full ID, never by path (`devkit docs resolve <ID>`, `devkit docs refs <ID>`).
-- In SDD, changing an accepted ADR decision requires a new ADR with `supersedes`; wording, metadata and reference repairs and ADR consolidation
+- In SDD, a changed decision from an accepted ADR requires a new ADR with `supersedes`; wording, metadata and reference repairs and ADR consolidation
   may edit an existing ADR without changing its decision.
 - Before you plan or write code that adds a function, class or component, or that merges copies of one, read
   `.devkit/managed/development/context/shared-code.md` once per agent context, also in a `session` task.

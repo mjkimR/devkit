@@ -2,6 +2,9 @@
 
 Read before the Host deletes a proposal without handoff: rejection, authorized draft deletion, decomposition, supersede, abandon or the session reclassification of a queued draft. A handoff carries the feedback itself.
 
+Before removing a draft, preserve each lasting answer from `target-docs.md` and the answers as Intent
+on the base in the same commit, even without a PADR. Keep any supporting decision and repair its citations.
+
 For a rejection with a Planning branch or a [claimed draft](proposal-rejection.md#session-reclassification-of-a-claimed-draft) done as a session, read the proposal's files from both the base and its Planning branch in steps 1 and 2 (`git show <ref>:<path>`, `<ref>` being `plan-<slug>` or, when only the fetched remote branch exists, `origin/plan-<slug>`); where a feedback file exists on both the branch and the base, the branch copy wins. In step 3, cite the rejection commit, never a branch revision, for a document that exists only on the branch.
 
 1. Run `devkit rules check` on the proposal's `feedback/*.md`. If a file fails or has an unknown status, keep it in place and report it; never assume it is settled.
