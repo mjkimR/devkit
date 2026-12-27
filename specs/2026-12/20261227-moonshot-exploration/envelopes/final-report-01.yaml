@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T14:35:46.483607Z'
+status: completed
+summary: Moonshot protects an independent exploration assignment per design and tests viable mechanisms through complete candidates. The coordinator audits the evaluation and preserves evidence before cleanup.
+findings: []
+assumptions:
+- Local integration by policy. No changes to user-global files.
+unverified_areas:
+- No live competition on separate hosts.
+checks:
+  tests: PASS just test-affected --base main 313 passed and 235 Essential tests passed
+  build: PASS uv build --package devkit-essential --wheel
+  lint: PASS just lint-check and just check
+diff_scope:
+  base: 798557d859d6c25efc97327ab561f2f07baaebe2
+  head: 7f4631587efe384e62bcdf925fbe18220a3ad424
