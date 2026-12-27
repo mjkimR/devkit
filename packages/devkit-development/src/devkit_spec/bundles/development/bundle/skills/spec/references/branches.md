@@ -35,4 +35,10 @@ From `devkit worktree status`:
 Report each `[STALE_BRANCH: ...]` from `devkit worktree status --stale` with both paths, taking neither unasked:
 
 - **Resume** with the printed `--existing-branch` command. When its unit is `-`: `plan-<slug>` → `docs/work/proposals/PROP-<slug>`; `dev-<slug>` → the spec bundle whose path matches `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md` exactly in `git ls-tree -r --name-only <branch> -- specs` (`-login` never matches `...-user-login`), else the accepted proposal.
-- **Discard**, once the user decides: close its pull request, run the printed `--discard` command, and for an accepted proposal follow a [close](depth-and-close.md).
+- **Discard**, once the user decides:
+  1. For an accepted proposal follow [close](depth-and-close.md) instead. For a rejection follow
+     [proposal rejection](proposal-rejection.md).
+  2. Before any other discard, including a direct spec, session or remote-only branch, use the evidence
+     already available. Preserve each branch-only lasting answer in Intent and any supporting source
+     on the base within existing authority. If that fails, keep the branch and report the gap.
+  3. Only then close its pull request and run the printed discard steps within existing authorization.

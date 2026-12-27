@@ -61,7 +61,9 @@ formal_docs:
   carried in `target-docs.md` and independent permission to publish. The proposal handoff test carries an answer
   without a PADR. `UC-plan-and-hand-off-a-proposal` covers rejection and preserving decisions on authorized
   draft restoration. `UC-handle-delivery-problems-and-exceptions` and `UC-resolve-stale-activity-branches`
-  keep the answer before branch disposal. `UC-route-development-intent` includes the separate session commit.
+  keep the answer before branch disposal, including direct specs, sessions and remote-only branches.
+  The branch instructions and settled decisions test preserve known answers within existing authority.
+  `UC-route-development-intent` includes the separate session commit.
   The development guidance and tests cover these paths, spec reconciliation and Adaptive retention.
 - The application of this decision needs no deferred work, source feedback disposition or planned marker change.
   No files were removed. The glossary data and distribution reference linked from the support files exist.

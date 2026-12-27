@@ -1698,7 +1698,7 @@
     },
     ".agents/skills/spec/references/branches.md": {
       "mode": 420,
-      "sha256": "d64d9a1ed035941e566316c5aaddfaafc73cb37c0e9fee312bd894bbe438ea48"
+      "sha256": "e812254c4dc40685eb8aff49dce34ed7fd78566cf9cd17aa54d2c40acb20d41d"
     },
     ".agents/skills/spec/references/classification.md": {
       "mode": 420,
@@ -2154,7 +2154,7 @@
     },
     ".claude/skills/spec/references/branches.md": {
       "mode": 420,
-      "sha256": "d64d9a1ed035941e566316c5aaddfaafc73cb37c0e9fee312bd894bbe438ea48"
+      "sha256": "e812254c4dc40685eb8aff49dce34ed7fd78566cf9cd17aa54d2c40acb20d41d"
     },
     ".claude/skills/spec/references/classification.md": {
       "mode": 420,
@@ -2898,7 +2898,7 @@
     },
     ".devkit/managed/development/skills/spec/references/branches.md": {
       "mode": 420,
-      "sha256": "d64d9a1ed035941e566316c5aaddfaafc73cb37c0e9fee312bd894bbe438ea48"
+      "sha256": "e812254c4dc40685eb8aff49dce34ed7fd78566cf9cd17aa54d2c40acb20d41d"
     },
     ".devkit/managed/development/skills/spec/references/classification.md": {
       "mode": 420,

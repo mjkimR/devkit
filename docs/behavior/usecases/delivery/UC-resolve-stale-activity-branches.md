@@ -43,7 +43,9 @@ capabilities:
    resume it and how to discard it; it changes nothing (`CAP-WT-task-worktrees`).
 4. The agent reports each stale branch to the user with both paths and takes neither unasked
    (`CAP-WT-task-worktrees`).
-5. The user decides to discard the branch.
+5. The user decides to discard the branch. From the available evidence the agent keeps any lasting answer
+   found only on that branch in Intent on the base, with its supporting sources, within existing authority.
+   This includes direct specs, sessions and remote-only branches (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`).
 6. The agent closes the branch's open pull request and deletes its remote copies, which devkit leaves to the caller
    (`CAP-WT-task-worktrees`).
 7. From the base checkout the agent drops the local branch: the system removes its worktree, when it has one, and
@@ -74,6 +76,8 @@ capabilities:
   close; the user decides a supersede or an abandon, and the agent commits the close to the base as Backlog work,
   with the Intent record of each answer for later cases and any supporting ADR (`CAP-HARN-agent-guidance`,
   `CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`); resumes at step 6.
+- **5d.** The agent cannot preserve a known lasting answer within existing authority. It keeps the branch,
+  reports the gap and ends the use case.
 - **6a.** The branch exists only on a remote: the warning names no local discard, and once its remote copies are
   deleted nothing is left to drop (`CAP-WT-task-worktrees`); the use case ends.
 - **7a.** The worktree holds uncommitted or untracked changes: the system refuses with `WORKTREE_DIRTY` and never
@@ -90,7 +94,8 @@ capabilities:
 
 - **Success guarantee**: Each stale activity branch the user decided on is either resumed in its worktree with its unit
   intact, or discarded: its pull request closed, its remote copies deleted, its local branch and worktree gone, and an
-  accepted proposal it carried closed in the base. A branch the user keeps stays as it was and is reported again.
+  accepted proposal it carried closed in the base. Known lasting answers survive on the base.
+  A branch the user keeps stays as it was and is reported again.
 - **Minimal guarantee**: The report changes nothing, and no branch, worktree or pull request is touched without the
   user's decision. A refused discard deletes neither the branch nor its worktree, and uncommitted changes are never
   removed by force. A skipped check is a notice, and a failing hygiene extension never fails the rules run.
@@ -198,3 +203,16 @@ capabilities:
 - **When**: the agent runs `devkit worktree finish dev-<slug> --discard`
 - **Then**: the command refuses with `WORKTREE_LOCKED`, whose `[FIX]` is `git worktree unlock <path>` once the user
   agrees, and nothing changes
+
+### Scenario 15: A remote-only session carries a lasting answer
+- **Covers**: main success scenario, 6a
+- **Given**: the user has authorized discarding a remote-only session and its available Intent contains
+  a lasting answer absent from the base
+- **When**: the agent carries out the authorized disposition
+- **Then**: the answer survives in Intent on the base before the remote copy is removed
+
+### Scenario 16: The agent cannot preserve the answer
+- **Covers**: 5d
+- **Given**: the only known copy of a lasting answer is on a direct spec branch
+- **When**: the agent cannot keep it on the base within existing authority
+- **Then**: the agent reports the gap and leaves the branch intact

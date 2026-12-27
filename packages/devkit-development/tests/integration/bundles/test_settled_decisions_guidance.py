@@ -159,6 +159,12 @@ def test_one_run_records_a_lasting_answer_and_dropped_work_keeps_it() -> None:
     retirement = raw("skills/spec/references/feedback-retirement.md")
     assert_rule(retirement, "lasting answer", "same commit", "without a PADR")
     assert_rule(keep, "if the work is dropped", "carry its record to the base")
+    discard = raw("skills/spec/references/branches.md").split("**Discard**", 1)[1]
+    before, after = discard.split("Only then", 1)
+    assert_rule(before, "accepted proposal", "depth-and-close.md", "proposal-rejection.md")
+    assert_rule(before, "direct spec", "session", "remote-only", "already available", "existing authority")
+    assert_rule(before, "branch-only lasting answer", "Intent", "supporting source", "base", "keep the branch")
+    assert_rule(after, "close its pull request", "discard steps")
     for close in ("proposal-rejection", "depth-and-close"):
         route = raw(f"skills/spec/references/{close}.md")
         assert_rule(route, "the user gave for later cases", "Intent record", "without a PADR", "target-docs.md")
