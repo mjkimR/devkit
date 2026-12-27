@@ -6,6 +6,7 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 
 | Change | Check this if the project has… |
 | --- | --- |
+| [Unreleased essential skills](#moonshot-in-essential) | A custom moonshot role or a separate moonshot selection |
 | [Unreleased since 0.3.0](#grouped-document-paths) | Documents under old paths, including package roots and archives |
 | [0.3.0](#030-paired-development) | Standalone SDD or Adaptive packages, selections, overrides or receipts |
 | [0.2.1](#021-response-style) | A `response-style` selection or deployment |
@@ -19,6 +20,25 @@ packages, use the paired procedure in place of the ordinary upgrade. Complete re
 old runtime before replacing it. Check document paths before the first sync with the new runtime.
 
 ## Unreleased
+
+### Moonshot in essential
+
+The `essential:skills` preset includes both `/orchestrate` and `/moonshot`. The default
+`essential:subagents` preset supplies `moonshot-designer` and the shared guidance.
+
+1. Before syncing, change any `[subagents.roles."essential:moonshot"]` key to
+   `[subagents.roles."essential:moonshot-designer"]`. For older `docs:moonshot` keys use the same destination.
+   Move a custom `subagents/moonshot.md` from the `docs` or `essential` override directory to
+   `.devkit/overrides/essential/subagents/moonshot-designer.md` without overwriting an existing file.
+   Update its `role` field to `moonshot-designer` and use that name in custom callers.
+2. If you selected the separate `moonshot` bundle before this change, save any customized skill files first.
+   Run `uv run devkit remove moonshot` to clear its installation record, then
+   `uv run devkit add essential:skills` to select the shared preset. Keep the subagents preset for the designer.
+   For a global installation, use `devkit remove --global moonshot` and
+   `devkit add --global essential:subagents essential:skills` instead.
+3. Otherwise, keep your presets. Run `uv run devkit sync` for a project or `devkit sync --global` for a global
+   installation. Check that the host offers `moonshot-designer` where subagents are supported and selected.
+   The old agent name is retired. Restart the session to reload the roster.
 
 ### Grouped document paths
 

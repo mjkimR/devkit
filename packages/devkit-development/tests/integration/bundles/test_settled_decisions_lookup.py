@@ -261,7 +261,7 @@ def test_the_brief_distinguishes_entry_exceptions_and_scopes_a_negative() -> Non
     assert_rule(guide, "each consumer", "assigned role", "docs choices --subject")
     assert_rule(guide, "graph paths", "--direction in", "--direction out", "graph detail", "fresh handle")
     assert_rule(guide, "full ID and section", "verified absence", "scope and sources checked", "flag gaps")
-    assert_rule(guide, "moonshot", "references/planning.md")
+    assert_rule(guide, "`moonshot-designer`", "references/planning.md")
     assert_rule(guide, "less uniform runs", "no tighter limit", "extra time and tokens", "single trivial action")
 
 

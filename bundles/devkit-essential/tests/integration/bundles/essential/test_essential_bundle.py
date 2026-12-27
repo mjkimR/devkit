@@ -32,7 +32,7 @@ DOCS_BUNDLE = ROOT / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle"
 STANCE = BUNDLE / "orchestration.md"
 PROJECT = tomllib.loads((PACKAGE / "pyproject.toml").read_text())["project"]
 HOSTS = ("claude-code", "codex", "antigravity")
-SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
+SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer")
 # Exactly the declared presets; `all` is the built-in selection, never declared.
 PRESETS = {"subagents", "skills"}
 PROJECTIONS = {
@@ -49,11 +49,10 @@ SCOPE = "CAP-DIST-essential-bundle#orchestration-stance-scope"
 
 
 @pytest.mark.contract(ESSENTIAL)
-def test_the_wheel_registers_both_bundles_with_no_runtime_dependency() -> None:
+def test_the_wheel_registers_only_essential_with_no_runtime_dependency() -> None:
     assert PROJECT["dependencies"] == []
     assert PROJECT["entry-points"]["devkit.bundles"] == {
         "essential": "devkit_essential.bundles.essential",
-        "moonshot": "devkit_essential.bundles.moonshot",
     }
     bundle = load_bundle(BUNDLE)
     assert bundle.name == "essential"
@@ -88,7 +87,6 @@ def synced(tmp_path_factory: pytest.TempPathFactory) -> Path:
         [
             InstalledBundle("devkit-docs", "0.1.0", load_bundle(DOCS_BUNDLE)),
             InstalledBundle("devkit-essential", PROJECT["version"], load_bundle(BUNDLE)),
-            InstalledBundle("devkit-essential", PROJECT["version"], load_bundle(BUNDLE.parents[1] / "moonshot/bundle")),
         ],
     )
     return target
@@ -100,8 +98,8 @@ def test_the_default_selection_projects_every_subagent_at_its_native_path(synced
     for name in SUBAGENTS:
         assert (synced / f".devkit/managed/essential/subagents/{name}.md").is_file(), name
         projected = synced / PROJECTIONS[host].format(name)
-        # Antigravity has no validated tool set without file reads, so `moonshot` gets no file there.
-        assert projected.is_file() is not (host == "antigravity" and name == "moonshot"), (host, name)
+        # Antigravity has no validated tool set without file reads, so the designer gets no file there.
+        assert projected.is_file() is not (host == "antigravity" and name == "moonshot-designer"), (host, name)
 
 
 @pytest.mark.contract(PRESET)
@@ -110,7 +108,7 @@ def test_default_selection_deploys_caller_documents_and_projects_no_essential_sk
     assert (synced / ".devkit/managed/essential/moonshot.md").read_bytes() == (BUNDLE / "moonshot.md").read_bytes()
     receipt = read_receipt(synced)
     assert receipt is not None
-    assert not [a for a in receipt.assets("skill") if a.bundle in {"essential", "moonshot"}]
+    assert not [a for a in receipt.assets("skill") if a.bundle == "essential"]
     assert not (synced / ".devkit/managed/essential/skills").exists()
     for root in SKILL_ROOTS:
         assert not (synced / root / "orchestration").exists(), root

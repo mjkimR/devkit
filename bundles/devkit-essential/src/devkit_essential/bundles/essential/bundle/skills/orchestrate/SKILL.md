@@ -76,10 +76,10 @@ decision the user needs to make.
 ## Roster
 
 - `scout`: answers one read-only question with evidence from the repository or official sources.
-- `implementer`: makes one change within an assigned write scope and runs the verification command you give it.
+- `implementer`: makes one change in its assigned write scope and runs the supplied verification command.
 - `reviewer`: reviews named material against stated criteria without editing it.
-- `role-worker`: carries out a bounded assignment, following the supplied role file when present, or leads one task.
-- `moonshot`: designs ambitious alternatives from a repository-free brief alone.
+- `role-worker`: performs a bounded assignment or leads one task. Follows any supplied role file.
+- `moonshot-designer`: designs ambitious alternatives from a repository-free brief alone.
 
 ## Dispatch
 
@@ -130,7 +130,7 @@ its task.
    Request results and any unrun checks. Authorize no source edits.
 6. For a requested review or independent verification, give a `reviewer` the material, its revision and the criteria,
    and coordinate the review under its rules.
-7. If the user asks for alternatives or the task reaches a major design fork, brief `moonshot` on the goal,
+7. If the user asks for alternatives or the task reaches a major design fork, brief `moonshot-designer` on the goal,
    outcomes and binding constraints only. Leave out repository paths, code and rules.
    If `.devkit/managed/essential/moonshot.md` is available, follow it for one design call.
    Otherwise set an extreme numeric or structural target and invite the designer to replace any unbound method.
@@ -138,8 +138,8 @@ its task.
    Before dispatch, reserve time within budget for someone other than the designer to test the riskiest assumption.
    If blocked, report the hypothesis as untested.
    Extract reusable mechanisms even on failure.
-8. Apply the fresh-context rule to `moonshot` and independent reviewers. Withhold your preferred verdict.
-9. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
+8. Apply the fresh-context rule to `moonshot-designer` and independent reviewers. Withhold your preferred verdict.
+9. Brief `scout`, `implementer` and `moonshot-designer` in the prompt without a skill-local role file.
 
 ## Boundaries
 

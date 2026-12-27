@@ -32,9 +32,9 @@ global_eligible = true
 
 # Brief-only alternative designer: no file reads, so its body is its whole contract and it takes no role file.
 [[assets]]
-id = "moonshot"
+id = "moonshot-designer"
 kind = "subagent"
-source = "subagents/moonshot.md"
+source = "subagents/moonshot-designer.md"
 global_eligible = true
 
 # Delegation stance for the agent that leads a task, landing at .devkit/managed/essential/orchestration.md;
@@ -60,6 +60,14 @@ source = "moonshot.md"
 id = "orchestrate"
 kind = "skill"
 source = "skills/orchestrate"
+invocation = "user"
+context_prerequisite = false
+global_eligible = true
+
+[[assets]]
+id = "moonshot"
+kind = "skill"
+source = "skills/moonshot"
 invocation = "user"
 context_prerequisite = false
 global_eligible = true
@@ -114,9 +122,11 @@ global_eligible = true
 
 [presets.subagents]
 assets = [
-    "role-worker", "scout", "reviewer", "implementer", "moonshot",
+    "role-worker", "scout", "reviewer", "implementer", "moonshot-designer",
     "orchestration", "orchestration-patterns", "moonshot-guidance",
 ]
 
 [presets.skills]
-assets = ["orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro", "product-review"]
+assets = [
+    "orchestrate", "moonshot", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro", "product-review",
+]

@@ -105,7 +105,7 @@ For early Scout evidence only, use `spec-delegate`. Otherwise add:
 
 Give execution limits and evidence gaps outside **Do not re-ask**.
 Leave out what cannot change the assignment. Brief reviewers on decisions at risk without your opinion.
-For `moonshot` use the `spec` skill's `references/planning.md` instead.
+For `moonshot-designer` use the `spec` skill's `references/planning.md` instead.
 
 ```text
 Goal: Shorten small-fix guidance.

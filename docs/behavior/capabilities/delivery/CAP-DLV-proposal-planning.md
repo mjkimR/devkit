@@ -311,23 +311,23 @@ Applies: global/intent/recurring-decisions
     is recorded, and Development follows `CAP-DLV-delivery-workflows#an-estimate-never-gates-development` for a grown
     task graph (`ADR-execution-size-screening`).
 28. **Moonshot by judgment**: WHEN a Planning turn at `medium` or `high` effort finds the proposal's direction open,
-    the Planning runner (the Host in `direct` mode or the `planning-worker`) MAY spawn `moonshot`
+    the Planning runner (the Host in `direct` mode or the `planning-worker`) MAY spawn `moonshot-designer`
     (`CAP-DIST-agent-projections#moonshot-subagent`) on its own judgment, and MUST spawn it when the user asks; a
-    missing or `unsupported` moonshot is named in that turn's `worker` summary, never an alternative the runner writes
+    missing or `unsupported` `moonshot-designer` is named in that turn's `worker` summary, never an alternative the runner writes
     itself. A `low` turn runs questions only
     (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`). Review only.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/planning-worker.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/SKILL.md`
-29. **Moonshot on request**: WHILE work runs at `spec` or `session` depth, the Host MUST NOT spawn `moonshot` unless the
+29. **Moonshot on request**: WHILE work runs at `spec` or `session` depth, the Host MUST NOT spawn `moonshot-designer` unless the
     user requests it. Review only.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/SKILL.md`
-30. **Moonshot brief**: The Planning runner MUST give `moonshot` only the proposal's goal and success outcomes in its
+30. **Moonshot brief**: The Planning runner MUST give `moonshot-designer` only the proposal's goal and success outcomes in its
     own words, the hard invariants (secrets, destructive operations and published compatibility contracts) and the
     user's settled decisions and sizing as constraints without their rationale, withholding steering, decisions,
     capabilities, invariant documents, architecture, conventions and source code.
     For a single design, the runner follows `CAP-DIST-essential-bundle#moonshot-brief` within the Planning budget.
     Review only.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
-31. **Divergence routing**: WHEN `moonshot` returns, the Planning runner MUST route each divergence of each returned
+31. **Divergence routing**: WHEN `moonshot-designer` returns, the Planning runner MUST route each divergence of each returned
     design and each returned idea from the Planning design by its class: a rule-forced one, or a better one a rule
     blocks, to the user question round with the choices keep the rule, a one-off exception or an ADR revision
     candidate; a better one no rule blocks to a Planning decision in `proposal.md`, except one
@@ -338,7 +338,7 @@ Applies: global/intent/recurring-decisions
     `packages/devkit-development/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/direction-axes.md`
 32. **Direction tradeoff question**: WHEN two viable options of a Planning turn, neither of which a rule forces or
-    blocks and a `moonshot` divergence included, diverge so that the option cheaper now is worse on a direction axis
+    blocks and a `moonshot-designer` divergence included, diverge so that the option cheaper now is worse on a direction axis
     with evidence observable now, and the proposal's stated drivers and the user's settled decisions do not rank them,
     the Planning runner MUST put the choice to the user in the question round as a question titled
     `Direction tradeoff: <subject>`, stating each option's immediate cost, later cost, reversibility and affected rules
@@ -357,11 +357,11 @@ Applies: global/intent/recurring-decisions
     `packages/devkit-development/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/direction-axes.md`
 34. **Minimal and target options**: WHEN a Planning turn compares options at `high` effort, or runs at `medium` or
-    `high` effort without `moonshot`, and a direction axis is at stake with evidence observable now, the Planning runner MUST
+    `high` effort without `moonshot-designer`, and a direction axis is at stake with evidence observable now, the Planning runner MUST
     include the minimal change and the target-structure option among its own compared options in `proposal.md`,
-    labelled as its own and never as `moonshot` designs. `packages/devkit-development/tests/integration/bundles/spec/test_planning_citation_guidance.py`
+    labelled as its own and never as `moonshot-designer` designs. `packages/devkit-development/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
-35. **Moonshot material**: WHEN a Planning turn runs `moonshot`, the Planning runner MUST save its return and the
+35. **Moonshot material**: WHEN a Planning turn runs `moonshot-designer`, the Planning runner MUST save its return and the
     classification of its divergences as one material in the proposal's `materials/`, noting `isolation: brief only`
     when the host status is not `native`. Review only.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`

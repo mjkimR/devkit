@@ -9,7 +9,6 @@ dependencies = []
 # The `essential` bundle declares auto_select: every installation deploys its default `subagents` preset.
 [project.entry-points."devkit.bundles"]
 essential = "devkit_essential.bundles.essential"
-moonshot = "devkit_essential.bundles.moonshot"
 
 [dependency-groups]
 dev = ["devkit-dist", "devkit-agt"]  # bundle tests use devkit-dist's manifest reader and sync

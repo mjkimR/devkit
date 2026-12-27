@@ -149,10 +149,10 @@ def test_an_unranked_direction_tradeoff_goes_to_the_user_and_a_ranked_one_is_rec
 def test_planning_compares_its_own_minimal_and_target_options() -> None:
     assert_rule(
         raw(PLANNING),
-        "compare options at `high`, or run without `moonshot` at `medium` or `high`",
+        "compare options at `high`, or run without `moonshot-designer` at `medium` or `high`",
         "direction axis is at stake with evidence",
         "the minimal change and the target-structure option",
-        "labelled as yours, never as `moonshot` designs",
+        "labelled as yours, never as `moonshot-designer` designs",
     )
 
 
@@ -178,7 +178,7 @@ def test_moonshot_runs_by_judgment_when_the_direction_is_open_or_on_request() ->
     assert_rule(
         planning,
         "`medium` or `high` effort",
-        "`moonshot`",
+        "`moonshot-designer`",
         "own judgment",
         "direction is open",
         "when the user asks",
@@ -186,12 +186,17 @@ def test_moonshot_runs_by_judgment_when_the_direction_is_open_or_on_request() ->
         "`worker` summary",
     )
     assert_rule(planning, "`low` turn runs questions only")
-    assert_rule(worker, "`moonshot`", "own judgment", "direction is open", "when the user asks", "`worker` summary")
-    assert_rule(delegate, "`moonshot`", "own judgment", "direction is open", "user's request", "`worker` summary")
+    assert_rule(
+        worker, "`moonshot-designer`", "own judgment", "direction is open", "when the user asks", "`worker` summary"
+    )
+    assert_rule(
+        delegate, "`moonshot-designer`", "own judgment", "direction is open", "user's request", "`worker` summary"
+    )
     for text in (planning, worker, delegate):
+        assert "`moonshot`" not in text
         flat = " ".join(text.split()).lower()
         assert "on the first turn at `medium` or `high` effort, spawn" not in flat
-        assert "on the first turn, start `moonshot`" not in flat
+        assert "on the first turn, start `moonshot-designer`" not in flat
         assert "skip it only with a one-line reason" not in flat
         assert "a skip is a one-line reason" not in flat
         assert "skip it with the reason" not in flat
@@ -214,6 +219,7 @@ def test_planning_and_explicit_requests_share_one_design_call() -> None:
 def test_the_moonshot_material_keeps_the_classification_and_no_counter_line() -> None:
     planning = raw(PLANNING)
     assert_rule(planning, "return and the classification as one material", "`isolation: brief only`", "`native`")
+    assert "materials/<YYYYMMDD>-<proposal-slug>-moonshot.md" in planning
     assert_rule(planning, "lacked context, or no better", "the moonshot material only")
     for text in (planning, raw(WORKER), raw(DELEGATE)):
         flat = " ".join(text.split()).lower()

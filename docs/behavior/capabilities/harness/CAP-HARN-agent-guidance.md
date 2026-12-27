@@ -165,7 +165,7 @@ Applies: global/intent/orchestration-purpose
     discovery while scope, effects and sources hold (`ADR-direct-scout-discovery`).
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
 21. **Purpose and decisions in a brief**: WHILE the task is SDD, WHEN briefing a worker or support role other than
-    `moonshot`, the caller MUST give the purpose of the work and, under **Do not re-ask**, each settled decision that could
+    `moonshot-designer`, the caller MUST give the purpose of the work and, under **Do not re-ask**, each settled decision that could
     change the assignment (only known ones for early Scout evidence) with the cases it covers, what stays open and its source, and MUST leave out decisions that
     cannot change it. Only for early Scout evidence, give the known constraints and any known sources,
     the open question by actor, entry and effect, starting points, permitted read roots and revision

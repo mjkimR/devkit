@@ -32,11 +32,11 @@ Route by what you delegate:
 - A support role never touches the index or HEAD; a worker commits only on its activity branch.
 - Zero findings is a valid result.
 - A `session` task's role returns a message: no envelope, no worker. A Backlog role (`triage`, `decomposer`) also returns a message: no envelope; the Backlog commit body names the role used.
-- Give `moonshot` no role file, paths or envelope. Never substitute it in the main session.
+- Give `moonshot-designer` no role file, paths or envelope. Never substitute it in the main session.
   Treat its return as designs and ideas, never as findings.
   In proposal Planning at `medium` or `high` effort, spawn it on your own judgment when the direction is open and always on the user's request.
   Follow the `spec` skill's `references/planning.md` for the brief and record.
-  If the host lacks `moonshot` or marks it `unsupported`, name that in the turn's `worker` summary.
+  If the host lacks `moonshot-designer` or marks it `unsupported`, name that in the turn's `worker` summary.
   Elsewhere, spawn it only when the user asks.
   Follow `.devkit/managed/essential/moonshot.md` for one design call with only the user's goal, success outcomes, hard invariants and settled constraints.
   Return designs and ideas to the user as a message. If the host lacks the role, tell the user.
@@ -45,7 +45,7 @@ Route by what you delegate:
 
 1. **Choose the route** from the stage's `isolation` (`[DELEGATE: ... isolation=none|preferred|required ...]`) and the host status; when the workflow uses an envelope, record the route in its `assumptions`:
    - For `required` isolation, if the host is `unsupported` or lacks a fresh context, stop with `needs_input`.
-   - Otherwise, for `unsupported` or for `preferred` without a fresh context, substitute in the main session and follow the role file or contract body yourself, except `moonshot` (Constraints).
+   - Otherwise, for `unsupported` or for `preferred` without a fresh context, substitute in the main session and follow the role file or contract body yourself, except `moonshot-designer` (Constraints).
    - In all other cases (`native`, `emulated` or `unverified`), spawn an isolated subagent per [hosts](references/hosts.md) with a fresh context where supported. For emulated or unverified isolation, say so in the call. A fresh context can still hold copied messages; follow "Brief an agent" in `.devkit/managed/development/context/settled-decisions.md` when the check must be blind.
 2. Before briefing a worker, identify the [last accepted head](references/worker.md#the-last-accepted-head) after any required branch refresh.
    Build the payload per [payload](references/payload.md) and record the head SHA you passed. Give a projected role only the payload, with the actual change and intent. For a support role, run both blocks at the worktree root before dispatch and after the run. Stop if either fails.

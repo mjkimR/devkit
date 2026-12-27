@@ -1,4 +1,4 @@
-"""One sync moves the generic subagents and the stance from the ``docs`` bundle to the ``essential`` bundle.
+"""One sync upgrades earlier installations of the generic subagents and the brief-only designer.
 
 The pre-change ``docs`` bundle is rebuilt here: the current bundle plus the five subagents and an ``orchestration``
 skill made from the stance, all in ``core``.
@@ -21,7 +21,9 @@ PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
 DOCS_BUNDLE = PACKAGE.parents[1] / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle"
 HOSTS = ("claude-code", "codex", "antigravity")
-SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
+GENERIC = ("role-worker", "scout", "reviewer", "implementer")
+OLD_SUBAGENTS = (*GENERIC, "moonshot")
+SUBAGENTS = (*GENERIC, "moonshot-designer")
 PROJECTIONS = {
     "claude-code": ".claude/agents/{}.md",
     "codex": ".codex/agents/{}.toml",
@@ -36,10 +38,21 @@ SUPERSEDED = (
 RULE = "CAP-DIST-essential-bundle#one-sync-upgrade"
 
 
+def _write_old_designer(root: Path) -> None:
+    old = root / "subagents/moonshot.md"
+    old.parent.mkdir(parents=True, exist_ok=True)
+    contract = (BUNDLE / "subagents/moonshot-designer.md").read_text()
+    contract = contract.replace("role: moonshot-designer", "role: moonshot")
+    contract = contract.replace("Moonshot Designer (brief-only)", "Moonshot (brief-only alternative designer)")
+    old.write_text(contract.replace("# Moonshot Designer", "# Moonshot"))
+
+
 def _pre_change_docs(root: Path) -> Path:
     """The ``docs`` bundle as it shipped before devkit-essential, built under ``root``."""
     shutil.copytree(DOCS_BUNDLE, root)
-    shutil.copytree(BUNDLE / "subagents", root / "subagents")
+    _write_old_designer(root)
+    for name in GENERIC:
+        shutil.copy(BUNDLE / f"subagents/{name}.md", root / "subagents")
     skill = root / "skills/orchestration/SKILL.md"
     skill.parent.mkdir(parents=True)
     stance = (BUNDLE / "orchestration.md").read_text()
@@ -50,10 +63,10 @@ def _pre_change_docs(root: Path) -> Path:
     manifest = root / "bundle.toml"
     text = manifest.read_text()
     assets = "".join(
-        f'[[assets]]\nid = "{name}"\nkind = "subagent"\nsource = "subagents/{name}.md"\n\n' for name in SUBAGENTS
+        f'[[assets]]\nid = "{name}"\nkind = "subagent"\nsource = "subagents/{name}.md"\n\n' for name in OLD_SUBAGENTS
     )
     assets += '[[assets]]\nid = "orchestration"\nkind = "skill"\nsource = "skills/orchestration"\ncontext_prerequisite = false\n\n'
-    listed = "".join(f'    "{name}",\n' for name in (*SUBAGENTS, "orchestration"))
+    listed = "".join(f'    "{name}",\n' for name in (*OLD_SUBAGENTS, "orchestration"))
     assert text.count("[presets.core]") == 1 and text.count('    "roles",\n]') == 1
     text = text.replace("[presets.core]", assets + "[presets.core]")
     manifest.write_text(text.replace('    "roles",\n]', '    "roles",\n' + listed + "]"))
@@ -95,11 +108,12 @@ def test_the_pre_change_sync_deployed_the_superseded_copies(upgraded: tuple[Path
 
 @pytest.mark.contract(RULE)
 @pytest.mark.parametrize("host", HOSTS)
-def test_every_projected_subagent_stays_at_its_native_path(upgraded: tuple[Path, dict[str, bool]], host: str) -> None:
+def test_projected_subagents_use_their_current_paths(upgraded: tuple[Path, dict[str, bool]], host: str) -> None:
     target, _ = upgraded
+    assert not (target / PROJECTIONS[host].format("moonshot")).exists()
     for name in SUBAGENTS:
         projected = target / PROJECTIONS[host].format(name)
-        if host == "antigravity" and name == "moonshot":
+        if host == "antigravity" and name == "moonshot-designer":
             assert not projected.exists()
             continue
         assert projected.is_file(), (host, name)
@@ -119,6 +133,48 @@ def test_the_superseded_copies_are_removed_and_essential_owns_the_subagents(
     assert {a.id for a in receipt.assets("subagent") if a.bundle == "essential"} == set(SUBAGENTS)
     assert not [a for a in receipt.assets("subagent") if a.bundle == "docs"]
     assert not [a for a in receipt.assets("skill") if a.id == "orchestration"]
+
+
+@pytest.mark.contract(RULE)
+def test_one_sync_replaces_the_old_essential_designer_and_its_projections(tmp_path: Path) -> None:
+    old = tmp_path / "old/bundle"
+    _write_old_designer(old)
+    (old / "bundle.toml").write_text(
+        """schema = 1
+name = "essential"
+version = "0.3.0"
+default_preset = "subagents"
+auto_select = true
+
+[[assets]]
+id = "moonshot"
+kind = "subagent"
+source = "subagents/moonshot.md"
+global_eligible = true
+
+[presets.subagents]
+assets = ["moonshot"]
+"""
+    )
+    target = tmp_path / "consumer"
+    target.mkdir()
+    update_config(target, agents=list(HOSTS))
+    sync_project(target, [InstalledBundle("devkit-essential", "0.3.0", load_bundle(old))])
+    managed = target / ".devkit/managed/essential/subagents"
+    assert (managed / "moonshot.md").is_file()
+    for host in ("claude-code", "codex"):
+        assert (target / PROJECTIONS[host].format("moonshot")).is_file()
+
+    bundle = load_bundle(BUNDLE)
+    update_config(target, presets={"essential": ["all"]})
+    sync_project(target, [InstalledBundle("devkit-essential", bundle.version, bundle)])
+    assert not (managed / "moonshot.md").exists()
+    assert (managed / "moonshot-designer.md").is_file()
+    for host in ("claude-code", "codex"):
+        assert not (target / PROJECTIONS[host].format("moonshot")).exists()
+        projected = target / PROJECTIONS[host].format("moonshot-designer")
+        assert ".devkit/managed/essential/subagents/moonshot-designer.md" in projected.read_text()
+    assert (target / ".agents/skills/moonshot/SKILL.md").is_file()
 
 
 @pytest.mark.contract(RULE)

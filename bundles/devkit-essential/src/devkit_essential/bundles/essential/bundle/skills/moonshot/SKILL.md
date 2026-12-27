@@ -50,7 +50,7 @@ Keep the active workflow's permissions, checks and approvals. Invocation alone g
    Forbid changes to the evaluation or live workspace.
 2. Give each orthodox worker the baseline, acceptance check and a distinct hypothesis.
    For example, test eliminating duplicate requests and reducing the cost of each request independently.
-3. In parallel give each `moonshot` subagent only the design brief from the linked procedure, even in later rounds.
+3. In parallel give each `moonshot-designer` only the design brief from the linked procedure, even in later rounds.
    Keep the designer advisory and free of repository work, evaluation and edits.
 4. As each design arrives, assign a separate `scout` or `implementer` under the same permission rules
    to test its riskiest assumption. Run every reserved probe before declaring an orthodox win.

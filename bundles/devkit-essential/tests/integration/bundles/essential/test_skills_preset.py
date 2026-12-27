@@ -18,8 +18,17 @@ from devkit_dist.features.distribution.usecases.sync import sync_project
 
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
-SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro", "product-review")
-SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
+SKILLS = (
+    "orchestrate",
+    "moonshot",
+    "decision-brief",
+    "code-sweep",
+    "review-triage",
+    "polish-skill",
+    "retro",
+    "product-review",
+)
+SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer")
 HOSTS = ("claude-code", "codex", "antigravity")
 # Codex and Antigravity share `.agents/skills`; Codex reads the user-only setting from `agents/openai.yaml` there.
 SKILL_ROOTS = {"claude-code": ".claude/skills", "codex": ".agents/skills", "antigravity": ".agents/skills"}
@@ -59,6 +68,7 @@ def _assert_user_only_skills(target: Path, host: str) -> None:
             policy = yaml.safe_load((root / name / "agents/openai.yaml").read_text())["policy"]
             assert policy["allow_implicit_invocation"] is False, (host, name)
 
+    assert (root / "moonshot/references/core.md").read_bytes() == (BUNDLE / "moonshot.md").read_bytes(), host
     for pattern in (BUNDLE / "orchestration").glob("*.md"):
         installed = root / "orchestrate/orchestration" / pattern.name
         assert installed.read_bytes() == pattern.read_bytes(), (host, pattern.name)
@@ -112,12 +122,14 @@ def test_both_presets_then_skills_alone_keep_the_skills_and_drop_the_subagents(t
     _assert_user_only_skills(target, host)
     assert _projected_subagents(target, host)
     assert (target / ".devkit/managed/essential/orchestration.md").is_file()
+    assert (target / ".devkit/managed/essential/moonshot.md").is_file()
 
     _sync(target, host, {"essential": ["skills"]})
     _assert_user_only_skills(target, host)
     assert _projected_subagents(target, host) == [], host
     assert not (target / ".devkit/managed/essential/subagents").exists()
     assert not (target / ".devkit/managed/essential/orchestration").exists()
+    assert not (target / ".devkit/managed/essential/moonshot.md").exists()
     receipt = read_receipt(target)
     assert receipt is not None
     assert not [a for a in receipt.assets("subagent") if a.bundle == "essential"]
