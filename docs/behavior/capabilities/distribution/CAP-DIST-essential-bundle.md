@@ -321,6 +321,15 @@ Applies: global/intent/essential-skill-invocation
 57. **Moonshot selection**: The skill MUST compare tested attempts using the same fixed check or rubric,
     report incomplete coverage and apply only an independently verified winner within existing authority.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_skill.py`.
+58. **Moonshot isolation**: The skill MUST keep experiments out of the live workspace and the evaluation
+    unchanged, using separate temporary directories with the necessary inputs for authorized edits and
+    read-only checks when edit authority or safe isolation is missing.
+59. **Moonshot application**: IF applying a verified winner would conflict with live changes or exceed authority,
+    THEN the skill MUST leave it as a recommendation.
+60. **Moonshot recovery**: WHEN the skill applies a winner, it MUST rerun the fixed evaluation and required
+    project checks in place and, on failure, report it and undo only its own application where safe.
+61. **Moonshot cleanup**: On every exit the skill MUST close its workers, remove only its own temporary materials
+    within authority and report unfinished cleanup.
 
 ### Choice scope
 
