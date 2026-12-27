@@ -2,7 +2,7 @@
 id: SPEC-moonshot-exploration
 title: Take Moonshot designs through experiments
 summary: Protect high-risk exploration and turn independent designs into comparable candidates using bounded experiments and honest evaluation.
-status: planned
+status: in-progress
 created: 2026-12-27
 related_capabilities: [CAP-DIST-essential-bundle, CAP-DIST-agent-projections]
 related_usecases: []

@@ -315,13 +315,19 @@ Applies: global/intent/essential-skill-invocation
 54. **Shared moonshot guidance**: The standalone skill MUST carry a byte-identical copy of the caller guidance
     in `essential:subagents` so workflows can commission a single design without starting a competition.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_subagent.py`.
-55. **Moonshot brief**: WHEN commissioning a design, the caller MUST set an extreme numeric or structural
-    outcome, retain binding constraints and omit the baseline, realistic thresholds and conventional solutions
-    except where a fact is binding.
+55. **Moonshot brief**: WHEN commissioning a design, the caller MUST set a numeric or structural
+    outcome beyond incremental tuning, retain binding constraints and omit the baseline, realistic thresholds
+    and conventional solutions except where a fact is binding.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_subagent.py`.
 56. **Protected experiment**: WHEN commissioning a design, the caller MUST reserve time within budget to test the designer's
     riskiest assumption independently, report blocked tests as unverified and preserve reusable discoveries even on failure.
-57. **Moonshot selection**: The skill MUST compare tested attempts using the same fixed check or rubric,
-    report incomplete coverage and apply only an independently verified winner within existing authority.
+    For the explicit competition, reserve enough of each experiment assignment to take a viable idea through
+    implementation, measurement and revision or to trace and revise a read-only plan, even after another attempt succeeds.
+    Tests: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_subagent.py` and
+    `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_skill.py`.
+57. **Moonshot selection**: The skill MUST check for ways to improve the score without improving the outcome
+    before locking the evaluation, compare tested attempts using the same fixed check or rubric, report
+    incomplete coverage and apply only a complete, independently verified winner within existing authority.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_skill.py`.
 58. **Moonshot isolation**: The skill MUST keep experiments out of the live workspace and the evaluation
     unchanged, using separate temporary directories with the necessary inputs for authorized edits and
@@ -330,8 +336,10 @@ Applies: global/intent/essential-skill-invocation
     THEN the skill MUST leave it as a recommendation.
 60. **Moonshot recovery**: WHEN the skill applies a winner, it MUST rerun the fixed evaluation and required
     project checks in place and, on failure, report it and undo only its own application where safe.
-61. **Moonshot cleanup**: On every exit the skill MUST close its workers, remove only its own temporary materials
-    within authority and report unfinished cleanup.
+61. **Moonshot cleanup**: On every exit the skill MUST record verified partial gains and reproduction steps
+    before cleanup, close its workers, remove only its own temporary materials within authority and report
+    unfinished cleanup.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_skill.py`.
 62. **Moonshot coordination**: WHEN a user invokes `/moonshot` alone or with `/orchestrate`, one coordinator
     MUST use the shared stance and design guidance for a single competition, giving Moonshot's roles,
     brief isolation, resource allocation, independent probes, scoring and stopping rules precedence
@@ -366,8 +374,14 @@ distinct review concerns. The active workflow retains its permissions, roles and
 | `essential:all` | both presets; `all` is the built-in selection, not a declared preset |
 
 With no argument, `/moonshot` uses the current task or asks for one. Each round compares two distinct conventional
-hypotheses with one independent design and a separate test of that design. The default limit is two rounds.
-An explicit request for deeper exploration uses two designers with distinct challenges and one test each for
+hypotheses with one independent design and a separate experiment. The default limit is two rounds.
+Use the strongest selectable reasoning within budget for design and implementation regardless of the odds.
+Select one compliant design per designer. The same experimenter tests its riskiest assumption, builds
+a viable candidate in isolation and revises it against observations. For read-only work, trace cases,
+seek counterexamples and replay the revised plan. Stop a disproved approach or noise-only tuning.
+A verified refutation counts as a tested attempt. A positive assumption test alone establishes no winner.
+A plan can win a design comparison only. A working fix needs a full evaluation.
+An explicit request for deeper exploration uses two designers with distinct challenges and one experimenter each for
 up to three rounds. Start a designer in the first batch. A concurrency limit queues excess work,
 preserving four assignments per ordinary round or six per deep round. A smaller total budget can reduce
 breadth or rounds while retaining one probe per designer and independent scoring.
@@ -375,6 +389,7 @@ Tighter budgets and permissions apply throughout. With no edit authority, compar
 read-only. Report the baseline, evidence, differences and reusable mechanisms. A missing tested side prevents
 declaring a winner. Stop on verified success, exhaustion of useful evidence or the round limit.
 Break ties within noise by lower risk then lower cost. Leave unresolved ties unapplied.
+At the cap, request a new budget only for a concrete experiment that could change the result. Include its cost.
 
 The bundle ships no root `AGENTS.md`, instruction, guidance fragment or `context_documents` directory.
 `[presets] essential = false` opts the bundle out; delegations that assign a generic subagent then stop with a report

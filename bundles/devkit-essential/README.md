@@ -97,18 +97,28 @@ Invoke `/moonshot` on its own. It uses the shared orchestration rules for parall
 write scopes and evidence collection. Invoking both skills runs one competition with one coordinator.
 Moonshot controls what each worker sees, the experiment budget, independent scoring and when to stop.
 
-The coordinator keeps the baseline and acceptance check private unless a value is itself a binding constraint.
-Two conventional attempts run alongside an independent
-designer who can discard the existing approach. A separate worker tests the design's riskiest assumption even if
-a conventional attempt succeeds first. Expect a comparison, reusable discoveries and any remaining uncertainties.
-For example, if a design removes a nightly job, compare when the same result becomes available.
-Include any work moved to buyers or support. A lost payment acknowledgement followed by a retry can expose
-a duplicate charge even when the normal path succeeds.
+For a working candidate, specify the checks and the permitted workspace. Try the following prompt.
+
+> $moonshot Explore alternatives to the nightly job. Build and benchmark candidates in temporary directories. Leave the live project untouched.
+
+The coordinator checks for misleading measurements before comparing attempts. For example, if a design
+removes a nightly job, measure when the same result becomes available and include work moved to support.
+Two conventional attempts get the baseline and acceptance check. An independent designer gets an extreme
+goal and binding constraints. Missing that goal is expected.
+
+A separate worker tests the riskiest assumption even if a conventional fix succeeds first. If it holds,
+the same worker builds a candidate in isolation, measures it and revises it while evidence justifies the effort.
+For design-only work the worker traces cases, looks for counterexamples and revises the plan. For example,
+try a lost payment acknowledgement and a retry to see whether the proposed mechanism prevents duplicate charges.
+A successful first test alone cannot win. The coordinator scores full candidates independently and reports
+partial gains and how to reproduce them before cleanup.
 
 The default allows four assignments per round for up to two rounds. Ask for deeper exploration to use two
-independent designers and two probes alongside the conventional attempts, up to three rounds.
+independent designers and two experimenters alongside the conventional attempts, up to three rounds.
 With only two concurrent slots, a designer and a conventional attempt can start together. The remaining
-attempt and the probe queue until slots open. Give a smaller total budget in plain language. The skill respects existing edit permissions and leaves unverified changes unapplied.
+attempt and the experiment queue until slots open. Give a smaller total budget in plain language.
+At the limit, expect an extension question only if a specific experiment could change the result.
+The skill respects existing edit permissions and leaves unverified changes unapplied.
 
 To commission one design from another workflow, read `.devkit/managed/essential/moonshot.md` when dispatching
 the `moonshot-designer` subagent. Keep the workflow's own budget, permissions and reporting. The optional skill carries
