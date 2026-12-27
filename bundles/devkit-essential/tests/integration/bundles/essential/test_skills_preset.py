@@ -69,9 +69,11 @@ def _assert_user_only_skills(target: Path, host: str) -> None:
             assert policy["allow_implicit_invocation"] is False, (host, name)
 
     assert (root / "moonshot/references/core.md").read_bytes() == (BUNDLE / "moonshot.md").read_bytes(), host
+    assert (root / "moonshot/orchestration.md").read_bytes() == (BUNDLE / "orchestration.md").read_bytes(), host
     for pattern in (BUNDLE / "orchestration").glob("*.md"):
-        installed = root / "orchestrate/orchestration" / pattern.name
-        assert installed.read_bytes() == pattern.read_bytes(), (host, pattern.name)
+        for skill in ("orchestrate", "moonshot"):
+            installed = root / skill / "orchestration" / pattern.name
+            assert installed.read_bytes() == pattern.read_bytes(), (host, skill, pattern.name)
 
     review = BUNDLE / "skills/product-review"
     for resource in review.rglob("*.md"):

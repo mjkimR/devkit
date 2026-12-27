@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 import yaml
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import update_config
@@ -36,12 +37,28 @@ def test_all_projects_the_user_only_skill_beside_orchestrate_and_the_designer(tm
     assert "moonshot" not in (tmp_path / "AGENTS.md").read_text()
 
 
+@pytest.mark.contract("CAP-DIST-essential-bundle#moonshot-skill")
+def test_the_coordinator_uses_the_stance_without_yielding_the_competition() -> None:
+    text = SKILL.read_text()
+    assert_rule(text, "on every run read", "(orchestration.md)", "(references/core.md)")
+    assert_rule(text, "Moonshot takes precedence", "briefs", "resource allocation", "probes", "scoring", "stopping")
+    assert_rule(text, "one competition", "one coordinator", "/orchestrate", "independent scoring")
+    assert_rule(
+        text, "only the design brief", "eliminate the task", "replace any unbound method", "withhold the baseline"
+    )
+
+
 def test_the_explicit_competition_protects_a_probe_and_independent_scoring() -> None:
     text = SKILL.read_text()
     assert_rule(text, "run only when the user explicitly invokes", "no argument", "current task")
-    assert_rule(text, "on every run read", "(references/core.md)")
-    assert_rule(text, "two independent orthodox attempts", "one moonshot in parallel", "up to two rounds")
-    assert_rule(text, "two independent moonshot designers", "one probe per designer", "up to three rounds")
+    assert_rule(
+        text, "two independent orthodox attempts", "one moonshot in parallel", "up to two rounds", "four assignments"
+    )
+    assert_rule(
+        text, "two independent moonshot designers", "one probe per designer", "six assignments", "up to three rounds"
+    )
+    assert_rule(text, "strongest reasoning", "queue excess work", "without cutting attempts or probes", "first batch")
+    assert_rule(text, "total budget", "protecting a probe per designer", "independent scoring")
     assert_rule(text, "missing role", "without substitution", "without claiming a comparison or winner")
     assert_rule(text, "`moonshot-designer`", "only the design brief", "even in later rounds")
     assert_rule(text, "separate `scout` or `implementer`", "before declaring an orthodox win")
