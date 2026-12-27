@@ -35,6 +35,12 @@ Applies: global/intent/recurring-decisions
 Scope: all
 Applies: global/intent/deterministic-checks
 
+Scope: sdd
+Applies: global/intent/orchestration-purpose
+
+Scope: sdd-discovery
+Applies: global/intent/orchestration-purpose
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: the bundle manifest and presets, the constitution,  the guidance pointer, the

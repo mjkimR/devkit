@@ -299,6 +299,9 @@ projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel
 
 ### Choice scope
 
+Scope: all
+Applies: global/intent/orchestration-purpose
+
 Subject: delegation
 Scope: explicit
 Choice: #active-delegation

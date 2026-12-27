@@ -81,6 +81,9 @@ Applies: global/intent/local-concurrency
 Scope: adaptive
 Applies: global/intent/recurring-decisions
 
+Scope: adaptive
+Applies: global/intent/orchestration-purpose
+
 ## 2. Scope and Boundary
 
 - **In-Scope**: adaptive task intake and continuity, bounded actions, delegated outcomes, adaptive clarification, bounded research/experiments, representative implementation and actual

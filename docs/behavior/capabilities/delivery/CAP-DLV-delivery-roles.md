@@ -106,6 +106,12 @@ Applies: global/intent/agent-autonomy
 ### Choice scope
 
 Scope: sdd
+Applies: global/intent/orchestration-purpose
+
+Scope: sdd-discovery
+Applies: global/intent/orchestration-purpose
+
+Scope: sdd
 Applies: global/intent/sdd-delegation-depth
 
 Scope: sdd-discovery
