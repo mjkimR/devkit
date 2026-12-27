@@ -53,20 +53,28 @@ As coordinator, retain independent scoring and the final decision even when dele
    Budget for revisions and independent scoring.
    For explicitly deeper exploration, run two orthodox attempts and two independent moonshot designers in parallel
    with one probe per designer, six assignments per round for up to three rounds.
-   Give the designers different challenges, such as eliminating a step and changing the representation.
-2. Honor explicit budgets and tighter host or workflow limits.
+2. Replace each default the user specifies, above or below either preset.
+   Keep the selected preset only for unspecified settings.
+   Use the requested orthodox attempts, moonshot designers and rounds without imposing preset caps.
+   Count one assignment per orthodox attempt and two per designer (design and separate probe).
+   For example, three orthodox attempts and five designers for up to five rounds need 13 assignments per round.
+   Give multiple designers distinct challenges, such as eliminating a step and changing the representation.
+3. Honor explicit budgets and tighter host or workflow limits.
+   If the total budget is tighter, reduce only unspecified settings while protecting a probe per designer and independent scoring.
+   If explicit requirements still conflict, follow the user's stated priority within those limits.
+   If no feasible choice is clear, explain the conflict and ask once before dispatch which constraint to relax.
+   Wait for the answer before changing requested counts.
    Where selectable, use the strongest reasoning that fits the budget for design and implementation.
    Never downgrade a track because success looks unlikely.
    Fill available slots with ready work.
    At the concurrency limit, queue excess work without cutting attempts or probes.
    Start a designer in the first batch so its probe can start early.
-   If the total budget is tighter, reduce breadth and rounds while protecting a probe per designer and independent scoring.
    If requested leads would displace an attempt or probe, dispatch directly and report the limit.
-3. Label each attempt by round and track.
+4. Label each attempt by round and track.
    Before dispatch, state the roles, reasoning level if known, concurrency, round and assignment caps,
    time limits, experiment allocation and isolation.
    Proceed within authority without routine confirmation.
-4. Use registered roles in fresh contexts without inherited conversation where supported.
+5. Use registered roles in fresh contexts without inherited conversation where supported.
    Report any missing role, cause, lost coverage and limits on isolation.
    Stop the affected delegation without substitution.
    If either side lacks a tested attempt at scoring time, report partial findings without claiming a comparison or winner.
@@ -116,8 +124,12 @@ As coordinator, retain independent scoring and the final decision even when dele
    Never report it as a working fix.
 2. Show a compact scoreboard per round with baseline, each attempt, result and delta, evidence limits,
    reusable discoveries and your recommendation.
-3. Once both sides have tested attempts and the round is accounted for, stop on verified success.
-   Rank passing results by the fixed criteria, breaking ties within noise by lower risk then lower cost.
+3. Keep verified candidates across rounds.
+   For an exact round count, continue with fresh hypotheses after success until that count is reached.
+   If a binding limit intervenes or no new evidence is within reach, stop and report the shortfall.
+   For a maximum or a preset, once both sides have tested attempts and the round is accounted for, stop on verified success.
+   At the end of the search, rank passing results from all rounds by the fixed criteria.
+   Break ties within noise by lower risk then lower cost.
    If still tied, report the tie without applying a change.
 4. If no result qualifies, stop at the cap or when no new evidence is within reach.
    At the cap, if a specific experiment could change the outcome, offer its cost and ask once whether to extend or stop.
