@@ -1,0 +1,26 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T04:15:08.619352Z'
+status: completed
+summary: All 15 Living Spec targets, source authority, supersession, trace compatibility and draft recovery match the reflection. Stale activity branch disposal misses a retention case under AC-03.
+findings:
+- issue: Stale branch disposal can discard the only copy of a lasting answer.
+  evidence: CAP-DLV-delivery-workflows.md:449-454 requires preservation for dropped work. UC-resolve-stale-activity-branches.md:46-50,73-78 covers only accepted proposals. The development bundle skills/spec/references/branches.md:35-38 puts discard before close.
+  failure_condition: A user authorizes discard of a stale direct-spec or session branch whose only decision is committed there. Extension 5c does not apply. Steps 6 and 7 delete that branch without retention, including a remote-only branch at 6a.
+  suggested_action: Before discarding any unmerged branch preserve its answers and supporting sources within authorization. Follow accepted-proposal close first. Cover the guidance, use case and a direct-spec or session regression.
+  resolution: open
+  severity: P1
+assumptions:
+- Read-only reviewer emulated by command selection and identical HEAD, index digest and tree snapshots. No outside reads beyond authorized uv and Git metadata.
+unverified_areas:
+- Traced disposal through guidance, without a destructive probe.
+checks:
+  targets: PASS all 15 paths match and no delivered planned marker remains
+  links: PASS both support links resolve
+  tests: SKIP caller running serial checks
+  head: PASS assigned branch and head verified
+diff_scope:
+  base: 1f5f4dba8d6bd1a3da02e7ac0bee68196fb42ca6
+  head: faef0b1e85a317b8a228b88eaf456f0ba20f2dd3
