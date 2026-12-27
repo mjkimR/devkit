@@ -2,7 +2,7 @@
 
 ## Overview
 
-The `essential` content bundle for `devkit sync`: the generic development subagents, the orchestration stance
+The `essential` and `moonshot` content bundles for `devkit sync` provide the generic development subagents, the orchestration stance
 document and opt-in user-invoked workflow skills, so a lightweight or catalog-only repository gets generic delegation
 without the document rules. Layer: Content bundles (`bundles/`) in `ARCH-05-1-containers`. Boundary: requires nothing
 outside `bundles/`; the wheel imports nothing and declares no runtime dependency, and devkit-docs and devkit-catalog
@@ -12,10 +12,11 @@ require it with an exact pin.
 
 | Preset | Default | Contents |
 | --- | --- | --- |
-| `subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot`; `.devkit/managed/essential/orchestration.md` and its `orchestration/` directory |
-| `skills` | no | User-invoked skills `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro` and `product-review` |
+| `essential:subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot`; `.devkit/managed/essential/orchestration.md` and its `orchestration/` directory, plus `.devkit/managed/essential/moonshot.md` |
+| `essential:skills` | no | User-invoked skills `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro` and `product-review` |
+| `moonshot:core` | no | Explicit `/moonshot` competition with standalone caller guidance |
 
-The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context` load. Select
+Neither bundle adds a line to the root `AGENTS.md` block or requires `devkit get-context`. Select
 `essential:skills` when you want its skills. A user-global skill of the same name can shadow the project copy, so make
 the check in `CAP-DIST-essential-bundle` first.
 
@@ -75,6 +76,38 @@ its task to its own subagents and returns one result. Without the request, `$orc
 One subagent finds the cause of a defect, fixes it and runs the check. A failed check is repaired as long as
 the attempts make progress. Otherwise the coordinator changes the approach, and then reports what stays broken. A very
 small task can take longer than without the skill.
+
+## Explore a breakthrough
+
+To run the competition, select the separate skill alongside the default `essential:subagents`.
+
+```bash
+uv run devkit add moonshot
+```
+
+For an installed global tool, use `devkit add --global essential:subagents moonshot` instead.
+Global selection needs the roles explicitly.
+
+Use `/moonshot` on the current problem or supply a task. For example, in Codex, try the following prompt.
+
+> $moonshot Can we eliminate the manual reconciliation step while keeping every confirmed order and preventing duplicate charges? Design only.
+
+The coordinator keeps the baseline and acceptance check private unless a value is itself a binding constraint.
+Two conventional attempts run alongside an independent
+designer who can discard the existing approach. A separate worker tests the design's riskiest assumption even if
+a conventional attempt succeeds first. Expect a comparison, reusable discoveries and any remaining uncertainties.
+For example, if a design removes a nightly job, compare when the same result becomes available.
+Include any work moved to buyers or support. A lost payment acknowledgement followed by a retry can expose
+a duplicate charge even when the normal path succeeds.
+
+The default allows four assignments per round for up to two rounds. Ask for deeper exploration to use two
+independent designers and two probes alongside the conventional attempts, up to three rounds. Give a smaller
+budget in plain language. The skill respects existing edit permissions and leaves unverified changes unapplied.
+
+To commission one design from another workflow, read `.devkit/managed/essential/moonshot.md` when dispatching
+the `moonshot` subagent. Keep the workflow's own budget, permissions and reporting. The optional skill carries
+the same guidance in `references/core.md` for use outside a project. Keep both copies identical.
+If a host lacks the designer, the competition reports the missing coverage and cannot select a winner.
 
 ## Review and fix code
 

@@ -174,7 +174,7 @@ Engine presence is read from entry point names only: `devkit-dist` never imports
 ## 5. Essential Delegation Package
 
 `devkit-essential` is a content-only wheel with no runtime dependency; it registers the auto-selected `essential`
-bundle (`CAP-DIST-essential-bundle`). `devkit-docs` and `devkit-catalog` depend on it with an exact pin, so every
+bundle and the optional `moonshot` bundle (`CAP-DIST-essential-bundle`). `devkit-docs` and `devkit-catalog` depend on it with an exact pin, so every
 docs, development or catalog installation also installs it and deploys `essential:subagents`, and the generic
 subagents the catalog skills delegate to are present beside them (`ADR-essential-delegation-package`).
 

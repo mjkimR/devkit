@@ -78,9 +78,10 @@ its common CLI boundary, and docs and spec each own `adapters/cli.py` for the se
 may retain their existing bundle-only layouts. The content-only `devkit_essential` owns the auto-selected `essential`
 bundle under `devkit_essential/bundles/essential/bundle/`: its default `subagents` preset carries the generic
 `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` subagents and the bundle-root `orchestration.md`
-stance document, and its opt-in `skills` preset the user-invoked `orchestrate`, `decision-brief`, `code-sweep`,
+and `moonshot.md` documents, and its opt-in `skills` preset carries the user-invoked `orchestrate`, `decision-brief`, `code-sweep`,
 `review-triage`, `polish-skill`, `retro` and `product-review` skills, with no runtime dependency or feature layer
-(`CAP-DIST-essential-bundle`).
+(`CAP-DIST-essential-bundle`). Its sibling `devkit_essential/bundles/moonshot/bundle/` supplies the standalone
+`moonshot` skill with its own copy of the caller guidance.
 The content-only catalog owns the opt-in `deep-research` bundle under
 `devkit_catalog/deep_research/bundle/` and the `app-uiux-improve`, `design-explore` and `pilot-debrief` bundles below.
 The optional `devkit-development` distribution owns both regular packages and the explicitly selected `development` bundle.

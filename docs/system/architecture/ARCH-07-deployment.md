@@ -220,11 +220,12 @@ The devkit-docs wheel registers `docs = "devkit_docs.bundles.docs"` in `devkit.b
 auto-selected by every installation carrying devkit-docs, including adaptive and SDD installations. Built-wheel isolation without devkit-development is
 verified by `packages/devkit-docs/tests/e2e/bundles/docs/test_installed_consumer.py`.
 
-The devkit-essential wheel registers `essential` in `devkit.bundles`. Its default `subagents` preset is auto-selected
+The devkit-essential wheel registers `essential` and `moonshot` in `devkit.bundles`. The default `essential:subagents` preset is auto-selected
 by every installation carrying devkit-essential, which devkit-docs and devkit-catalog require at an exact pin, so SDD
 and adaptive installations deploy it as well. It deploys the generic subagents and the orchestration stance document
-at `.devkit/managed/essential/orchestration.md`; the user-invoked skills deploy only after explicit selection of the
-`skills` preset (`CAP-DIST-essential-bundle`).
+at `.devkit/managed/essential/orchestration.md` alongside `.devkit/managed/essential/moonshot.md`.
+Select `essential:skills` for the essential skills or `moonshot:core` for the standalone competition
+(`CAP-DIST-essential-bundle`).
 
 The devkit-dispatch wheel registers `codex` and `dispatch` in `devkit.commands` and `orchestrate-codex` in `devkit.bundles`.
 The wheel ships the Node bridge. Agent submissions require a POSIX host, a trusted Node installation,

@@ -10,6 +10,8 @@ entrypoints:
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/orchestration.md
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/
+  - bundles/devkit-essential/src/devkit_essential/bundles/moonshot/bundle/bundle.toml
+  - bundles/devkit-essential/src/devkit_essential/bundles/moonshot/bundle/skills/moonshot/SKILL.md
 created_at: 2026-12-11
 usecases:
   - UC-run-a-maintenance-sweep
@@ -19,10 +21,12 @@ usecases:
 
 ## 1. Summary
 
-The content-only `devkit-essential` wheel registers one bundle, `essential`, that carries generic delegation assets
+The content-only `devkit-essential` wheel registers `essential` and `moonshot`. The `essential` bundle carries generic delegation assets
 without document rules or a runtime dependency (`ADR-essential-delegation-package`). Its default `subagents` preset
-deploys the five generic subagents and the orchestration stance as a managed document; its opt-in `skills` preset
-projects user-invoked skills. devkit-docs and devkit-catalog depend on the wheel with an exact pin
+deploys the five generic subagents and managed orchestration and moonshot guidance. Its opt-in `skills` preset
+projects user-invoked skills. The separate `moonshot` bundle provides the explicit competition.
+Separate bundles let the skill and designer share a name while keeping asset IDs unique within each bundle.
+devkit-docs and devkit-catalog depend on the wheel with an exact pin
 (`CAP-DIST-content-packages`), so every docs, development or catalog installation also receives
 `essential:subagents`.
 
@@ -36,7 +40,7 @@ Applies: global/intent/essential-skill-invocation
 
 - **In-Scope**: the `essential` bundle's registration and presets, the placement of the generic subagents, the
   orchestration stance document and the contents of the `orchestrate`, `decision-brief`, `review-triage`,
-  `polish-skill`, `retro` and `product-review` skills.
+  `polish-skill`, `retro` and `product-review` skills, shared moonshot guidance and the optional `moonshot` skill.
 - **Out-of-Scope**: generic subagent projection, host settings and contract text (`CAP-DIST-agent-projections`), the
   `code-sweep` skill's sweep behavior (`CAP-DLV-maintenance-sweep`), the wheel's dependency position
   (`CAP-DIST-content-packages`) and the spec and adaptive workflows that read the stance document
@@ -51,7 +55,7 @@ Applies: global/intent/essential-skill-invocation
 2. **Subagents preset**: WHEN a project syncs `essential:subagents`, devkit MUST deploy the generic subagents
    `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot` with the stance at
    `.devkit/managed/essential/orchestration.md` and the five pattern files under
-   `.devkit/managed/essential/orchestration/`, project no skill, add no line to the root `AGENTS.md` guidance block
+   `.devkit/managed/essential/orchestration/`, deploy `.devkit/managed/essential/moonshot.md`, project no skill, add no line to the root `AGENTS.md` guidance block
    and require no context load.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 3. **Skills preset**: WHEN a project selects `essential:skills`, devkit MUST project the skills `orchestrate`,
@@ -302,6 +306,21 @@ Applies: global/intent/essential-skill-invocation
     write boundaries and to run overlapping parts in sequence, and SHOULD recommend the same course for the repair of
     a failed part as **Repair of failed checks**.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
+53. **Moonshot skill**: WHEN a user selects `moonshot:core`, devkit MUST project the globally eligible
+    `moonshot` skill for explicit invocation only, without requiring a bundle context load or changing the
+    `essential:moonshot` role key.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_skill.py`.
+54. **Shared moonshot guidance**: The standalone skill MUST carry a byte-identical copy of the caller guidance
+    in `essential:subagents` so workflows can commission a single design without starting a competition.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_subagent.py`.
+55. **Moonshot brief**: WHEN commissioning a design, the caller MUST set an extreme numeric or structural
+    outcome, retain binding constraints and omit the baseline, realistic thresholds and conventional solutions
+    except where a fact is binding.
+56. **Protected experiment**: WHEN commissioning a design, the caller MUST reserve time within budget to test the designer's
+    riskiest assumption independently, report blocked tests as unverified and preserve reusable discoveries even on failure.
+57. **Moonshot selection**: The skill MUST compare tested attempts using the same fixed check or rubric,
+    report incomplete coverage and apply only an independently verified winner within existing authority.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_skill.py`.
 
 ### Choice scope
 
@@ -326,11 +345,20 @@ distinct review concerns. The active workflow retains its permissions, roles and
 
 | Selection | Deploys |
 | --- | --- |
-| `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`; `.devkit/managed/essential/orchestration.md` and the adjacent `orchestration/` directory |
+| `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot`; `.devkit/managed/essential/orchestration.md` and the adjacent `orchestration/` directory, plus `.devkit/managed/essential/moonshot.md` |
 | `essential:skills` (opt-in) | `orchestrate`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro`, `product-review` |
 | `essential:all` | both presets; `all` is the built-in selection, not a declared preset |
+| `moonshot:core` (opt-in) | `/moonshot [task]` with its own `references/core.md` |
 
-The bundle ships no root `AGENTS.md`, instruction, guidance fragment or `context_documents` directory.
+With no argument, `/moonshot` uses the current task or asks for one. Each round compares two distinct conventional
+hypotheses with one independent design and a separate test of that design. The default limit is two rounds.
+An explicit request for deeper exploration uses two designers with distinct challenges and one test each for
+up to three rounds. Tighter budgets and permissions apply throughout. With no edit authority, compare cases
+read-only. Report the baseline, evidence, differences and reusable mechanisms. A missing tested side prevents
+declaring a winner. Stop on verified success, exhaustion of useful evidence or the round limit.
+Break ties within noise by lower risk then lower cost. Leave unresolved ties unapplied.
+
+Neither bundle ships a root `AGENTS.md`, instruction, guidance fragment or `context_documents` directory.
 `[presets] essential = false` opts the bundle out; delegations that assign a generic subagent then stop with a report
 (`CAP-DIST-agent-projections`), except in `orchestrate` (`CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate`).
 
@@ -344,8 +372,7 @@ Role keys and host-setting overrides of the generic subagents moved with them, w
 A project that keeps the old role key fails `devkit sync` until it renames the key; an override left under the old
 path is an orphan until moved.
 
-A project can select `essential:skills` when the user wants those skills. A user-global skill of the same name can shadow
-the project copy, so check for one before selecting the preset:
+Before selecting `essential:skills` or `moonshot:core`, check for a user-global skill that can shadow the project copy.
 
 1. For each host the project uses, look for a directory named after a skill of the preset in the host's user-global
    skill directory: `~/.claude/skills/` for Claude Code, `~/.agents/skills/` for Codex and

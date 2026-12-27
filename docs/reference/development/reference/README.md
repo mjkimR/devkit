@@ -38,7 +38,7 @@ distribution that ships the module. A package without a module reference links i
 
 | Package | Wheel | Reference | Contract or structure |
 | --- | --- | --- | --- |
-| `essential` bundle | `devkit-essential` | [devkit-essential README](../../../../bundles/devkit-essential/README.md) | `CAP-DIST-essential-bundle` |
+| `essential` and `moonshot` bundles | `devkit-essential` | [devkit-essential README](../../../../bundles/devkit-essential/README.md) | `CAP-DIST-essential-bundle` |
 | Opt-in catalog bundles | `devkit-catalog` | [devkit-catalog README](../../../../bundles/devkit-catalog/README.md) | `CAP-DIST-content-packages` |
 | `starter` bundle | `devkit-starter` | [devkit-starter README](../../../../bundles/devkit-starter/README.md) | `CAP-DIST-content-packages` |
 

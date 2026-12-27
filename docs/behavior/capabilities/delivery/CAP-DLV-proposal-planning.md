@@ -323,7 +323,9 @@ Applies: global/intent/recurring-decisions
 30. **Moonshot brief**: The Planning runner MUST give `moonshot` only the proposal's goal and success outcomes in its
     own words, the hard invariants (secrets, destructive operations and published compatibility contracts) and the
     user's settled decisions and sizing as constraints without their rationale, withholding steering, decisions,
-    capabilities, invariant documents, architecture, conventions and source code. Review only.
+    capabilities, invariant documents, architecture, conventions and source code.
+    For a single design, the runner follows `CAP-DIST-essential-bundle#moonshot-brief` within the Planning budget.
+    Review only.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
 31. **Divergence routing**: WHEN `moonshot` returns, the Planning runner MUST route each divergence of each returned
     design and each returned idea from the Planning design by its class: a rule-forced one, or a better one a rule
