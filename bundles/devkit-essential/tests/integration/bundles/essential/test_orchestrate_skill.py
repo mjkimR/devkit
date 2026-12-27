@@ -213,6 +213,9 @@ def test_routing_sends_each_task_type_to_its_subagent() -> None:
     assert_rule(routing, "`moonshot`", "if `.devkit/managed/essential/moonshot.md` is available", "one design call")
     assert_rule(routing, "otherwise", "extreme numeric or structural target", "replace", "unbound")
     assert_rule(routing, "withhold", "baseline", "acceptance threshold", "unless", "binding constraints")
+    assert_rule(routing, "otherwise", "before dispatch", "reserve", "within budget")
+    assert_rule(routing, "someone other than the designer", "test the riskiest assumption")
+    assert_rule(routing, "if blocked", "hypothesis as untested", "reusable mechanisms", "even on failure")
     assert "`/moonshot`" not in routing
 
 

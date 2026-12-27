@@ -135,6 +135,9 @@ its task.
    If `.devkit/managed/essential/moonshot.md` is available, follow it for one design call.
    Otherwise set an extreme numeric or structural target and invite the designer to replace any unbound method.
    Withhold the baseline and acceptance threshold unless they are binding constraints.
+   Before dispatch, reserve time within budget for someone other than the designer to test the riskiest assumption.
+   If blocked, report the hypothesis as untested.
+   Extract reusable mechanisms even on failure.
 8. Apply the fresh-context rule to `moonshot` and independent reviewers. Withhold your preferred verdict.
 9. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
 

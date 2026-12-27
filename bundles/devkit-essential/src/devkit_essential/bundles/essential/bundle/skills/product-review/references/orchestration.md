@@ -22,6 +22,9 @@ Exclude repository paths, code, rules, current designs, preferred answers and sc
 If `.devkit/managed/essential/moonshot.md` is available, follow it for one design call.
 Otherwise set an extreme numeric or structural target and invite the designer to replace any unbound method.
 Withhold the baseline and acceptance threshold unless they are binding constraints.
+Before dispatch, reserve time within budget for someone other than the designer to test the riskiest assumption.
+If blocked, report the hypothesis as untested.
+Extract reusable mechanisms even on failure.
 
 > A student wants to move a confirmed class booking to another time.
 > Aim for zero cases where a student must contact support to complete the change.
