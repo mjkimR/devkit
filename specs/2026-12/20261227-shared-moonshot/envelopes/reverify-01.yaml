@@ -1,0 +1,20 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T13:16:14.607918Z'
+status: completed
+review: review-01.yaml
+summary: Round 2 verified protected probes, untested reporting and reuse in both standalone callers. No new findings.
+findings:
+- issue: Global orchestrate calls lose the protected test for the ambitious design.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/orchestrate/SKILL.md:135-137 covers only targets and anchors when the managed procedure is absent.
+  failure_condition: Without .devkit, an available probe may be lost when an alternative is commissioned, missing AC-03.
+  suggested_action: Include a protected probe and untested-hypothesis fallback in standalone caller guidance and test the no-project route.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: SKIP reviewer inspected fix after two red checks and 79 passing tests reported by the implementer
+diff_scope:
+  base: ac3a55cb01dbec8ae75b786aa79864c26e85cb81
+  head: 6d894513bbfbccf6acad65b9583e1b11beeba0ba
