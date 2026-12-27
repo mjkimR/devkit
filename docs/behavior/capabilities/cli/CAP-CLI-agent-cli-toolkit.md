@@ -20,6 +20,9 @@ contract of `ARCH-08-1-agent-output`: results on stdout, Agent Advisory Protocol
 tool; `devkit` itself runs on it. The opt-in `cli-tool` bundle of `devkit-catalog` tells agents how to structure a
 tool around it and checks the structure with five rules.
 
+Scope: all
+Applies: global/intent/release-compatibility
+
 ## 2. Scope & Boundary
 
 - **In-Scope**:

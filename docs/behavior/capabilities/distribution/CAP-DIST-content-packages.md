@@ -20,6 +20,9 @@ Bundles reach a project as Python packages installed with `uv`; `devkit` relies 
 registry, resolver or download cache of its own. The bundle itself is specified in the
 `CAP-DIST-manifest-spec`; repository-owned bundles in `CAP-DIST-in-repo-bundles`.
 
+Scope: all
+Applies: global/intent/release-compatibility
+
 ## 1. Content Wheel Contract
 
 A content wheel registers a resource module under the `devkit.bundles` entry-point group:

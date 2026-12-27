@@ -33,6 +33,9 @@ A source that cannot run on this host is reported unavailable and the rules only
 invalid key it writes is dropped with a warning, and a broken source fails the report
 (`ADR-external-evidence` §4).
 
+Scope: all
+Applies: global/intent/test-links
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: the marker form, the plugin and its activation, validation at collection with its warnings and the

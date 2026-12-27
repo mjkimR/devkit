@@ -38,6 +38,12 @@ sequence.
 Scope: sdd
 Applies: global/intent/documentation-drift
 
+Scope: sdd
+Applies: global/intent/root-cause
+
+Scope: sdd
+Applies: global/intent/change-value
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: the five definitions (layout, anchor, stages, gates, entry and exit checks, returns, declared checks),

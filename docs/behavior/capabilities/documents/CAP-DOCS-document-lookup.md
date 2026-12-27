@@ -42,6 +42,9 @@ option only. The rollup's `with_remarks` option adds the area's volatile remarks
 (`CAP-DOCS-volatile-remarks`). Each call loads the index through the parse memo of `CAP-DOCS-document-model` where the
 workspace has one (section 3.4 there), which never changes an argument, output, code or exit status.
 
+Scope: all
+Applies: global/intent/documents-in-development
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: `resolve`, `refs` (`--supersedes` included), `graph`, `list` and `choices`: arguments, options, filters, ordering, paging, text sentinels, JSON

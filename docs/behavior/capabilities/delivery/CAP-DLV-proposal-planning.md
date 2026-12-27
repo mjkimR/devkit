@@ -39,6 +39,12 @@ move devkit's own `devkit workflow handoff` cannot make: it creates the spec bun
 the proposal body, promotes preliminary decisions, moves materials, rewrites what pointed into the proposal and
 removes it.
 
+Scope: sdd
+Applies: global/intent/planned-direction
+
+Scope: sdd
+Applies: global/intent/change-value
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: proposal bundle layout and frontmatter, slug rules, Planning eligibility, acceptance authority,

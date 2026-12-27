@@ -21,6 +21,9 @@ proposals, specs and milestones (`ADR-roadmap-and-milestones-ledger`). It mounts
 `ADR-viewer-area-status-data-path` adds the area status. Command quick reference:
 [reference](../../../reference/development/reference/viewer.md).
 
+Scope: all
+Applies: global/intent/documents-in-development
+
 ## 1. Serving
 
 `devkit viewer serve [--repo PATH]... [--scan DIR]... [--port N]` registers repositories, binds `127.0.0.1:<port>`

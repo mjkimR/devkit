@@ -30,6 +30,9 @@ while its path and text are unchanged. The lookup commands (`CAP-DOCS-document-l
 references through the rules workspace cache; these files stay ID-free and unindexed, and their references do not
 become graph edges.
 
+Scope: all
+Applies: global/intent/planned-direction
+
 ## 2. Scope & Boundary
 
 - **In-Scope**:

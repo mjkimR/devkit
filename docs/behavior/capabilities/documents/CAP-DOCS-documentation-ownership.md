@@ -19,6 +19,9 @@ A normative statement has one primary owner. The authority to change it depends 
 Domain meaning, current implementation design and operations
 composition are distinct roles alongside architecture and behavioral contracts. All three have formal indexed Kinds and prefixes. `ADR-formal-role-document-identities` records the representation decision, and `ADR-area-scoped-design-bundles` the design bundle and domain area paths.
 
+Scope: all
+Applies: global/intent/documents-in-development
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: shared semantic ownership, authority to change individual commitments, architecture overlap and question-specific formal design, domain and operations navigation.

@@ -60,6 +60,15 @@ When the method is uncertain, it tests local predictions and protects the strong
 `ADR-adaptive-steering` explains the explicit controls for an active task.
 `ADR-paired-development-installation` owns distribution and asset placement.
 
+Scope: adaptive
+Applies: global/intent/root-cause
+
+Scope: adaptive
+Applies: global/intent/change-value
+
+Scope: adaptive
+Applies: global/intent/planned-direction
+
 ## 2. Scope and Boundary
 
 - **In-Scope**: adaptive task intake and continuity, bounded actions, delegated outcomes, adaptive clarification, bounded research/experiments, representative implementation and actual
