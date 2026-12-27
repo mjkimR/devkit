@@ -25,7 +25,7 @@ The content-only `devkit-essential` wheel registers `essential`, which carries g
 without document rules or a runtime dependency (`ADR-essential-delegation-package`). Its default `subagents` preset
 deploys the five generic subagents and managed orchestration and moonshot guidance. Its opt-in `skills` preset
 projects user-invoked skills including `orchestrate` and `moonshot`.
-Separate bundles let the skill and designer share a name while keeping asset IDs unique within each bundle.
+The `moonshot` skill calls the `moonshot-designer` subagent. Other workflows can use the same designer and guidance independently.
 devkit-docs and devkit-catalog depend on the wheel with an exact pin
 (`CAP-DIST-content-packages`), so every docs, development or catalog installation also receives
 `essential:subagents`.
