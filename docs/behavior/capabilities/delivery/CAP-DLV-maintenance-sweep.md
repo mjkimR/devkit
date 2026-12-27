@@ -22,9 +22,12 @@ cross-batch review, reconciliation and reporting (`ADR-code-sweep-coverage`). Ea
 Only the user's explicit `/code-sweep` invocation runs it. The skill finds, verifies,
 prioritizes and decides; applying agreed findings, branching, review and integration belong to the caller, and the
 skill names no workflow for them (`ADR-essential-delegation-package`, `ADR-maintenance-sweep`). It complements
-per-feature `spec-sync` with periodic, user-decided drift review
-(`ADR-dual-source-of-truth-and-periodic-reconciliation`). Rules that bind an agent or a skill step are checked by
+per-feature `spec-sync` with periodic drift review. Agents use settled intent to recommend a correction.
+The user decides what to do with the finding (`ADR-reconcile-settled-intent`). Rules that bind an agent or a skill step are checked by
 review only unless they name a check.
+
+Scope: all
+Applies: global/intent/documentation-drift
 
 ## 2. Scope & Boundary
 
@@ -128,6 +131,12 @@ review only unless they name a check.
 18. **Existing owner**: WHEN the cleanup area proposes a consolidation, the finding MUST name an existing owner also outside the selected roots or state
     that none was found, list every caller with a reason for each that stays, and say whether the duplicate was written after its owner.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
+
+19. **Drift recommendations**: WHEN code and documentation disagree, the agent MUST recommend the correction
+    that follows from the applicable decision without reopening it, raising intent in the decision round only
+    if it remains unclear which side is wrong or intent would have to change.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
+    Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/references/docs-drift.md`
 
 ## 4. Interfaces & Data Contracts
 

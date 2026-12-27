@@ -10,6 +10,8 @@ created_at: 2026-10-07
 
 Superseded in part by `ADR-purpose-grouped-docs`: the capability and use case paths identifying the specification ledger.
 
+Superseded in part by `ADR-reconcile-settled-intent`: the requirement in §4 for the user to decide which side of each code and documentation disagreement is wrong, including during periodic review.
+
 - **Follow-up**: `SPEC-periodic-drift-reconciliation`
 
 ---
