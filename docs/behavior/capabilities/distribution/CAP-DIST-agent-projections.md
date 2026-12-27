@@ -213,7 +213,8 @@ in the child's context turns the row `emulated`.
    repository content, and return at least one ambitious alternative design and any further alternatives, variants or
    ideas, each with its assumptions, while modifying nothing. The designer accounts for displaced work and
    explores different mechanisms even when success looks improbable. It returns a reusable mechanism, a test that could
-   disprove its riskiest assumption and the smallest candidate and next experiment if it survives. A requested challenge
+   disprove its riskiest assumption and a plan for the smallest end-to-end candidate and next experiment
+   if that assumption survives. A requested challenge
    to a binding decision stays separate from the compliant design and names the authority needed and consequences.
    `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_subagent.py`.
 
