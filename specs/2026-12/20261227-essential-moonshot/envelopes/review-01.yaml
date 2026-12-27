@@ -1,0 +1,27 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T13:41:28.555505Z'
+status: completed
+summary: Round 1. The single selection and renamed role hold. Skill overrides need reapplication and project selection should cover global shadowing.
+findings:
+- issue: Migration leaves customized moonshot skills inactive.
+  evidence: guides/MIGRATION.md:34-38, guides/INSTALL_GUIDE.md:279 and packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/overrides.py:58-73
+  failure_condition: An existing moonshot:moonshot override remains under the former bundle while essential reads its own skill directory.
+  suggested_action: Merge saved edits into the new override without overwriting other changes, update designer references and verify after sync.
+  resolution: open
+  severity: P1
+- issue: The migration path skips the global shadowing check.
+  evidence: guides/MIGRATION.md:35-36 and docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:387-395
+  failure_condition: A global skill can take priority over the project copy when selecting the broader preset.
+  suggested_action: Link the existing preflight before the project add command.
+  resolution: open
+  severity: P2
+assumptions:
+- Read-only boundary verified by Git. The combined file set matched the disjoint write scopes and Host changes.
+checks:
+  tests: SKIP reviewer inspected the diff and Host checks
+diff_scope:
+  base: 34fb68195a4d15728d2826bfe245ac1417c7e1a4
+  head: 5f2ac90b59390af76c828a093e771e06fe0f7d94
