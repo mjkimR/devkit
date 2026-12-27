@@ -259,6 +259,9 @@ invalid key it writes is dropped with a warning, and a broken source fails the r
 
 ### 3.7 Evidence sources
 
+Scope: all
+Applies: global/intent/evidence-availability
+
 An evidence source is a project command that collects tests of a suite pytest does not collect and writes their
 rule IDs in the index format of 4.5. Devkit runs a scoped source only for the capabilities it declares.
 It validates and merges the results, reports a missing toolchain as unavailable and drops an invalid key

@@ -479,6 +479,9 @@ checked.
 
 ### 3.15 `RULE-ux-links`
 
+Scope: all
+Applies: global/intent/ux-rule-exceptions
+
 A UX document and the use cases it serves do not contradict each other (`ADR-ux-screens`). Checks
 every current UX document outside materials against every current use case. A use case's steps are the `N.` items
 at column 0 under its `Main Success Scenario` H2 (a nested numbered list continues its step) and the `- **<key>.**` bullets under its `Extensions` H2 (`2a`, `*a`, also
