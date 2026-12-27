@@ -13,6 +13,7 @@ If you were given a GitHub page link, fetch the raw files instead of the rendere
 
 ```text
 https://raw.githubusercontent.com/mjkimR/devkit/main/guides/INSTALL_GUIDE.md
+https://raw.githubusercontent.com/mjkimR/devkit/main/guides/MIGRATION.md
 https://raw.githubusercontent.com/mjkimR/devkit/main/guides/install/<document>.md
 ```
 
@@ -274,10 +275,9 @@ Stop with the reviewed file list. Leave staging, commits and pushes to the user.
 
 ## Upgrade an existing installation
 
-Inspect `pyproject.toml`, `uv.lock`, `.devkit/config.toml` and the applicable migration notes below
-before changing dependencies. Preserve extras, package groups, agent targets, selected presets and
-local overrides. Check the [response-style migration](#upgrading-a-project-that-used-response-style)
-if that bundle was selected. For either upgrade route, [inventory document paths](#grouped-document-paths) before sync.
+Before changing dependencies, check the [migration guide](MIGRATION.md) at the target revision.
+Preserve extras, package groups, agent targets, selected presets and local overrides. For either
+route, [inventory document paths](MIGRATION.md#grouped-document-paths) before sync if the layout changes.
 
 If the installation contains `devkit-spec`, `devkit-adaptive` or their selections, overrides or receipt
 entries, use [paired development migration](install/paired-development.md) in place of the ordinary
@@ -301,122 +301,6 @@ upgrade below. Projects using neither can keep development absent.
 - Preview `uv run devkit sync --dry-run`, then run `uv run devkit sync`. Review the receipt, managed
   block, seeds and [native projections](install/new-repository.md#4-ignore-the-native-projections).
   Finish with [step 5](#step-5-verify-and-report). A fresh clone uses the locked restore instead.
-
-### Grouped document paths
-
-1. Inventory files under `docs/` and each registered `docs/packages/<name>/` separately.
-   Include each root's `_archive/`. Compare old and grouped paths before the first sync or document write.
-   Sync leaves existing documents in place. A dependent write can stop at the first old file.
-2. Replace only the prefixes below. Keep each root, archive prefix and remaining path, including support
-   files and models. Leave `decisions/records/` and `decisions/materials/` in place.
-
-   | Previous prefix | Destination |
-   | --- | --- |
-   | `steering/` | `reference/background/` |
-   | `development/` | `reference/development/` |
-   | `operations/` | `reference/operations/` |
-   | `capabilities/` | `behavior/capabilities/` |
-   | `usecases/` | `behavior/usecases/` |
-   | `ux/` | `behavior/ux/` |
-   | `architecture/` | `system/architecture/` |
-   | `designs/` | `system/designs/` |
-   | `domain/` | `system/domain/` |
-   | `decisions/YYYY-MM/` | `decisions/records/YYYY-MM/` |
-   | `materials/` | `decisions/materials/` |
-   | `roadmap/` | `work/roadmap/` |
-   | `proposals/` | `work/proposals/` |
-   | `invariants/` | `direction/invariants/` |
-
-   Move `roadmap/_archive/` and `work/roadmap/_archive/` to `_archive/work/roadmap/` in the same root.
-   Old `steering/` held background. Reserve `direction/steering/` for values and goals.
-3. If a destination exists or two sources map to one file, stop before moving either.
-   Compare their contents and resolve the collision manually without overwriting files.
-   Stop at symlinks. Create missing destination directories and move files individually in the
-   filesystem, leaving the Git index unchanged. Preserve IDs, statuses and historical text.
-   Repair relative links in both directions and update live path settings and entrypoints.
-4. Repeat the inventory until no old files remain. Preview and run sync as below, then run
-   `uv run devkit sync --check`, `uv run devkit rules check` and `uv run devkit get-context docs`.
-   Check background summaries from each package too. Run `uv run devkit docs resolve <ID>` on moved
-   documents, including archived IDs, and verify their new paths before retrying any blocked write.
-
-### Migration notes
-
-- Upgrading from a release whose `docs` bundle carried the generic subagents: one `uv run devkit sync` deploys them
-  from the `essential` bundle. Rename each `[subagents.roles."docs:<subagent>"]` entry to `"essential:<subagent>"`,
-  because a remaining `docs:<subagent>` key fails `devkit sync`, and move each override under
-  `.devkit/overrides/docs/subagents/` to `.devkit/overrides/essential/subagents/`
-  (migration table in `CAP-DIST-essential-bundle`). `doc-writer` stays in
-  the `docs` bundle.
-- The catalog's `maintenance` bundle is removed: before upgrading devkit-catalog, drop a `maintenance` selection with
-  `uv run devkit remove maintenance`. Its sweep is the `code-sweep` skill of `essential:skills`
-  ([Bundle Recommendations](install/bundle-recommendations.md) states when to select it). A user-global skill of the
-  same name can shadow the project copy, so first make the check in
-  [`CAP-DIST-essential-bundle`](../docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md).
-- Upgrading across 0.2.0: the moved packages' Git URLs change their `subdirectory=` path
-  ([0.2.0 path migration](#020-path-migration)). Re-declare each requirement whose path changed with the new path.
-- For a project with the retired MCP server, include these manual cleanup steps in the upgrade plan.
-  - Before relocking, drop a `devkit-mcp` requirement and the `mcp` extra of `devkit-agt` (`devkit-agt[mcp]` becomes
-    `devkit-agt`) from `pyproject.toml`.
-  - Delete an `[mcp]` table from `.devkit/config.toml` and `.devkit/config.local.toml`: devkit now rejects it as an
-    unknown key (`CONFIG_INVALID`, or `CONFIG_LOCAL_KEY_FORBIDDEN` in the local file).
-  - Delete the `devkit` server entry from `.mcp.json`, `.codex/config.toml` or `.agents/mcp_config.json` and keep every
-    other entry.
-- When upgrading, list bundles with `devkit status --bundles`, read host hook reports in `devkit status` and roll back
-  an interrupted sync with `devkit sync --recover`; the shared store and maintenance run record commands are gone.
-  A leftover `[shared]` or `[maintenance]` table in `.devkit/config.toml` is ignored with a
-  `CONFIG_TABLE_DEPRECATED` notice; delete it.
-- `devkit-docs` (installed with `devkit-development`) brings the pytest plugin `devkit-contract`, which
-  every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as rule
-  IDs. An invalid marker now warns and its test still runs; `--contract-strict` (or the ini option
-  `contract_strict = true`) restores the collection error, and under `filterwarnings = error` an invalid marker fails
-  its module's collection. A test carrying the project's own `contract` marker warns too: add `-p no:devkit-contract`
-  to the project's pytest `addopts` and keep `contract` in its own `markers`. Managed rule tests that
-  `devkit rules test` runs carry devkit's own rule IDs, so in a consumer project they warn as unresolved and need no
-  action. After upgrading, run `uv sync` before testing.
-- Evidence sources are optional: `devkit docs evidence` reads the pytest collection alone until the project declares
-  a suite pytest does not collect in `[[tool.docs.evidence.sources]]` of `.devkit/config.toml` (`name`, `command`,
-  optional `cwd`, `setup` and `capabilities`). A source with `capabilities` runs only when the report or lookup
-  selects one of them, and a key it writes outside them never counts. A source that exits `69`, or whose bare
-  command is not on `PATH`, is unavailable: the report continues with the warning `EVIDENCE_SOURCE_UNAVAILABLE` and
-  its `setup` as the fix. An invalid, unresolved or out-of-scope key warns `EVIDENCE_MARKER_INVALID` and is dropped.
-  Every other failure of a source stops the report with `EVIDENCE_SOURCE_FAILED`.
-
-### 0.2.0 path migration
-
-Release 0.2.0 moved these packages in the repository, so a Git URL or `[tool.uv.sources]` entry written for an
-earlier release names a `subdirectory` that no longer exists. Replace the old path with the new one; the distribution
-names stay the same. For legacy development packages, also apply the [paired migration](install/paired-development.md).
-
-| Distribution | Old `subdirectory=` | New `subdirectory=` |
-| --- | --- | --- |
-| `devkit-agt` | `packages/devkit` | `packages/devkit-agt` |
-| `devkit-advisory` | `packages/devkit-advisory` | `libs/devkit-advisory` |
-| `devkit-cli` | `packages/devkit-cli` | `libs/devkit-cli` |
-| `devkit-core` | `packages/devkit-core` | `libs/devkit-core` |
-| `devkit-essential` | `packages/devkit-essential` | `bundles/devkit-essential` |
-| `devkit-catalog` | `packages/devkit-catalog` | `bundles/devkit-catalog` |
-| `devkit-starter` | `packages/devkit-starter` | `bundles/devkit-starter` |
-| `devkit-dispatch` | `packages/devkit-dispatch` | `extensions/devkit-dispatch` |
-| `devkit-viewer` | `packages/devkit-viewer` | `extensions/devkit-viewer` |
-
-## Upgrading a project that used response-style
-
-The catalog no longer provides `response-style`. The orchestration stance gives direct user replies a short
-format preference. Host and project instructions govern the conversation language.
-
-- If `[presets]` selects the bundle, run `uv run devkit remove response-style` before upgrading when possible.
-  The same command works after upgrading.
-- If you deleted the preset but `.devkit/installation.json` still records the deployment, check the provider.
-  While it still loads, run `uv run devkit sync`. Removal would refuse an unselected bundle.
-  If the provider is gone, the receipt keeps the selection and sync fails with `SELECTION_INVALID`.
-  Run `uv run devkit remove response-style` to clear it.
-- If the bundle is explicitly deselected or neither selected nor deployed, skip removal.
-
-Keep the catalog package, other selections, `[presentation]` and user overrides. You can prune unused
-`[bundles.response-style.variables]` settings. After upgrading, run `uv run devkit sync` and
-`uv run devkit sync --check`. Inspect conflicts and any `ORPHAN_LEFT`, `OVERRIDE_RETAINED` or
-`OVERRIDE_ORPHANED` warnings before reporting cleanup. Confirm that unchanged managed and projected skills,
-the root pointer and the deployment record are gone.
 
 ## Personal checkout preferences
 

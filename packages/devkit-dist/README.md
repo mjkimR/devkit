@@ -25,8 +25,8 @@ schema and the receipt format, and runs no repository rules, commit gates or del
 ## Install and Quick Start
 
 Declare `devkit-dist` alone only for distribution without the harness; a harness project declares `devkit-agt`
-instead, never both. Release wheels, tool installations and the 0.2.0 path migration are in the
-[installation guide](../../guides/INSTALL_GUIDE.md).
+instead, never both. See the [installation guide](../../guides/INSTALL_GUIDE.md) for release wheels and tool
+installations. For older Git sources, check the [0.2.0 path migration](../../guides/MIGRATION.md#020-path-migration).
 
 ```bash
 uv add --dev "devkit-dist @ git+https://github.com/mjkimR/devkit.git@<tag>#subdirectory=packages/devkit-dist"

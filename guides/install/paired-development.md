@@ -6,7 +6,8 @@ For withdrawal, go to [Remove or reinstall](#remove-or-reinstall).
 
 Keep the [installation ground rules](../INSTALL_GUIDE.md#ground-rules) and the
 [project's dependency group](../INSTALL_GUIDE.md#keep-the-projects-dependency-group).
-Rehearse every step on an isolated copy before changing the live project.
+Check [other applicable migrations](../MIGRATION.md) before changing dependencies.
+Include their steps in the rollback plan. Rehearse every step on an isolated copy before changing the live project.
 Package replacement and each sync commit separately. A single dry run covers only its own operation.
 
 ## 1. Inspect the old installation

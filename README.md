@@ -20,7 +20,8 @@ https://github.com/mjkimR/devkit/blob/main/guides/INSTALL_GUIDE.md
 ```
 
 The agent checks whether the repository is new or existing, analyzes it, proposes a plan and recommended bundles,
-and asks before writing anything or committing. The guides live in [`guides/`](guides/INSTALL_GUIDE.md).
+and asks before writing anything or committing. Before upgrading an existing installation, check the
+[migration guide](guides/MIGRATION.md) for actions that apply to your setup.
 
 ## Structure
 

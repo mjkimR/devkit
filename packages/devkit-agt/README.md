@@ -23,8 +23,9 @@ its commands are `devkit.commands` plugins mounted under the `devkit` executable
 ## Install and Quick Start
 
 Declare `devkit-agt` or `devkit-dist`, never both; `devkit-agt` brings `devkit-dist`, `devkit-core`, `devkit-cli`
-and `devkit-advisory` from the same commit. Release wheels, tool installations and the 0.2.0 path migration are in
-the [installation guide](../../guides/INSTALL_GUIDE.md).
+and `devkit-advisory` from the same commit.
+See the [installation guide](../../guides/INSTALL_GUIDE.md) for release wheels and tool
+installations. For older Git sources, check the [0.2.0 path migration](../../guides/MIGRATION.md#020-path-migration).
 
 ```bash
 uv add --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git@<tag>#subdirectory=packages/devkit-agt"

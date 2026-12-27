@@ -237,7 +237,7 @@ was removed locally, never committed or intentionally retired. Preserve existing
 - **Legacy development installation.** Before changing the lock or selection, follow
   [paired development migration](paired-development.md) for either standalone wheel or its assets.
 - **Upgrade.** Follow [the upgrade procedure](../INSTALL_GUIDE.md#upgrade-an-existing-installation)
-  including applicable migrations. Review [bundle recommendations](bundle-recommendations.md)
+  including [applicable migrations](../MIGRATION.md). Review [bundle recommendations](bundle-recommendations.md)
   against the installed providers. Keep optional extras and the chosen development approach.
 
 Finish with [verification and reporting](../INSTALL_GUIDE.md#step-5-verify-and-report).

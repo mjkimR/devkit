@@ -1,0 +1,165 @@
+# devkit migration guide
+
+Before changing dependencies, use the guide at the target revision. Compare `pyproject.toml`,
+`uv.lock`, project settings and `.devkit/installation.json` with **every** applicable row.
+`devkit --version` reports only `devkit-dist`. Other packages can have different versions.
+
+| Change | Check this if the project has… |
+| --- | --- |
+| [Unreleased since 0.3.0](#grouped-document-paths) | Documents under old paths, including package roots and archives |
+| [0.3.0](#030-paired-development) | Standalone SDD or Adaptive packages, selections, overrides or receipts |
+| [0.2.1](#021-response-style) | A `response-style` selection or deployment |
+| [0.2.0 Git paths](#020-path-migration) | Git requirements or source entries with old subdirectories |
+| [0.2.0 settings and tools](#020-settings-and-tools) | Legacy bundles, subagent overrides, MCP, old commands or a pytest `contract` marker |
+| [0.1.2 run preset](#012-run-preset) | A `devkit:run` selection |
+
+Use the [installation ground rules](INSTALL_GUIDE.md#ground-rules). Include the applicable steps in
+one [upgrade plan](INSTALL_GUIDE.md#upgrade-an-existing-installation). For standalone development
+packages, use the paired procedure in place of the ordinary upgrade. Complete removals that need the
+old runtime before replacing it. Check document paths before the first sync with the new runtime.
+
+## Unreleased
+
+### Grouped document paths
+
+Use these steps only if the target revision uses grouped paths. Before its first sync or document
+write, save a restorable copy of the affected roots and referring files, including untracked work.
+
+1. Inventory files under `docs/` and each registered `docs/packages/<name>/` separately.
+   Include each root's `_archive/`. Compare old and grouped paths.
+   Sync leaves existing documents in place. A dependent write can stop at the first old file.
+2. Map `roadmap/_archive/` and `work/roadmap/_archive/` to `_archive/work/roadmap/` first.
+   For other files, replace only the prefixes below. Keep each root, archive prefix and remaining path, including support
+   files and models. Leave `decisions/records/` and `decisions/materials/` in place.
+
+   | Previous prefix | Destination |
+   | --- | --- |
+   | `steering/` | `reference/background/` |
+   | `development/` | `reference/development/` |
+   | `operations/` | `reference/operations/` |
+   | `capabilities/` | `behavior/capabilities/` |
+   | `usecases/` | `behavior/usecases/` |
+   | `ux/` | `behavior/ux/` |
+   | `architecture/` | `system/architecture/` |
+   | `designs/` | `system/designs/` |
+   | `domain/` | `system/domain/` |
+   | `decisions/YYYY-MM/` | `decisions/records/YYYY-MM/` |
+   | `materials/` | `decisions/materials/` |
+   | `roadmap/` | `work/roadmap/` |
+   | `proposals/` | `work/proposals/` |
+   | `invariants/` | `direction/invariants/` |
+
+   Old `steering/` held background. Reserve `direction/steering/` for values and goals.
+3. If a destination exists or two sources map to one file, stop before moving either.
+   Compare their contents and resolve the collision manually without overwriting files.
+   Stop at symlinks. Create missing destination directories and move files individually in the
+   filesystem, leaving the Git index unchanged. Preserve IDs, statuses and historical text.
+   Repair relative links in both directions and update live path settings and entrypoints.
+4. Repeat the inventory until no old files remain. Preview with `uv run devkit sync --dry-run`.
+   After the upgrade route runs `uv run devkit sync`, run
+   `uv run devkit sync --check`, `uv run devkit rules check` and `uv run devkit get-context docs`.
+   Check background summaries from each package too. Run `uv run devkit docs resolve <ID>` on moved
+   documents, including archived IDs, and verify their new paths before retrying any blocked write.
+
+If verification fails, pause document writes. Compare the inventory with the saved copy. Restore affected
+files and references from that copy before retrying, preserving any intervening edits.
+
+## 0.3.0 paired development
+
+`devkit-development` replaces `devkit-spec` and `devkit-adaptive`. If either package, a `spec` or
+`adaptive-dev` selection, an override or a receipt entry remains,
+follow [Move to paired development](install/paired-development.md)
+for the isolated rehearsal, replacement, verification and recovery. Resolve explicit opt-outs before
+adopting both workflows. Projects using neither can leave development uninstalled.
+
+## 0.2.1 response-style
+
+The catalog no longer provides `response-style`. The orchestration stance gives direct user replies a short
+format preference. Host and project instructions govern the conversation language.
+
+- If `[presets]` selects the bundle, run `uv run devkit remove response-style` before upgrading when possible.
+  The same command works after upgrading.
+- If you deleted the preset but `.devkit/installation.json` still records the deployment, check the provider.
+  While it still loads, run `uv run devkit sync`. Removal would refuse an unselected bundle.
+  If the provider is gone, the receipt keeps the selection and sync fails with `SELECTION_INVALID`.
+  Run `uv run devkit remove response-style` to clear it.
+- If the bundle is explicitly deselected or neither selected nor deployed, skip removal.
+
+Keep the catalog package, other selections, `[presentation]` and user overrides. You can prune unused
+`[bundles.response-style.variables]` settings. After the upgrade route syncs the project, run
+`uv run devkit sync --check`. Inspect conflicts and any `ORPHAN_LEFT`, `OVERRIDE_RETAINED` or
+`OVERRIDE_ORPHANED` warnings before reporting cleanup. Confirm that unchanged managed and projected skills,
+the root pointer and the deployment record are gone.
+
+## 0.2.0 settings and tools
+
+### 0.2.0 path migration
+
+Release 0.2.0 moved these packages in the repository, so a Git URL or `[tool.uv.sources]` entry written for an
+earlier release names a `subdirectory` that no longer exists. Replace the old path with the new one before relocking. Keep the
+distribution names. After relocking, check the new paths and target revision in `uv.lock`.
+
+| Distribution | Old `subdirectory=` | New `subdirectory=` |
+| --- | --- | --- |
+| `devkit-agt` | `packages/devkit` | `packages/devkit-agt` |
+| `devkit-advisory` | `packages/devkit-advisory` | `libs/devkit-advisory` |
+| `devkit-cli` | `packages/devkit-cli` | `libs/devkit-cli` |
+| `devkit-core` | `packages/devkit-core` | `libs/devkit-core` |
+| `devkit-essential` | `packages/devkit-essential` | `bundles/devkit-essential` |
+| `devkit-catalog` | `packages/devkit-catalog` | `bundles/devkit-catalog` |
+| `devkit-starter` | `packages/devkit-starter` | `bundles/devkit-starter` |
+| `devkit-dispatch` | `packages/devkit-dispatch` | `extensions/devkit-dispatch` |
+| `devkit-viewer` | `packages/devkit-viewer` | `extensions/devkit-viewer` |
+
+### Bundles and subagents
+
+- Before upgrading `devkit-catalog`, remove a selected `maintenance` bundle with
+  `uv run devkit remove maintenance`. For its replacement, `code-sweep`, check for user-global
+  skills that can shadow project skills before selecting `essential:skills`. See
+  [Bundle Recommendations](install/bundle-recommendations.md) and `CAP-DIST-essential-bundle`.
+- If `docs` supplied generic subagents, rename each generic `[subagents.roles."docs:<subagent>"]`
+  to `[subagents.roles."essential:<subagent>"]` before sync. Old keys block sync. Move their overrides
+  from `.devkit/overrides/docs/subagents/` to `.devkit/overrides/essential/subagents/` without
+  overwriting existing files. Keep `doc-writer` in `docs`.
+- After sync, check the selected presets with `uv run devkit status --bundles` and confirm that the
+  enabled generic roles and their overrides load from `essential`.
+
+### Retired MCP server
+
+1. Before relocking, remove the `devkit-mcp` requirement and just the `mcp` extra from `devkit-agt`
+   in `pyproject.toml`. For example, `devkit-agt[mcp]` becomes `devkit-agt`.
+2. Remove `[mcp]` from `.devkit/config.toml` and `.devkit/config.local.toml`. The old table causes
+   `CONFIG_INVALID` or, in local settings, `CONFIG_LOCAL_KEY_FORBIDDEN`.
+3. Remove only the `devkit` server entry from `.mcp.json`, `.codex/config.toml` or
+   `.agents/mcp_config.json`. Check that every other server remains and `uv run devkit config show`
+   succeeds after the upgrade.
+
+### Commands and configuration
+
+Update scripts to list bundles with `uv run devkit status --bundles` and read host hook reports
+with `uv run devkit status`. Use `uv run devkit sync --recover` only to roll back an interrupted sync.
+Remove calls to the retired shared store and maintenance run record commands. Delete obsolete
+`[shared]` and `[maintenance]` tables from `.devkit/config.toml` and any obsolete `[shared]` table from
+`.devkit/config.local.toml`. Confirm that `CONFIG_TABLE_DEPRECATED` clears on the next status check.
+
+### Pytest contract markers
+
+`devkit-docs` installs the `devkit-contract` pytest plugin. If your project uses an unrelated
+`@pytest.mark.contract`, add `-p no:devkit-contract` to pytest `addopts` and keep your own `contract`
+registration in `markers`. For devkit rule IDs, invalid markers warn by default. Use `--contract-strict`
+or `contract_strict = true` to fail collection. `filterwarnings = error` also turns warnings into errors.
+
+After `uv sync --locked`, run `uv run pytest --collect-only` and check the affected modules.
+Unresolved devkit IDs from managed tests run by `devkit rules test` in consumer projects need no action.
+See the [plugin reference](../docs/reference/development/reference/docs.md#contract-marker-plugin)
+for details. [External evidence sources](../docs/reference/development/reference/docs.md#configuration)
+remain optional. The [diagnostic codes](../docs/reference/development/reference/docs.md#codes)
+cover missing sources, invalid keys and failed commands.
+
+## 0.1.2 run preset
+
+If the project selected `devkit:run`, move just the `run` preset to `harness:run` before sync.
+For example, replace `devkit = "run"` with `harness = "run"` under `[presets]` in `.devkit/config.toml`.
+Preserve any other presets. If the project opted out of `harness` or uses only `devkit-dist`,
+confirm whether to use `devkit-agt` and enable the harness before changing that choice.
+Verify `harness:run` with `uv run devkit status --bundles` and check that sync clears `SELECTION_INVALID`.

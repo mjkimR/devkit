@@ -8,6 +8,12 @@ Checks here prevent accidental mistakes; deliberate bypass by the owner is outsi
 at the relevant boundary for a concrete failure with a meaningful consequence; protect secrets, destructive
 operations and published compatibility contracts.
 
+## Compatibility
+
+- Before devkit 1.0.0, skip backward-compatibility shims, legacy aliases and deprecation periods by default.
+  Preserve user data and explicit compatibility guarantees.
+- When an upgrade requires user action, include the steps in [guides/MIGRATION.md](guides/MIGRATION.md) in the same change.
+
 ## Architecture
 
 Read `ARCH-05-2-components` before adding a package, feature, layer or test tier; the `devkit-dev` rules enforce it.
