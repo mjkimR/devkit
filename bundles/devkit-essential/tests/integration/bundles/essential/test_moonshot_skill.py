@@ -64,3 +64,31 @@ def test_the_explicit_competition_protects_a_probe_and_independent_scoring() -> 
     assert_rule(text, "separate `scout` or `implementer`", "before declaring an orthodox win")
     assert_rule(text, "independently rerun", "same rubric", "any combined candidate")
     assert_rule(text, "apply only an independently verified winner", "when authorized", "rerun the locked check")
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#protected-experiment")
+def test_a_viable_design_keeps_its_execution_budget_after_the_first_test() -> None:
+    text = SKILL.read_text()
+    assert_rule(text, "for each designer", "one promising compliant design", "later hypotheses")
+    assert_rule(text, "same assignment", "budget for revisions", "independent scoring")
+    assert_rule(text, "strongest reasoning", "design and implementation", "never downgrade")
+    assert_rule(
+        text, "extreme goal", "stop and return rules", "measurement and revision", "before declaring an orthodox win"
+    )
+    assert_rule(text, "if a track stalls", "continue the others", "before ranking")
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#moonshot-selection")
+def test_the_coordinator_audits_the_evaluation_and_distinguishes_partial_results() -> None:
+    text = SKILL.read_text()
+    assert_rule(text, "before locking", "without improving the outcome", "loopholes", "unreliable comparison")
+    assert_rule(text, "both sides have tested attempts", "round is accounted for", "stop on verified success")
+    assert_rule(text, "successful probe alone", "partial evidence")
+    assert_rule(text, "verified refutation", "only a complete candidate can win")
+    assert_rule(text, "independently rerun", "read-only plan", "never report it as a working fix")
+    assert_rule(text, "at the cap", "specific experiment", "cost", "new budget", "keep the designer's goal extreme")
+
+
+@pytest.mark.contract("CAP-DIST-essential-bundle#moonshot-cleanup")
+def test_partial_gains_survive_cleanup_without_automatic_publication() -> None:
+    assert_rule(SKILL.read_text(), "before cleanup", "verified partial gains", "reproduction steps", "within authority")

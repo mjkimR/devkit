@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T14:35:14.956015Z'
+status: completed
+summary: Host self-verification within devkit-essential. Both distribution capabilities and the README match the designer experiment proposal, authorized worker iteration, scoring and closure instructions, tests and wheel parity.
+findings: []
+assumptions:
+- One content package and capability area with no changes to host settings, registration or deployment logic.
+checks:
+  tests: SKIP document comparison
+diff_scope:
+  base: 798557d859d6c25efc97327ab561f2f07baaebe2
+  head: ee97f60286d7c8f998baf013619354130d754012
