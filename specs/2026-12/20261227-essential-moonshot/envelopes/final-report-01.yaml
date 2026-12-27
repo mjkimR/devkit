@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T13:46:40.538103Z'
+status: completed
+summary: Moonshot and orchestrate share essential:skills. Renamed the independent agent to moonshot-designer and verified project and global upgrades.
+findings: []
+assumptions:
+- Local integration by policy. The user-global installation was previewed only.
+unverified_areas:
+- No live competition on separate hosts.
+checks:
+  tests: PASS just test-affected --base main full selection 10983 passed 9 skipped, 285 focused tests including installed consumer E2E
+  build: PASS uv build --package devkit-essential --wheel
+  lint: PASS just lint-check and just check
+diff_scope:
+  base: 34fb68195a4d15728d2826bfe245ac1417c7e1a4
+  head: 8c972b8b5f5099dff8316cb75207172094e8b96f
