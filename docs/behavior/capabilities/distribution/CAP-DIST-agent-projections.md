@@ -211,7 +211,9 @@ in the child's context turns the row `emulated`.
    `moonshot` for each selected agent with the status and native settings of the moonshot host table and
    `x-git-actions: [read]`, its contract directing the child to design only from the brief in its prompt, read no
    repository content, and return at least one ambitious alternative design and any further alternatives, variants or
-   ideas, each with its assumptions, while modifying nothing.
+   ideas, each with its assumptions, while modifying nothing. The designer accounts for displaced work and
+   returns a reusable mechanism and a test that could disprove its riskiest assumption. A requested challenge
+   to a binding decision stays separate from the compliant design and names the authority needed and consequences.
    `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_subagent.py`.
 
 ### Skill Context Opt-out

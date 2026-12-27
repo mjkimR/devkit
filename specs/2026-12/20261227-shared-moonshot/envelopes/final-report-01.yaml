@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T13:20:41.880405Z'
+status: completed
+summary: Shared the design procedure, protected an independent experiment and added explicit competition. The second reviews closed the fallback and recovery findings.
+findings: []
+assumptions:
+- Local integration under configured auto policy. Optional sibling bundle preserves the existing role key. No user-global installation changed.
+unverified_areas:
+- Host dispatch exercised by dry run, not a real competition across hosts.
+checks:
+  tests: PASS just test-affected --base main full selection 10976 passed 9 skipped, installed consumer E2E passed
+  build: PASS uv build --package devkit-essential --wheel
+  lint: PASS just lint-check and just check
+diff_scope:
+  base: 9d3a471bd2f5e8cec164238831cd35a030156060
+  head: 6a688c9f0244f37783ef41258764eff08a89e8f3

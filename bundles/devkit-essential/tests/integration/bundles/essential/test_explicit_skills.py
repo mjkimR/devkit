@@ -137,9 +137,15 @@ def test_only_bundled_subagents_and_no_other_skill_are_named(skill: str) -> None
     for path in _files(skill):
         text = path.read_text()
         assert set(re.findall(r"`([\w-]+)` subagent", text)) <= SUBAGENTS, path
+        # The managed caller document shares its name with a skill and a registered subagent.
+        text = text.replace(".devkit/managed/essential/moonshot.md", "")
         for other in others:
             # A hyphenated id is unambiguous anywhere; a one-word id is a skill name only in a reference form.
-            forms = [rf"`{re.escape(other)}`", rf"[/$]{re.escape(other)}\b", rf"skills/{re.escape(other)}\b"]
+            forms = [rf"[/$]{re.escape(other)}\b", rf"skills/{re.escape(other)}\b"]
+            if other in SUBAGENTS:
+                forms.append(rf"`{re.escape(other)}` skill\b")
+            else:
+                forms.append(rf"`{re.escape(other)}`")
             if "-" in other:
                 forms.append(rf"(?<![\w-]){re.escape(other)}(?![\w-])")
             for form in forms:

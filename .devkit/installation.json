@@ -1274,6 +1274,14 @@
       ]
     },
     {
+      "bundle": "essential",
+      "id": "moonshot-guidance",
+      "kind": "document",
+      "paths": [
+        ".devkit/managed/essential/moonshot.md"
+      ]
+    },
+    {
       "bundle": "harness",
       "id": "harness-consumption",
       "kind": "instruction",
@@ -1538,7 +1546,7 @@
     },
     ".agents/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "d0af42fa021534f9b5b8ee8fc8b16f0f2df3a6752c19813044fb29a834b63548"
+      "sha256": "91c3b699b546975212cc5136563e8644d6ee93f70d1c1dd43643fe3df1d8a8ca"
     },
     ".agents/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -1750,7 +1758,7 @@
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "219c8607ef876980cca7091342486df5c719340388cedd4463375d600d5ed213"
+      "sha256": "7798f23f9e7583d8851fda483b57d9595ab382dce1613f873a1c52b9f16f2c96"
     },
     ".agents/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -1814,7 +1822,7 @@
     },
     ".claude/agents/moonshot.md": {
       "mode": 420,
-      "sha256": "3b7eabd59f8fe1bf0ad39e5249cb47fb1728f981cf8023429b7609320429de90"
+      "sha256": "b4a7e5b2c9f19d8a87f6a3e913fb2ef9e35ed4f26c638b26fb18e0dceb2c5dbc"
     },
     ".claude/agents/planning-worker.md": {
       "mode": 420,
@@ -1998,7 +2006,7 @@
     },
     ".claude/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "d0af42fa021534f9b5b8ee8fc8b16f0f2df3a6752c19813044fb29a834b63548"
+      "sha256": "91c3b699b546975212cc5136563e8644d6ee93f70d1c1dd43643fe3df1d8a8ca"
     },
     ".claude/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -2206,7 +2214,7 @@
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "219c8607ef876980cca7091342486df5c719340388cedd4463375d600d5ed213"
+      "sha256": "7798f23f9e7583d8851fda483b57d9595ab382dce1613f873a1c52b9f16f2c96"
     },
     ".claude/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2270,7 +2278,7 @@
     },
     ".codex/agents/moonshot.toml": {
       "mode": 420,
-      "sha256": "0a7222327c75c538537603558b30131b7de5671962e2d2f70458b456593b6879"
+      "sha256": "d6aacd4ab082cc8aaaa92f18a70383a193bc5bd447ca4b596a9c40908ed2ae2b"
     },
     ".codex/agents/planning-worker.toml": {
       "mode": 420,
@@ -2742,7 +2750,7 @@
     },
     ".devkit/managed/development/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "d0af42fa021534f9b5b8ee8fc8b16f0f2df3a6752c19813044fb29a834b63548"
+      "sha256": "91c3b699b546975212cc5136563e8644d6ee93f70d1c1dd43643fe3df1d8a8ca"
     },
     ".devkit/managed/development/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -2950,7 +2958,7 @@
     },
     ".devkit/managed/development/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "219c8607ef876980cca7091342486df5c719340388cedd4463375d600d5ed213"
+      "sha256": "7798f23f9e7583d8851fda483b57d9595ab382dce1613f873a1c52b9f16f2c96"
     },
     ".devkit/managed/development/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -3378,7 +3386,11 @@
     },
     ".devkit/managed/essential/bundle.toml": {
       "mode": 420,
-      "sha256": "f7f6d74e1b52b6f617014383a5186386b76b851bae4d19a2c7b70ab770bf3507"
+      "sha256": "faecae699926b508ae0c1bb45d97d8ccfdbbbf4e562db6055a674d04ff3ad564"
+    },
+    ".devkit/managed/essential/moonshot.md": {
+      "mode": 420,
+      "sha256": "ba47966574925deac90cef4ae6d25b87a13b2f9f3385a0ccdec33989419411b8"
     },
     ".devkit/managed/essential/orchestration.md": {
       "mode": 420,
@@ -3410,7 +3422,7 @@
     },
     ".devkit/managed/essential/subagents/moonshot.md": {
       "mode": 420,
-      "sha256": "aef30382b45c3d8820708881aa9553accd8b22857d9c3069897bf5752055e16d"
+      "sha256": "e95c272f8690c4d9ced2bb5d187ac08d70cf89842bd59cbd0c922c0883821957"
     },
     ".devkit/managed/essential/subagents/reviewer.md": {
       "mode": 420,

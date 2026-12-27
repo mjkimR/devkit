@@ -197,6 +197,18 @@ def test_moonshot_runs_by_judgment_when_the_direction_is_open_or_on_request() ->
         assert "skip it with the reason" not in flat
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#moonshot-brief", "CAP-DLV-proposal-planning#moonshot-on-request")
+def test_planning_and_explicit_requests_share_one_design_call() -> None:
+    planning, delegate = raw(PLANNING), raw(DELEGATE)
+    for caller in (planning, delegate):
+        assert_rule(caller, "`.devkit/managed/essential/moonshot.md`", "one design call", "hard invariants")
+        assert "`/moonshot`" not in caller
+    assert_rule(
+        planning, "settled decisions and sizing", "without rationale", "withhold", "architecture", "source code"
+    )
+    assert_rule(delegate, "elsewhere", "only when the user asks", "no role file", "never substitute", "as a message")
+
+
 # SPEC-lighter-spec-pipeline AC-06
 @pytest.mark.contract("CAP-DLV-proposal-planning#moonshot-material", "CAP-DLV-proposal-planning#divergence-routing")
 def test_the_moonshot_material_keeps_the_classification_and_no_counter_line() -> None:

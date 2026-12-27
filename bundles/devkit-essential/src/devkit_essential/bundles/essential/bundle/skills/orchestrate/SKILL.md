@@ -130,8 +130,14 @@ its task.
    Request results and any unrun checks. Authorize no source edits.
 6. For a requested review or independent verification, give a `reviewer` the material, its revision and the criteria,
    and coordinate the review under its rules.
-7. If the user asks for alternatives, or the task reaches a major design fork, give `moonshot` a brief of the goal,
-   the outcomes and the constraints only; leave out repository paths, code and rules.
+7. If the user asks for alternatives or the task reaches a major design fork, brief `moonshot` on the goal,
+   outcomes and binding constraints only. Leave out repository paths, code and rules.
+   If `.devkit/managed/essential/moonshot.md` is available, follow it for one design call.
+   Otherwise set an extreme numeric or structural target and invite the designer to replace any unbound method.
+   Withhold the baseline and acceptance threshold unless they are binding constraints.
+   Before dispatch, reserve time within budget for someone other than the designer to test the riskiest assumption.
+   If blocked, report the hypothesis as untested.
+   Extract reusable mechanisms even on failure.
 8. Apply the fresh-context rule to `moonshot` and independent reviewers. Withhold your preferred verdict.
 9. Give `scout`, `implementer` and `moonshot` no skill-local role file; state their assignment in the prompt.
 

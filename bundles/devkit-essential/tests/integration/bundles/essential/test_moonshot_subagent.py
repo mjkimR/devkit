@@ -23,6 +23,7 @@ from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
+CORE = BUNDLE.parents[1] / "moonshot/bundle/skills/moonshot/references/core.md"
 DOCS_BUNDLE = PACKAGE.parents[1] / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle"
 HOSTS = ("claude-code", "codex", "antigravity")
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
@@ -118,3 +119,38 @@ def test_the_body_is_its_whole_contract() -> None:
     assert not DOC_ID.search(text)
     assert "role file" not in text.lower()
     assert "get-context" not in text and ".devkit/" not in text
+
+
+@pytest.mark.contract(RULE)
+def test_designer_accounts_for_displaced_work_and_proposes_a_decisive_test() -> None:
+    body = _contract().body
+    assert_rule(body, "eliminate the problem", "delete or replace", "before pricing migration")
+    assert_rule(body, "where the work goes", "recovery", "transfer")
+    assert_rule(body, "only if the caller", "compliant design", "conditional alternative", "authority", "consequences")
+    assert_rule(body, "mechanism", "even if", "falsification test", "rules it out")
+    assert_rule(body, "where permitted", "general prior art", "never to look up the project")
+
+
+def test_standalone_skill_ships_the_same_self_contained_guidance_as_the_default_bundle() -> None:
+    assert CORE.read_bytes() == (BUNDLE / "moonshot.md").read_bytes()
+    text = CORE.read_text()
+    assert not DOC_ID.search(text)
+    assert ".devkit/" not in text and "get-context" not in text
+
+
+def test_caller_releases_inherited_methods_without_leaking_the_evaluation_target() -> None:
+    text = CORE.read_text()
+    assert_rule(text, "calling workflow", "scope", "permissions", "fallback")
+    assert_rule(text, "hard invariants", "settled decisions", "drop inherited methods")
+    assert_rule(text, "extreme outcome", "absolute number", "cease to exist")
+    assert_rule(text, "delete or replace", "need for the task", "prior art")
+    assert_rule(text, "withhold", "baseline", "acceptance threshold", "hard constraint", "indirect", "later rounds")
+    assert_rule(text, "`moonshot`", "only the brief", "fresh context", "isolation")
+
+
+def test_caller_protects_the_test_budget_and_keeps_evidence_from_failed_designs() -> None:
+    text = CORE.read_text()
+    assert_rule(text, "reserve", "budget", "decisive test", "before dispatch", "migration")
+    assert_rule(text, "other than the designer", "riskiest assumption", "authority", "untested hypothesis")
+    assert_rule(text, "work shifted", "even on failure", "reusable mechanisms")
+    assert_rule(text, "stop", "evidence", "budget", "noise", "inconclusive")

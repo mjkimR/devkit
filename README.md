@@ -152,7 +152,7 @@ its development tooling adds `devkit-dist` or `devkit-agt`. A click tool that ag
 bundle of `devkit-catalog` for the structure guide and rules. The import remains `devkit.advisory`; only the advisory wheel contributes to the `devkit` namespace. A tool installation names the owner of the `devkit` executable
 and adds the harness: `uv tool install <devkit-dist requirement> --with <devkit-agt requirement>`. The release
 `tool` installation also adds `devkit-essential` and `devkit-dispatch`, so the global tool serves `devkit codex` and
-offers the `essential` and `orchestrate-codex` bundles to `devkit add --global`.
+offers the `essential`, `moonshot` and `orchestrate-codex` bundles to `devkit add --global`.
 
 A wheel built here works the same way by path
 (`uv build --all-packages --wheel --out-dir dist`). Installing from Git
@@ -264,7 +264,7 @@ Package READMEs, grouped by layer:
     Adaptive commands and the optional `development` bundle.
 - **Content bundles**
   - [devkit-essential](bundles/devkit-essential/README.md): the generic subagents, the orchestration stance and the
-    opt-in explicit skills of the `essential` bundle.
+    opt-in explicit skills of the `essential` and `moonshot` bundles.
   - [devkit-catalog](bundles/devkit-catalog/README.md): opt-in content bundles and how to add one.
   - [devkit-starter](bundles/devkit-starter/README.md): an example content package.
 - **Optional CLI extensions**
