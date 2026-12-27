@@ -1,0 +1,24 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T01:34:28.463609Z'
+status: completed
+summary: Completed specification through final report. Replaced only repeated arbitration, linked one Intent across four consumers and kept the sweep advisory. At 534e6ffa both settled timeout examples required arbitration. At 06e7cb7a both follow the decision without another intent question. Ambiguity and independent approvals remain. No sync outputs, scope extensions or integration.
+findings: []
+assumptions:
+- One cross-area Intent and four adoption links let both delivery modes reuse the decision. Review boundaries emulated with absolute worktree paths, matching snapshots and committed range checks.
+unverified_areas:
+- No live code sweep. Host integration and post-integration checks remain.
+checks:
+  sync_start: PASS exit=0
+  sync: PASS uv run devkit sync and sync --check, no tracked outputs
+  tests: PASS just test-affected -- -n 4, 280 tests on 21 paths. Sweep module 31 passed after regression failed on the old checklist. No deferred E2E.
+  lint: PASS just lint-check and uv run devkit rules check --ci --base a5470e3104e4d29899087ffbf05723c724bc2a39
+  build: PASS just check
+  review: PASS independent review and reconcile-check, matching snapshots, no findings
+  choices: PASS subject and owner queries in sdd and adaptive modes, partial supersession verified
+diff_scope:
+  base: 534e6ffa43c8b767cfd9c3200ba91f1acf675bab
+  head: 42aaa78dc87d1ab04281af6091f9e4dcc3fb0d44
+activity_effort: medium
