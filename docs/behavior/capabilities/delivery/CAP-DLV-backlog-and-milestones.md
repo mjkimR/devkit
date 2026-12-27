@@ -26,6 +26,12 @@ Deferred requests wait in a shared repository backlog. The Host can place neutra
 in milestone themes and recommend eligible work before selecting a delivery task. Milestones frame themes and bind no design choice. No issue
 tracker is involved (`ADR-roadmap-and-milestones-ledger`).
 
+Scope: all
+Applies: global/intent/local-concurrency
+
+Scope: all
+Applies: global/intent/spec-history
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: Backlog routing and its draft, split and reclassification decisions; ordering claims between drafts;

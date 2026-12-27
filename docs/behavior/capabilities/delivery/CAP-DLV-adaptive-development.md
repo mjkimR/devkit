@@ -69,6 +69,18 @@ Applies: global/intent/change-value
 Scope: adaptive
 Applies: global/intent/planned-direction
 
+Scope: adaptive
+Applies: global/intent/agent-autonomy
+
+Scope: adaptive
+Applies: global/intent/human-interaction
+
+Scope: adaptive
+Applies: global/intent/local-concurrency
+
+Scope: adaptive
+Applies: global/intent/recurring-decisions
+
 ## 2. Scope and Boundary
 
 - **In-Scope**: adaptive task intake and continuity, bounded actions, delegated outcomes, adaptive clarification, bounded research/experiments, representative implementation and actual

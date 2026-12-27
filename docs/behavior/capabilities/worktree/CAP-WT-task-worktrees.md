@@ -24,6 +24,9 @@ usecases:
 
 The module is SDD-agnostic: it MUST NOT decide which tasks use a worktree or depend on a document layout. It owns the branch names, so every host and agent computes the same ones. A methodology layer (devkit-development) decides when a task gets a worktree, adds its own cleanup through a `devkit.post_finish` extension, verifies that a branch and a unit belong together through a `devkit.attach_check` extension, and keeps any scope registry of its own. A branch whose units are blocked is held by the workflow gates and the Host's `devkit workflow envelope check` before integration is approved (`CAP-DLV-workflow-envelopes`), not by a worktree extension (`ADR-single-local-landing-route`).
 
+Scope: all
+Applies: global/intent/local-concurrency
+
 ## 1. Checkouts and Paths
 
 - **Base checkout**: the work tree whose `.git` directory is the repository's common Git directory. `start` and `finish` run there; `status` runs from any checkout. A bare repository, or a Git directory outside its work tree (`--separate-git-dir`, submodules), is `WORKTREE_UNSUPPORTED_LAYOUT`.

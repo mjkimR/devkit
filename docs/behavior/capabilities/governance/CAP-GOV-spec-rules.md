@@ -27,6 +27,9 @@ preset, and devkit's rule engine runs them beside its own rules:
 and `devkit rules fix`. This capability is the catalog and the contract summary of each rule; the full guide of a rule
 (examples, remediation steps) is what `devkit rules explain <RULE-id>` prints, deployed beside the rule.
 
+Scope: all
+Applies: global/intent/deterministic-checks
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: the rule catalog, behavior every spec rule shares (document index, targeting, history, namespaces,

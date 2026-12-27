@@ -11,7 +11,11 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: `ADR-adaptive-host-discretion` §4 leaves orchestration to the Host and limits fixed rules. `ADR-project-steering-reading` §4 makes one exception for the timing of project Steering.
+Basis: `ADR-adaptive-host-discretion` §4 leaves orchestration to the Host and limits fixed rules. `ADR-project-steering-reading` §4 makes one exception for the timing of project Steering. `ADR-delegated-work-control` §4 preserves the Host's discretion in Adaptive.
+
+## Purpose
+
+Advances: global/intent/agent-autonomy
 
 ## Situation
 

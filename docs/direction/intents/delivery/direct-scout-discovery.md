@@ -11,7 +11,11 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: `ADR-direct-scout-discovery` §4 records the project owner's choice for document discovery.
+Basis: `ADR-direct-scout-discovery` §4 records the project owner's choice for document discovery. `ADR-documentation-purpose` §4 identifies Scout discovery as a way to find needed material as the collection grows.
+
+## Purpose
+
+Advances: global/intent/documents-in-development
 
 ## Situation
 

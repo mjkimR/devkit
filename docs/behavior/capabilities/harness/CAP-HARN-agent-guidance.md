@@ -29,6 +29,12 @@ The `development` bundle in devkit-development distributes the SDD and Adaptive 
 After explicit selection, sync deploys the common constitution and task-specific guidance under
 `.devkit/managed/development/`, projects native assets and adds a routing pointer to the root guide.
 
+Scope: all
+Applies: global/intent/recurring-decisions
+
+Scope: all
+Applies: global/intent/deterministic-checks
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: the bundle manifest and presets, the constitution,  the guidance pointer, the

@@ -11,7 +11,11 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: `ADR-sdd-delegation-depth` §4 records the project owner's choice to remove the fixed SDD limit.
+Basis: `ADR-sdd-delegation-depth` §4 records the project owner's choice to remove the fixed SDD limit. `ADR-direct-scout-discovery` §4 requires direct assignments when delegating SDD document discovery. `ADR-delegated-work-control` §4 gives agents discretion over methods within their authority.
+
+## Purpose
+
+Advances: global/intent/agent-autonomy
 
 ## Situation
 

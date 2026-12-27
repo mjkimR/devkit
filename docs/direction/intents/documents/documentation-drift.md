@@ -12,7 +12,12 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: `ADR-reconcile-settled-intent` §4 records the project owner's choice for drift across devkit.
+Basis: `ADR-reconcile-settled-intent` §4 records the project owner's choice for drift across devkit. `ADR-delegated-work-control` §4 sets the goals of agent discretion and fewer demands on people while preserving their intent.
+
+## Purpose
+
+Advances: global/intent/human-interaction
+Advances: global/intent/agent-autonomy
 
 ## Situation
 

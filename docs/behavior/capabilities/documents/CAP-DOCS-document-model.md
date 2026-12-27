@@ -33,6 +33,9 @@ become graph edges.
 Scope: all
 Applies: global/intent/planned-direction
 
+Scope: all
+Applies: global/intent/spec-history
+
 ## 2. Scope & Boundary
 
 - **In-Scope**:

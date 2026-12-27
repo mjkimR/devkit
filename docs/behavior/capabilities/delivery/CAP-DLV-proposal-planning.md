@@ -45,6 +45,15 @@ Applies: global/intent/planned-direction
 Scope: sdd
 Applies: global/intent/change-value
 
+Scope: sdd
+Applies: global/intent/human-interaction
+
+Scope: sdd
+Applies: global/intent/local-concurrency
+
+Scope: sdd
+Applies: global/intent/recurring-decisions
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: proposal bundle layout and frontmatter, slug rules, Planning eligibility, acceptance authority,

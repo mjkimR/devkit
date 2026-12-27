@@ -12,7 +12,11 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: The project owner explicitly chose direct Intent for recurring human decisions across devkit, including SDD and Adaptive.
+Basis: The project owner explicitly chose direct Intent for recurring human decisions across devkit, including SDD and Adaptive. `ADR-documentation-purpose` §4 gives the goal of making decisions easy for agents to find and apply.
+
+## Purpose
+
+Advances: global/intent/documents-in-development
 
 ## Situation
 
@@ -38,4 +42,15 @@ open. Requiring a second record for every answer would reverse this priority.
 
 - A person sets a recurring preference. Record the choice and stated reason directly
   (`CAP-DOCS-documentation-ownership#sourced-statements`).
-- The choice reverses an accepted ADR. Preserve its supersession history under `ADR-decision-ledger` §4.
+- A one-off exception stays with the task. If the owner changes the choice for future
+  cases, update the affected part of the record and its contracts
+  (`CAP-DOCS-documentation-ownership#temporary-exceptions`,
+  `CAP-DOCS-documentation-ownership#lasting-revisions`).
+- A record contradicts its source. Follow the decision in force and correct the record.
+  If the owner changes a decision in an accepted ADR, record it in a superseding ADR.
+  For a partial change, keep unaffected clauses and cite both sources,
+  as `global/intent/sdd-delegation-depth` does for document discovery
+  (`ADR-decision-ledger` §4, `CAP-DOCS-documentation-ownership#source-before-record`).
+- One rule now answers the choice everywhere. Retire the record in place and remove
+  its adoptions. Remove or redirect incoming purpose links to avoid a missing parent
+  (`CAP-DOCS-document-lookup` §3.11).

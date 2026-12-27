@@ -28,6 +28,9 @@ development, under the `[tool.spec]` extension table that devkit passes through 
 policy with one command, `devkit spec policy`, before routing, gate and Git decisions. Rationale:
 `ADR-document-system`; the Git policy levels: `ADR-worktrees-and-scope`; integration authority and scoped cleanup: `SPEC-hook-driven-integration-cleanup`.
 
+Scope: sdd
+Applies: global/intent/human-interaction
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: `devkit spec policy` (text and JSON), the `[tool.spec]` table and its validation

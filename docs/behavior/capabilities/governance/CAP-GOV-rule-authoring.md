@@ -17,6 +17,9 @@ Rule contracts, the workspace API rules read through, where rules load from, and
 Related: `CAP-GOV-rules-engine`, `CAP-GOV-evaluation-lifecycle`,
 [Rules Reference](../../../reference/development/reference/rules.md).
 
+Scope: all
+Applies: global/intent/deterministic-checks
+
 ## 1. Rule Protocols and Contracts
 
 Rules implement the `typing.Protocol` contracts in `devkit_agt.features.rules.models.contracts`.

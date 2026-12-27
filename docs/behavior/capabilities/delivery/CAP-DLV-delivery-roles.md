@@ -27,6 +27,9 @@ entrypoints:
 The development bundle’s SDD role contracts define each delegated actor's authority and returned evidence. The Host owns
 acceptance of worker results; `devkit spec worker inspect` supplies read-only evidence for that decision.
 
+Scope: sdd
+Applies: global/intent/agent-autonomy
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: support-role, implementer and activity-worker contracts, guarded lifecycle-executor dispatch, worker write

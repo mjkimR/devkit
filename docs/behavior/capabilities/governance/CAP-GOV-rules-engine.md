@@ -16,6 +16,9 @@ created_at: 2026-10-17
 Related: `CAP-GOV-evaluation-lifecycle`, `CAP-GOV-rule-authoring`, [Rules Reference](../../../reference/development/reference/rules.md),
 `CAP-GATE-commit-gates`, `CAP-DIST-in-repo-bundles`, `ARCH-08-2-resource-taxonomy`.
 
+Scope: all
+Applies: global/intent/deterministic-checks
+
 ## 1. Principles
 
 1. **Deterministic checks**: repository invariants (relative links, file sizes, committed secrets) are enforced by parsing, not by prompt instructions.

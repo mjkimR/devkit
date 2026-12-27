@@ -44,6 +44,15 @@ Applies: global/intent/root-cause
 Scope: sdd
 Applies: global/intent/change-value
 
+Scope: sdd
+Applies: global/intent/agent-autonomy
+
+Scope: sdd
+Applies: global/intent/recurring-decisions
+
+Scope: sdd
+Applies: global/intent/spec-history
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: the five definitions (layout, anchor, stages, gates, entry and exit checks, returns, declared checks),

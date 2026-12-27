@@ -11,7 +11,7 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: `ADR-active-orchestrate-delegation` makes active delegation the only behavior and states the cost the owner accepts.
+Basis: `ADR-active-orchestrate-delegation` §4 makes active delegation the only behavior. Section 5 records the extra time and token use the owner accepts. `ADR-orchestrate-fewer-limits` §4 replaces the fixed limits on repairs and reader comparisons and leaves active delegation in force.
 
 ## Situation
 

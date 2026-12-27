@@ -12,6 +12,9 @@ created_at: 2026-10-17
 **Package**: `devkit_agt.features.workflow`. Commands and error codes: `CAP-DLV-cli-and-output`.
 **Related**: `CAP-DLV-workflow-orchestration`, `CAP-DLV-workflow-definitions`.
 
+Scope: all
+Applies: global/intent/human-interaction
+
 ## 1. Scope
 
 The engine stops for a person in four situations: an approval gate, a declared `human` check, the choice of the next workflow after a handoff, and a question a delegated run recorded in its `worker` envelope, which the Host may answer within its authority instead of the person. This document defines the data contract between the engine and whoever answers: what a request looks like, what an answer looks like, where answers are stored and how the engine applies them. Presentation is out of scope: a terminal agent, an IDE panel, a chat bot or a web page is compliant as long as it reads requests from the engine's output and writes answers in the record format below. The engine MUST NOT infer an answer from conversation.

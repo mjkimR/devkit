@@ -45,6 +45,9 @@ workspace has one (section 3.4 there), which never changes an argument, output, 
 Scope: all
 Applies: global/intent/documents-in-development
 
+Scope: all
+Applies: global/intent/spec-history
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: `resolve`, `refs` (`--supersedes` included), `graph`, `list` and `choices`: arguments, options, filters, ordering, paging, text sentinels, JSON

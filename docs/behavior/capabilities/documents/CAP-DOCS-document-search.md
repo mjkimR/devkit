@@ -22,6 +22,12 @@ created_at: 2026-10-13
 (`ADR-document-system`): which documents are candidates, which fields are embedded, exact-match pinning and glossary
 expansion. Going from a known ID to its path stays `devkit docs resolve` (`CAP-DOCS-document-lookup`).
 
+Scope: all
+Applies: global/intent/spec-history
+
+Scope: all
+Applies: global/intent/documents-in-development
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: candidate selection, field policy, pinning, glossary expansion, mode selection, the command's

@@ -12,7 +12,11 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: `ADR-devkit-spec-history` §4 records the project owner's priorities for current knowledge and completed work.
+Basis: `ADR-devkit-spec-history` §4 records the project owner's priorities for current knowledge and completed work. `ADR-documentation-purpose` §4 gives the goal of making project knowledge useful in development.
+
+## Purpose
+
+Advances: global/intent/documents-in-development
 
 ## Situation
 
