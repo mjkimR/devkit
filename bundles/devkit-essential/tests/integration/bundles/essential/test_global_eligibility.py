@@ -12,14 +12,25 @@ import re
 from pathlib import Path
 
 import pytest
+import yaml
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
 from devkit_dist.features.distribution.services.installation.global_scope import ineligible_assets
+from devkit_dist.features.distribution.usecases.global_sync import sync_global
 
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
-SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro", "product-review")
-SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
+SKILLS = (
+    "orchestrate",
+    "moonshot",
+    "decision-brief",
+    "code-sweep",
+    "review-triage",
+    "polish-skill",
+    "retro",
+    "product-review",
+)
+SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer")
 DEVKIT_MENTION = re.compile(r"\.devkit/|`devkit |\bdevkit (sync|add|get-context|docs|rules)\b")
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
 GLOBAL_ELIGIBILITY = "CAP-DIST-global-scope#global-eligibility"
@@ -41,18 +52,26 @@ def test_exactly_the_skills_and_subagents_are_marked_global_eligible() -> None:
 
 
 @pytest.mark.contract(GLOBAL_ELIGIBILITY)
-@pytest.mark.parametrize("presets", [["skills"], ["subagents"], ["subagents", "skills"]])
+@pytest.mark.parametrize("presets", [["skills"], ["subagents"], ["subagents", "skills"], ["all"]])
 def test_global_scope_admits_the_essential_presets(presets: list[str]) -> None:
     assert ineligible_assets([_installed()], {"essential": presets}) == []
 
 
 @pytest.mark.contract(GLOBAL_ELIGIBILITY)
-def test_global_scope_admits_the_standalone_moonshot_skill_without_project_files() -> None:
-    root = BUNDLE.parents[1] / "moonshot/bundle"
-    bundle = load_bundle(root)
-    installed = InstalledBundle("devkit-essential", bundle.version, bundle)
-    assert ineligible_assets([installed], {"moonshot": ["core"]}) == []
-    for path in (root / "skills/moonshot").rglob("*.md"):
+@pytest.mark.parametrize("preset", ["skills", "all"])
+def test_global_sync_projects_moonshot_and_orchestrate_for_explicit_use(tmp_path: Path, preset: str) -> None:
+    sync_global(tmp_path, [_installed()], agents=["codex"], presets={"essential": [preset]})
+    for name in ("moonshot", "orchestrate"):
+        root = tmp_path / ".agents/skills" / name
+        assert (root / "SKILL.md").is_file()
+        policy = yaml.safe_load((root / "agents/openai.yaml").read_text())["policy"]
+        assert policy["allow_implicit_invocation"] is False
+    assert (tmp_path / ".codex/agents/moonshot-designer.toml").is_file() is (preset == "all")
+
+
+@pytest.mark.contract(GLOBAL_ELIGIBILITY)
+def test_the_moonshot_skill_needs_no_devkit_workspace() -> None:
+    for path in (BUNDLE / "skills/moonshot").rglob("*.md"):
         text = path.read_text()
         assert not DEVKIT_MENTION.search(text), path
         assert not DOC_ID.search(text), path

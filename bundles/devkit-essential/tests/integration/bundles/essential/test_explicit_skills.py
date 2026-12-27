@@ -25,9 +25,18 @@ assert all(MEMBERS.values()), f"a members pattern matches no member: {MEMBERS}"
 MANIFESTS = sorted(m for members in MEMBERS.values() for member in members for m in member.glob("src/**/bundle.toml"))
 assert MANIFESTS, "no bundle.toml under the workspace members"
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
-SKILLS = ("orchestrate", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro", "product-review")
-EXPLICIT = ("decision-brief", "review-triage", "polish-skill", "retro", "product-review")
-SUBAGENTS = {"role-worker", "scout", "reviewer", "implementer", "moonshot"}
+SKILLS = (
+    "orchestrate",
+    "moonshot",
+    "decision-brief",
+    "code-sweep",
+    "review-triage",
+    "polish-skill",
+    "retro",
+    "product-review",
+)
+EXPLICIT = ("moonshot", "decision-brief", "review-triage", "polish-skill", "retro", "product-review")
+SUBAGENTS = {"role-worker", "scout", "reviewer", "implementer", "moonshot-designer"}
 MAX_BYTES = 12288
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
 FORBIDDEN = ("agentkit", "setup-scripts", "disable-model-invocation", "polish-doc")
@@ -137,15 +146,9 @@ def test_only_bundled_subagents_and_no_other_skill_are_named(skill: str) -> None
     for path in _files(skill):
         text = path.read_text()
         assert set(re.findall(r"`([\w-]+)` subagent", text)) <= SUBAGENTS, path
-        # The managed caller document shares its name with a skill and a registered subagent.
-        text = text.replace(".devkit/managed/essential/moonshot.md", "")
         for other in others:
             # A hyphenated id is unambiguous anywhere; a one-word id is a skill name only in a reference form.
-            forms = [rf"[/$]{re.escape(other)}\b", rf"skills/{re.escape(other)}\b"]
-            if other in SUBAGENTS:
-                forms.append(rf"`{re.escape(other)}` skill\b")
-            else:
-                forms.append(rf"`{re.escape(other)}`")
+            forms = [rf"[/$]{re.escape(other)}\b", rf"skills/{re.escape(other)}\b", rf"`{re.escape(other)}`"]
             if "-" in other:
                 forms.append(rf"(?<![\w-]){re.escape(other)}(?![\w-])")
             for form in forms:

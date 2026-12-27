@@ -11,7 +11,7 @@ entrypoints:
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/scout.md
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/reviewer.md
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/implementer.md
-  - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/moonshot.md
+  - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/moonshot-designer.md
 created_at: 2026-10-17
 ---
 
@@ -187,7 +187,7 @@ no alias (`ADR-essential-delegation-package`). A user-global skill of the same n
 
 ### Moonshot Subagent
 
-The `essential` bundle's `subagents` preset also ships `moonshot`, a subagent with a fixed stance outside the generic
+The `essential` bundle's `subagents` preset also ships `moonshot-designer`, a subagent with a fixed stance outside the generic
 role-file set: from the brief in its prompt alone it designs at least one complete alternative and raises any further
 alternatives, variants or ideas (`ADR-moonshot-design-plus-ideas`). Its body is its whole contract, because a child
 without file reads cannot read a role file (`ADR-brief-only-moonshot-subagent`). Any workflow spawns it by name with
@@ -195,9 +195,9 @@ its own brief; spec Planning's use is in `CAP-DLV-proposal-planning`.
 
 | Subagent | Agent | Status | Native settings |
 | --- | --- | --- | --- |
-| `moonshot` | `claude-code` | `native` | `tools: [WebSearch, WebFetch]`, `omitClaudeMd: true`; Claude Code v2.1.271 or later |
-| `moonshot` | `codex` | `emulated` | no tool allowlist and no per-child instruction switch: isolation rests on the brief |
-| `moonshot` | `antigravity` | `unsupported` | no validated tool set without file reads |
+| `moonshot-designer` | `claude-code` | `native` | `tools: [WebSearch, WebFetch]`, `omitClaudeMd: true`; Claude Code v2.1.271 or later |
+| `moonshot-designer` | `codex` | `emulated` | no tool allowlist and no per-child instruction switch: isolation rests on the brief |
+| `moonshot-designer` | `antigravity` | `unsupported` | no validated tool set without file reads |
 
 On Claude Code, `native` means the host withholds repository instruction files (`CLAUDE.md`, `AGENTS.md`), memory,
 repository documents, skills and MCP instructions, and file and shell tools. Claude Code's appended environment block
@@ -208,7 +208,7 @@ this criterion (`MAT-moonshot-live-isolation-probe`, beside the documented setti
 in the child's context turns the row `emulated`.
 
 7. **Moonshot subagent**: WHEN a project syncs the `essential` bundle's `subagents` preset, devkit MUST project
-   `moonshot` for each selected agent with the status and native settings of the moonshot host table and
+   `moonshot-designer` for each selected agent with the status and native settings of the moonshot host table and
    `x-git-actions: [read]`, its contract directing the child to design only from the brief in its prompt, read no
    repository content, and return at least one ambitious alternative design and any further alternatives, variants or
    ideas, each with its assumptions, while modifying nothing. The designer accounts for displaced work and

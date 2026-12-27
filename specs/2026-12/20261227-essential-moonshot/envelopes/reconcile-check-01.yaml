@@ -1,0 +1,20 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T13:45:34.764752Z'
+status: completed
+summary: The capability summary still describes the former separate bundle despite the corrected manifest and rules.
+findings:
+- issue: The summary still describes two bundles using the same name.
+  evidence: docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:28 contradicts the essential manifest at lines 35 and 68.
+  failure_condition: Reconstructing from the summary would retain a sibling registration and the prior role.
+  suggested_action: State the distinct asset IDs in the single bundle.
+  resolution: open
+  severity: P1
+checks:
+  tests: SKIP document comparison
+  guidance: PASS shared and embedded files match
+diff_scope:
+  base: 34fb68195a4d15728d2826bfe245ac1417c7e1a4
+  head: 2c130651a6bb6f62ec74158305d0585454c8b120

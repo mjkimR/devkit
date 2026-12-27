@@ -1,6 +1,6 @@
 # Direction axes
 
-Read this when Planning weighs a design, routes a `moonshot` divergence or compares options, and when a `challenger` tests its procedure items 1, 2 and 6. It owns the direction axes, the evidence rule and the meaning of "better". [Planning](planning.md) owns the routing and the questions; [review loop](review-loop.md) owns severity.
+Read this when Planning weighs a design, routes a `moonshot-designer` divergence or compares options, and when a `challenger` tests its procedure items 1, 2 and 6. It owns the direction axes, the evidence rule and the meaning of "better". [Planning](planning.md) owns the routing and the questions; [review loop](review-loop.md) owns severity.
 
 ## Axes
 

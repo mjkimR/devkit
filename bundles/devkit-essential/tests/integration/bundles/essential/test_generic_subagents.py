@@ -68,7 +68,7 @@ BRIEF_INPUTS = {
     "role-worker": ("role file", "absolute path", "multi-step assignment"),
     "scout": ("read scope", "evidence criteria"),
     "reviewer": ("read scope", "evidence criteria"),
-    "moonshot": ("no repository paths, code or rules",),
+    "moonshot-designer": ("no repository paths, code or rules",),
 }
 SENTENCE_END = re.compile(r"[.!?](?=\s|$)")
 
@@ -127,8 +127,8 @@ def test_the_subagents_preset_projects_each_generic_subagent(synced: Path, name:
 def test_the_receipt_records_the_generic_subagents_under_essential(synced: Path) -> None:
     receipt = read_receipt(synced)
     assert receipt is not None
-    # The brief-only ``moonshot`` is the essential bundle's only subagent outside the generic set.
-    assert {a.id for a in receipt.assets("subagent") if a.bundle == "essential"} == {*GENERIC, "moonshot"}
+    # The brief-only ``moonshot-designer`` is the essential bundle's only subagent outside the generic set.
+    assert {a.id for a in receipt.assets("subagent") if a.bundle == "essential"} == {*GENERIC, "moonshot-designer"}
     assert not [a for a in receipt.assets("subagent") if a.bundle == "docs"]
     assert not (synced / ".devkit/managed/docs/subagents").exists()
 
@@ -145,7 +145,7 @@ def test_only_scout_sets_a_level_and_no_contract_sets_a_model(name: str) -> None
 
 
 @pytest.mark.contract("CAP-DIST-essential-bundle#caller-contract-in-descriptions")
-@pytest.mark.parametrize("name", [*GENERIC, "moonshot"])
+@pytest.mark.parametrize("name", [*GENERIC, "moonshot-designer"])
 def test_each_description_states_its_selection_and_brief_inputs(name: str) -> None:
     description = _contract(name).description
     # The purpose sentence plus at most two caller-contract sentences.

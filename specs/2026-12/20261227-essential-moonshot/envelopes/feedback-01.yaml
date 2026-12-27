@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T13:46:25.748896Z'
+status: completed
+summary: Reviewed implementation and installation findings. The requested selection correction and role rename are covered, with the prior selection addressed by the migration guide.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0

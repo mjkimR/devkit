@@ -1,4 +1,4 @@
-"""The ``essential`` bundle's brief-only ``moonshot`` subagent.
+"""The ``essential`` bundle's brief-only ``moonshot-designer`` subagent.
 
 A dedicated subagent outside the generic role-file set whose body is its whole contract; Claude Code withholds file
 reads and repository instructions, Codex relies on the brief and Antigravity gets no file.
@@ -23,7 +23,7 @@ from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
-CORE = BUNDLE.parents[1] / "moonshot/bundle/skills/moonshot/references/core.md"
+CORE = BUNDLE / "skills/moonshot/references/core.md"
 DOCS_BUNDLE = PACKAGE.parents[1] / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle"
 HOSTS = ("claude-code", "codex", "antigravity")
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
@@ -31,7 +31,7 @@ RULE = "CAP-DIST-agent-projections#moonshot-subagent"
 
 
 def _contract() -> Any:
-    return read_contract((BUNDLE / "subagents/moonshot.md").read_bytes(), "essential", "moonshot")
+    return read_contract((BUNDLE / "subagents/moonshot-designer.md").read_bytes(), "essential", "moonshot-designer")
 
 
 @pytest.fixture(scope="module")
@@ -55,32 +55,32 @@ def _description() -> str:
 
 @pytest.mark.contract(RULE)
 def test_claude_code_gets_web_tools_only_and_no_repository_instructions(synced: Path) -> None:
-    _, head, prompt = (synced / ".claude/agents/moonshot.md").read_text().split("---\n", 2)
+    _, head, prompt = (synced / ".claude/agents/moonshot-designer.md").read_text().split("---\n", 2)
     assert yaml.safe_load(head) == {
-        "name": "moonshot",
+        "name": "moonshot-designer",
         "description": _description(),
         "tools": ["WebSearch", "WebFetch"],
         "omitClaudeMd": True,
     }
-    assert "Role contract: `.devkit/managed/essential/subagents/moonshot.md`." in prompt
+    assert "Role contract: `.devkit/managed/essential/subagents/moonshot-designer.md`." in prompt
     assert "Host projection: native." in prompt
 
 
 @pytest.mark.contract(RULE)
 def test_codex_is_emulated_with_no_native_settings(synced: Path) -> None:
-    metadata = tomllib.loads((synced / ".codex/agents/moonshot.toml").read_text())
+    metadata = tomllib.loads((synced / ".codex/agents/moonshot-designer.toml").read_text())
     prompt = metadata.pop("developer_instructions")
-    assert metadata == {"name": "moonshot", "description": _description()}
+    assert metadata == {"name": "moonshot-designer", "description": _description()}
     assert "Host projection: emulated." in prompt
     assert "never claim a native guarantee" in prompt
 
 
 @pytest.mark.contract(RULE)
 def test_antigravity_gets_no_file_and_the_receipt_records_the_subagent(synced: Path) -> None:
-    assert not (synced / ".agents/agents/moonshot.md").exists()
+    assert not (synced / ".agents/agents/moonshot-designer.md").exists()
     receipt = read_receipt(synced)
     assert receipt is not None
-    assert "moonshot" in {a.id for a in receipt.assets("subagent") if a.bundle == "essential"}
+    assert "moonshot-designer" in {a.id for a in receipt.assets("subagent") if a.bundle == "essential"}
 
 
 @pytest.mark.contract(RULE)
@@ -131,7 +131,7 @@ def test_designer_accounts_for_displaced_work_and_proposes_a_decisive_test() -> 
     assert_rule(body, "where permitted", "general prior art", "never to look up the project")
 
 
-def test_standalone_skill_ships_the_same_self_contained_guidance_as_the_default_bundle() -> None:
+def test_skill_ships_the_same_self_contained_guidance_as_the_default_preset() -> None:
     assert CORE.read_bytes() == (BUNDLE / "moonshot.md").read_bytes()
     text = CORE.read_text()
     assert not DOC_ID.search(text)
@@ -145,7 +145,7 @@ def test_caller_releases_inherited_methods_without_leaking_the_evaluation_target
     assert_rule(text, "extreme outcome", "absolute number", "cease to exist")
     assert_rule(text, "delete or replace", "need for the task", "prior art")
     assert_rule(text, "withhold", "baseline", "acceptance threshold", "hard constraint", "indirect", "later rounds")
-    assert_rule(text, "`moonshot`", "only the brief", "fresh context", "isolation")
+    assert_rule(text, "`moonshot-designer`", "only the brief", "fresh context", "isolation")
 
 
 def test_caller_protects_the_test_budget_and_keeps_evidence_from_failed_designs() -> None:

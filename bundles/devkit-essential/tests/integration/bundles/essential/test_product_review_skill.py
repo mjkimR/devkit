@@ -37,12 +37,14 @@ def test_coordinated_review_keeps_the_design_brief_independent() -> None:
     assert_rule(router, "orchestrate", "references/orchestration.md")
     guidance = (SKILL / "references/orchestration.md").read_text()
     assert_rule(guidance, "`scout`", "read-only", "evidence")
-    assert_rule(guidance, "alternatives", "major design fork", "`moonshot`")
+    assert_rule(guidance, "alternatives", "major design fork", "`moonshot-designer`")
     assert_rule(guidance, "investigations", "design", "in parallel")
     assert_rule(guidance, "fresh context", "without inherited conversation")
     assert_rule(guidance, "cannot isolate", "report", "avoid claiming independence")
-    assert_rule(guidance, "`moonshot`", "only", "goal", "outcomes", "constraints")
-    assert_rule(guidance, "`moonshot`", "if `.devkit/managed/essential/moonshot.md` is available", "one design call")
+    assert_rule(guidance, "`moonshot-designer`", "only", "goal", "outcomes", "constraints")
+    assert_rule(
+        guidance, "`moonshot-designer`", "if `.devkit/managed/essential/moonshot.md` is available", "one design call"
+    )
     assert_rule(guidance, "otherwise", "extreme numeric or structural target", "replace", "unbound")
     assert_rule(guidance, "withhold", "baseline", "acceptance threshold", "unless", "binding constraints")
     assert_rule(guidance, "otherwise", "before dispatch", "reserve", "within budget")

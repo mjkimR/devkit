@@ -83,7 +83,7 @@ def test_every_sdd_brief_carries_the_purpose_and_the_decisions() -> None:
     assert_rule(payload, "| `implementer` |", "**Do not re-ask** block")
     brief = _section(CONTEXT, "Brief an agent")
     assert_rule(brief, "**Do not re-ask**", "the cases it covers", "what stays open", "the source", '"none found"')
-    assert_rule(brief, "leave out what cannot change the assignment", "without your opinion", "`moonshot`")
+    assert_rule(brief, "leave out what cannot change the assignment", "without your opinion", "`moonshot-designer`")
     example = brief.split("```text\n", 1)[1].split("```", 1)[0]
     assert re.findall(r"^(Goal|Purpose|Do not re-ask):", example, re.MULTILINE) == ["Goal", "Purpose", "Do not re-ask"]
 
@@ -273,7 +273,7 @@ def test_direct_spec_and_bugfix_recover_the_same_task_links() -> None:
 @pytest.mark.contract("CAP-HARN-agent-guidance#original-before-edit")
 def test_only_developers_get_the_readings_for_their_unit_edit() -> None:
     payload = "skills/spec-delegate/references/payload.md"
-    assert_rule(raw(payload), "settled_decisions", "except `moonshot`")
+    assert_rule(raw(payload), "settled_decisions", "except `moonshot-designer`")
     readings = _section(payload, "Developer readings")
     assert_rule(readings, "in either case", "do not re-ask", "only the applicable", "original clauses", "checks")
     assert_rule(readings, "open each original", "permitted read scope")
@@ -313,7 +313,9 @@ def test_only_evidence_can_start_with_an_open_question() -> None:
     assert_rule(delegate, "gap, conflict", "hold the affected choice", "continue independent work")
     assert_rule(_section(CONTEXT, "Brief an agent"), "early Scout evidence only", "spec-delegate")
     payload = raw("skills/spec-delegate/references/payload.md")
-    assert_rule(payload, "`settled_decisions`", "every role except `moonshot`", "early Scout evidence", "only known")
+    assert_rule(
+        payload, "`settled_decisions`", "every role except `moonshot-designer`", "early Scout evidence", "only known"
+    )
     assert_rule(early, "task_goal", "Purpose", "Do not re-ask", "relevant_files", "allowed_boundaries", "diff_scope")
     assert_rule(raw("skills/spec/references/planning.md"), "where effort allows", "before completing lookup")
 

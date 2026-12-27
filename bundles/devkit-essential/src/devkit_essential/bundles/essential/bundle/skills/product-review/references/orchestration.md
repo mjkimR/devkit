@@ -10,14 +10,14 @@ If assigned a question, return the answer to that coordinator without delegating
    Ask the scout to stop at those sources and return cited observations, interpretations, contrary evidence
    and gaps, including inaccessible sources.
    For example, have one scout trace booking confirmation and another trace support recovery after a failed change.
-2. If the user asks for alternatives or the review reaches a major design fork, request a `moonshot` design.
+2. If the user asks for alternatives or the review reaches a major design fork, ask `moonshot-designer` for a design.
    Use it for alternatives in `rethink`, `expand` and `full`.
    Skip independent design for `discover`, `validate` or `simplify` alone.
 3. If a binding constraint is unknown, settle it before sending a brief that depends on it.
 
 ## Keep the design independent
 
-Give `moonshot` a self-contained brief with only the goal, success outcomes and constraints.
+Give `moonshot-designer` a self-contained brief with only the goal, success outcomes and constraints.
 Exclude repository paths, code, rules, current designs, preferred answers and scout findings.
 If `.devkit/managed/essential/moonshot.md` is available, follow it for one design call.
 Otherwise set an extreme numeric or structural target and invite the designer to replace any unbound method.

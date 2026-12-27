@@ -17,7 +17,7 @@ PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
 STANCE = BUNDLE / "orchestration.md"
 SKILL = BUNDLE / "skills/orchestrate"
-SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot")
+SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer")
 ONE_SOURCE = "CAP-DIST-essential-bundle#one-stance-source"
 ROUTING = "CAP-DIST-essential-bundle#orchestrate-routing"
 MISSING = "CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate"
@@ -208,9 +208,15 @@ def test_routing_sends_each_task_type_to_its_subagent() -> None:
         "collect the changes and check results",
     )
     assert_rule(
-        routing, "alternatives", "major design fork", "`moonshot`", "leave out repository paths, code and rules"
+        routing,
+        "alternatives",
+        "major design fork",
+        "`moonshot-designer`",
+        "leave out repository paths, code and rules",
     )
-    assert_rule(routing, "`moonshot`", "if `.devkit/managed/essential/moonshot.md` is available", "one design call")
+    assert_rule(
+        routing, "`moonshot-designer`", "if `.devkit/managed/essential/moonshot.md` is available", "one design call"
+    )
     assert_rule(routing, "otherwise", "extreme numeric or structural target", "replace", "unbound")
     assert_rule(routing, "withhold", "baseline", "acceptance threshold", "unless", "binding constraints")
     assert_rule(routing, "otherwise", "before dispatch", "reserve", "within budget")
@@ -286,7 +292,9 @@ def test_independent_and_file_based_assignments_keep_their_boundaries() -> None:
     selection = _section(skill, "Pattern selection")
     assert_rule(selection, "fresh context", "without parent conversation", "disclose the limitation")
     assert_rule(selection, "read and write boundaries", "permitted actions", "stop condition", "absolute paths")
-    assert_rule(_section(skill, "Routing"), "`moonshot`", "fresh-context", "independent reviewers", "preferred verdict")
+    assert_rule(
+        _section(skill, "Routing"), "`moonshot-designer`", "fresh-context", "independent reviewers", "preferred verdict"
+    )
     boundaries = _section(skill, "Boundaries")
     assert_rule(boundaries, "role file", "invoked `SKILL.md`", "locate and verify", "absolute path")
     assert_rule(boundaries, "role file", "absolute path", "read boundary", "read it first")

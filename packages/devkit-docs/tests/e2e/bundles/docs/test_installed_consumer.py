@@ -53,9 +53,11 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
     assert not (consumer / ".agents/skills/adaptive-dev").exists()
     assert not (consumer / ".devkit/managed/docs/workflows").exists()
     # The generic development subagents arrive through the pinned essential bundle, without the development bundle.
-    for name in ("role-worker", "scout", "reviewer", "implementer", "moonshot"):
+    for name in ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer"):
         assert (consumer / f".devkit/managed/essential/subagents/{name}.md").is_file(), name
     assert (consumer / ".devkit/managed/essential/orchestration.md").is_file()
+    assert (consumer / ".devkit/managed/essential/moonshot.md").is_file()
+    assert not (consumer / ".agents/skills/moonshot").exists()
     assert not (consumer / ".devkit/managed/docs/subagents").exists()
     assert (consumer / ".devkit/managed/docs/roles/doc-writer.md").is_file()
     shipped_rules = {path.parent.name for path in DOCS_RULES.glob("*/rule.py")}

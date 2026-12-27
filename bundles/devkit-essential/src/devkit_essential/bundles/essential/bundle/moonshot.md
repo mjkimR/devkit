@@ -21,7 +21,7 @@ Keep the calling workflow's trigger, timing, scope, budget, permissions, records
    Strip indirect clues from ratios, examples, named components, suggested fixes and failure reports.
    Exclude repository paths, code, rules, rationale, other designs and scores even in later rounds.
    If a later brief needs new evidence, express only the resulting hard constraint or outcome.
-6. Give the registered `moonshot` subagent only the brief.
+6. Give the registered `moonshot-designer` subagent only the brief.
    Where supported, use a fresh context without inherited conversation.
    Report missing roles or isolation limits and the measures used in their place.
 
