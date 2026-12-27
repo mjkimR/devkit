@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T01:31:44.214587Z'
+status: completed
+summary: Verified all seven targets. The ADRs limit supersession to arbitration, the shared Intent reaches documentation ownership, SDD, Adaptive and sweep, and the checklist preserves one disposition round, pending findings and no application.
+findings: []
+assumptions:
+- Owner instruction governs both repair directions within existing authority.
+- Independent reviewer in fresh context with emulated isolation. Tree, HEAD and real index snapshots match. No outside reads reported.
+unverified_areas:
+- No live sweep or runtime test rerun in this read-only review.
+checks:
+  review: PASS all targets, formal roles, planned markers, decision scope, consumers and AC-01 through AC-03
+  choices: PASS four consumers and four sections per applicable mode
+  references: PASS prior ADR, sweep delegation, use case, distribution and ownership contracts
+  head: PASS unchanged at start and end
+  tests: SKIP read-only reconciliation review
+diff_scope:
+  base: 534e6ffa43c8b767cfd9c3200ba91f1acf675bab
+  head: 6064d8f50eb4fd69fd5809038a490e8eabe1fc1c

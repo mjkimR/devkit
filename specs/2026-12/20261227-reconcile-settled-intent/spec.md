@@ -2,7 +2,7 @@
 id: SPEC-reconcile-settled-intent
 title: Resolve documentation drift from settled intent
 summary: Use the applicable decision to correct code or documentation within scope. Ask only when intent is unclear or would change, preserving independent approvals.
-status: in-progress
+status: completed
 created: 2026-12-27
 related_capabilities: [CAP-DOCS-documentation-ownership, CAP-DLV-delivery-workflows, CAP-DLV-adaptive-development, CAP-DLV-maintenance-sweep]
 related_usecases: [UC-run-a-maintenance-sweep]

@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-reconcile-settled-intent
-status: pending
+status: resolved
 targets:
   - file: docs/decisions/records/2026-12/20261227-reconcile-settled-intent.md
     resolution: modified
