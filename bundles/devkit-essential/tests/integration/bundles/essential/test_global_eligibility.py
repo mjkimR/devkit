@@ -47,6 +47,18 @@ def test_global_scope_admits_the_essential_presets(presets: list[str]) -> None:
 
 
 @pytest.mark.contract(GLOBAL_ELIGIBILITY)
+def test_global_scope_admits_the_standalone_moonshot_skill_without_project_files() -> None:
+    root = BUNDLE.parents[1] / "moonshot/bundle"
+    bundle = load_bundle(root)
+    installed = InstalledBundle("devkit-essential", bundle.version, bundle)
+    assert ineligible_assets([installed], {"moonshot": ["core"]}) == []
+    for path in (root / "skills/moonshot").rglob("*.md"):
+        text = path.read_text()
+        assert not DEVKIT_MENTION.search(text), path
+        assert not DOC_ID.search(text), path
+
+
+@pytest.mark.contract(GLOBAL_ELIGIBILITY)
 @pytest.mark.parametrize("subagent", SUBAGENTS)
 def test_each_subagent_body_needs_no_devkit_workspace(subagent: str) -> None:
     text = (BUNDLE / "subagents" / f"{subagent}.md").read_text()

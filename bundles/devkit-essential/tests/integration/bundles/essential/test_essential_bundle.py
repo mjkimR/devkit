@@ -49,9 +49,12 @@ SCOPE = "CAP-DIST-essential-bundle#orchestration-stance-scope"
 
 
 @pytest.mark.contract(ESSENTIAL)
-def test_the_wheel_registers_the_bundle_with_no_runtime_dependency() -> None:
+def test_the_wheel_registers_both_bundles_with_no_runtime_dependency() -> None:
     assert PROJECT["dependencies"] == []
-    assert PROJECT["entry-points"]["devkit.bundles"] == {"essential": "devkit_essential.bundles.essential"}
+    assert PROJECT["entry-points"]["devkit.bundles"] == {
+        "essential": "devkit_essential.bundles.essential",
+        "moonshot": "devkit_essential.bundles.moonshot",
+    }
     bundle = load_bundle(BUNDLE)
     assert bundle.name == "essential"
     # A bundle advances only on its own change, so it may trail but never lead its wheel.
@@ -67,9 +70,9 @@ def test_the_bundle_is_auto_selected_with_the_subagents_default() -> None:
 
 
 @pytest.mark.contract(PRESET)
-def test_the_subagents_preset_holds_the_subagents_and_orchestration_documents() -> None:
+def test_the_subagents_preset_holds_the_subagents_and_caller_documents() -> None:
     bundle = load_bundle(BUNDLE)
-    documents = {"orchestration", "orchestration-patterns"}
+    documents = {"orchestration", "orchestration-patterns", "moonshot-guidance"}
     assert set(bundle.presets["subagents"]) == {*SUBAGENTS, *documents}
     kinds = {asset.id: asset.kind for asset in bundle.assets if asset.id in bundle.presets["subagents"]}
     assert kinds == {**dict.fromkeys(SUBAGENTS, "subagent"), **dict.fromkeys(documents, "document")}
@@ -85,6 +88,7 @@ def synced(tmp_path_factory: pytest.TempPathFactory) -> Path:
         [
             InstalledBundle("devkit-docs", "0.1.0", load_bundle(DOCS_BUNDLE)),
             InstalledBundle("devkit-essential", PROJECT["version"], load_bundle(BUNDLE)),
+            InstalledBundle("devkit-essential", PROJECT["version"], load_bundle(BUNDLE.parents[1] / "moonshot/bundle")),
         ],
     )
     return target
@@ -101,14 +105,16 @@ def test_the_default_selection_projects_every_subagent_at_its_native_path(synced
 
 
 @pytest.mark.contract(PRESET)
-def test_the_stance_document_is_deployed_and_no_essential_skill_is_projected(synced: Path) -> None:
+def test_default_selection_deploys_caller_documents_and_projects_no_essential_skill(synced: Path) -> None:
     assert (synced / ".devkit/managed/essential/orchestration.md").read_bytes() == STANCE.read_bytes()
+    assert (synced / ".devkit/managed/essential/moonshot.md").read_bytes() == (BUNDLE / "moonshot.md").read_bytes()
     receipt = read_receipt(synced)
     assert receipt is not None
-    assert not [a for a in receipt.assets("skill") if a.bundle == "essential"]
+    assert not [a for a in receipt.assets("skill") if a.bundle in {"essential", "moonshot"}]
     assert not (synced / ".devkit/managed/essential/skills").exists()
     for root in SKILL_ROOTS:
         assert not (synced / root / "orchestration").exists(), root
+        assert not (synced / root / "moonshot").exists(), root
 
 
 @pytest.mark.contract(PRESET)
@@ -129,6 +135,7 @@ def test_the_root_block_names_no_essential_load_or_asset(synced: Path) -> None:
     agents = (synced / "AGENTS.md").read_text()
     assert "essential" not in agents
     assert "orchestration" not in agents
+    assert "moonshot" not in agents
 
 
 @pytest.mark.contract(PRESET)

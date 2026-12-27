@@ -47,7 +47,10 @@ by `.devkit/managed/development/context/project-steering.md`.
      Use “Carry a decision into a Unit” there for Acceptance Criteria. Recheck when folding answers.
    Review the proposal at the Planning `activity-effort` ([effort](effort.md); `high` rounds follow the [review loop](review-loop.md)).
    - At `medium` or `high` effort, spawn the `moonshot` subagent on your own judgment when the proposal's direction is open, and always when the user asks for it; continue your own Planning while it runs. A `low` turn runs questions only. If `moonshot` is missing or `unsupported` on the host, name that in the turn's `worker` summary; never write its designs or ideas yourself.
-     - Brief it with only the proposal's goal and success outcomes in your own words, the hard invariants (secrets, destructive operations, published compatibility contracts) and the user's settled decisions and sizing as constraints without their rationale. Withhold steering, decisions, capabilities, invariant documents, architecture, conventions and source code.
+     - Follow `.devkit/managed/essential/moonshot.md` for one design call.
+       Restate the proposal's goal and success outcomes in your own words.
+       Give only hard invariants (secrets, destructive operations, published compatibility contracts) and the user's settled decisions and sizing as constraints without rationale.
+       Withhold steering, decisions, capabilities, invariant documents, architecture, conventions and source code.
      - Before that turn's `challenger` pass, classify each divergence between each returned design or idea and the Planning design and route it:
        - rule-forced (an existing rule produced the difference), or better ([direction axes](direction-axes.md)) but blocked by a rule: a question in the step 4 round with the options keep the rule, a one-off exception stated in the review or final report, or an ADR revision candidate (a PADR with `supersedes` in this proposal, or a follow-up draft proposal);
        - better and blocked by no rule: a Planning decision in `proposal.md`, unless the tradeoff question below applies;

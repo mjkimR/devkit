@@ -42,6 +42,10 @@ def test_coordinated_review_keeps_the_design_brief_independent() -> None:
     assert_rule(guidance, "fresh context", "without inherited conversation")
     assert_rule(guidance, "cannot isolate", "report", "avoid claiming independence")
     assert_rule(guidance, "`moonshot`", "only", "goal", "outcomes", "constraints")
+    assert_rule(guidance, "`moonshot`", "if `.devkit/managed/essential/moonshot.md` is available", "one design call")
+    assert_rule(guidance, "otherwise", "extreme numeric or structural target", "replace", "unbound")
+    assert_rule(guidance, "withhold", "baseline", "acceptance threshold", "unless", "binding constraints")
+    assert "`/moonshot`" not in guidance
     assert_rule(guidance, "exclude", "repository paths", "code", "rules", "scout findings")
     assert_rule(guidance, "assumptions", "evidence")
     assert_rule(guidance, "role is unavailable", "another available subagent", "report the replacement", "lacks")

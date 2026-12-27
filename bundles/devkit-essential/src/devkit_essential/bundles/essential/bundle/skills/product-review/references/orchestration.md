@@ -19,8 +19,12 @@ If assigned a question, return the answer to that coordinator without delegating
 
 Give `moonshot` a self-contained brief with only the goal, success outcomes and constraints.
 Exclude repository paths, code, rules, current designs, preferred answers and scout findings.
+If `.devkit/managed/essential/moonshot.md` is available, follow it for one design call.
+Otherwise set an extreme numeric or structural target and invite the designer to replace any unbound method.
+Withhold the baseline and acceptance threshold unless they are binding constraints.
 
 > A student wants to move a confirmed class booking to another time.
+> Aim for zero cases where a student must contact support to complete the change.
 > Success means the student knows which time is confirmed and support can verify the result.
 > If another person takes the last available place, the original booking must remain valid.
 > The interaction and service contract may change.

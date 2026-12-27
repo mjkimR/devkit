@@ -210,6 +210,10 @@ def test_routing_sends_each_task_type_to_its_subagent() -> None:
     assert_rule(
         routing, "alternatives", "major design fork", "`moonshot`", "leave out repository paths, code and rules"
     )
+    assert_rule(routing, "`moonshot`", "if `.devkit/managed/essential/moonshot.md` is available", "one design call")
+    assert_rule(routing, "otherwise", "extreme numeric or structural target", "replace", "unbound")
+    assert_rule(routing, "withhold", "baseline", "acceptance threshold", "unless", "binding constraints")
+    assert "`/moonshot`" not in routing
 
 
 @pytest.mark.contract(ROUTING, REVIEW_TIMING)
