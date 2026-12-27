@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T14:56:57.885326Z'
+status: completed
+summary: User-selected competition sizes supersede Moonshot presets. An exact count continues past success when fresh evidence is available. Capped searches may stop early.
+findings: []
+assumptions:
+- Ask only for unresolved conflicts. Actual concurrency and authority remain bounded.
+unverified_areas:
+- Instruction and distribution checks do not schedule a live competition.
+checks:
+  tests: PASS Essential and affected tests
+  build: PASS wheel content parity
+  lint: PASS lint-check, type checks and skill hygiene
+diff_scope:
+  base: 9a9ee93362fbe656c98edae4feb3f2a8ac3e414e
+  head: fad04f45767d7e8dc8f9488bb385fc81c2b1d8d4
