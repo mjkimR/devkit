@@ -103,7 +103,7 @@ For a working candidate, specify the checks and the permitted workspace. Try the
 
 The coordinator checks for misleading measurements before comparing attempts. For example, if a design
 removes a nightly job, measure when the same result becomes available and include work moved to support.
-Two conventional attempts get the baseline and acceptance check. An independent designer gets an extreme
+By default, two conventional attempts get the baseline and acceptance check. An independent designer gets an extreme
 goal and binding constraints. Missing that goal is expected.
 
 A separate worker tests the riskiest assumption even if a conventional fix succeeds first. If it holds,
@@ -113,10 +113,19 @@ try a lost payment acknowledgement and a retry to see whether the proposed mecha
 A successful first test alone cannot win. The coordinator scores full candidates independently and reports
 partial gains and how to reproduce them before cleanup.
 
-The default allows four assignments per round for up to two rounds. Ask for deeper exploration to use two
-independent designers and two experimenters alongside the conventional attempts, up to three rounds.
-With only two concurrent slots, a designer and a conventional attempt can start together. The remaining
-attempt and the experiment queue until slots open. Give a smaller total budget in plain language.
+The default is four assignments per round for up to two rounds. Deeper exploration defaults to two
+conventional attempts, two designers and two experimenters for up to three rounds. Specify the number
+of conventional attempts, moonshot teams or rounds in plain language. Only omitted settings keep their defaults.
+
+> $moonshot Explore alternatives to the nightly job with three conventional attempts and five moonshot teams per round. Run up to five rounds.
+
+Each moonshot team pairs a designer with a separate experimenter. This example takes 13 assignments per round.
+Limited concurrency queues the extra work. If the requested counts conflict with a hard budget, the coordinator
+uses your stated priority or asks once which setting to change.
+
+“Up to five rounds” allows an early stop on verified success. “Exactly five rounds” continues exploring
+fresh hypotheses after a success and compares verified candidates across rounds. If a binding limit or
+lack of new evidence ends the search early, the coordinator reports why.
 At the limit, expect an extension question only if a specific experiment could change the result.
 The skill respects existing edit permissions and leaves unverified changes unapplied.
 

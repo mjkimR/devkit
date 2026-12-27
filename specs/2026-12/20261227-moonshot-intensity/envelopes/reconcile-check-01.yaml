@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T14:56:31.697723Z'
+status: completed
+summary: Host compared the only affected capability and README to the standalone skill and tests. Both describe per-setting overrides, budget conflicts, protected probes, and capped or exact search.
+findings: []
+assumptions:
+- Self-verification for one package and capability area with no unresolved contract or cross-component impact.
+checks:
+  tests: PASS wheel contains the eight matching Moonshot files
+diff_scope:
+  base: 9a9ee93362fbe656c98edae4feb3f2a8ac3e414e
+  head: 54b326539b85b9d6dc1a15e6df67c55e8aecdf4f

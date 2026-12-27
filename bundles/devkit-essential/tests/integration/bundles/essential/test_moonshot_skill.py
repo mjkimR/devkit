@@ -66,6 +66,20 @@ def test_the_explicit_competition_protects_a_probe_and_independent_scoring() -> 
     assert_rule(text, "apply only an independently verified winner", "when authorized", "rerun the locked check")
 
 
+def test_user_sizing_replaces_presets_and_budgets_each_designer_experiment() -> None:
+    text = SKILL.read_text()
+    assert_rule(text, "replace each default", "unspecified settings", "without imposing preset caps")
+    assert_rule(text, "one assignment per orthodox attempt", "two per designer", "separate probe")
+    assert_rule(text, "three orthodox attempts", "five designers", "up to five rounds", "13 assignments per round")
+    assert_rule(text, "reduce only unspecified settings", "stated priority", "ask once before dispatch", "wait for")
+
+
+def test_only_a_requested_round_count_continues_past_verified_success() -> None:
+    text = SKILL.read_text()
+    assert_rule(text, "exact round count", "fresh hypotheses after success", "binding limit", "report the shortfall")
+    assert_rule(text, "maximum or a preset", "stop on verified success", "passing results from all rounds")
+
+
 @pytest.mark.contract("CAP-DIST-essential-bundle#protected-experiment")
 def test_a_viable_design_keeps_its_execution_budget_after_the_first_test() -> None:
     text = SKILL.read_text()

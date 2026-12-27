@@ -373,7 +373,7 @@ distinct review concerns. The active workflow retains its permissions, roles and
 | `essential:skills` (opt-in) | `orchestrate`, `moonshot`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro`, `product-review` |
 | `essential:all` | both presets; `all` is the built-in selection, not a declared preset |
 
-With no argument, `/moonshot` uses the current task or asks for one. Each round compares two distinct conventional
+With no argument, `/moonshot` uses the current task or asks for one. By default, each round compares two distinct conventional
 hypotheses with one independent design and a separate experiment. The default limit is two rounds.
 Use the strongest selectable reasoning within budget for design and implementation regardless of the odds.
 Select one compliant design per designer. The same experimenter tests its riskiest assumption, builds
@@ -381,13 +381,20 @@ a viable candidate in isolation and revises it against observations. For read-on
 seek counterexamples and replay the revised plan. Stop a disproved approach or noise-only tuning.
 A verified refutation counts as a tested attempt. A positive assumption test alone establishes no winner.
 A plan can win a design comparison only. A working fix needs a full evaluation.
-An explicit request for deeper exploration uses two designers with distinct challenges and one experimenter each for
-up to three rounds. Start a designer in the first batch. A concurrency limit queues excess work,
-preserving four assignments per ordinary round or six per deep round. A smaller total budget can reduce
-breadth or rounds while retaining one probe per designer and independent scoring.
-Tighter budgets and permissions apply throughout. With no edit authority, compare cases
-read-only. Report the baseline, evidence, differences and reusable mechanisms. A missing tested side prevents
-declaring a winner. Stop on verified success, exhaustion of useful evidence or the round limit.
+
+Deeper exploration defaults to two conventional attempts and two designers for up to three rounds.
+Each user-specified count replaces the corresponding default, even above the deeper preset.
+Each designer gets a distinct challenge and a separate experimenter. Three conventional attempts and five
+designers therefore require thirteen assignments per round. Start a designer in the first batch.
+Queue work beyond the concurrency limit. Under a tighter total budget, reduce unspecified settings first,
+preserving one probe per designer and independent scoring. If explicit requirements conflict, follow
+the user's stated priority within binding limits or ask once before dispatch for a feasible choice.
+
+Tighter budgets and permissions apply throughout. With no edit authority, compare cases read-only.
+Report the baseline, evidence, differences and reusable mechanisms. A missing tested side prevents
+declaring a winner. A maximum allows early stopping on verified success. An exact round count keeps
+the search open to fresh hypotheses after success. Stop at the requested count, a binding limit or
+exhaustion of useful evidence. Explain any shortfall and rank verified candidates across all rounds.
 Break ties within noise by lower risk then lower cost. Leave unresolved ties unapplied.
 At the cap, request a new budget only for a concrete experiment that could change the result. Include its cost.
 
