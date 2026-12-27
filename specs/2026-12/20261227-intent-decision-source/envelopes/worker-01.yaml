@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-27T04:41:51.198442Z'
+status: completed
+summary: New explicit recurring answers need zero duplicate ADRs instead of one. Both SDD and Adaptive returned four active direct passages and four cited passages without notices. Preserved lasting decisions through delivery and branch disposal. .devkit/installation.json (sync output).
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS 5816 unit and integration passed with one skip, 27 after reconciliation, 124 unique selected E2E PASS lines across batches including two interrupted by exit 143
+  build: PASS types and sync
+  lint: PASS lint, hygiene and CI rules
+diff_scope:
+  base: 1f5f4dba8d6bd1a3da02e7ac0bee68196fb42ca6
+  head: 760157bb31644d79361acbf9330a2b85bc4232ee
+activity_effort: medium
