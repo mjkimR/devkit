@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:58:15.730125Z'
+status: completed
+summary: Both approaches use the shared method guidance. Tests verify expected behavior independently. Adaptive retains its iteration loop and reuse checks. No open findings.
+findings: []
+assumptions:
+- Local integration under auto policy. The current main fixes the four unrelated obsolete milestone declarations on the original base.
+checks:
+  tests: PASS just test-affected (3023), focused bundle tests (64)
+  build: PASS uv build --package devkit-development --wheel and devkit sync --check
+  lint: PASS just lint-check, just check, staged rules
+diff_scope:
+  base: 005f2de3b71adccb5e3c2956a5dcd8f1a6681807
+  head: 832dfb3bdcf831b07c9075e83801ec97c4a207fa
