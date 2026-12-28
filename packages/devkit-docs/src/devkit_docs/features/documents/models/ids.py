@@ -12,8 +12,8 @@ A rule of a capability or invariant document has the ID ``<document ID>#<slug>``
 from the rule's bold name, ``is_rule_slug`` tells a valid one and ``effective_rule_slug`` applies an explicit
 ``{#<id>}`` suffix written after the name, which replaces the derived slug (``ADR-explicit-rule-ids``). A rule citation is such a document ID, ``#`` and a
 fragment (``ADR-rule-references``): ``CITATION_SOURCE`` matches one inside a code span or bracket and
-``split_citation`` splits an exact one. Only the prefixes of the kinds whose table row has
-``rules`` (``CAP``, ``INV``) take a fragment.
+``split_citation`` splits an exact one. Knowledge entries have explicit keys and their own
+``split_entry`` to keep contract markers limited to rule-bearing kinds.
 """
 
 from __future__ import annotations
@@ -22,17 +22,20 @@ import re
 import unicodedata
 from collections.abc import Iterable
 
-from devkit_docs.features.documents.models.kinds import Kind, definitions
+from devkit_docs.features.documents.models.kinds import Kind, definition, definitions
 
 __all__ = [
     "CITATION_SOURCE",
+    "ENTRY_CITATION_SOURCE",
     "ID_PATTERN",
     "ID_SOURCE",
     "PREFIXES",
+    "PROSE_CITATION_SOURCE",
     "RULE_PREFIXES",
     "Kind",
     "effective_rule_slug",
     "is_id",
+    "is_knowledge_topic",
     "is_legacy_id",
     "is_rule_slug",
     "is_word_led_slug",
@@ -41,6 +44,7 @@ __all__ = [
     "rule_id",
     "rule_slug",
     "split_citation",
+    "split_entry",
     "word_led",
 ]
 
@@ -60,12 +64,16 @@ def _tokens(prefixes: Iterable[str]) -> str:
 ID_SOURCE = _tokens(PREFIXES)
 ID_PATTERN = re.compile(rf"^{ID_SOURCE}$")
 
-# The prefixes whose IDs take a rule fragment; any other ``ID#...`` is not a citation.
+# The prefixes whose IDs take a rule fragment.
 RULE_PREFIXES: tuple[str, ...] = tuple(row.prefix for row in definitions() if row.rules)
+_KNOWLEDGE = definition(Kind.KNOWLEDGE).prefix
 # A rule citation: the document ID (group 1), ``#`` and the fragment as written (group 2), every character up to the
 # end of the code span or bracket. A fragment never holds a backtick, a bracket or a line break, so a code span and a
 # bracket citation never overlap.
-CITATION_SOURCE = rf"({_tokens(RULE_PREFIXES)})#([^`\[\]\n]*)"
+_FRAGMENT = r"#([^`\[\]\n]*)"
+CITATION_SOURCE = rf"({_tokens(RULE_PREFIXES)}){_FRAGMENT}"
+ENTRY_CITATION_SOURCE = rf"({_tokens((_KNOWLEDGE,))}){_FRAGMENT}"
+PROSE_CITATION_SOURCE = rf"({_tokens((*RULE_PREFIXES, _KNOWLEDGE))}){_FRAGMENT}"
 _CITATION = re.compile(rf"^{CITATION_SOURCE}$")
 _RULE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
 _NOT_SLUG = re.compile(r"[^a-z0-9]+")
@@ -94,6 +102,11 @@ def is_word_led_slug(value: str) -> bool:
     return _SLUG.fullmatch(value) is not None and word_led(value)
 
 
+def is_knowledge_topic(value: str) -> bool:
+    """The same topic grammar applies at either docs root and on the command line."""
+    return value != "materials" and is_word_led_slug(value)
+
+
 def is_id(value: str) -> bool:
     """Whether ``value`` is a well-formed document ID."""
     return ID_PATTERN.match(value) is not None
@@ -104,6 +117,12 @@ def split_citation(value: str) -> tuple[str, str] | None:
     fragment is returned as written, valid slug or not."""
     match = _CITATION.match(value)
     return (match.group(1), match.group(2)) if match is not None else None
+
+
+def split_entry(value: str) -> tuple[str, str] | None:
+    """Split a lookup argument before key validation. Markdown delimiters apply only in prose."""
+    parent, separator, key = value.partition("#")
+    return (parent, key) if separator and kind_of(parent) is Kind.KNOWLEDGE else None
 
 
 def rule_slug(name: str) -> str:

@@ -30,6 +30,7 @@ namespace registry that cannot be read.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from pathlib import Path
 
 from devkit_agt.features.rules import RuleContext
@@ -39,12 +40,27 @@ from devkit_dist.base.docs_layout import check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_docs.base.layout import is_proposal_anchor, is_spec_anchor, unnamespaced
-from devkit_docs.features.documents import SOURCE_DIRECTORIES, Document, DocumentIndex, is_document_path
+from devkit_docs.features.documents import (
+    SOURCE_DIRECTORIES,
+    Document,
+    DocumentIndex,
+    Kind,
+    definition,
+    is_document_path,
+)
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.config import read_docs_config
 
 FIX_COMMAND = f"{DEVKIT} rules fix"
 CACHE_KEY = "devkit_docs.document_index"
+
+
+@dataclass(frozen=True, slots=True)
+class FormatProblem:
+    message: str
+    remediation: str
+    fixable: bool = False
+    line: int = 1
 
 
 def _source_files(ctx: RuleContext) -> list[Path]:
@@ -144,6 +160,30 @@ def reportable(ctx: RuleContext, index: DocumentIndex, document: Document) -> bo
     return not index.is_historical(document) or explicitly_targeted(ctx, document.path)
 
 
+def is_knowledge_path(path: str) -> bool:
+    return unnamespaced(path).startswith(f"docs/{definition(Kind.KNOWLEDGE).grouped_directory}/")
+
+
+def is_reserved_knowledge_path(path: str) -> bool:
+    """Only the path rule checks the reserved topic, even for a package named materials."""
+    return unnamespaced(path).startswith(f"docs/{definition(Kind.KNOWLEDGE).grouped_directory}/materials/")
+
+
+def is_material_path(path: str) -> bool:
+    """Keep the free-form exemption outside knowledge, including unrelated materials directories."""
+    if "/materials/" not in path:
+        return False
+    return not is_knowledge_path(path) or is_reserved_knowledge_path(path)
+
+
 def is_material(document: Document) -> bool:
-    """Free-form materials (``docs/reference/materials/``, any ``/materials/`` directory) follow no authoring convention."""
-    return "/materials/" in document.path
+    return is_material_path(document.path)
+
+
+def misplaced_knowledge(index: DocumentIndex) -> set[str]:
+    """A misplaced knowledge document must never inherit its directory's automatic identity or status fixes."""
+    return {
+        d.path
+        for d in index.documents
+        if d.kind is Kind.KNOWLEDGE and not is_knowledge_path(d.path) and not is_material(d)
+    }

@@ -5,7 +5,8 @@ Text output (paths are relative to the workspace root):
 - ``resolve``: one ``[DOCUMENT: <id> kind= status= path=]`` line per resolved ID, with ``alias=<alias>`` when the
   ID given is an alias of ``<id>`` (JSON: ``alias``, ``null`` for a declared ID), and one
   ``[CAP_RULE: <document ID>#<slug> document= document_status= path= line= name=]`` line per rule ID (JSON: ``rules``),
-  in argument order; unresolved or duplicated IDs and rules are errors after the lines that did resolve.
+  and one ``[KNOWLEDGE_ENTRY: ...]`` per glossary entry (JSON: ``entries``), in argument order.
+  Unresolved or duplicated IDs and fragments are errors after the lines that did resolve.
 - ``refs``: ``[REF: <id> path= status= fields= count=]`` per referenced (``--direction out``) or referencing
   (``--direction in``) document, in ID order; ``path=-`` is a reference to an ID no document declares. References
   written with an alias count as references to its document: ``--direction out`` groups them under the canonical
@@ -53,9 +54,11 @@ from devkit_dist.adapters.cli import (
 
 from devkit_docs.adapters.cli import COMMAND
 from devkit_docs.features.documents import Kind
+from devkit_docs.features.documents.models.ids import split_entry
 from devkit_docs.features.documents.usecases.browse import (
     ListDocumentsUseCase,
     ReferenceDocumentsUseCase,
+    ResolvedEntry,
     ResolveDocumentsUseCase,
     ResolvedRule,
     feedback_fields,
@@ -112,21 +115,32 @@ def _finish(notices: Sequence[AdvisoryError]) -> None:
 @FORMAT_OPTION
 @boundary
 def resolve_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: str) -> None:
-    """Print the workspace-relative path of each document ID. A rule ID (CAP-X#slug or INV-x#slug) also prints its line."""
+    """Print the workspace-relative path of each document ID.
+
+    A rule ID (CAP-X#slug or INV-x#slug) or glossary entry (KN-x#key) also prints its line.
+    """
     found, errors, notices = ResolveDocumentsUseCase().execute(resolve_root(workspace_root), ids)
     if is_json(output_format):
         echo_json(
             {
-                "documents": [
-                    {**item[0].to_dict(), "alias": item[1]} for item in found if not isinstance(item, ResolvedRule)
-                ],
+                "documents": [{**item[0].to_dict(), "alias": item[1]} for item in found if isinstance(item, tuple)],
                 "rules": [item.to_dict() for item in found if isinstance(item, ResolvedRule)],
+                **(
+                    {"entries": [item.to_dict() for item in found if isinstance(item, ResolvedEntry)]}
+                    if any(split_entry(written) is not None for written in ids)
+                    else {}
+                ),
                 "errors": [error.to_dict() for error in errors],
                 "notices": [notice.to_dict() for notice in notices],
             }
         )
     else:
         for item in found:
+            if isinstance(item, ResolvedEntry):
+                fields = item.to_dict()
+                fields.pop("id")
+                click.echo(sentinel("KNOWLEDGE_ENTRY", item.id, **fields))
+                continue
             if isinstance(item, ResolvedRule):
                 click.echo(
                     sentinel(
@@ -164,7 +178,7 @@ def resolve_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format:
     type=click.Choice(["out", "in"]),
     default="out",
     show_default=True,
-    help="out: the documents ID references; in: the documents that reference ID (for CAP-X#slug: inside or citing the rule)",
+    help="out: documents referenced inside ID, in: documents citing ID, including a specific rule or entry",
 )
 @click.option(
     "--supersedes",
@@ -185,7 +199,7 @@ def refs_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """List the documents a document or a rule (CAP-X#slug or INV-x#slug) references, or the documents referencing it."""
+    """Follow references to or from a document, rule (CAP-X#slug or INV-x#slug) or glossary entry (KN-x#key)."""
     if supersedes:
         _supersession_page(document_id, direction, limit, offset, workspace_root, output_format)
         return
@@ -270,6 +284,7 @@ def _present(entry: dict[str, object]) -> dict[str, object]:
 @click.argument("kinds", nargs=-1, type=click.Choice([str(kind) for kind in Kind]), metavar="[KIND]...")
 @click.option("--status", "-s", default=None, help="Comma-separated statuses to keep (case-insensitive)")
 @click.option("--area", "-a", default=None, help="Keep documents whose frontmatter area contains this text")
+@click.option("--topic", default=None, help="With knowledge alone, keep documents in this exact topic directory")
 @click.option(
     "--history",
     is_flag=True,
@@ -306,6 +321,7 @@ def list_cmd(
     kinds: tuple[str, ...],
     status: str | None,
     area: str | None,
+    topic: str | None,
     history: bool,
     where_items: tuple[str, ...],
     file: str | None,
@@ -322,8 +338,9 @@ def list_cmd(
     --file finds the documents that own a code path through their ``entrypoints``; --where filters by any
     frontmatter field, such as a feedback document's severity or scope. Feedback is ordered by severity. KIND is one
     of: capability, usecase, ux, architecture, decision, proposal, proposal-decision, spec, plan, tasks, reconcile,
-    feedback, material, milestone, design, domain, operations, invariant. In a workspace with namespaces, the namespace of the current directory (plus the
-    global documents) is shown unless --namespace or --all-namespaces says otherwise.
+    feedback, material, milestone, design, domain, operations, invariant, knowledge. In a workspace with namespaces,
+    the namespace of the current directory (plus the global documents) is shown unless --namespace or --all-namespaces
+    says otherwise.
     """
     result = ListDocumentsUseCase().execute(
         resolve_root(workspace_root),
@@ -338,6 +355,7 @@ def list_cmd(
         offset,
         limit,
         active_work,
+        topic=topic,
     )
     work = result.active_work
     selected, shown, tasks, notices = result.selected, result.shown, result.tasks, result.notices
@@ -391,7 +409,7 @@ def list_cmd(
                 )
             )
         args = ["list", *kinds]
-        for flag, given in (("--status", status), ("--area", area), ("--file", file)):
+        for flag, given in (("--status", status), ("--area", area), ("--topic", topic), ("--file", file)):
             if given is not None:
                 args += [flag, given]
         args += ["--history"] if history else []

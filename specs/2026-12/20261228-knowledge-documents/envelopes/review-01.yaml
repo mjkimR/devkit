@@ -1,0 +1,43 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T13:08:26.287611Z'
+status: completed
+summary: Reviewed T-01 through T-07 against AC-01 through AC-03, the approved blueprint, cited contracts and supplied results. Four reproducible failures in declaration loss detection, entry display, malformed lookup arguments and URL validation. Test changes follow the added kind, template inventory, ownership row and memo codec. No unexplained test weakening.
+findings:
+- issue: The selected-change guard misses lost identities when only the enclosing syntax changes.
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/knowledge_reference_change.py:23-66. In-memory probes yielded no losses for aliases renamed to terms, fences around a heading or removal of the MAT opener despite before-only resolution.
+  failure_condition: An untouched source cites the lost address and no selected hunk intersects the scalar or heading.
+  suggested_action: Track alias keys, frontmatter delimiters and heading visibility. Test exact before spans, untouched sources and restoration in staged changes.
+  resolution: open
+  severity: P1
+- issue: Showing one entry can attribute another entry's evidence to it.
+  evidence: packages/devkit-docs/src/devkit_docs/features/evidence/usecases/show.py:307-314,429-434 and packages/devkit-docs/src/devkit_docs/features/documents/models/parse.py:147-165. U+2028 before Pivot shifted the slice to include anchor evidence and omit Pivot evidence.
+  failure_condition: str.splitlines treats Unicode separators as newlines while the Markdown scanner counts LF.
+  suggested_action: Use matching newline semantics, preserve separators and final-newline conventions and test adjacent evidence in both formats.
+  resolution: open
+  severity: P1
+- issue: Malformed entry arguments containing Markdown delimiters bypass document-first lookup.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/ids.py:73-78,123-126 and packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py:347-359,371-393. KN-game#[pivot] and KN-game#pivot] returned DOCS_ID_UNRESOLVED for a known parent.
+  failure_condition: A bracket, backtick or newline in a CLI key fails the prose regex before parent resolution.
+  suggested_action: Separate first-hash CLI splitting in resolve, refs and show from prose recognition. Validate the entire suffix after the parent.
+  resolution: open
+  severity: P1
+- issue: Malformed ports pass the evidence URL check.
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/services/knowledge.py:50-65. Ports abc and 100000 passed because urlsplit validates only on access.
+  failure_condition: A nonnumeric or out-of-range port in even the sole evidence row is accepted.
+  suggested_action: Check the port inside the ValueError handler without fetching and test invalid and valid explicit ports.
+  resolution: open
+  severity: P1
+assumptions:
+- Host authorized the declared scope and sync paths. Explicit cwd, read-only Git and paired HEAD, index and tree checks substitute for native isolation.
+unverified_areas:
+- No independent suite or staged rerun. Reconciliation follows separately.
+checks:
+  tests: SKIP worker supplied wave 2 at 913a57d6d2a0c0d8294281b03aa731fd5bbe2063, 5979 passed and one skipped, 127 selective E2E, 18 docs E2E, task exits and five managed rules passed.
+  lint: SKIP worker supplied wave 2 at 913a57d6d2a0c0d8294281b03aa731fd5bbe2063, lint, type, rules, CI and sync passed.
+  probes: PASS read-only in-memory reproductions on reviewed source.
+diff_scope:
+  base: 465ed2689c29fec068c4f8ecad09c2078bbd55c3
+  head: 913a57d6d2a0c0d8294281b03aa731fd5bbe2063

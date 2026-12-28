@@ -27,10 +27,10 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 | `devkit docs resolve <ID>...` | Path of each document ID; a rule ID `<document ID>#<slug>` also prints its line |
 | `devkit docs refs <ID>` | Documents the ID references (`--direction out`) or that reference it (`--direction in`); takes a rule ID `<document ID>#<slug>`; `--supersedes` lists a decision's supersession pairs with their replaced scope |
 | `devkit docs graph` | Discover the schema, trace paths, expand evidence, compare Git snapshots and run bounded read-only Cypher |
-| `devkit docs list [KIND]...` | Current documents, filtered by `--status`, `--area`, `--where`, `--file`, `--namespace`; `--history` adds historical ones; `--active-work` keeps the documents an active proposal or spec targets and adds their work IDs |
+| `devkit docs list [KIND]...` | Current documents, filtered by `--status`, `--topic`, `--area`, `--where`, `--file`, `--namespace`; `--history` adds historical ones; `--active-work` keeps the documents an active proposal or spec targets and adds their work IDs |
 | `devkit docs search <QUERY>... [--query TEXT]... [--explain]` | One ranked list for the positional query and optional rewrites. Explanation shows ranks and exact matches by input number (`CAP-DOCS-document-search`). The `search` extra (devkit's embedding runtime) enables the dense and hybrid `--mode` |
 | `devkit docs evidence [ID]...` | Per rule, the collected tests marked `@pytest.mark.contract("<document ID>#<slug>")`, merged with the tests of the declared evidence sources its selection routes to, and the computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted per area |
-| `devkit docs show <ID>...` | One rule's status, cited decisions, entrypoints, tests and text, or a Living Spec document's metadata, with the active work of each document and the invariant documents a capability follows |
+| `devkit docs show <ID>...` | One rule's status, cited decisions, entrypoints, tests and text, a selected knowledge page or entry with evidence, or a Living Spec document's metadata, with the active work of each document and the invariant documents a capability follows |
 | `devkit docs model check <INV ID>` | Run every configuration of the document's TLA+ model, or those `--only` names, compare each result and write `record.json` after a complete passing run; `--workers` sets the parallel processes |
 | `devkit docs remarks add\|list\|renew` | Write and read one Markdown file per transient fact under a docs root's `remarks/<area>/`, outside the document index, with non-blocking signals |
 
@@ -39,6 +39,42 @@ The area rollup has no command: the library use cases `AreaRollupUseCase` and `A
 capabilities and invariant documents with rule-status counts, its other documents, the accepted decisions whose references or Decision
 Outcome traces name them and the related operations guides) with the opt-in options `with_evidence`, `active_work`,
 `blockers` and `with_remarks`.
+
+## Find and maintain external knowledge
+
+```bash
+uv run devkit docs list knowledge --topic animation
+uv run devkit docs search pivot --kind knowledge
+uv run devkit docs resolve KN-animation-glossary#pivot --format json
+uv run devkit docs show KN-animation-glossary#pivot
+uv run devkit docs refs KN-animation-glossary#pivot --direction in
+```
+
+Use the project or registered package docs root. Copy `.devkit/managed/docs/templates/knowledge.md`
+for a page or `.devkit/managed/docs/templates/knowledge-glossary.md` for a topic's short definitions.
+Save under `reference/knowledge/<topic>/` as `KN-<slug>.md` or `glossary.md`. Choose a lowercase,
+hyphen-separated topic other than `materials`. The list filter takes knowledge alone.
+Search ranks whole documents. Explicit knowledge reads can reuse an exact memo without writing one.
+
+Fill in English `id`, `type`, `title`, `summary`, `when` and optional `terms`, `related` and `aliases`.
+Keep translated spellings on body `Equivalent:` lines. Use an explicit entry key as in `## Pivot {#pivot}`.
+Give the entry an English `Definition:`, one or more `When:` lines and any alternate `Terms:`.
+For a page choose concept, method, pattern, standard or case. Give each claim evidence.
+
+```text
+Evidence: https://example.org/manual | Placement | 2 | 2026-12-28 | Unrotated sprites only
+```
+
+A code-span material ID can replace the URL. Review the passage and limits yourself.
+Resolve returns `KNOWLEDGE_ENTRY` with `id`, `document`, `path`, `line`, `name` and any `alias`
+in text and JSON. Show returns `KNOWLEDGE` and selected Markdown, including topic, type and parent
+active work in its output. Omit the key to open the whole glossary.
+
+Before promoting a sense, check incoming citations. Transfer the explanation, equivalents and evidence,
+repair current citations including quick references, then remove the old entry. Retire an empty glossary
+after repairing its document links. Check the staged change with `uv run devkit rules check --staged`.
+The companion rule reports selected deletions with remaining citation locations.
+Keep project adoption decisions with their owners. See `CAP-DOCS-documentation-ownership#external-meaning`.
 
 ## Find applicable choices
 
@@ -292,6 +328,9 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
 | `DOCS_CHOICES_INCOMPLETE` | warning | A declaration, source, target, clause, scope, coverage pattern or purpose link is missing, ambiguous, cyclic or inconsistent | Check the reported source and links, resolve the conflict and repeat with `--strict` |
+| `DOCS_ENTRY_UNRESOLVED` | error | Invalid or missing entry key | Show the parent glossary and use its exact key. |
+| `DOCS_ENTRY_DUPLICATE` | error | Several headings declare this key | Inspect all listed lines, separate the keys and repair references. |
+| `ARGUMENT_INVALID` | error | Invalid topic, incompatible kind or mixed knowledge and rule lookup | Choose a valid topic with knowledge alone. Run show separately for knowledge and rules. |
 | `CONTRACT_MARKER_INVALID` | warning (`ContractMarkerWarning`); error under `--contract-strict` | A `contract` marker argument is not a rule ID of the project's documents; a failed resolution names its `DOCS_ID_*` or `DOCS_RULE_*` code instead | Correct the marker to an existing `<document ID>#<slug>` |
 | `EVIDENCE_MARKER_INVALID` | warning | `devkit docs evidence`: a marker or a source key is not a rule ID, does not resolve or lies outside the scope; it is dropped | Correct the marker or the source's written key |
 | `EVIDENCE_SOURCE_UNAVAILABLE` | warning; exit `1` only under `--strict` | An evidence source exits `69` or its bare command is not on `PATH`; the report continues | Run the source's `setup` |
@@ -360,7 +399,7 @@ The skeleton and document writers refuse affected writes until the old files are
 ## Bundle and subagents
 
 The auto-selected `docs` bundle ships the shared writing instructions, the formal and reference page templates, the
-`doc-writer` role file and the document rules (`document-reference`, `capability-rule-ids`,
+`doc-writer` role file and the document rules (`document-reference`, `knowledge-reference-change`, `capability-rule-ids`,
 `decision-supersession`, `id-convention`, `invariant-model`, `spec-format`, `traceability-link`, `document-summary`,
 `steering-documents`, `ux-links`, `ux-coverage`, `code-entrypoints`); `CAP-DOCS-docs-bundle` lists them. Run
 `uv run devkit get-context docs` before document work.

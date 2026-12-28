@@ -24,7 +24,9 @@ from devkit_docs.features.documents import (
     Rule,
     collect_active_work,
 )
-from devkit_docs.features.documents.models.ids import split_citation
+from devkit_docs.features.documents.models.ids import is_knowledge_topic, kind_of, split_citation, split_entry
+from devkit_docs.features.documents.models.model import KnowledgeEntry
+from devkit_docs.features.documents.repositories.index import read_only_index
 from devkit_docs.features.documents.usecases.owners import EntrypointOwnersUseCase, NamespaceScope, list_order
 from devkit_docs.utils.paging import check_page, page
 from devkit_docs.utils.paths import normalize
@@ -303,23 +305,54 @@ class ResolvedRule:
         }
 
 
-Resolved = tuple[Document, str | None] | ResolvedRule
+@dataclass(frozen=True)
+class ResolvedEntry:
+    """A glossary entry and the alias used to name its parent, if any."""
+
+    document: Document
+    entry: KnowledgeEntry
+    alias: str | None
+
+    @property
+    def id(self) -> str:
+        return DocumentIndex.entry_id(self.document, self.entry)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "id": self.id,
+            "document": self.document.id,
+            "path": self.document.path,
+            "line": self.entry.line,
+            "name": self.entry.name,
+            **({"alias": self.alias} if self.alias else {}),
+        }
+
+
+Resolved = tuple[Document, str | None] | ResolvedRule | ResolvedEntry
+
+
+def load_for_lookup(root: Path, ids: Sequence[str]) -> DocumentIndex:
+    """Keep knowledge addresses read-only even when a document, key or option fails to resolve."""
+    with read_only_index(any(kind_of(written.partition("#")[0]) is Kind.KNOWLEDGE for written in ids)):
+        return DocumentIndex.load(root)
 
 
 class ResolveDocumentsUseCase(BaseUseCase):
     """ResolveDocuments execution boundary: in argument order, each resolved document with the alias it was named by
-    (``None`` for its declared ID), or the rule a ``<document ID>#<slug>`` argument names."""
+    (``None`` for its declared ID), or the rule or entry a fragment names."""
 
     def execute(
         self, root: Path, ids: tuple[str, ...]
     ) -> tuple[list[Resolved], list[AdvisoryError], Sequence[AdvisoryError]]:
-        index = DocumentIndex.load(root)
+        index = load_for_lookup(root, ids)
         found: list[Resolved] = []
         errors: list[AdvisoryError] = []
         for written in ids:
             try:
                 if split_citation(written) is not None:
                     found.append(ResolvedRule(*index.lookup_rule(written)))
+                elif split_entry(written) is not None:
+                    found.append(ResolvedEntry(*index.lookup_entry(written)))
                 else:
                     found.append(index.lookup(written))
             except AdvisoryError as error:
@@ -328,15 +361,24 @@ class ResolveDocumentsUseCase(BaseUseCase):
 
 
 class ReferenceDocumentsUseCase(BaseUseCase):
-    """ReferenceDocuments execution boundary: the references of a document or, for ``<document ID>#<slug>``, of one rule
+    """ReferenceDocuments execution boundary: the references of a document or one rule or entry
     (``in``: its citations; ``out``: the references inside its extent). Returns the canonical ID of what was asked."""
 
     def execute(
         self, root: Path, written: str, direction: str, limit: int, offset: int
     ) -> tuple[str, list[str], list[_RefGroup], Sequence[AdvisoryError]]:
         check_page(limit, offset)
-        index = DocumentIndex.load(root)
-        if split_citation(written) is not None:
+        index = load_for_lookup(root, (written,))
+        if split_entry(written) is not None:
+            with index.problems_on_refusal():
+                document, entry, _ = index.lookup_entry(written)
+            subject = index.entry_id(document, entry)
+            groups = (
+                index.entry_outgoing(document, entry)
+                if direction == "out"
+                else index.entry_incoming(document, entry.key)
+            )
+        elif split_citation(written) is not None:
             with index.problems_on_refusal():
                 document, rule, _ = index.lookup_rule(written)
             subject = index.rule_id(document, rule)
@@ -393,17 +435,27 @@ class ListDocumentsUseCase(BaseUseCase):
         offset: int,
         limit: int,
         active_work: bool = False,
+        topic: str | None = None,
     ) -> ListResult:
         check_page(limit, offset)
         where = parse_filter_options(where_items, file)
-        index = DocumentIndex.load(root)
-        scope = NamespaceScope.of(index, namespace, all_namespaces)
+        wanted = {Kind(kind) for kind in kinds}
+        if topic is not None and (wanted != {Kind.KNOWLEDGE} or not is_knowledge_topic(topic)):
+            raise ArgumentError(
+                f"--topic {topic!r} requires knowledge alone and a valid topic other than 'materials'",
+                target_files=["--topic"],
+                fix="Use lowercase letters and digits in hyphen-separated words with a letter in the first word, "
+                "e.g. list knowledge --topic animation",
+            )
+        with read_only_index(Kind.KNOWLEDGE in wanted):
+            index = DocumentIndex.load(root)
+            scope = NamespaceScope.of(index, namespace, all_namespaces)
+            overlays, overlay_failures = _overlays(index)
+            work = collect_active_work(index) if active_work else None
         requested = (
             list(dict.fromkeys(part.strip().lower() for part in status.split(",") if part.strip())) if status else []
         )
         statuses = set(requested)
-        wanted = {Kind(kind) for kind in kinds}
-        overlays, overlay_failures = _overlays(index)
         # ``--file``: the owners ``EntrypointOwnersUseCase`` selects, historical ones included so that ``--history``
         # and ``--status`` decide their visibility below as for every other filter.
         owned = (
@@ -418,6 +470,7 @@ class ListDocumentsUseCase(BaseUseCase):
             document
             for document in index.documents
             if (not wanted or document.kind in wanted)
+            and (topic is None or document.topic == topic)
             and (not statuses or shown_status(document, overlays).lower() in statuses)
             and _matches(document, where)
             and scope.accepts(document)
@@ -425,7 +478,6 @@ class ListDocumentsUseCase(BaseUseCase):
         ]
         matching = [document for document in candidates if not area or area.lower() in document.area.lower()]
         # ``--active-work`` only: the providers are called, and the documents without an item are dropped before paging.
-        work = collect_active_work(index) if active_work else None
         if work is not None:
             matching = [document for document in matching if work.of(document.id)]
         everything = history or bool(statuses)

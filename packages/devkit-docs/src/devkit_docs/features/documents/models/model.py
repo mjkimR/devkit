@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from devkit_docs.base.layout import PROPOSALS, bundle_of, is_proposal_anchor, is_spec_anchor, unnamespaced
-from devkit_docs.features.documents.models.ids import Kind
+from devkit_docs.features.documents.models.ids import Kind, is_word_led_slug
 
 # Frontmatter fields the parser recognizes as document identity, in precedence order.
 IDENTITY_FIELDS = ("id", "reconcile_id")
@@ -26,6 +26,7 @@ LIST_FIELDS = (
     "related_domains",
     "related_operations",
     INVARIANTS,
+    "related",
 )
 SCALAR_FIELDS = ("spec", "plan")
 # Where a document came from: an edge of its history, not of the current contract.
@@ -33,6 +34,7 @@ PROVENANCE_FIELDS = ("proposal", "decomposed_from", "supersedes")
 # Previous or alternate IDs of the document itself: identity, never a reference (``ADR-document-id-aliases``).
 ALIASES = "aliases"
 BODY = "body"
+KNOWLEDGE_PAGE_TYPES = ("concept", "method", "pattern", "standard", "case")
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,7 +48,8 @@ class Reference:
 
     A rule citation (``<document ID>#<fragment>``, ``ADR-rule-references``) keeps the document ID as ``target`` with its
     offsets; ``rule`` is the fragment as written, valid slug or not, and ``rule_end`` the offset after it. Both are
-    ``None`` for a reference to a whole document.
+    ``None`` for a reference to a whole document. Knowledge citations use ``entry`` and ``entry_end``
+    for the explicit key and exclusive end instead.
     """
 
     target: str
@@ -60,6 +63,8 @@ class Reference:
     bracket: bool = False
     rule: str | None = None
     rule_end: int | None = None
+    entry: str | None = None
+    entry_end: int | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -71,6 +76,7 @@ class Reference:
             "column": self.column,
             "bracket": self.bracket,
             "rule": self.rule,
+            "entry": self.entry,
         }
 
 
@@ -97,6 +103,20 @@ class Rule:
     marker: str | None = None
     malformed: bool = False
     declared: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class KnowledgeEntry:
+    """A glossary heading and its inclusive line range. Keep invalid declarations for diagnostics."""
+
+    key: str | None
+    name: str
+    line: int
+    end_line: int
+
+    @property
+    def valid(self) -> bool:
+        return bool(self.name) and self.key is not None and is_word_led_slug(self.key)
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,6 +152,16 @@ class Document:
     alias_spans: tuple[tuple[int, int], ...] = ()
     alias_issues: list[Issue] = field(default_factory=list)
     rules: tuple[Rule, ...] = ()
+    entries: tuple[KnowledgeEntry, ...] = ()
+
+    @property
+    def topic(self) -> str:
+        """The immediate directory of a knowledge document, independent of namespace."""
+        return self.path.rpartition("/")[0].rpartition("/")[2] if self.kind is Kind.KNOWLEDGE else ""
+
+    @property
+    def knowledge_type(self) -> str:
+        return _text(self.frontmatter.get("type")) if self.kind is Kind.KNOWLEDGE else ""
 
     @property
     def layout_path(self) -> str:

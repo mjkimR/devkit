@@ -1,6 +1,6 @@
 ---
 name: living-spec-writing
-description: Read before authoring, editing or reviewing docs/ or specs/ documents. Defines current-state writing and retirement, decision placement, fact-type ownership, the steps formal design, domain and operations documents share, traceability, terminology and the glossary.
+description: Read before writing, editing or reviewing docs/ or specs/. Covers current state, retirement, decisions, ownership, formal documents, traceability, terminology and the glossary.
 ---
 
 # Living Spec Writing
@@ -66,7 +66,7 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 
 ## Responsibility and design navigation
 
-- Give each normative statement one owner by fact type. Split mixed facts between owners.
+- Split mixed facts. Give each normative statement one owner.
 
   | Fact type | Owner |
   | --- | --- |
@@ -81,6 +81,7 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   | Lasting technical rationale and rejected alternatives missing elsewhere | ADR |
   | Recurring human decision, scope, reason, accepted cost and freedoms | Intent record as the original or a summary governed by its cited decision |
   | Measurement, experiment or assumption | Materials |
+  | Reusable external finding or term in a specific sense | Knowledge page or topic glossary entry |
   | Actor goal, scenario and success contract | Use case |
   | Human interface element and interaction | UX |
   | System structure, interactions, deployment and architectural constraints | Architecture |
@@ -88,16 +89,18 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   | Executable recovery steps and permissions | The existing instruction, playbook, advisory or executable owner |
   | Contributor development activity | Development guide |
 
-- Choose by responsibility, regardless of length or detail. Keep domain, design and operations distinct in any order.
-- On transfer (`invariant-writing`), move rules with their bases, replace the old rules, name the new owner
-  and repair references in one change. Elsewhere summarize briefly and cite the owner.
-- Put usage examples in the README or guide. Link to the capability for guarantees and the reference for syntax.
+- Keep domain, design and operations distinct regardless of length, detail or order.
+- Explain each external sense once under `reference/knowledge/<topic>/`.
+- Keep raw evidence in materials and project terms in the background glossary.
+- If the project adopts or narrows a sense, cite the project decision.
+- On transfer (`invariant-writing`), move rules and bases, replace old rules, name the new owner
+  and repair references in one change. Elsewhere summarize and cite the owner.
+- Put usage examples in the README or guide. Link guarantees to the capability and syntax to the reference.
 
-For design, domain or operations, read the corresponding `design-writing.md`, `domain-writing.md` or
-`operations-writing.md` and use its template in `../templates/`.
+For design, domain or operations, read `<kind>-writing.md` and use `../templates/<kind>.md`.
 
-1. Settle one reader question before writing. Split multiple questions and drop documents with none.
-2. Open below the H1 with an unheaded lead of at most one question. Omit question labels and sections.
+1. Answer one reader question per document. Drop documents with none.
+2. Below the H1 use an unheaded lead with at most one question. Omit question labels and sections.
 3. Use full-ID links or typed `related_*` lists where useful. Require no reciprocal links, whole-layer reading
    or reading order. Reserve `aliases` for same-prefix identity.
 4. Give independently maintained Markdown detail its own formal peer ID. Give parent-owned support no ID,
@@ -112,10 +115,9 @@ For design, domain or operations, read the corresponding `design-writing.md`, `d
    and add its ID to the receiving document's `aliases`.
 7. Run `devkit rules check` and fix findings. Check owner uniqueness, source agreement and link destinations yourself.
 
-## Completed Specs and Traceability
+## Traceability
 
-- Keep use cases and capabilities separate. Link each use case and the capabilities it relies on
-  both ways by full ID in YAML `capabilities:` and `usecases:`.
+- Keep use cases and capabilities separate. Link dependencies both ways by full ID in `capabilities:` and `usecases:`.
 
 ## Summaries
 

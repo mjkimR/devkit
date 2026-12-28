@@ -27,11 +27,19 @@ import re
 from typing import Any
 
 import yaml
+from devkit_agt.features.rules.models.markdown import LineKind, scan
 from devkit_core.core import FrontmatterError, safe_compose
 from devkit_core.core.frontmatter import load_header, locate
 from devkit_dist.base.docs_layout import grouped_path
 
-from devkit_docs.features.documents.models.ids import CITATION_SOURCE, ID_SOURCE, Kind, is_id, is_legacy_id, kind_of
+from devkit_docs.features.documents.models.ids import (
+    ID_SOURCE,
+    PROSE_CITATION_SOURCE,
+    Kind,
+    is_id,
+    is_legacy_id,
+    kind_of,
+)
 from devkit_docs.features.documents.models.kinds import definition
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import (
@@ -44,6 +52,7 @@ from devkit_docs.features.documents.models.model import (
     SCALAR_FIELDS,
     Document,
     Issue,
+    KnowledgeEntry,
     Reference,
     is_unit_anchor,
 )
@@ -51,8 +60,10 @@ from devkit_docs.features.documents.models.rules import rules_with_markers
 
 _CODE_SPAN_ID = re.compile(rf"`({ID_SOURCE})`")
 _BRACKET_ID = re.compile(rf"\[({ID_SOURCE})\]")
-_CODE_SPAN_CITATION = re.compile(rf"`{CITATION_SOURCE}`")
-_BRACKET_CITATION = re.compile(rf"\[{CITATION_SOURCE}\]")
+_CODE_SPAN_CITATION = re.compile(rf"`{PROSE_CITATION_SOURCE}`")
+_BRACKET_CITATION = re.compile(rf"\[{PROSE_CITATION_SOURCE}\]")
+_ENTRY_HEADING = re.compile(r"^##(?:[ \t]|$)")
+_ENTRY_KEY = re.compile(r"[ \t]\{#([^{}]*)\}$")
 _STRING_FIELDS = (*IDENTITY_FIELDS, "status")
 
 
@@ -87,6 +98,8 @@ def parse_document(path: str, text: str, *, pinned: bool = False) -> Document | 
     document_type = _PinnedDocument if pinned else Document
     document = document_type(id=document_id, path=path, kind=kind, frontmatter=data)
     fields = [name for name in (*LIST_FIELDS, *SCALAR_FIELDS, *PROVENANCE_FIELDS) if name in data]
+    if kind is not Kind.KNOWLEDGE and "related" in fields:
+        fields.remove("related")
     nodes = field_nodes(block.header) if fields or ALIASES in data or "milestone" in data else {}
     line_starts = _line_starts(text) if fields or ALIASES in data else []
     if ALIASES in data:
@@ -125,8 +138,30 @@ def parse_document(path: str, text: str, *, pinned: bool = False) -> Document | 
         document.rules, spans = rules_with_markers(text, start=block.end, first_line=block.body_line)
         if spans:
             body = [ref for ref in body if not any(span.start <= ref.start < span.end for span in spans)]
+    if document.knowledge_type == "glossary":
+        document.entries = knowledge_entries(text, start=block.end, first_line=block.body_line)
     document.references.extend(body)
     return document
+
+
+def knowledge_entries(text: str, *, start: int = 0, first_line: int = 1) -> tuple[KnowledgeEntry, ...]:
+    """Read glossary declarations. Even a heading missing its key ends the previous entry."""
+    headings: list[tuple[int, str, str | None]] = []
+    last = first_line - 1
+    for line in scan(text, start=start, first_line=first_line):
+        last = line.number
+        if line.kind is not LineKind.PROSE or not _ENTRY_HEADING.match(line.text):
+            continue
+        heading = line.text.rstrip()
+        suffix = _ENTRY_KEY.search(heading)
+        name = heading[2 : suffix.start() if suffix else None].strip()
+        headings.append((last, name, suffix.group(1) if suffix else None))
+    if text.endswith("\n"):
+        last -= 1  # The scanner yields an empty line after the final terminator.
+    return tuple(
+        KnowledgeEntry(key, name, number, headings[i + 1][0] - 1 if i + 1 < len(headings) else last)
+        for i, (number, name, key) in enumerate(headings)
+    )
 
 
 def _line_starts(text: str) -> list[int]:
@@ -244,7 +279,7 @@ def _alias_problem(document_id: str, prefix: str, item: str, kept: list[str]) ->
     return None
 
 
-# [SHARED: body_references topic=documents summary="List the document and rule IDs that prose cites, with offsets"]
+# [SHARED: body_references topic=documents summary="List document, rule and entry citations in prose with offsets"]
 # [USE_WHEN: "finding or rewriting the IDs that a document body cites"]
 # [NOT_WHEN: "reading references from frontmatter fields"]
 def body_references(
@@ -252,7 +287,7 @@ def body_references(
 ) -> list[Reference]:
     """The prose references of ``text[start:]`` (a document body, its first line numbered ``first_line``) at ``path``.
 
-    `` `ID` `` code spans and ``[ID]`` brackets in prose (``markdown.visible_lines``), and rule citations in either
+    `` `ID` `` code spans and ``[ID]`` brackets in prose (``markdown.visible_lines``), and rule or entry citations in either
     form, in reading order, with offsets into ``text``. ``source_id`` is the referring document's ID (``""`` in each reference without one, as for a README
     or a material without frontmatter); only when it is given does a heading line ``# ... ID ...`` skip that ID.
     """
@@ -268,6 +303,9 @@ def body_references(
             cited = match.lastindex == 2
             if heading and target == source_id and not cited:
                 continue
+            entry = cited and kind_of(target) is Kind.KNOWLEDGE
+            fragment = match.group(2) if cited else None
+            fragment_end = line.offset + match.end(2) if cited else None
             refs.append(
                 Reference(
                     target=target,
@@ -279,8 +317,10 @@ def body_references(
                     start=line.offset + match.start(1),
                     end=line.offset + match.end(1),
                     bracket=bracket,
-                    rule=match.group(2) if cited else None,
-                    rule_end=line.offset + match.end(2) if cited else None,
+                    rule=None if entry else fragment,
+                    rule_end=None if entry else fragment_end,
+                    entry=fragment if entry else None,
+                    entry_end=fragment_end if entry else None,
                 )
             )
     return refs

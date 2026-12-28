@@ -61,7 +61,13 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   from its bold name. In documents, background files and quick references the fragment must be a valid slug (`[a-z0-9]`
   words joined by `-`) of a rule the resolved document declares. A rename changes a rule's ID and no alias keeps the old one, so a stale citation in a
   completed spec or a material is not reported; one in a bundle asset, a source comment or a docstring is outside the
-  rule. Only the `CAP` and `INV` prefixes take a fragment.
+  rule.
+- **Knowledge citations**. Use `` `KN-example#pivot` `` for one glossary entry.
+  Resolve the ID first, then use the exact key from that glossary's heading.
+  In a knowledge document, list only knowledge IDs under `related`.
+  Cite a local evidence source with a material ID that resolves to one document.
+  The reserved knowledge topic `materials` gets only a placement check.
+  Ordinary knowledge in a package named `materials` follows the same rules as global knowledge.
 - **Planned markers**: a rule's `[planned]` marker names no document. Text after the keyword of a
   malformed `[planned: <ID>]` is no reference, so this rule neither reports nor rewrites it; where a hygiene
   extension is installed, `devkit rules check -p hygiene` shows the malformed marker as a notice.
@@ -85,6 +91,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   reads the same with `<document ID>#<slug>`.
 - A rule citation whose fragment is not a valid slug: `rule citation <document ID>#<fragment> has no valid slug ([a-z0-9]
   words joined by '-')`; or whose slug the document does not declare: `<document ID> declares no rule <slug>`.
+- A malformed, missing or repeated glossary key gives `<ID>#<key> does not resolve` with the reason.
 - A `PROP-<slug>` reference in a current document that no longer resolves while exactly one formal `SPEC-<slug>` exists
   (fixable), typically added on another branch after the handoff: `` <ID> was handed off; reference `SPEC-<slug>` ``.
 - A reference to an ID no document declares: `no document has the ID <ID>`; or that several declare: `<ID> is declared
@@ -109,6 +116,10 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   handoff or a reused slug.
 
 ## 3. Remediation
+
+- For a knowledge citation, `devkit rules fix` keeps the entry fragment when replacing brackets or an alias.
+  If the key changed or the entry became a page, update every current citation in the same change.
+  Check the result with `devkit docs resolve <address>`.
 
 - **Autofix**: `devkit rules fix` converts `[ID]` to `` `ID` `` (a rule citation whole, its fragment kept), replaces a handed-off `PROP-<slug>` with the
   canonical ID of `SPEC-<slug>` and an alias reference with the canonical ID, keeping a quoted frontmatter value's

@@ -48,7 +48,7 @@ Applies: global/intent/documents-in-development
 ### 3.1 Bundle assets
 
 The devkit-docs wheel MUST register the auto-selected `docs:core` bundle. It owns the writing instructions, the
-document rule assets, the formal templates, the reference page template, the docs-pointer and the `doc-writer` role
+document rule assets including `RULE-knowledge-reference-change`, the formal templates, the reference page template, the docs-pointer and the `doc-writer` role
 file for the `implementer` subagent. The devkit-docs wheel MUST require devkit-essential with an exact version pin, so
 every devkit-docs installation also receives `essential:subagents` with the generic subagents and the orchestration
 stance (`CAP-DIST-essential-bundle`, `ADR-essential-delegation-package`). The reference page template has no
@@ -110,6 +110,10 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 4. **Read followed invariants**: The `docs` context MUST tell agents to read the invariant documents that a capability
    follows before they change behavior the capability covers.
 
+5. **Knowledge templates**: The docs bundle MUST ship unseeded `knowledge.md` and `knowledge-glossary.md`
+   in `.devkit/managed/docs/templates/` with shared fields, type prompts and evidence rows for
+   `CAP-DOCS-document-model#knowledge-header`.
+
 ### 3.3 Installed layout
 
 1. **Root selection**: Readers and writers MUST use the grouped paths of
@@ -134,7 +138,7 @@ pinned release inputs keep their source paths.
 
 ### 4.1 Templates
 
-`.devkit/managed/docs/templates/{capability,invariant,usecase,ux,decision,intent,milestone,design,domain,operations}.md` and
+`.devkit/managed/docs/templates/{capability,invariant,usecase,ux,decision,intent,milestone,design,domain,operations,knowledge,knowledge-glossary}.md` and
 `.devkit/managed/development/templates/proposal.md`: frontmatter with a required English
 `summary`, the H1 `# [<ID>] <Title>` convention and the section skeleton of each document kind (`devkit spec proposal
 new` and `padr` write the proposal and PADR shapes themselves; `CAP-DLV-proposal-planning`). The `intent` template has

@@ -11,7 +11,9 @@ in another language.
 - **What is checked**: the targeted documents, Markdown files under `docs/` and `specs/` whose frontmatter `id` (or
   `reconcile_id`) is a well-formed document ID. A summary is required on capabilities (`CAP-`), invariant documents (`INV-`), use cases (`UC-`),
   UX documents (`UX-`), decisions (`ADR-`), architecture documents (`ARCH-`), milestones (`MS-`), design (`DESIGN-`),
-  domain (`DOMAIN-`) and operations (`OPS-`) documents, including `retired` ones, `proposal.md` and formal `spec.md`.
+  domain (`DOMAIN-`) and operations (`OPS-`) documents, including `retired` ones, knowledge (`KN-`), `proposal.md` and formal `spec.md`.
+  Knowledge requires a summary even with a skeleton marker or in a package named `materials`.
+  The reserved knowledge topic `materials` gets a path finding only.
   Only a valid Adaptive workspace may omit its spec summary. Search then embeds the ID alone.
   Check every supplied summary, including an Adaptive one. `RULE-spec-format` also requires a design, domain or
   operations summary to be double-quoted.
@@ -35,7 +37,8 @@ Reported at the `summary` line, or line 1 when the key is missing:
 ## 3. Remediation
 
 Not fixable: a summary is written, never generated. Write `summary:` in the frontmatter, one or two English sentences
-saying what the document defines; the title and body may stay in any language.
+saying what the document defines. For knowledge, keep all metadata in English and put translations in the body.
+Other kinds allow titles and bodies in any language.
 
 - State the subject and its boundary for a reader who has never seen the document. Skip status, history and
   boilerplate ("This document describes ...").

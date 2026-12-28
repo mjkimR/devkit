@@ -1,7 +1,7 @@
 """``RULE-document-summary``: documents carry a short English ``summary``, the main signal of document search.
 
-``devkit docs search`` embeds a document's ID and ``summary``; titles and bodies may be in any language and are ranked
-lexically only. An Adaptive workspace can rely on its ID alone for embedding.
+``devkit docs search`` embeds a document's ID and ``summary``. An Adaptive workspace can rely on its ID alone for embedding.
+Knowledge pages and glossaries always need a summary. Their other English fields belong to ``RULE-spec-format``.
 
 - Capabilities, use cases, decisions, architecture documents, proposals (``proposal.md``) and formal specs MUST
   have a ``summary``: a non-empty string. A file that still carries the skeleton marker (a spec just created by
@@ -21,7 +21,7 @@ from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation
 from devkit_agt.features.rules.services.builtins import BaseRule
 
 from devkit_docs.base.layout import SKELETON_MARKER
-from devkit_docs.features.documents import Document, Summary, definition
+from devkit_docs.features.documents import Document, Kind, Summary, definition
 from devkit_docs.features.documents.services.workspace import workspace_of
 from devkit_docs.features.governance import document_index, field_line, is_material, reportable
 from devkit_docs.features.governance.services.summary import summary_problem
@@ -79,7 +79,11 @@ class DocumentSummaryRule(BaseRule):
                         file=document.path,
                         line=line,
                         message=problem,
-                        remediation=REMEDIATION,
+                        remediation=(
+                            "Write one or two English sentences in summary and keep translations in the body"
+                            if document.kind is Kind.KNOWLEDGE
+                            else REMEDIATION
+                        ),
                     )
                 )
         return found
@@ -87,7 +91,9 @@ class DocumentSummaryRule(BaseRule):
     def _problem(self, ctx: RuleContext, document: Document) -> str | None:
         value = document.frontmatter.get("summary")
         if "summary" not in document.frontmatter:
-            if not required(document) or SKELETON_MARKER in ctx.cache.read_text(document.path):
+            if not required(document):
+                return None
+            if document.kind is not Kind.KNOWLEDGE and SKELETON_MARKER in ctx.cache.read_text(document.path):
                 return None
             if workspace_of(document_index(ctx), document).kind == "adaptive":
                 return None

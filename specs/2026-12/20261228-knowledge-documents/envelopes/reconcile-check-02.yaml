@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T13:28:27.705878Z'
+status: completed
+summary: Developer rechecked all 12 targets and closes reconcile-check-01.yaml findings 1 and 2. Every kind is in list order and the graph design now gives the memo v6 layout with actual round-trip values. No changes to the remaining contracts, source or authorized scope.
+findings: []
+checks:
+  reflection: PASS 12 targets match the full diff, 19 rows match Kind order, generated reference and entry arrays agree with the design and the memo entrypoint resolves.
+  tests: PASS 101 passed in test_knowledge.py, test_memo.py and test_kinds.py.
+  lint: PASS devkit rules check on edited targets and --staged.
+diff_scope:
+  base: 465ed2689c29fec068c4f8ecad09c2078bbd55c3
+  head: f407b7275e11d04de0a5f2bbc04a54e38a7b09c2

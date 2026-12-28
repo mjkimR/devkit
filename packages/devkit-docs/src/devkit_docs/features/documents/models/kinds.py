@@ -47,6 +47,7 @@ class Kind(StrEnum):
     DOMAIN = "domain"
     OPERATIONS = "operations"
     INVARIANT = "invariant"
+    KNOWLEDGE = "knowledge"
 
 
 class Layout(StrEnum):
@@ -55,6 +56,7 @@ class Layout(StrEnum):
     FLAT = "flat"  # ``<directory>/<ID>.md``
     AREA = "area"  # ``<directory>/<area>/<ID>.md`` with a matching ``area:`` field
     AREA_BUNDLE = "area-bundle"  # ``<directory>/<area>/<ID>/<layout_anchor>`` with a matching ``area:`` field
+    TOPIC = "topic"  # ``<directory>/<topic>/<ID>.md`` or ``<directory>/<topic>/glossary.md``
 
 
 class Summary(StrEnum):
@@ -109,7 +111,7 @@ class KindDefinition:
     @property
     def area_scoped(self) -> bool:
         """Stored under ``<directory>/<area>/`` with a matching ``area:`` field: an ``area`` or ``area-bundle`` layout."""
-        return self.layout is not Layout.FLAT
+        return self.layout in (Layout.AREA, Layout.AREA_BUNDLE)
 
     @property
     def bundled(self) -> bool:
@@ -432,6 +434,23 @@ ROWS: tuple[KindDefinition, ...] = (
         terminal_statuses=_RETIRED,
         default_status=PLANNED,
         relation_fields=("invariants",),
+    ),
+    KindDefinition(
+        Kind.KNOWLEDGE,
+        "KN",
+        "reference/knowledge",
+        living_spec=False,
+        layout=Layout.TOPIC,
+        layout_anchor="",
+        format_scope=FormatScope.EVERY_ROOT,
+        heading_token=True,
+        summary=Summary.ALWAYS,
+        anchor="",
+        entrypoints=False,
+        rules=False,
+        terminal_statuses=_NONE,
+        default_status="",
+        relation_fields=("related",),
     ),
 )
 

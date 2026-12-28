@@ -15,6 +15,7 @@ from devkit_dist.features.distribution.services.bundles import load_bundle
 BUNDLE = Path(__file__).resolve().parents[4] / "src/devkit_docs/bundles/docs/bundle"
 RULES = {
     "document-reference",
+    "knowledge-reference-change",
     "capability-rule-ids",
     "invariant-model",
     "decision-supersession",
@@ -62,6 +63,8 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
         "domain",
         "operations",
         "reference",
+        "knowledge",
+        "knowledge-glossary",
     }
     assert next(iter(entry_points(group="devkit.bundles", name="docs"))).value == "devkit_docs.bundles.docs"
     for parent in ["instructions", "templates", "seed", "subagents", "roles", "skills"]:

@@ -35,6 +35,30 @@ Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-c
 - **The `planning_effort` and `dev_effort` fields**: checked in proposal anchors (`docs/work/proposals/PROP-<slug>/proposal.md`
   and `docs/work/proposals/PROP-<slug>.md`) when present; each must be one of `low`, `medium` or `high`.
 
+### Knowledge
+
+Under `reference/knowledge/<topic>/` in any registered or global docs root, correct findings by hand.
+Omit `area`, `status`, `entrypoints` and `reconcile_id`.
+A package named `materials` follows these checks too. The reserved topic `materials` gets a path finding only.
+
+1. Set `id`, `type`, `title`, `summary` and a nonempty `when` list of situations in English.
+2. Keep every optional field in English, including each expression in `terms`.
+3. Put translations on `Equivalent:` lines in the body.
+4. Use `# [<ID>] <Title>` matching the header.
+5. For a page choose `concept`, `method`, `pattern`, `standard` or `case`.
+6. For `glossary.md` use `glossary` and write at least one `## <English name> {#<key>}` entry.
+7. Give each entry one English `Definition:` line and one or more English `When:` lines.
+8. If an entry has alternate English expressions, write one per `Terms:` line.
+9. Below each claim or group, write one row per source with five nonblank, pipe-free cells.
+
+```text
+Evidence: https://example.org/guide | Placement | unversioned | 2024-02-29 | Top-left coordinates only
+```
+
+Use an absolute HTTP(S) URL with a host or a backticked material ID.
+Give the passage, revision or `unversioned`, date checked and limits.
+Verify each claim against its passage by hand. The check validates the rows without fetching the sources.
+
 ## 2. Cause of Violation
 
 - A file without a frontmatter block (`---` on the first line, closed by `---`), fixable: `document has no YAML

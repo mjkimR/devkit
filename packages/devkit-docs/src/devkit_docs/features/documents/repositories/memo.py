@@ -47,7 +47,7 @@ from devkit_core.core.logs import get_logger
 from devkit_core.core.memo import EnvelopeProblem, PathRefusal, envelope_problem, safe_memo_path
 
 from devkit_docs.features.documents.models.ids import Kind, kind_of
-from devkit_docs.features.documents.models.model import Document, Issue, Reference, Rule
+from devkit_docs.features.documents.models.model import Document, Issue, KnowledgeEntry, Reference, Rule
 
 _log = get_logger(__name__)
 
@@ -55,7 +55,8 @@ _log = get_logger(__name__)
 # 3: rules store their marker, work and malformed flag, references their marker (``ADR-rule-markers``).
 # 4: rules store their marker and malformed flag without a work ID, references no marker (``ADR-bare-planned-markers``).
 # 5: rules store the explicit ID their ``{#...}`` suffix declares (``ADR-explicit-rule-ids``).
-FORMAT_VERSION = 5
+# 6: knowledge entries and their citation fragments (``ADR-knowledge-entry-references``).
+FORMAT_VERSION = 6
 MEMO_PARTS = (".devkit", "transient", "docs", "document-index.json")
 # The read, parse and codec path: every module of these packages, and these modules (including the shared Markdown
 # scanner that ``models.markdown`` reads bodies with).
@@ -197,6 +198,7 @@ CODEC_FIELDS: dict[type, tuple[str, ...]] = {
         "alias_spans",
         "alias_issues",
         "rules",
+        "entries",
     ),
     Reference: (
         "target",
@@ -210,9 +212,12 @@ CODEC_FIELDS: dict[type, tuple[str, ...]] = {
         "bracket",
         "rule",
         "rule_end",
+        "entry",
+        "entry_end",
     ),
     Issue: ("line", "message"),
-    Rule: ("slug", "name", "line", "end_line", "marker", "malformed"),
+    Rule: ("slug", "name", "line", "end_line", "marker", "malformed", "declared"),
+    KnowledgeEntry: ("key", "name", "line", "end_line"),
 }
 
 
@@ -242,6 +247,10 @@ def _encode_document(document: Document) -> list[Any]:
         [[_integer(start), _integer(end)] for start, end in document.alias_spans],
         [_encode_issue(issue) for issue in document.alias_issues],
         [_encode_rule(rule) for rule in document.rules],
+        [
+            [_optional_string(entry.key), _string(entry.name), _integer(entry.line), _integer(entry.end_line)]
+            for entry in document.entries
+        ],
     ]
 
 
@@ -258,6 +267,8 @@ def _encode_reference(document: Document, reference: Reference) -> list[Any]:
         reference.bracket,
         _optional_string(reference.rule),
         _optional_integer(reference.rule_end),
+        _optional_string(reference.entry),
+        _optional_integer(reference.entry_end),
     ]
 
 
@@ -325,9 +336,11 @@ def decode_entry(relative: str, entry: Entry) -> Parsed | _Unstorable:
 
 
 def _decode_document(relative: str, payload: object) -> Document:
-    if type(payload) is not list or len(payload) != 10:
-        raise MemoError("a stored document is not a ten-item list")
-    document_id, kind, frontmatter, references, provenance, issues, aliases, spans, alias_issues, rules = payload
+    if type(payload) is not list or len(payload) != 11:
+        raise MemoError("a stored document is not an eleven-item list")
+    document_id, kind, frontmatter, references, provenance, issues, aliases, spans, alias_issues, rules, entries = (
+        payload
+    )
     if type(document_id) is not str or type(kind) is not str or kind_of(document_id) is not Kind(kind):
         raise MemoError("a stored document has no well-formed ID and kind")
     data = decode_value(frontmatter)
@@ -341,6 +354,9 @@ def _decode_document(relative: str, payload: object) -> Document:
     document.alias_spans = tuple(_decode_span(item) for item in _items(spans))
     document.alias_issues = [_decode_issue(item) for item in _items(alias_issues)]
     document.rules = tuple(_decode_rule(item) for item in _items(rules))
+    document.entries = tuple(_decode_knowledge_entry(item) for item in _items(entries))
+    if document.entries and document.knowledge_type != "glossary":
+        raise MemoError("a stored document outside a glossary has entries")
     return document
 
 
@@ -351,9 +367,9 @@ def _items(value: object) -> list[Any]:
 
 
 def _decode_reference(document: Document, item: object) -> Reference:
-    if type(item) is not list or len(item) != 9:
-        raise MemoError("a stored reference is not a nine-item list")
-    target, field, line, column, start, end, bracket, rule, rule_end = item
+    if type(item) is not list or len(item) != 11:
+        raise MemoError("a stored reference is not an eleven-item list")
+    target, field, line, column, start, end, bracket, rule, rule_end, entry, entry_end = item
     if not (
         type(target) is str
         and type(field) is str
@@ -364,9 +380,38 @@ def _decode_reference(document: Document, item: object) -> Reference:
         and type(bracket) is bool
         and (rule is None or type(rule) is str)
         and (rule_end is None or type(rule_end) is int)
+        and (entry is None or type(entry) is str)
+        and (entry_end is None or type(entry_end) is int)
     ):
         raise MemoError("a stored reference has a field of the wrong type")
-    return Reference(target, document.id, document.path, field, line, column, start, end, bracket, rule, rule_end)
+    if (entry is None) != (entry_end is None) or (
+        entry is not None
+        and (
+            rule is not None
+            or rule_end is not None
+            or kind_of(target) is not Kind.KNOWLEDGE
+            or entry_end != end + 1 + len(entry)
+        )
+    ):
+        raise MemoError("a stored entry citation has inconsistent fields")
+    return Reference(
+        target, document.id, document.path, field, line, column, start, end, bracket, rule, rule_end, entry, entry_end
+    )
+
+
+def _decode_knowledge_entry(item: object) -> KnowledgeEntry:
+    if type(item) is not list or len(item) != 4:
+        raise MemoError("a stored knowledge entry is not a four-item list")
+    key, name, line, end_line = item
+    if not (
+        (key is None or type(key) is str)
+        and type(name) is str
+        and type(line) is int
+        and type(end_line) is int
+        and 1 <= line <= end_line
+    ):
+        raise MemoError("a stored knowledge entry has an invalid field")
+    return KnowledgeEntry(key, name, line, end_line)
 
 
 def _decode_rule(item: object) -> Rule:

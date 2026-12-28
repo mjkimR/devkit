@@ -27,8 +27,8 @@ created_at: 2026-10-13
 ## 1. Summary
 
 Five commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
-resolve` maps document IDs and rule IDs to paths, `devkit docs refs` follows the references of one
-document or rule in either direction and, with `--supersedes`, lists a decision's supersession pairs with their
+resolve` maps documents, rules and knowledge entries to paths, `devkit docs refs` follows the references of one
+document, rule or knowledge entry in either direction and, with `--supersedes`, lists a decision's supersession pairs with their
 replaced scope. `devkit docs graph` traces paths, lists UX routes, expands evidence, compares snapshots and runs bounded Cypher (3.10).
 `devkit docs list` browses documents with filters. `devkit docs choices` selects declared passages by subject and applicability. They are the exact-match counterpart of
 `devkit docs search` (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The area rollup
@@ -95,9 +95,9 @@ Applies: global/intent/spec-history
 1. **Resolved documents**: Prints one `[DOCUMENT: ...]` line per resolved ID, in argument order. An ID argument may
    be an alias (`CAP-DOCS-document-model` section 3.5): the line names the canonical document and adds
    `alias=<alias>`; no notice is emitted.
-2. **Resolve errors**: each unresolved or duplicated ID (a colliding alias included) or rule ID MUST be reported as an
+2. **Resolve errors**: each unresolved or duplicated document, rule or entry ID (including a colliding alias) MUST be reported as an
    error after the lines that did resolve (`DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`,
-   `DOCS_RULE_DUPLICATE`); the command then exits `2`.
+   `DOCS_RULE_DUPLICATE`, `DOCS_ENTRY_UNRESOLVED`, `DOCS_ENTRY_DUPLICATE`); the command then exits `2`.
 3. **Resolved rules**: WHEN an argument is a rule ID `<document ID>#<slug>` (`CAP-DOCS-document-model` section 3.6),
    `resolve` MUST print one
    `[CAP_RULE: <document ID>#<slug> document=<document ID> document_status= path= line= name=]` line in argument order
@@ -110,11 +110,11 @@ Applies: global/intent/spec-history
 1. `--direction out` (default) lists the documents ID references; `--direction in` the documents that reference ID.
 2. One `[REF: <id> ...]` line per document on the other side, in ID order. `fields` lists where the references are
    (`body` or frontmatter field names, sorted, comma-separated), `count` how many references there are. A document
-   argument counts every rule citation of the document as a reference to it.
+   argument counts every rule and entry citation of the document as a reference to it.
 3. `path=-` and `status=-` mark an ID that no single document declares: a dangling reference, or a duplicated ID.
 4. The `proposal` provenance field is not a reference and MUST NOT appear.
 5. **Refs errors**: an unresolvable ID argument fails with `DOCS_ID_UNRESOLVED` or `DOCS_ID_DUPLICATE`, and an
-   unresolvable rule ID with `DOCS_RULE_UNRESOLVED` or `DOCS_RULE_DUPLICATE` (exit `2`); an alias argument names its
+   unresolvable rule ID with `DOCS_RULE_UNRESOLVED` or `DOCS_RULE_DUPLICATE` (exit `2`). For entry errors see `CAP-DOCS-document-lookup#entry-lookup-errors`. An alias argument names its
    document.
 6. **Aliases**: `--direction in` includes references written with an alias that resolves to the document;
    `--direction out` groups a reference written with an alias under its canonical ID, as one target with the
@@ -147,9 +147,12 @@ supersession pairs instead; without it `refs` output is unchanged.
 
 1. **Kinds**: `KIND...` restricts to `capability`, `usecase`, `ux`, `architecture`, `decision`, `proposal`,
    `proposal-decision`, `spec`, `plan`, `tasks`, `reconcile`, `feedback`, `material`, `milestone`, `design`, `domain`,
-   `operations`, `invariant` (default: all).
+   `operations`, `invariant`, `knowledge` (default: all).
 2. **Filters** (all combine with AND; `list` has no text filter: look up an ID or title text with `devkit docs search`,
    `CAP-DOCS-document-search`):
+   - `--topic TEXT`: for knowledge alone, match the exact parent directory after namespace selection
+     and before ordering and paging. An unknown valid topic returns an empty page.
+
    - `--status/-s a,b`: comma-separated statuses, compared case-insensitively. A given `--status` replaces the default
      history hiding: the documents whose status it names are listed whatever their history. Status vocabularies
      come from the templates, which a project may override, so a value is never rejected: one that no indexed
@@ -429,8 +432,8 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
 48. **Single evidence command**: WHEN given a handle from paths, a matrix or a change report, detail MUST page its
     contributing occurrences without the options of the listing.
 
-A loss means a resolved document becomes unresolved or a resolved rule acquires a rule error.
-Resolving a formerly missing or ambiguous document without its cited rule is a change.
+A loss means a resolved document, rule or entry becomes unresolved.
+Resolving a formerly missing or ambiguous document without its cited rule or entry is a change.
 Tie breaks use source ID, path, the earlier relation (or later on addition), then compact JSON bytes of
 `[source_rule, fragment, before, after]` with each present side encoded as an array in §4.3 field order.
 A filtered endpoint removes the occurrence from that view.
@@ -551,6 +554,27 @@ only. A retired parent counts as missing. The page shares ancestors and preserve
 to a common purpose, regardless of parent mode. These links select no passages.
 `DESIGN-choice-identity` explains the locations and ordering.
 
+### 3.12 Knowledge lookup
+
+1. **Topic arguments**: IF `--topic` is supplied with any selection other than knowledge alone, or its value
+   violates `CAP-DOCS-document-model#knowledge-names` (including `materials`), THEN list MUST exit 2
+   with `ARGUMENT_INVALID`.
+2. **Entry locations**: WHEN resolving an entry, resolve MUST return the canonical address, parent ID, path,
+   heading line, display name and any alias in argument order.
+3. **Entry lookup errors**: IF a resolved document lacks a valid matching key or repeats it, THEN lookup MUST
+   report `DOCS_ENTRY_UNRESOLVED` or `DOCS_ENTRY_DUPLICATE` respectively and exit 2.
+   Treat the entire suffix after `#` as the lookup key even when it contains Markdown delimiters.
+   Retain partial resolve success. Show the glossary for input errors and all declaration lines for collisions.
+4. **Entry paging**: WHEN refs targets an entry, it MUST apply §3.3 grouping and paging to
+   `CAP-DOCS-document-model#entry-references`, retaining the canonical full address in JSON and continuations.
+5. **Knowledge reads**: WHEN list explicitly includes knowledge or resolve, refs or show includes a knowledge
+   address, devkit-docs MUST write no index, catalog or parse memo, including in overlays and on failure.
+   Matching exact-text memo reads remain eligible. Generic loads retain `CAP-DOCS-document-model#memo-writes`.
+
+Use `devkit docs list knowledge --topic <topic>`. Document rows retain their shape.
+For `devkit docs resolve KN-<slug>#<key>` the `KNOWLEDGE_ENTRY` line and JSON record give `id`,
+`document`, `path`, `line`, `name` and optional `alias`. Document errors take precedence.
+
 ## 4. Interfaces & Data Contracts
 
 ### 4.1 Usage
@@ -573,6 +597,8 @@ devkit docs refs 'CAP-CORE-search#ranking' --direction in  # who cites that rule
 devkit docs refs CAP-CORE-search                      # what it references
 devkit docs refs CAP-CORE-search --direction in       # what references it
 devkit docs list usecase --status active --area core  # browse
+devkit docs list knowledge --topic animation
+devkit docs resolve KN-animation-glossary#pivot
 devkit docs list capability --file src/engine/        # documents owning a code path
 devkit docs list spec --history --all-namespaces      # completed bundles too, every package
 devkit docs list milestone --history                 # include done/dropped milestones
@@ -589,6 +615,7 @@ include exact passage text. Section 3.5 covers `--offset` and `--limit`.
 ### 4.2 Text Output
 
 ```text
+[KNOWLEDGE_ENTRY: KN-animation-glossary#pivot document=KN-animation-glossary path=docs/reference/knowledge/animation/glossary.md line=10 name=Pivot]
 [DOCUMENT: UC-find-docs kind=usecase status=active path=docs/behavior/usecases/core/UC-find-docs.md]
 [REF: UC-find-docs path=docs/behavior/usecases/core/UC-find-docs.md status=active fields=body,usecases count=2]
 [REF: UC-removed path=- status=- fields=body count=1]
@@ -621,8 +648,8 @@ its `[MATCH: ...]` facts with a one-based page row. `[PURPOSE: ...]` facts prece
 
 | Command | Keys |
 | --- | --- |
-| `resolve` | `documents` (document records: `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, plus `alias`: the alias argument, `null` for a declared ID), `rules` (one per rule ID argument: `id` the canonical rule ID, `document`, `slug`, `name`, `path`, `line`, `document_status`, `alias`), `errors` (advisory objects), `notices` |
-| `refs` | `id` (the canonical document or rule ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`; a rule marker yields no reference), `notices`; `path` and `status` are `null` for an ID no single document declares; with `--supersedes`, also `supersedes: true` and `items` (`id`, `path`, `status`, `scope`, `line`, `text`) |
+| `resolve` | `documents` (document records: `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, plus `alias`: the alias argument, `null` for a declared ID), `rules` (one per rule ID argument: `id` the canonical rule ID, `document`, `slug`, `name`, `path`, `line`, `document_status`, `alias`), `entries` for entry requests (`id`, `document`, `path`, `line`, `name`, optional `alias`), `errors` (advisory objects), `notices` |
+| `refs` | `id` (the canonical document, rule or entry ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`, `entry`; a rule marker yields no reference), `notices`; `path` and `status` are `null` for an ID no single document declares; with `--supersedes`, also `supersedes: true` and `items` (`id`, `path`, `status`, `scope`, `line`, `text`) |
 | `graph paths` | `hops` (`handle`, `count`, `source`, `source_path`, `source_rule`, `relation`, `target`, `target_path`, `fragments`: `fragment`, `count`, `rule_error`, `reason`, `proposed`; a key without a value is left out), `paths` (lists of handles), `total` (paths), `offset`, `limit`, `next`, `truncated`, `hidden` (depth 1 only), `notices` |
 | `graph changes` | `before_id`, `after_id`, `staged`, `namespace`, `history`, `groups`, `total`, `offset`, `limit`, `next`, `truncated`, `notices` |
 | `graph detail` | `occurrences`, `total`, `offset`, `limit`, `next`, `truncated`, `notices`; for a change also the five input keys of `graph changes` and `handle`; for a matrix route also `matrix`, `seed`, `direction` and `handle` |
@@ -632,7 +659,14 @@ its `[MATCH: ...]` facts with a one-based page row. `[PURPOSE: ...]` facts prece
 
 On ordinary paths, text prints the facts equal on every hop of a page once in `[SHARED]`, then one `[HOP]` per hop with
 its full handle and local ordinal. `rules` lists the resolved target rules, with `-` for citations of the whole document.
-With a `reason` it lists the rules as written. Each failed rule has a `[RULE_ERROR: <ordinal> fragment= error= count=]` line. Per-rule counts of
+With a `reason` it lists the rules as written. Each failed rule has a `[RULE_ERROR: <ordinal> fragment= error= count=]` line.
+For knowledge targets, text uses `entries` and JSON uses `fragments`. A failed entry retains the
+resolved target and path. Report `reason` as `missing`, `invalid` or `ambiguous` in paths, changes
+and detail. When the parent itself disappears, report a lost target even if the entry was already
+missing. Cypher keeps the canonical document endpoint and `fragment` for a failed entry.
+Knowledge links keep `rule_error` clear.
+
+Per-rule counts of
 resolved rules appear in JSON only, where an entry without `fragment` cites the whole document. `[PATH]` lines name the
 ordinals above depth 1. A repeated physical path appears once unless the same ID has multiple paths on the page.
 `[SUMMARY]` and `[PAGE]` follow, with `hidden=` at depth 1, then any `[NEXT_CMD]` and `[HISTORY_CMD]`.
@@ -703,7 +737,7 @@ omission raises `ARGUMENT_INVALID`. The byte limit covers graph data, excluding 
 ### 4.4 Exit Codes
 
 Successful lookups exit `0`. Argument errors, unavailable graph engines, failed graph queries and
-unverifiable comparisons exit `2`. An unresolved or duplicated ID or rule ID also exits `2` outside
+unverifiable comparisons exit `2`. An unresolved or duplicated document, rule or entry ID also exits `2` outside
 `choices`. In `choices`, a valid owner key that cannot be resolved gives a warning.
 Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 
@@ -719,11 +753,13 @@ Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 | `DOCS_GRAPH_TIMEOUT` | `ERROR` | `AdvisoryError` | Query execution exceeded its deadline or was interrupted. |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID; `[TARGET]` lists them. |
+| `DOCS_ENTRY_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedEntryError` | Missing or malformed key in the resolved document. |
+| `DOCS_ENTRY_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateEntryError` | The resolved glossary declares a key more than once. |
 | `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.UnresolvedRuleError` | `resolve`, `refs`, `graph paths`: a rule ID whose fragment is not a valid slug or names no rule of the resolved capability. |
 | `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`, `graph paths`: several rules of the document share the slug; `[TARGET]` lists their lines. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | Outside `choices`, the index reports a directory or entry it cannot inspect under `docs/` or `specs/`. It also reports and omits unreadable files and files with malformed frontmatter. A missing optional root produces no warning. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
 | `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `AreaRollupUseCase` raises it: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); its fix lists the areas those documents carry. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | Invalid or competing choice seeds, an invalid mode, path or selector combination, a choice query without a seed, path or explicit namespace selection, an invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | An invalid topic or one used outside a knowledge-only list, invalid or competing choice seeds, an invalid mode, path or selector combination, a choice query without a seed, path or explicit namespace selection, an invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list` or graph data commands: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
 | `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
 | `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work`, `show` and the area rollup's `active_work` option: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#provider-failure-isolation`); the area rollup's `blockers` option: a `devkit.docs.blockers` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#blocker-provider-failure-isolation`). Its result is left out and the detail names it (`extension: <name>`). A command's exit code is that of any other warning (4.4); the rollup returns it under `notices`. |

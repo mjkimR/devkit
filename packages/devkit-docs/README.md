@@ -45,6 +45,23 @@ Add `--path src/cart.py --path tests/test_cart.py` to discover Intent records wi
 paths. A path alone can return no matches. Neither a path nor a purpose link grants adoption.
 See [choice lookup](../../docs/reference/development/reference/docs.md#find-applicable-choices).
 
+Keep reusable external findings in `reference/knowledge/<topic>/` under a project or package docs root.
+Start a page from [knowledge.md](src/devkit_docs/bundles/docs/bundle/templates/knowledge.md).
+For short definitions use the topic's single [glossary.md](src/devkit_docs/bundles/docs/bundle/templates/knowledge-glossary.md).
+Both templates ship without seeding documents. Keep project terms in the background glossary and cite the project
+decision for adoption. Preserve raw evidence in materials.
+
+List a topic before selecting a glossary. For example, if the animation glossary defines a sprite pivot,
+use its explicit key to open the definition and find citations even after the heading changes.
+
+```bash
+uv run devkit docs list knowledge --topic animation
+uv run devkit docs search "sliding feet" --query "sprite pivot" --kind knowledge
+uv run devkit docs resolve 'KN-animation-glossary#pivot'
+uv run devkit docs show 'KN-animation-glossary#pivot'
+uv run devkit docs refs 'KN-animation-glossary#pivot' --direction in
+```
+
 Run `uv run devkit docs refs ID --direction in` to see which documents cite one. Use
 `uv run devkit docs graph paths ID --direction in` for further hops, citation counts and the cited rules. Run
 `uv run devkit docs graph changes --staged` to review the commit index against HEAD. Omit `--staged` for working changes.

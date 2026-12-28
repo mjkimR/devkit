@@ -40,7 +40,13 @@ from devkit_docs.features.documents.models.milestones import (
     milestone_path_valid,
 )
 from devkit_docs.features.documents.models.model import Document, Issue, Reference, Rule
-from devkit_docs.features.documents.models.parse import body_references, field_node, parse_document
+from devkit_docs.features.documents.models.parse import (
+    body_references,
+    field_node,
+    field_nodes,
+    knowledge_entries,
+    parse_document,
+)
 from devkit_docs.features.documents.models.rules import PARTIAL, PLANNED
 from devkit_docs.features.documents.models.traces import OutcomeTrace, TraceTarget, outcome_traces
 from devkit_docs.features.documents.repositories.index import (
@@ -114,12 +120,14 @@ __all__ = [
     "definition",
     "definitions",
     "field_node",
+    "field_nodes",
     "in_remark_store",
     "in_source_directory",
     "is_document_file",
     "is_document_path",
     "is_id",
     "kind_of",
+    "knowledge_entries",
     "living_status",
     "logical_path",
     "milestone_path_valid",

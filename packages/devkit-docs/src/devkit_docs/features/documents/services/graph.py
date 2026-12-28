@@ -216,7 +216,11 @@ def detail(graph: Graph, handle: str, offset: int, limit: int) -> dict[str, Any]
             fix=f"Rerun {devkit_command('docs graph paths ID')} and use a fresh handle.",
         )
     records = (
-        {"path": edge.source.path, **{name: getattr(edge, name) for name in EDGE_PROPERTIES}}
+        {
+            "path": edge.source.path,
+            **{name: getattr(edge, name) for name in EDGE_PROPERTIES},
+            **({"reason": edge.entry_error} if edge.entry_error else {}),
+        }
         for edge in hop.edges[offset : offset + limit]
     )
     return fill("occurrences", records, _locator, {}, total=len(hop.edges), offset=offset, limit=limit)

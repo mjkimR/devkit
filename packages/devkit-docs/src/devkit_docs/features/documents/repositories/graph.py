@@ -9,7 +9,7 @@ import yaml
 from devkit_core.core.frontmatter import locate
 
 from devkit_docs.features.documents.models.graph import Edge, Graph, Node, Unresolved, View
-from devkit_docs.features.documents.models.ids import Kind, is_rule_slug, kind_of
+from devkit_docs.features.documents.models.ids import Kind, is_rule_slug, is_word_led_slug, kind_of
 from devkit_docs.features.documents.models.model import BODY, Document, Reference, is_unit_anchor
 from devkit_docs.features.documents.models.parse import field_node
 from devkit_docs.features.documents.models.supersession import ReplacementText, replacement_texts, supersedes_ids
@@ -36,15 +36,22 @@ def project_edges(
     return Graph(view, tuple(nodes.values()), tuple(edges))
 
 
-def _rule_error(document: Document | None, slug: str | None) -> str | None:
-    if document is None or slug is None:
+def _fragment_error(document: Document | None, ref: Reference) -> str | None:
+    if document is None:
         return None
-    if not is_rule_slug(slug):
-        return "invalid"
-    rules = DocumentIndex.rules_named(document, slug)
-    if not rules:
+    if ref.entry is not None:
+        if not is_word_led_slug(ref.entry):
+            return "invalid"
+        count = len(DocumentIndex.entries_named(document, ref.entry))
+    elif ref.rule is not None:
+        if not is_rule_slug(ref.rule):
+            return "invalid"
+        count = len(DocumentIndex.rules_named(document, ref.rule))
+    else:
+        return None
+    if not count:
         return "missing"
-    return "ambiguous" if len(rules) > 1 else None
+    return "ambiguous" if count > 1 else None
 
 
 def _source_rule(document: Document, ref: Reference) -> str | None:
@@ -128,6 +135,7 @@ def _edges(index: DocumentIndex, nodes: dict[str, Node], doc: Document, text: st
                 and index.canonical_id(str(resolved.frontmatter.get("superseded_by", ""))) == doc.id
             )
             scope = "whole" if whole else "partial"
+        failure = _fragment_error(resolved, ref)
         yield Edge(
             source=nodes[doc.path],
             target=target,
@@ -138,10 +146,11 @@ def _edges(index: DocumentIndex, nodes: dict[str, Node], doc: Document, text: st
             line=ref.line,
             column=ref.column,
             start=ref.start,
-            end=ref.rule_end if ref.rule_end is not None else ref.end,
+            end=ref.entry_end or ref.rule_end or ref.end,
             source_rule=_source_rule(doc, ref),
-            fragment=ref.rule,
-            rule_error=_rule_error(resolved, ref.rule),
+            fragment=ref.entry if ref.entry is not None else ref.rule,
+            entry_error=failure if ref.entry is not None else None,
+            rule_error=failure if ref.rule is not None else None,
             scope=scope,
             statement=statement.text if statement else None,
             statement_line=statement.line if statement else None,

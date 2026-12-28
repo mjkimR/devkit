@@ -73,6 +73,21 @@ class DuplicateRuleError(DocsError):
     )
 
 
+class UnresolvedEntryError(DocsError):
+    """The requested glossary entry key is missing or malformed."""
+
+    code = "DOCS_ENTRY_UNRESOLVED"
+    input_error = True
+    fix = "Show the parent glossary and use the explicit key from a glossary heading"
+
+
+class DuplicateEntryError(DocsError):
+    """Several headings in one glossary declare the same entry key."""
+
+    code = "DOCS_ENTRY_DUPLICATE"
+    fix = "Give each glossary entry a unique {#key} and update citations to the renamed entries"
+
+
 class DocsConfigError(DocsError, ConfigError):
     """The ``[tool.docs]`` table of ``.devkit/config.toml`` is malformed (``INPUT_ERROR``)."""
 

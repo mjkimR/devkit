@@ -77,6 +77,12 @@ source = "rules/document_reference"
 
 
 [[assets]]
+id = "knowledge-reference-change"
+kind = "rule"
+source = "rules/knowledge_reference_change"
+
+
+[[assets]]
 id = "capability-rule-ids"
 kind = "rule"
 source = "rules/capability_rule_ids"
@@ -199,6 +205,7 @@ assets = [
     "decision-writing",
     "intent-writing",
     "document-reference",
+    "knowledge-reference-change",
     "capability-rule-ids",
     "invariant-model",
     "decision-supersession",

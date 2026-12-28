@@ -57,12 +57,13 @@ commit.
 
 | Rule | Checks | Fix |
 | --- | --- | --- |
-| `RULE-document-reference` | Milestone IDs stay inside milestones. Milestones alone list member proposals. Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve; rule citations name a valid slug their capability declares. | Bracket form to code-span form (a rule citation whole); a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
+| `RULE-document-reference` | Milestone IDs stay inside milestones. Milestones alone list member proposals. Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve; rule and entry citations resolve within their parent. | Bracket form to code-span form (a rule or entry citation whole); a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
+| `RULE-knowledge-reference-change` | Selected loss of a knowledge or material target breaks a current incoming citation. | none |
 | `RULE-capability-rule-ids` | Every bold-named rule of a capability or invariant document has a valid ID, written as an explicit `{#<id>}` or derived from its name, and no two rules of one document share one. | none |
 | `RULE-invariant-model` | The model of an invariant document has a valid manifest and a run record for the present rules, model files and checker pin. | none |
 | `RULE-decision-supersession` | ADR whole and partial replacement status, metadata resolution and reciprocal partial pointers and partial-supersession statements agree; historical ADRs checked, materials excluded, PADRs checked for statements only. | none |
-| `RULE-id-convention` | Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; archive placement matching the status; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
-| `RULE-spec-format` | Living Spec documents (architecture included), proposals and milestones have a frontmatter block with string `id`, `title`, `status`; a Living Spec status is `planned`, `active` or `retired`; a proposal's `planning_effort` and `dev_effort` are `low`, `medium` or `high`; a proposal's or spec's `namespace` is `global` or registered. | Adds a missing block or missing fields; rewrites `deprecated` to `retired` and case variants of a Living Spec status to lower case. |
+| `RULE-id-convention` | Knowledge paths, IDs and keys. Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; archive placement matching the status; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
+| `RULE-spec-format` | Knowledge follows its own header and evidence schema. Living Spec documents (architecture included), proposals and milestones have a frontmatter block with string `id`, `title`, `status`; a Living Spec status is `planned`, `active` or `retired`; a proposal's `planning_effort` and `dev_effort` are `low`, `medium` or `high`; a proposal's or spec's `namespace` is `global` or registered. | Adds a missing block or missing fields; rewrites `deprecated` to `retired` and case variants of a Living Spec status to lower case. |
 | `RULE-traceability-link` | A use case's `capabilities` and a capability's `usecases` link both ways, unless either end is retired. | Appends the missing reverse ID. |
 | `RULE-task-coverage` | Acceptance-criterion IDs of a spec and the task references of its `tasks.md` cover each other. | none |
 | `RULE-spec-lifecycle` | A spec's `status`, its task checklist and its `reconcile.md` status agree. | Sets `status: completed` on a stale `spec.md`. |
@@ -92,6 +93,8 @@ commit.
    is free-form and exempt from authoring rules, except identity declarations and the explicitly declared
    related_designs/related_domains/related_operations typed metadata contract. The milestone reference
    restriction in section 3.3 also applies to material prose.
+   Check the reserved knowledge topic `materials` at the path boundary only.
+   Apply ordinary knowledge checks under a registered package named `materials`.
 5. **Namespaces**: `docs/packages/<name>/` follows the conventions of `docs/` (`CAP-DOCS-namespaces`); IDs and
    references stay repository-wide.
 6. **Malformed `[tool.docs]`**: a malformed `[tool.docs]` table is not a violation. It MUST fail the run
@@ -286,7 +289,39 @@ sequence numbers are forbidden (they collide across parallel branches).
    existing invariant document of that ID is its support; a support directory without that document is an orphan. IF a
    file under `direction/invariants/` fits neither, THEN `RULE-id-convention` MUST report it.
 
+#### Knowledge checks at both docs roots
+
+1. **Knowledge placement**: IF a knowledge path or name violates `CAP-DOCS-document-model#knowledge-addresses`
+   or `CAP-DOCS-document-model#knowledge-names`, THEN `RULE-id-convention` MUST report the location
+   and expected form without inventing an identity.
+2. **Knowledge structure**: IF a targeted file lacks valid metadata, matching H1, required entry lines
+   or well-formed evidence per page or entry, THEN `RULE-spec-format` MUST report the field or section
+   without fixing it. Reject each malformed evidence row even alongside a valid one.
+3. **Knowledge summary**: `RULE-document-summary` MUST check knowledge for a required summary, Latin letters
+   and the configured length limit.
+4. **Knowledge script**: IF any other knowledge frontmatter string contains non-Latin letters, THEN
+   `RULE-spec-format` MUST identify its field and direct authors to put translations in the body.
+5. **Knowledge anchors**: IF a glossary heading has a missing, invalid or repeated key, THEN
+   `RULE-id-convention` MUST identify the offending lines including each duplicate declaration.
+6. **Knowledge targets**: IF a current citation, related ID or material source is missing, ambiguous or of the
+   wrong kind, THEN `RULE-document-reference` MUST identify the source location and unresolved target.
+7. **Selected identity loss**: WHEN an exact selected change removes a knowledge ID, alias or entry or
+   a material identity used as knowledge evidence and breaks a current reference,
+   `RULE-knowledge-reference-change` MUST report the lost declaration with the citing location.
+
+The change-scoped linter uses `CAP-GOV-evaluation-lifecycle#exact-source-pair` and the run index.
+Attach the intersecting before-side declaration span including the old path and line on deletion
+(`CAP-GOV-rule-authoring#exact-construct-evidence`). Skip unavailable evidence. Check untouched indexed
+sources, background and configured quick references with the same resolution and exclusions.
+Include lost address declarations hidden by a changed field name, delimiter, fence or comment.
+Moves preserving resolution pass. Ordinary checks report selected present sources, including all current
+sources on a full check. Leave historical citations and original evidence intact.
+
+Do not fetch URLs. Review English, duplicate meaning, applicability, passage accuracy and claim coverage manually.
+
 ### 3.5 `RULE-spec-format`
+
+Knowledge at both roots follows `CAP-GOV-spec-rules#knowledge-structure` and `CAP-GOV-spec-rules#knowledge-script` in place of the status and fix policy below.
 
 Every capability, use case, UX, architecture, design, domain, operations and invariant document, proposal and milestone starts
 with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank strings.
@@ -461,7 +496,7 @@ A proposal's boundary is copied into its spec at handoff, so it names real paths
 
 `summary` is the main signal of `devkit docs search` (`CAP-DOCS-document-search`).
 
-- MUST report: a capability, invariant, use case, UX, architecture, design, domain or operations document, a decision, a milestone, `proposal.md` or formal `spec.md` without `summary`
+- MUST report: a capability, invariant, use case, UX, architecture, design, domain or operations document, a decision, a milestone, knowledge, `proposal.md` or formal `spec.md` without `summary`
   (a file still carrying the skeleton marker `<!-- devkit:skeleton -->` is exempt until written); a `summary` that is
   not a non-empty string; a letter outside the Latin script in any `summary` (digits, punctuation and symbols are
   allowed); a `summary` longer than `max_length` characters.
@@ -659,7 +694,7 @@ max_length = 300
 ### 4.3 Packaging
 
 Each rule is a class in a package (`ADR-document-system`). The document rules (`RULE-capability-rule-ids`,
-`RULE-code-entrypoints`, `RULE-document-reference`, `RULE-decision-supersession`, `RULE-document-summary`, `RULE-id-convention`, `RULE-invariant-model`, `RULE-spec-format`,
+`RULE-code-entrypoints`, `RULE-document-reference`, `RULE-knowledge-reference-change`, `RULE-decision-supersession`, `RULE-document-summary`, `RULE-id-convention`, `RULE-invariant-model`, `RULE-spec-format`,
 `RULE-steering-documents`, `RULE-traceability-link`, `RULE-ux-coverage`, `RULE-ux-links`) live in
 `devkit_docs.features.governance.usecases.<name>`, beside the document model they check (`ADR-document-system`);
 the lifecycle rules (`RULE-spec-lifecycle`, `RULE-spec-progress`, `RULE-task-coverage`, `RULE-reconcile-contract`,

@@ -2,7 +2,7 @@
 id: PROP-knowledge-documents-target
 title: External knowledge document contracts
 status: draft
-proposal: PROP-knowledge-documents
+proposal: SPEC-knowledge-documents
 created_at: 2026-12-28
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-model.md
@@ -20,7 +20,7 @@ targets:
 # [PROP-knowledge-documents-target] External knowledge document contracts
 
 These rule drafts apply on delivery. Preserve the current rule names for replacements.
-The [worked examples](materials/entry-trial.md) exercise the proposed format.
+The [worked examples](../../../docs/reference/materials/2026-12/20261228-knowledge-documents/entry-trial.md) exercise the proposed format.
 
 ## 1. Capability changes
 
@@ -186,7 +186,7 @@ The examples test another address within that goal. No screen, actor or workflow
 
 ## 3. Architecture and decisions
 
-`PADR-knowledge-entry-references` narrows the residual prose exclusion of `ADR-rule-references`.
+`ADR-knowledge-entry-references` narrows the residual prose exclusion of `ADR-rule-references`.
 Keep `ADR-invariant-documents` rule ownership and `ADR-document-system` reader behavior.
 At promotion add the reciprocal partial pointer to `ADR-rule-references` via the decision process.
 

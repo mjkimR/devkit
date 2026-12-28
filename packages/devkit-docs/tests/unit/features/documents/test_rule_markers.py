@@ -138,8 +138,10 @@ def test_markers_round_trip_through_the_memo() -> None:
     document = parse_document("docs/behavior/capabilities/a/CAP-A-x.md", text)
     assert document is not None
     entry = json.loads(json.dumps(encode_entry(digest(text), document)))
-    assert [len(rule) for rule in entry[2][-1]] == [7, 7, 7, 7]
-    assert [len(reference) for reference in entry[2][3]] == [9]
+    assert [len(rule) for rule in entry[2][9]] == [7, 7, 7, 7]
+    assert entry[2][10] == []  # No glossary entries on a rule-bearing document.
+    assert [len(reference) for reference in entry[2][3]] == [11]
+    assert entry[2][3][0][-2:] == [None, None]
     restored = decode_entry("docs/behavior/capabilities/a/CAP-A-x.md", entry)
     assert restored == document
     assert isinstance(restored, Document)

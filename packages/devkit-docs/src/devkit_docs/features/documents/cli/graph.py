@@ -26,6 +26,7 @@ from devkit_dist.adapters.cli import (
 from devkit_docs.adapters.cli import COMMAND
 from devkit_docs.features.documents.cli.commands import NAMESPACE, OFFSET, WORKSPACE, echo_browsing_page
 from devkit_docs.features.documents.models.graph import DEFAULT_LIMIT, MAX_HOPS, MAX_LIMIT, View
+from devkit_docs.features.documents.models.ids import Kind, kind_of
 from devkit_docs.features.documents.usecases.graph import (
     GraphPathsUseCase,
     GraphQueryUseCase,
@@ -114,13 +115,14 @@ def _hop_fields(hop: dict[str, Any]) -> dict[str, Any]:
         fields = {**hop, "rule_errors": ",".join(hop.get("rule_errors", ()))}
     else:
         # A failed rule has its own line. A dash stands for citations of the whole document.
-        rules = [part.get("fragment", "-") for part in hop["fragments"] if "rule_error" not in part]
+        fragments = [part.get("fragment", "-") for part in hop["fragments"] if "rule_error" not in part]
+        label = "entries" if kind_of(hop["target"]) is Kind.KNOWLEDGE else "rules"
         fields = {
             "handle": hop["handle"],
             "source": _endpoint(hop["source"], hop.get("source_rule")),
             "relation": hop["relation"],
             "target": hop["target"],
-            "rules": ",".join(rules),
+            label: ",".join(fragments),
             "count": hop["count"],
             "source_path": hop["source_path"],
             "target_path": hop.get("target_path"),

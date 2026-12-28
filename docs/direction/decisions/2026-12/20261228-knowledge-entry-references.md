@@ -1,14 +1,14 @@
 ---
-id: PADR-knowledge-entry-references
+id: ADR-knowledge-entry-references
 title: Address a glossary entry independently of its display text
 summary: "For short external definitions, we resolve an explicit entry key within a knowledge document to keep citations stable across wording changes, accepting reference repairs on promotion."
-proposal: PROP-knowledge-documents
+proposal: SPEC-knowledge-documents
 supersedes: [ADR-rule-references]
-status: draft
+status: accepted
 created_at: 2026-12-28
 ---
 
-# [PADR-knowledge-entry-references] Address a glossary entry independently of its display text
+# [ADR-knowledge-entry-references] Address a glossary entry independently of its display text
 
 ## 1. Context & Problem Statement
 
@@ -31,11 +31,11 @@ The current fragment grammar addresses rules of capabilities and invariant docum
 ## 4. Decision Outcome
 
 - Knowledge citations use an explicit key so heading edits preserve references.
-  → `CAP-DOCS-document-model` the **Entry extent** draft
+  → `CAP-DOCS-document-model#entry-extent`
 - The document remains the reference target and the entry fragment stays distinct from a rule.
-  → `CAP-DOCS-document-model` the **Citation offsets** draft
+  → `CAP-DOCS-document-model#positions`
 - Entry lookup checks the document first so missing or duplicate identities remain visible.
-  → `CAP-DOCS-document-model` the **Entry resolution** draft
+  → `CAP-DOCS-document-model#entry-resolution`
 
 Supersedes in part `ADR-rule-references`: the exclusion of knowledge document fragments from prose references in clause 1.
 
