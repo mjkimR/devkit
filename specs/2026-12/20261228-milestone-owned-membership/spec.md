@@ -2,7 +2,7 @@
 id: SPEC-milestone-owned-membership
 title: Keep proposal membership inside milestones
 summary: "Milestones list their proposals and document rules prevent external milestone references, including body text."
-status: planned
+status: completed
 created: 2026-12-28
 related_capabilities: [CAP-DLV-backlog-and-milestones, CAP-DLV-proposal-authoring, CAP-DOCS-document-model, CAP-GOV-spec-rules, CAP-VIEW-repository-viewer]
 related_usecases: [UC-route-development-intent, UC-keep-the-living-spec-consistent]
