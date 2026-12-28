@@ -2,7 +2,7 @@
 id: PROP-development-context-routing
 title: Verify development context routing with TLA+
 summary: Check whether SDD and Adaptive workflows supply the right guidance before each action. Detect missing, stale or unnecessarily mandatory reads and drift from shipped instructions.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                         # draft | reviewing | accepted
 created_at: 2026-12-28
 target_area: delivery/
 priority: high                        # critical | high | medium | low
