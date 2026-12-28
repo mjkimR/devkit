@@ -1,0 +1,22 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T14:20:32.471950Z'
+status: completed
+summary: Prepared Knowledge-only address ranking and current-source browsing. Hit@5 rose from 4/6 to 5/6 with expansion and 6/6 with a rewrite. Separate vectors recovered no misses. Both challenger findings resolved. The moonshot-designer role was unavailable (FB-codex-moonshot-role-unavailable).
+findings: []
+assumptions:
+- Codex emulated isolation. Explicit absolute paths, per-operation approvals, support snapshots and committed-range checks replace native enforcement. Neither reviewer nor Scout reported outside source reads.
+- Keep direct addresses, decision traversal and current-source ownership. Use one English vector per page or entry. Default and mixed searches retain whole-document ranking.
+unverified_areas:
+- Only the registered English model was available. Synthetic projected fields do not establish real-corpus quality, CLI latency or implementation behavior. Token counts are a Unicode word proxy.
+checks:
+  rules: PASS 28 rules, zero findings
+  trial: PASS 35 projected ranking cases replayed with identical addresses and counts
+  examples: PASS scoped synonyms and evidence precedence
+  envelopes: PASS Scout, challenger, reverify and feedback
+diff_scope:
+  base: 7fca56071009e8c9116676fefcf2d2c7079a54a7
+  head: 953664e91060f6d47c1a448d41bcf7e478702850
+activity_effort: medium
