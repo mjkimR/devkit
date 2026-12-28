@@ -47,6 +47,17 @@ a catalog into every conversation.
 
 ## 2. Technical Spike Questions
 
+- How can agents in Planning, Scout assignments and Adaptive development search and apply Knowledge without an
+  explicit skill invocation when they encounter unfamiliar terms, design alternatives, patterns or error symptoms?
+  How can they keep this search separate from looking up settled project decisions?
+  When curation exceeds Planning's write scope, how should agents pass the candidate and its sources to a later
+  task authorized to make the change?
+- Should a standalone `/knowledge` skill let users collect external sources on a chosen topic, organize existing
+  Materials and refresh stale Knowledge? How would its role and outputs differ from those of `/deep-research`?
+- Should the docs bundle provide shared `knowledge-writing` and `knowledge-usage` instructions with only a short
+  cue in the default docs context? Could the former cover type selection, duplicate prevention, sources and
+  limits, updates and repeat searches to verify discoverability? Could the latter cover query rewriting,
+  expansion and checking claims against sources?
 - Which cues help agents investigate unfamiliar terms and symptoms while leaving routine edits alone?
 - When a cited version changes, what evidence lets a reader reuse an unaffected claim and isolate the part to refresh?
 
