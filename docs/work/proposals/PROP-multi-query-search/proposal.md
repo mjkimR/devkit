@@ -111,6 +111,10 @@ Without new options preserve scores, hit order, pins, notices and output in both
 A whitespace-only positional query or extra member fails before loading with `ARGUMENT_INVALID`,
 exit 2 and the offending target, without results. A negative limit still fails. No migration is required.
 
+For the Python batch method compare `["sprite"]` with the single search for `"sprite"`.
+A bare string where a sequence is expected, including the docs helper’s extra queries, raises
+`ValueError` before ranking. Test the empty batch and a blank element too.
+
 ### [AC-02] Rank before limiting
 
 For independent rankings [A, B] and [C, B], return B at limit one and B, A, C at zero.
@@ -119,7 +123,7 @@ Repeat a trimmed query and expand two distinct inputs to the same string. Each c
 Changing a duplicate into a genuinely different expansion can change the order.
 For the library, use two opaque keys for entries sharing one source and keep both.
 
-For docs, pin C from the first input and A from the second, also matching C again by alias.
+For docs, let A, B and C denote valid candidate paths. Pin C from the first input and A from the second, also matching C again by alias.
 Expect C at limit one and C, A, B without a limit. Test two paths sharing a file name,
 a shared bundle anchor, a pin with no ranked match, and a glossary synonym equal to an ID.
 Apply kind, namespace and history filters before pins and ranks. Compare default and explicit history
@@ -145,9 +149,11 @@ and the resolved mode. Preserve warnings and strict exit behavior.
 
 ### [AC-04] Find the technical name
 
-Replay the labeled hybrid cases in [the comparison](materials/ranking.md) at limit five. The agent
+At the ranker boundary replay the labeled hybrid cases in [the comparison](materials/ranking.md) at limit five. The agent
 should recover the trim guide first for the symptom plus both rewrites, see which queries found it,
-and retain an exact lookup ahead of rank-only hits. Compare with symptom alone and joined text.
+and compare with symptom alone and joined text. Separately run the exact ID fixture from the
+comparison through docs search. Require the trim document alone at limit one, a null JSON score,
+text score `-`, and member 2 with reason `id` in both formats.
 Keep the model and candidates fixed. The user in this task chose agent rewriting and independent
 hybrid searches. Rewrites and labels can evolve separately from the command. Check that playbook
 search still uses the single-query ranking and that decision lookup still follows

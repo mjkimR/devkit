@@ -22,17 +22,44 @@ Only A explains the trim offset. B names the symptom without the cause.
 Use hybrid with the installed default model, similarity floor 0.35. In the first case the queries
 are “feet shift between frames”, “sprite trim offset” and “frame alignment”.
 In the second use “sprite sheet cropping” and “sprite trim offset”.
-For the exact case trace an additional raw ID B against the same candidates and label B as wanted.
+For a noisy case use “feet shift between frames animation glitch”, “trim offset”, “sprite alignment”
+and “animation baseline”.
 
 | Case | Original alone | Joined | Independent, outer k = 1 | First useful rank and relevant count in top five |
 | --- | --- | --- | --- | --- |
 | Symptom | B C F D J | A B F G J | A B J F C | absent/0, 1/1, 1/1 |
 | Synonym | A G | A G H I | A G H I | 1/1 in all three |
-| Exact B with symptom | B by raw pin alone | Combining text loses eligibility to pin B | B first by pin | Manual contract trace only. Assert 1/1 after delivery. |
+| Noisy rewrite | B C F J D | B A G C K | A B G C H | absent/0, 2/1, 1/1 |
+
 
 For the symptom the full individual lists are B C F D J E, A G H I and A J K F B.
 Outer k = 60 gives the same top five here. Joined text can also work, but cannot distinguish
-the two rewrites' contributions. A single fake success would overstate the evidence.
+the two rewrites' contributions. For the noisy case the lists are B C F J D G E, A H I, A G K and B G. Outer k = 60
+puts G ahead of both A and B because three weaker matches dominate. With k = 1, A and B tie
+on two first places and key order favors A. The result depends on the key used to break the tie.
+These measurements use only ranker keys. Document pins need a different fixture.
+
+## Exact ID fixture
+
+The worker supplied these two active capability records to `DocumentIndex.load` through
+`files` and a reader, using paths in the demo area, empty bodies, no summaries and
+no glossary files. Each line below pairs the synthetic ID with its title.
+
+```text
+CAP-DEMO-jitter  feet shift between frames
+CAP-DEMO-trim    sprite trim offset
+```
+
+For lexical `search_documents`, the symptom alone returned only the jitter document.
+Joining the symptom with the trim ID scored jitter 3.0323 ahead of trim 1.3930.
+Searching for the trim ID alone pinned it first with a null score. For the target trim
+document the first useful rank and relevant count at five were absent/0 and 2/1 in
+the original and joined cases. The independent invocation should return 1/1 by pin.
+Verify the new command at delivery with this fixture.
+
+```sh
+uv run devkit docs search "feet shift between frames" --query CAP-DEMO-trim --mode lexical --limit 1 --explain
+```
 
 ## Counterexamples
 

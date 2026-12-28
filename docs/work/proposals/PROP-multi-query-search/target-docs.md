@@ -20,7 +20,7 @@ targets:
 
 Add `SearchIndex.search_many(queries, *, mode, min_score, min_similarity)` with the same option defaults
 as `search`. Accept a nonempty sequence of nonblank strings already prepared by the caller.
-Reject empty input or a blank member with `ValueError`. Return the resolved mode and a complete sequence
+Reject a bare string, an empty batch or a blank member with `ValueError` before ranking. Return the resolved mode and a complete sequence
 of hits with key, score and contributing pairs of first input ordinal and rank, both one-based.
 Keep the existing single-string API and its scores. The outer score measures rank support across queries.
 
@@ -60,7 +60,8 @@ Keep the existing single-string API and its scores. The outer score measures ran
   choosing the first matching reason per ordinal in ID, alias, path, file-name order
   (`id`, `alias`, `path`, `filename`). Pinned hits can have rank evidence and a null score.
   With one positional query its ordinal is 1. No evidence rows for omitted hits.
-- Extend `search_documents` with optional extra strings, exposing member and hit evidence in its
+- Extend `search_documents` with an optional sequence of extra strings (default empty). Reject a bare
+  string or blank member with `ValueError` before ranking. Expose member and hit evidence in its
   result for the CLI. Map the ranker's input ordinals back to original positions. Keep `accept`
   and `glossary_paths` selection with the caller. Use `SearchDocumentsUseCase` for command execution.
 
