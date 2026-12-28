@@ -1,0 +1,32 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T13:26:38.440824Z'
+status: completed
+summary: Verified all 12 targets in REC-knowledge-documents against the blueprint, implementation and current owners. Documented kind order conflicts with list behavior. The version 6 parse memo lacks a design datasheet for its new layout.
+findings:
+- issue: The document model places knowledge before milestones, but list sorts knowledge last.
+  evidence: docs/behavior/capabilities/documents/CAP-DOCS-document-model.md:397-416 makes the row order authoritative. CAP-DOCS-document-lookup.md:186-187 uses that order. packages/devkit-docs/src/devkit_docs/features/documents/models/kinds.py:44-50 appends KNOWLEDGE after INVARIANT. usecases/owners.py:25,81-83 sorts by enum order. target-docs.md:38 requires appending KN.
+  failure_condition: Mixing knowledge with milestone, design, domain, operations or invariant records reverses documented order and can change pagination.
+  suggested_action: Place KN after INV to preserve the implemented order.
+  resolution: open
+  severity: P1
+- issue: The design reflection omits the persisted version 6 parse memo layout for knowledge entries and citation offsets.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/memo.py:237-272,338-359,370-413 adds an eleventh document field, four-item entry records and two new reference fields. CAP-DOCS-document-model.md:607-619 names version 6 and parity. docs/system/designs/documents/DESIGN-document-graph-refresh/design.md:63-71 covers graph loss only. CAP-DOCS-documentation-ownership.md:53,217-219 assigns persisted layouts to design.
+  failure_condition: A writer or reader cannot reconstruct entry and reference ordering or their place in the document payload from the Living Spec.
+  suggested_action: Document the version 6 layout changes and worked example in the design owner. Cite the memo behavior capability and record any additional authorized target.
+  resolution: open
+  severity: P2
+assumptions:
+- Independent reviewer in a fresh Codex context with emulated permissions. Explicit worktree paths, read-only Git and matched tree, HEAD and index snapshots checked by the caller.
+unverified_areas:
+- No suite rerun. This review used source and document inspection.
+checks:
+  head: PASS start and end matched the assigned head.
+  targets: PASS all 12 changed documents match the 12 targets.
+  reflection: FAIL one P1 and one P2 finding.
+  tests: SKIP read-only reconciliation review.
+diff_scope:
+  base: 465ed2689c29fec068c4f8ecad09c2078bbd55c3
+  head: a6b3998233bd710bfd5d8a82d95024e8f6e9d542
