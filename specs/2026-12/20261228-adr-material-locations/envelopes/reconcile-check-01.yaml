@@ -1,0 +1,20 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:06:27.826109Z'
+status: completed
+summary: Independent reviewer confirmed paths and evidence but found 585 omitted location-only changes.
+findings:
+- issue: Reconciliation omitted 585 rename destinations with unchanged content.
+  evidence: reconcile.md lists 31 targets but git diff -M reports 187 additional ADR tree paths and 398 additional material paths.
+  failure_condition: A change of location with identical content is omitted from the target list.
+  suggested_action: Include every renamed destination as a modified target.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated read-only reviewer with matching snapshots.
+checks: {}
+diff_scope:
+  base: 464042b0c373389a164904c84961d1111c7cea15
+  head: 5d28b9cd91c0932f042f946b0cbd2bf2ac6d0d50
