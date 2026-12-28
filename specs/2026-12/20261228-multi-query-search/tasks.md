@@ -21,7 +21,7 @@ plan: PLAN-multi-query-search
 
 ## Wave 2
 
-- [ ] [T-03] Connect the docs use case and command to the ranker, with policy and output tests.
+- [x] [T-03] Connect the docs use case and command to the ranker, with policy and output tests.
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py`, `packages/devkit-docs/tests/integration/features/documents/test_multi_query.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
   - _Depends-On: T-01, T-02_
@@ -31,13 +31,13 @@ plan: PLAN-multi-query-search
   - _Exit-Check: just test-affected --base main_
   - _Exit-Check: uv run devkit rules check_
   - _Exit-Check: uv run devkit sync --check_
-- [ ] [T-04] Verify the installed two-format exact-ID example against symptom and joined searches.
+- [x] [T-04] Verify the installed two-format exact-ID example against symptom and joined searches.
   - **_Boundary**: `packages/devkit-docs/tests/e2e/features/documents/test_search.py`
   - _Requirements: AC-04_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest packages/devkit-docs/tests/e2e/features/documents/test_search.py_
   - _Exit-Check: just test-affected --base main --tier e2e_
-- [ ] [T-05] Verify batch loads, freshness and no temporary memo writes including error paths.
+- [x] [T-05] Verify batch loads, freshness and no temporary memo writes including error paths.
   - **_Boundary**: `packages/devkit-docs/tests/integration/features/documents/test_search_memo.py`
   - _Requirements: AC-03_
   - _Depends-On: T-01, T-02_
@@ -59,3 +59,20 @@ Starting HEAD 296f25ea1db66e79eccd366331db5e827614cacd, observed base e2adf63503
    No changed E2E files or carried failures. Full selective E2E belongs to wave 2.
 4. No remaining issues or expected failures.
 5. Release T-03, T-04 and T-05 with BatchSearchResult and the frozen positional baseline. No questions.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD 55060789877dff57bf04909e9788c0f4c9f64e0a, observed base e2adf635037e9d5a090fca9fea4e5fbfc00dbf57 (main). Tasks T-03, T-04, T-05.
+
+1. T-03 changed usecases/search.py, cli/search.py and test_multi_query.py in devkit-docs.
+   T-04 added e2e/features/documents/test_search.py. T-05 added test_search_memo.py.
+   Real index digest 34aa347d5685178c958ae718b6ccca6f6d012173 unchanged. The admitted union matched
+   the emulated writers' reports, without independent attribution inside that union.
+2. No scope deviation. The orchestrator ran T-04 once the command became available.
+3. All pytest exits passed together (115 tests), plus 35 playbook cases. just lint-check,
+   just check, uv run devkit rules check, uv run devkit sync --check and offline wheel builds passed.
+   just test-affected --base main passed 7483 with 3 skips. --tier e2e passed 130.
+   All nine labeled rankings matched. The symptom target ranked first with contributions
+   (2, 1) and (3, 1). The six-query median was 13.71 ms shared and 57.17 ms separate.
+4. No open issues, expected failures or deferred work.
+5. Release for whole-spec review. No questions.

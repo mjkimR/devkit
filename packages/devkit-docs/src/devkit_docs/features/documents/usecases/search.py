@@ -32,7 +32,7 @@ from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
 from devkit_core.core.yaml import safe_load
 from devkit_dist.base.docs_layout import GROUPED
-from devkit_dist.features.search import SearchDocument, SearchIndex, SearchMode, tokenize
+from devkit_dist.features.search import SearchContribution, SearchDocument, SearchIndex, SearchMode, tokenize
 
 from devkit_docs.base.errors import GlossaryInvalidError
 from devkit_docs.features.documents import Document, DocumentIndex, Kind, definition
@@ -45,12 +45,29 @@ DEFAULT_MIN_SIMILARITY = 0.35
 
 
 @dataclass(frozen=True)
+class QueryMember:
+    """Original input, prepared ranking text and the first ordinal for that text."""
+
+    query: str
+    expanded: str
+    vote: int
+
+
+@dataclass(frozen=True)
+class Pin:
+    ordinal: int
+    reason: str
+
+
+@dataclass(frozen=True)
 class SpecHit:
     """A ranked document; ``score`` is ``None`` for a pinned exact match."""
 
     document: Document
     score: float | None
     pinned: bool
+    contributions: tuple[SearchContribution, ...]
+    pins: tuple[Pin, ...]
 
 
 @dataclass(frozen=True)
@@ -59,6 +76,7 @@ class SpecSearchResult:
     expanded: str
     mode: SearchMode
     hits: list[SpecHit]
+    queries: tuple[QueryMember, ...]
 
 
 def load_glossary(root: Path, paths: Sequence[str] | None = None) -> dict[tuple[str, ...], list[str]]:
@@ -140,15 +158,19 @@ def metadata(document: Document) -> str:
     return f"{document.id}\n{document.summary}" if document.summary else document.id
 
 
-def _matches_exactly(document: Document, query: str) -> bool:
-    """The query is the document's ID, one of its aliases, its path or its file name (case-insensitive); a bundle
-    anchor's file name is not its own."""
-    wanted = query.strip().casefold()
+def _pin_reason(document: Document, wanted: str) -> str | None:
+    """First exact match for a trimmed, casefolded original. Shared anchor names never pin."""
+    if wanted == document.id.casefold():
+        return "id"
+    if any(wanted == alias.casefold() for alias in document.aliases):
+        return "alias"
+    if wanted == document.path.casefold():
+        return "path"
     name = document.path.rsplit("/", 1)[-1]
     row = definition(document.kind)
-    own_name = () if row.bundled and name == row.layout_anchor else (name,)
-    names = (document.id, *document.aliases, document.path, *own_name)
-    return wanted in (name.casefold() for name in names)
+    if wanted == name.casefold() and not (row.bundled and name == row.layout_anchor):
+        return "filename"
+    return None
 
 
 def _body(root: Path, document: Document) -> str:
@@ -158,10 +180,34 @@ def _body(root: Path, document: Document) -> str:
         return ""
 
 
+def _validate_queries(query: str, extra_queries: Sequence[str]) -> None:
+    if isinstance(extra_queries, str):
+        raise ValueError("extra_queries must be a sequence of queries, not a string")
+    for ordinal, member in enumerate((query, *extra_queries), start=1):
+        if not isinstance(member, str) or not member.strip():
+            raise ValueError(f"query {ordinal} must be a nonblank string")
+
+
+def _prepare_queries(
+    query: str, extra_queries: Sequence[str], glossary: dict[tuple[str, ...], list[str]]
+) -> tuple[QueryMember, ...]:
+    expansions: dict[str, str] = {}
+    votes: dict[str, int] = {}
+    members = []
+    for ordinal, original in enumerate((query, *extra_queries), start=1):
+        spelling = original.strip() if extra_queries else original
+        if spelling not in expansions:
+            expansions[spelling] = expand_query(spelling, glossary)
+        expanded = expansions[spelling]
+        members.append(QueryMember(original, expanded, votes.setdefault(expanded, ordinal)))
+    return tuple(members)
+
+
 def search_documents(
     index: DocumentIndex,
     query: str,
     *,
+    extra_queries: Sequence[str] = (),
     kinds: Collection[Kind] = (),
     history: bool = False,
     mode: SearchMode = SearchMode.AUTO,
@@ -172,8 +218,9 @@ def search_documents(
 ) -> SpecSearchResult:
     """Rank the documents of ``index`` for ``query`` under the document search policy; ``limit`` ``0`` returns all.
 
-    ``accept`` narrows the candidates further (a namespace selection).
+    ``extra_queries`` contribute independent rankings. ``accept`` narrows candidates (a namespace selection).
     """
+    _validate_queries(query, extra_queries)
     candidates = [
         document
         for document in index.documents
@@ -181,8 +228,14 @@ def search_documents(
         and (history or not index.is_browsing_historical(document))
         and (accept is None or accept(document))
     ]
-    expanded = expand_query(query, load_glossary(index.root, glossary_paths))
-    pinned = [document for document in candidates if _matches_exactly(document, query)]
+    members = _prepare_queries(query, extra_queries, load_glossary(index.root, glossary_paths))
+    votes = [member for ordinal, member in enumerate(members, start=1) if member.vote == ordinal]
+    pins: dict[str, list[Pin]] = {}
+    for ordinal, member in enumerate(members, start=1):
+        wanted = member.query.strip().casefold()
+        for document in candidates:
+            if reason := _pin_reason(document, wanted):
+                pins.setdefault(document.path, []).append(Pin(ordinal, reason))
     ranking = SearchIndex(
         [
             SearchDocument(
@@ -193,14 +246,20 @@ def search_documents(
             for document in candidates
         ]
     )
-    resolved = ranking.resolve_mode(mode)
+    result = ranking.search_many([member.expanded for member in votes], mode=mode, min_similarity=min_similarity)
     by_path = {document.path: document for document in candidates}
-    shown = {document.path for document in pinned}
-    hits = [SpecHit(document, None, True) for document in pinned]
-    for hit in ranking.search(expanded, mode=resolved, min_similarity=min_similarity):
-        if hit.id not in shown:
-            hits.append(SpecHit(by_path[hit.id], hit.score, False))
-    return SpecSearchResult(query, expanded, resolved, hits[:limit] if limit else hits)
+    ranked = {hit.id: hit for hit in result.hits}
+    paths = sorted(pins, key=lambda path: (pins[path][0].ordinal, path))
+    paths.extend(path for path in ranked if path not in pins)
+    hits = []
+    for path in paths[:limit] if limit else paths:
+        hit = ranked.get(path)
+        score = hit.score if hit and path not in pins else None
+        contributions = tuple(
+            SearchContribution(votes[item.ordinal - 1].vote, item.rank) for item in (hit.contributions if hit else ())
+        )
+        hits.append(SpecHit(by_path[path], score, path in pins, contributions, tuple(pins.get(path, ()))))
+    return SpecSearchResult(query, members[0].expanded, result.mode, hits, members)
 
 
 class SearchDocumentsUseCase(BaseUseCase):
@@ -217,12 +276,19 @@ class SearchDocumentsUseCase(BaseUseCase):
         mode: str,
         limit: int,
         min_similarity: float,
+        *,
+        extra_queries: Sequence[str] = (),
     ) -> tuple[SpecSearchResult, Sequence[AdvisoryError], NamespaceScope]:
-        index = DocumentIndex.load(root)
+        _validate_queries(query, extra_queries)
+        if extra_queries:
+            index = DocumentIndex.load(root, read=lambda path: path.read_text(encoding="utf-8"))
+        else:
+            index = DocumentIndex.load(root)
         scope = NamespaceScope.of(index, namespace, all_namespaces)
         result = search_documents(
             index,
             query,
+            extra_queries=extra_queries,
             kinds={Kind(kind) for kind in kinds},
             history=history,
             mode=SearchMode(mode),
