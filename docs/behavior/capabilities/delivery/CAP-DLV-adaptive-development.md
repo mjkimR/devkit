@@ -3,7 +3,7 @@ id: CAP-DLV-adaptive-development
 aliases:
   - CAP-DLV-idea-incubation
 title: Adaptive Development
-summary: "Adaptive development preserves task identity, Host discretion and verified results. Direction setters read project Steering before defining success for a delegated outcome or framing a design."
+summary: "Adaptive development uses shared guidance to revisit methods while preserving task identity, Host discretion and verified results. Direction setters read project Steering before defining success for a delegated outcome or framing a design."
 area: delivery
 status: active
 usecases:
@@ -54,9 +54,9 @@ structured current-context record. `ADR-adaptive-extension-points` owns the exte
 
 The Host finishes a requested action with its usual checks. For a delegated outcome it assesses representative
 usage across attempts and reports what remains unmet (`ADR-adaptive-goal-completion`).
-For a general question about a method, the Host looks first for an established solution that fits the project.
-It reserves exploratory trials for unanswered questions and protects the strongest verified result
-(`ADR-adaptive-trial-evidence`). Requested experiments and required checks still run.
+The Host and delegates use `CAP-HARN-agent-guidance#reference-first` to choose or revisit a method.
+Adaptive specifies when to stop exploring, how to compare trials and how to protect and check the strongest
+verified result (`ADR-adaptive-trial-evidence`).
 
 `ADR-adaptive-steering` explains the explicit controls for an active task.
 `ADR-paired-development-installation` owns distribution and asset placement.
@@ -243,21 +243,20 @@ Applies: global/intent/orchestration-purpose
 45. **Outcome report**: WHEN reporting a delegated outcome, the Host MUST compare observed results with the
     request, identifying remaining gaps, evidence for stopping and conditions for another attempt.
 46. **Upstream investigation**: WHEN an open implementation choice can benefit from external evidence, the Host
-    SHOULD seek authoritative documentation or mature open-source implementations, tests or issues that match
-    the relevant version and conditions before starting or delegating exploratory trials, using public search
-    terms within its authority.
+    SHOULD consult applicable references under `CAP-HARN-agent-guidance#reference-first` before starting or
+    delegating an exploratory trial.
 47. **Local prediction**: WHEN applying upstream evidence, the Host SHOULD derive a locally testable prediction
     from the mechanism, its source revision and differences in operating conditions.
 48. **Reuse eligibility**: WHEN selecting third-party code or a dependency, the Host MUST exclude reuse until
     it has checked provenance, applicable licence obligations, compatibility and maintenance costs, confirmed
     authorization for the intended use and verified that the benefit justifies the cost.
-49. **Trial selection**: WHEN neither applicable references nor existing observations settle a choice,
-    the Host SHOULD choose the cheapest authorized trial that could change the next action.
+49. **Trial selection**: WHEN considering an optional trial, the Host SHOULD apply
+    `CAP-HARN-agent-guidance#reference-first` to decide whether to experiment and which trial to run.
 50. **Recoverable result**: WHEN a trial could disturb a verified result, the Host MUST preserve a recoverable
     version of the strongest verified result before starting the trial.
 51. **Method revision**: WHEN evidence contradicts an assumption or a working result falls short, the Host SHOULD
-    revisit the method through a distinct investigation or trial that could change the choice within remaining
-    authority and resources.
+    revisit the method under `CAP-HARN-agent-guidance#reference-first` through a distinct investigation or trial
+    that could change the choice within remaining authority and resources.
 52. **Candidate selection**: WHEN choosing a result for use, the Host MUST retain the strongest verified candidate
     under the agreed criteria, keeping the eligible incumbent on a tie or inconclusive comparison.
 53. **Retained result check**: WHEN the target is met or no affordable trial could change the choice, the Host MUST

@@ -387,23 +387,23 @@ def test_outcome_work_continues_within_actual_limits_and_reports_the_gap() -> No
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#upstream-investigation")
 @pytest.mark.contract("CAP-DLV-adaptive-development#trial-selection")
-def test_uncertain_methods_favor_applicable_references_before_optional_trials() -> None:
+def test_adaptive_revisits_open_choices_with_the_shared_method_guidance() -> None:
+    shared = ".devkit/managed/development/context/reference-first.md"
     entry = (SKILL / "SKILL.md").read_text()
-    assert_rule(entry, "method is clear", "implement it directly")
-    assert_rule(entry, "method is uncertain", "external references first", "only local evidence")
-    assert_rule(entry, "delegate", "optional trial only if", "change the next action")
+    assert_rule(entry, "before starting or delegating", "optional trial", shared)
     evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
-    assert_rule(evidence, "sources conflict", "cheapest authorized trial")
+    assert_rule(evidence, "method is uncertain", "#investigate-an-uncertain-method", "during implementation")
+    assert_rule(evidence, "contradicts an assumption", "falls short", "revisit the method", shared)
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#pruning")
 @pytest.mark.contract("CAP-DLV-adaptive-development#retained-result-check")
 def test_settled_choices_stop_optional_work_and_keep_usage_checks() -> None:
-    entry = (SKILL / "SKILL.md").read_text()
-    assert_rule(entry, "settles the choice", "stop searching")
-    assert_rule(entry, "keep experiments", "user requested", "required verification")
     evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
+    assert_rule(evidence, "same action", "skip the branch", "reopen", "changed inputs")
     assert_rule(evidence, "skip optional checks", "confidence")
+    assert_rule(evidence, "end the trial", "stop condition")
+    assert_rule(evidence, "target is met", "retained version", "usage is blocked", "unverified")
     assert_rule(evidence, "exercise actual usage", "expected flow")
 
 

@@ -77,12 +77,7 @@ Immediate work may skip both queue and workspace.
    Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison,
    or before adding a capability, setting or API even when the request is clear.
 4. Choose the next action from what remains unresolved, even before discovery ends.
-   If the method is clear, implement it directly.
-   If the method is uncertain, seek reliable external references first unless only local evidence can answer the question.
-   Choose the sources that best answer that question.
-   Once applicable evidence settles the choice, stop searching and apply it.
-   Start or delegate an optional trial only if the remaining uncertainty could change the next action.
-   Keep experiments the user requested and all required verification.
+   Before starting or delegating an optional trial, follow `.devkit/managed/development/context/reference-first.md`.
 5. Read [`references/batch-sequence.md`](references/batch-sequence.md) when the goal looks too large to land in one go or when resuming a sequence.
 6. Read [`references/documents.md`](references/documents.md) before splitting work that project documents govern, writing a project document or maintaining formal domain, design or operations documents.
    Write only documents that help the next decision or describe retained behavior.

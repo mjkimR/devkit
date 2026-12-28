@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "SDD and Adaptive guidance brings project Steering to direction setters before design. SDD agents trace effects to original clauses and assess alternatives separately from execution authority. Idea discovery and deep research stay outside intake."
+summary: "SDD and Adaptive share guidance on reading project Steering before design and consulting references before optional experiments. SDD agents trace effects to original clauses and assess alternatives separately from execution authority, with idea discovery and deep research outside intake."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -34,6 +34,9 @@ Applies: global/intent/recurring-decisions
 
 Scope: all
 Applies: global/intent/deterministic-checks
+
+Scope: all
+Applies: global/intent/adaptive-evidence
 
 Scope: sdd
 Applies: global/intent/orchestration-purpose
@@ -281,6 +284,19 @@ Applies: global/intent/orchestration-purpose
     MUST report the gap and leave only the affected choice with an authorized reader while independent work continues.
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/project-steering.md`
+44. **Reference first**: WHEN a method is uncertain before or during implementation, the common development
+    constitution MUST direct the Host or delegate in SDD and Adaptive to
+    `.devkit/managed/development/context/reference-first.md` before starting or delegating an optional experiment.
+    An experiment resolves uncertainty about a choice. A test verifies expected behavior.
+    For a clear change, proceed directly. Reuse existing observations and evidence supplied in a brief.
+    If only local conditions can settle a question, use local evidence.
+    Otherwise prefer reliable external references that fit the relevant version and conditions.
+    Search within existing permissions, keep private details local and stop once the choice is settled.
+    If sources are weak, conflicting or unavailable, or a local question remains, consider an optional experiment
+    only if observations leave a choice open. Choose the least costly authorized experiment that could change
+    the next action. A reference never replaces requested experiments, tests or required verification.
+    Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/reference-first.md`
 
 ## 4. Interfaces & Data Contracts
 

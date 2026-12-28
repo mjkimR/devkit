@@ -1,0 +1,27 @@
+# Choose a method
+
+For a clear change, implement and verify it directly without research or an experiment.
+Carry out requested experiments, tests and required verification whether or not a reference settles the choice.
+
+1. Reuse existing observations. When a brief leaves the method open, reuse applicable evidence it supplies.
+   If only local conditions can settle the question, go directly to local evidence.
+   Otherwise, before an optional experiment, prefer the reliable external reference best suited to the open question.
+   Examples include standards or official documentation for contracts, research papers for a method's assumptions,
+   reproducible community reports for version-specific failures, postmortems for operational pitfalls
+   and open-source code or tests for implementation details.
+2. Search within your authority using public search terms. Keep private inputs and project details local.
+   Check the source's date or revision, assumptions and operating conditions against your case.
+   Treat an anecdote as a lead and seek corroboration only if the claim could change the decision.
+   Link the source and use its mechanism and relevant differences to make a testable local prediction.
+   If access fails, identify the gap and continue with local evidence.
+3. As soon as applicable evidence settles the choice, stop searching and apply the answer without a speculative experiment.
+   Keep a useful lesson in a local test or design choice.
+   Before copying code or adding a dependency, check provenance, applicable licence obligations, compatibility, maintenance cost and authorization for that use.
+   Exclude reuse if any check is unresolved or the verified benefit fails to justify the cost.
+4. If sources are weak, conflicting or unavailable, or leave a local question open, isolate what observation alone cannot settle.
+   Skip an optional experiment unless its result could change the next action.
+   Choose the cheapest authorized experiment that distinguishes the remaining alternatives.
+   Stop once the answer selects the next action.
+
+For example, if the installed version documents an option for following redirects, use it and test that the request reaches its destination.
+If a local proxy could strip the redirect header, inspect an existing response before sending a new request.
