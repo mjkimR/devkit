@@ -1,0 +1,23 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T10:00:49.632302Z'
+status: completed
+summary: Planned explicit glossary keys, English metadata, evidence, promotion and non-writing knowledge lookup. Drafted one partial fragment decision and resolved both challenger findings on reserved paths and deleted references. No pending questions.
+findings: []
+assumptions:
+- Existing exact-text memo reads are permitted. Mixed knowledge and test-rule show requests split because pytest collects through a separate process.
+- Emulated Codex boundaries used absolute paths, per-operation approvals, fresh read-only roles, snapshot comparisons and scoped commits.
+unverified_areas:
+- Planning exercised synthetic fixtures and traced loaders. CLI, check implementation and filesystem instrumentation await Development.
+checks:
+  rules: PASS proposal and bundle, 27 rules with zero findings
+  templates: PASS three headers, three addresses, five evidence rows, heading edit, collision and promotion
+  scope: PASS ten existing targets and proposal-only work commits
+  review: PASS Scout and challenger snapshots matched, both challenger findings resolved
+  swept: PASS recorded=0 duplicates=0
+diff_scope:
+  base: ''
+  head: 0fa8509a47e4cca7144036654bca31061ee9556b
+activity_effort: medium
