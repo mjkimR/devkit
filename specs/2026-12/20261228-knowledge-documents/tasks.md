@@ -8,14 +8,14 @@ plan: PLAN-knowledge-documents
 
 ## Wave 1
 
-- [ ] [T-01] Add the document kind, entries, references, shared lookup and memo codec
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/models/`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/memo.py`, `packages/devkit-docs/src/devkit_docs/base/errors.py`, `packages/devkit-docs/tests/unit/features/documents/test_kinds.py`, `packages/devkit-docs/tests/unit/features/documents/test_parse.py`, `packages/devkit-docs/tests/unit/features/documents/test_memo.py`, `packages/devkit-docs/tests/unit/features/documents/test_knowledge.py`, `packages/devkit-docs/tests/integration/features/documents/test_memo_index.py`, `packages/devkit-docs/tests/integration/features/documents/test_index.py`
+- [x] [T-01] Add the document kind, entries, references, shared lookup and memo codec
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/models/`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/memo.py`, `packages/devkit-docs/src/devkit_docs/base/errors.py`, `packages/devkit-docs/tests/unit/features/documents/test_kinds.py`, `packages/devkit-docs/tests/unit/features/documents/test_parse.py`, `packages/devkit-docs/tests/unit/features/documents/test_memo.py`, `packages/devkit-docs/tests/unit/features/documents/test_rule_markers.py`, `packages/devkit-docs/tests/unit/features/documents/test_knowledge.py`, `packages/devkit-docs/tests/integration/features/documents/test_memo_index.py`, `packages/devkit-docs/tests/integration/features/documents/test_index.py`, `docs/behavior/capabilities/documents/CAP-DOCS-document-model.md`
   - _Requirements: AC-01, AC-02, AC-03_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/tests/unit/features/documents/test_knowledge.py_
 
-- [ ] [T-02] Ship knowledge templates and ownership guidance
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/AGENTS.md`, `packages/devkit-docs/tests/integration/bundles/docs/test_knowledge_templates.py`, `packages/devkit-docs/README.md`
+- [x] [T-02] Ship knowledge templates and ownership guidance
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/AGENTS.md`, `packages/devkit-docs/tests/integration/bundles/docs/test_knowledge_templates.py`, `packages/devkit-docs/README.md`, `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`, `packages/devkit-docs/tests/integration/bundles/docs/test_formal_doc_checkpoints_guidance.py`, `docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md`
   - _Requirements: AC-02_
   - _Depends-On: none_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/tests/integration/bundles/docs/test_knowledge_templates.py_
@@ -23,7 +23,7 @@ plan: PLAN-knowledge-documents
 ## Wave 2
 
 - [ ] [T-03] List by topic, resolve and page entry references, keep search reads non-writing
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py`, `packages/devkit-docs/tests/integration/features/documents/test_rule_lookup.py`, `packages/devkit-docs/tests/integration/features/documents/test_search_memo.py`, `packages/devkit-docs/tests/integration/features/documents/test_knowledge_lookup.py`
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py`, `packages/devkit-docs/tests/integration/features/documents/test_rule_lookup.py`, `packages/devkit-docs/tests/integration/features/documents/test_search_memo.py`, `packages/devkit-docs/tests/integration/features/documents/test_knowledge_lookup.py`, `packages/devkit-docs/README.md`
   - _Requirements: AC-01, AC-03_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/tests/integration/features/documents/test_knowledge_lookup.py_
@@ -39,15 +39,19 @@ plan: PLAN-knowledge-documents
   - _Requirements: AC-01, AC-02_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/tests/integration/features/governance/test_knowledge_format.py_
+  - _Exit-Check: uv run pytest -q packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_summary/tests_
+  - _Exit-Check: uv run pytest -q packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests_
+  - _Exit-Check: uv run pytest -q packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests_
 
 - [ ] [T-06] Check source references, preserve fragments on repair and guard lost targets
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/knowledge_reference_change.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/rewrite.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_reference/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/knowledge_reference_change/`, `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/knowledge_reference_change/tests`
   - _Requirements: AC-01, AC-02, AC-03_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/knowledge_reference_change/tests_
+  - _Exit-Check: uv run pytest -q packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_reference/tests_
 
 - [ ] [T-07] Project entry targets and changes through graph detail
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/services/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/graph_changes.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/graph_page.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_changes.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_detail.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/cypher.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/cypher.py`, `packages/devkit-docs/tests/integration/features/documents/test_graph_changes.py`, `packages/devkit-docs/tests/integration/features/documents/test_knowledge_graph.py`
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/models/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/graph_changes.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/graph_page.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_changes.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_detail.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/cypher.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/cypher.py`, `packages/devkit-docs/tests/integration/features/documents/test_graph_changes.py`, `packages/devkit-docs/tests/integration/features/documents/test_knowledge_graph.py`
   - _Requirements: AC-01, AC-03_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/tests/integration/features/documents/test_knowledge_graph.py_
@@ -56,3 +60,21 @@ plan: PLAN-knowledge-documents
   - _Exit-Check: just test-affected --base main_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/tests/e2e_
   - _Exit-Check: uv run devkit rules check_
+
+## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD `190311298c65bd90fdccf28e3066b904e41370b1`. Observed base `724d92e9d4f0717cf7d89873628978c4d8d9db47`. Tasks T-01 and T-02.
+
+1. T-01 added knowledge parsing, lookup, diagnostics and memo v6 in the declared models, repositories, errors and tests.
+   T-02 delivered both templates, bundle context, ownership guidance, README and their tests.
+   The orchestrator documented both diagnostic codes in `CAP-DOCS-document-model` for the code inventory and aligned `CAP-DOCS-documentation-ownership` for the linked contract test.
+   `.devkit/installation.json` (sync output). The index and HEAD stayed fixed during parallel edits.
+   Union inspection cannot attribute edits within a sibling assignment.
+2. Expanded the listed tests within devkit-docs for the strict wire layout, template inventory and ownership parity.
+   The CLI example moves to T-03 because the example check requires the live flag. Reserved graph presentation for T-07.
+3. Both task exits passed, as did lint, type, affected unit and integration tests (5,859 passed, one skipped), sync and targeted rules.
+   Corrected the nullable recovery field assertion, class remedy and documented codes after the initial checks. No E2E file changed.
+4. No remaining failures. T-03 owns the README command sample.
+5. Release T-03 through T-07 against the shared index and memo context. No decision needed.

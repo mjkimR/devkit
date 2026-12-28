@@ -35,12 +35,14 @@ def _fact_rows(markdown: str) -> list[str]:
 
 
 @pytest.mark.contract("CAP-DOCS-documentation-ownership#fact-type-routing")
-def test_one_routing_table_of_seventeen_fact_types_matches_the_capability() -> None:
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#external-meaning")
+def test_one_routing_table_of_eighteen_fact_types_matches_the_capability() -> None:
     """One table routes fact types and responsibilities, with the same rows in both copies."""
     guide = raw("instructions/living-spec-writing.md")
     capability = CAPABILITY.read_text()
     rows = _fact_rows(guide)
-    assert len(rows) == 17
+    assert len(rows) == 18
+    assert "| Reusable external finding or term in a specific sense | Knowledge page or topic glossary entry |" in rows
     assert rows[:2] == [
         "| Which states, results or changes are allowed: conditions, precedence, defaults, limits, order or tie-break "
         "| Invariant document of the subject; without one, the capability |",

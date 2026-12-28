@@ -32,25 +32,29 @@ import os
 import stat
 from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from devkit.advisory import AdvisoryError
 from devkit_core.core import FrontmatterError, require_libyaml
 from devkit_dist.base.docs_layout import grouped_path
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_docs.base.errors import (
     DocumentInvalidWarning,
+    DuplicateEntryError,
     DuplicateIdError,
     DuplicateRuleError,
+    UnresolvedEntryError,
     UnresolvedIdError,
     UnresolvedRuleError,
 )
 from devkit_docs.base.layout import PROPOSALS, anchor_of, is_proposal_anchor, is_spec_anchor, unnamespaced
-from devkit_docs.features.documents.models.ids import is_rule_slug, rule_id, split_citation
+from devkit_docs.features.documents.models.ids import is_rule_slug, is_word_led_slug, rule_id, split_citation
 from devkit_docs.features.documents.models.kinds import Kind, definition, definitions
 from devkit_docs.features.documents.models.milestones import MILESTONE_ARCHIVED_STATUSES
-from devkit_docs.features.documents.models.model import BODY, Document, Reference, Rule
+from devkit_docs.features.documents.models.model import BODY, Document, KnowledgeEntry, Reference, Rule
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.models.parse import parse_document
 from devkit_docs.features.documents.models.workspace import Workspace, classify, workflow_record_path
@@ -70,6 +74,20 @@ from devkit_docs.features.documents.repositories.memo import (
 SOURCE_DIRECTORIES = ("docs", "specs")
 COMPLETED = "completed"
 _PARSED_LIMIT = 20_000
+_READ_ONLY = ContextVar("read_only_index", default=False)
+
+
+@contextmanager
+def read_only_index(enabled: bool = True) -> Iterator[None]:
+    """Allow memo reuse without writes for all loads in this context, including nested overlays."""
+    if not enabled:
+        yield
+        return
+    token = _READ_ONLY.set(True)
+    try:
+        yield
+    finally:
+        _READ_ONLY.reset(token)
 
 
 @dataclass(slots=True)
@@ -286,11 +304,11 @@ class DocumentIndex:
         A snapshot can supply its own registered ``namespace_names``.
 
         The load reuses the parse memo of ``root`` when there is one; only a load with neither ``files`` nor
-        ``read`` writes it, and only when an entry changed.
+        ``read`` writes it, and only when an entry changed outside ``read_only_index``.
         """
         require_libyaml(source="document index")
         index = cls(root=root.resolve())
-        memo = ParseMemo.open(index.root, writes=files is None and read is _read)
+        memo = ParseMemo.open(index.root, writes=files is None and read is _read and not _READ_ONLY.get())
         items: Iterable[tuple[Path, str]] = (
             _files(index.root, records=True, problems=index.problems)
             if files is None
@@ -452,6 +470,49 @@ class DocumentIndex:
         return self.lookup(document_id)[0]
 
     @staticmethod
+    def entries_named(document: Document, key: str) -> list[KnowledgeEntry]:
+        """Valid declarations of an explicit key in this glossary, in source order."""
+        return [entry for entry in document.entries if entry.key == key and entry.valid]
+
+    def lookup_entry(self, written: str) -> tuple[Document, KnowledgeEntry, str | None]:
+        """Resolve the document globally before checking its local glossary key."""
+        parent, _, key = written.partition("#")
+        document, alias = self.lookup(parent)
+        found = self.entries_named(document, key)
+        if not found:
+            reason = f"{document.id} has no entry {key}" if is_word_led_slug(key) else f"Invalid entry key {key!r}"
+            raise UnresolvedEntryError(
+                reason,
+                fix=f"Run {DEVKIT} docs show {document.id} and use the explicit key from a glossary heading",
+                target_files=[written],
+            )
+        if len(found) > 1:
+            places = [f"{document.path}:{entry.line}" for entry in found]
+            raise DuplicateEntryError(
+                f"{len(found)} entries of {document.id} have the key {key}", *places, target_files=places
+            )
+        return document, found[0], alias
+
+    @staticmethod
+    def entry_id(document: Document, entry: KnowledgeEntry) -> str:
+        """The canonical address of a resolved glossary entry."""
+        return f"{document.id}#{entry.key}"
+
+    def entry_incoming(self, document: Document, key: str | None) -> dict[str, list[Reference]]:
+        """Citations of this key on the canonical glossary or one of its resolving aliases."""
+        refs = (
+            ref
+            for group in self.incoming(document.id).values()
+            for ref in group
+            if ref.entry is not None and ref.entry == key
+        )
+        return _grouped(refs, lambda ref: ref.source)
+
+    def entry_outgoing(self, document: Document, entry: KnowledgeEntry) -> dict[str, list[Reference]]:
+        """Citations inside the entry, including its evidence."""
+        return self._extent_outgoing(document, entry)
+
+    @staticmethod
     def rules_named(document: Document, slug: str) -> list[Rule]:
         """The rules of ``document`` whose slug is ``slug``, in document order: one, none, or several (a duplicate)."""
         return [rule for rule in document.rules if rule.slug == slug]
@@ -490,7 +551,10 @@ class DocumentIndex:
 
     def rule_outgoing(self, document: Document, rule: Rule) -> dict[str, list[Reference]]:
         """The prose references written inside ``rule``'s extent, grouped by canonical target ID, in ID order."""
-        refs = [ref for ref in document.references if ref.field == BODY and rule.line <= ref.line <= rule.end_line]
+        return self._extent_outgoing(document, rule)
+
+    def _extent_outgoing(self, document: Document, extent: Rule | KnowledgeEntry) -> dict[str, list[Reference]]:
+        refs = [ref for ref in document.references if ref.field == BODY and extent.line <= ref.line <= extent.end_line]
         return _grouped(refs, lambda ref: self.canonical_id(ref.target))
 
     @staticmethod

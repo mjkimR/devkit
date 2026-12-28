@@ -1153,6 +1153,8 @@
         ".devkit/managed/docs/templates/domain.md",
         ".devkit/managed/docs/templates/intent.md",
         ".devkit/managed/docs/templates/invariant.md",
+        ".devkit/managed/docs/templates/knowledge-glossary.md",
+        ".devkit/managed/docs/templates/knowledge.md",
         ".devkit/managed/docs/templates/milestone.md",
         ".devkit/managed/docs/templates/operations.md",
         ".devkit/managed/docs/templates/queued-proposal.md",
@@ -3124,7 +3126,7 @@
     },
     ".devkit/managed/docs/AGENTS.md": {
       "mode": 420,
-      "sha256": "2db8fcf39d99ddaf9e2211767ca05fe12ffd10094dc924a00174ae7e0d0bf91f"
+      "sha256": "3bc45afc80a4250d100f63c47f80c6402b75a2c14d468f5e84292f8629e751ff"
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
@@ -3172,7 +3174,7 @@
     },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,
-      "sha256": "d1e24d2c4c8bbd9034534933fabf0ce392c999d4ad9627d3133b44846b076580"
+      "sha256": "58426662c871716f2f00d1851da1863a8ecfc8b0a14ecd6de5086aac78a4005d"
     },
     ".devkit/managed/docs/instructions/operations-writing.md": {
       "mode": 420,
@@ -3369,6 +3371,14 @@
     ".devkit/managed/docs/templates/invariant.md": {
       "mode": 420,
       "sha256": "c2dccd5d29e7ae3af68ad0af14b782b163036be4f9c6876e91d376490b88bdce"
+    },
+    ".devkit/managed/docs/templates/knowledge-glossary.md": {
+      "mode": 420,
+      "sha256": "3e17d85cadb122df0e063df2cdfcf69e9a0bb8b2bb31008f470925d7b5813782"
+    },
+    ".devkit/managed/docs/templates/knowledge.md": {
+      "mode": 420,
+      "sha256": "a67ac98247a7435a504073626a8a86479b8ca1ebf54734f8a8b76b05af55b52c"
     },
     ".devkit/managed/docs/templates/milestone.md": {
       "mode": 420,

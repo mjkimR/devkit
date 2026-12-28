@@ -62,6 +62,8 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
         "domain",
         "operations",
         "reference",
+        "knowledge",
+        "knowledge-glossary",
     }
     assert next(iter(entry_points(group="devkit.bundles", name="docs"))).value == "devkit_docs.bundles.docs"
     for parent in ["instructions", "templates", "seed", "subagents", "roles", "skills"]:

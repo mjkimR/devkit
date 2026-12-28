@@ -57,6 +57,7 @@ Applies: global/intent/documents-in-development
 | Lasting technical rationale and rejected alternatives missing elsewhere | ADR |
 | Recurring human decision, scope, reason, accepted cost and freedoms | Intent record as the original or a summary governed by its cited decision |
 | Measurement, experiment or assumption | Materials |
+| Reusable external finding or term in a specific sense | Knowledge page or topic glossary entry |
 | Actor goal, scenario and success contract | Use case |
 | Human interface element and interaction | UX |
 | System structure, interactions, deployment and architectural constraints | Architecture |
@@ -88,6 +89,13 @@ examples and numerical datasheets as the question needs. Document length and num
 11. **Meaning and change**: A domain document MUST own what a concept or state means and how concepts relate. An
     invariant document MUST own which changes are allowed. IF no domain document defines the states of a subject, THEN
     its invariant document defines them; otherwise it cites the definition.
+12. **External meaning**: Authors MUST keep each external sense in one knowledge page or topic glossary entry.
+13. **Adoption boundary**: WHEN a project adopts or narrows a sense, authors MUST cite the project owner of that decision.
+14. **Promotion**: WHEN moving an entry to a page, authors MUST transfer the explanation and evidence and repair current citations in the same change.
+
+Keep collected evidence in materials. Preserve conflicting observations with separate limits.
+Keep project definitions in the domain model or project glossary. Retire an entry key with its sense.
+A historical reference may retain the old spelling.
 
 #### 3.1.1 Authority to change a commitment
 

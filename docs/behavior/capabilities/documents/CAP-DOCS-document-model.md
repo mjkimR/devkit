@@ -747,6 +747,8 @@ otherwise); a rule marker yields no reference (`CAP-DOCS-document-model#marker-l
 | `YAML_BINDING_UNAVAILABLE` | `ERROR` (execution failure) | `YamlBindingUnavailableError` | A YAML read starts without PyYAML's `CSafeLoader`; exit `2` before parsing or memo reuse, and never as `DOCS_DOCUMENT_INVALID`. |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID, or (no document declaring it as its ID) the alias; `[TARGET]` lists them. |
+| `DOCS_ENTRY_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedEntryError` | Invalid or absent entry key on a resolved document. |
+| `DOCS_ENTRY_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateEntryError` | Several headings declare the key. |
 | `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedRuleError` | A rule ID's capability resolves but its fragment is not a valid slug or no rule of the capability has it. |
 | `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateRuleError` | Several rules of the document share the slug; `[TARGET]` lists their lines. |
 | `DOCS_ADR_TRACE_PLANNED_STALE` | `NOTICE` | `devkit_docs.base.errors.AdrTracePlannedStaleNotice` | `devkit rules check -p hygiene` (whole workspace): a Decision Outcome item of an accepted decision holds a `stale` trace (`CAP-DOCS-document-model#stale-trace-notice`); `[TARGET]` is `<path>:<item line>` and `[FIX]` the backticked replacement trace. The exit code is unchanged, also under `--strict`. |

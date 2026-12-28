@@ -19,6 +19,7 @@ from devkit_core.core.frontmatter import load_header
 
 import devkit_docs
 from devkit_docs.features.documents import Document, Issue, Reference, parse_document
+from devkit_docs.features.documents.models.model import KnowledgeEntry, Rule
 from devkit_docs.features.documents.repositories import index as index_module
 from devkit_docs.features.documents.repositories import memo
 from devkit_docs.features.documents.repositories.memo import (
@@ -178,14 +179,18 @@ def _payload() -> list[Any]:
         lambda p: [*p[:5], [[True, "x"]], *p[6:]],
         lambda p: [*p[:6], [5], *p[7:]],
         lambda p: [*p[:7], [[1]], *p[8:]],
-        lambda p: [*p[:8], [["1", "x"]], p[9]],
-        lambda p: [*p[:9], [["slug", "name", 1]]],
-        lambda p: [*p[:9], [["slug", "name", "1", 2]]],
-        lambda p: [*p[:9], "rules"],
-        lambda p: [*p[:9], [["slug", "name", 1, 1, None, False]]],
-        lambda p: [*p[:9], [["slug", "name", 1, 1, None, False, 5]]],
-        lambda p: [*p[:3], [["UC-b", "body", 1, 1, 1, 1, False, 5, None]], *p[4:]],
-        lambda p: [*p[:3], [["UC-b", "body", 1, 1, 1, 1, False, "x", "9"]], *p[4:]],
+        lambda p: [*p[:8], [["1", "x"]], *p[9:]],
+        lambda p: [*p[:9], [["slug", "name", 1]], p[10]],
+        lambda p: [*p[:9], [["slug", "name", "1", 2]], p[10]],
+        lambda p: [*p[:9], "rules", p[10]],
+        lambda p: [*p[:9], [["slug", "name", 1, 1, None, False]], p[10]],
+        lambda p: [*p[:9], [["slug", "name", 1, 1, None, False, 5]], p[10]],
+        lambda p: [*p[:3], [["UC-b", "body", 1, 1, 1, 1, False, 5, None, None, None]], *p[4:]],
+        lambda p: [*p[:3], [["UC-b", "body", 1, 1, 1, 1, False, "x", "9", None, None]], *p[4:]],
+        lambda p: [*p[:10], [["x", "Name", 7, 1]]],
+        lambda p: [*p[:10], [[5, "Name", 7, 9]]],
+        lambda p: [*p[:10], [["x", "Name"]]],
+        lambda p: [*p[:3], [["KN-b", "body", 1, 1, 1, 5, False, None, None, "x", None]], *p[4:]],
     ],
 )
 def test_document_entries_that_cannot_be_rebuilt_are_refused(broken: Any) -> None:
@@ -270,5 +275,5 @@ def test_the_fingerprint_changes_with_each_version_input(
 
 
 def test_the_codec_stores_every_field_of_documents_references_and_issues() -> None:
-    for kind in (Document, Reference, Issue):
+    for kind in (Document, Reference, Issue, Rule, KnowledgeEntry):
         assert tuple(field.name for field in fields(kind)) == CODEC_FIELDS[kind], kind.__name__

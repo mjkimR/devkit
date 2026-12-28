@@ -2,7 +2,7 @@
 id: SPEC-knowledge-documents
 title: Organize external knowledge and terminology by topic
 summary: Give reusable external concepts and glossary entries stable references, evidence and limits alongside raw materials.
-status: planned
+status: in-progress
 created: 2026-12-28
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-document-lookup, CAP-DOCS-document-search, CAP-DOCS-contract-evidence, CAP-DOCS-docs-bundle, CAP-DOCS-documentation-ownership, CAP-DOCS-namespaces, CAP-GOV-spec-rules]
 related_usecases: []

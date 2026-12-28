@@ -22,6 +22,7 @@ from docs_support.types import Write
 from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.documents.repositories import index as index_module
 from devkit_docs.features.documents.repositories import memo as memo_module
+from devkit_docs.features.documents.repositories.index import read_only_index
 from devkit_docs.features.documents.repositories.memo import ParseMemo, decode_entry
 from devkit_docs.features.governance.usecases.document_reference import DocumentReferenceRule
 
@@ -98,7 +99,7 @@ def _memo(root: Path) -> dict[str, Any]:
 
 def _assert_valid_memo(root: Path) -> None:
     stored = _memo(root)
-    assert stored["version"] == memo_module.FORMAT_VERSION == 5 and stored["fingerprint"] == memo_module.fingerprint()
+    assert stored["version"] == memo_module.FORMAT_VERSION == 6 and stored["fingerprint"] == memo_module.fingerprint()
     for relative, entry in stored["entries"].items():
         decode_entry(relative, entry)
 
@@ -115,6 +116,40 @@ def parses(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
     monkeypatch.setattr(index_module, "parse_document", counting)
     return seen
+
+
+def test_scoped_reads_reuse_current_glossaries_without_any_memo_writes(
+    transient: Path, write: Write, parses: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    relative = "docs/reference/knowledge/art/glossary.md"
+    text = "---\nid: KN-art\ntype: glossary\n---\n## Pivot {#pivot}\n[KN-art#pivot]\n"
+    write(relative, text)
+    memo = transient / MEMO
+    with read_only_index():
+        assert _load(transient).lookup_entry("KN-art#pivot")[1].name == "Pivot"
+        assert not memo.parent.exists()
+
+    ordinary = _load(transient)
+    stored = memo.read_bytes()
+    parses.clear()
+    with monkeypatch.context() as guard:
+        guard.setattr(memo_module, "atomic_write_bytes", lambda *_: pytest.fail("unexpected memo write"))
+        with pytest.raises(RuntimeError, match="overlay failed"), read_only_index():
+            assert _view(_load(transient)) == _view(ordinary)
+            assert not parses
+            write(relative, text.replace("Pivot", "Sprite pivot"))
+            with read_only_index(False):
+                assert _load(transient).lookup_entry("KN-art#pivot")[1].name == "Sprite pivot"
+                assert parses == [relative]
+            assert memo.read_bytes() == stored
+            memo.write_bytes(b"invalid")
+            with read_only_index():
+                assert _load(transient).lookup_entry("KN-art#pivot")[1].name == "Sprite pivot"
+            assert memo.read_bytes() == b"invalid"
+            raise RuntimeError("overlay failed")
+    _load(transient)
+    _assert_valid_memo(transient)
+    assert memo.read_bytes() != stored
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#parse-memo")
@@ -392,6 +427,7 @@ CORRUPTIONS: dict[str, Callable[[Path], object]] = {
     "another version": _rewrite(lambda stored: stored.update(version=99)),
     "the version before rules": _rewrite(lambda stored: stored.update(version=1)),
     "the version with work IDs": _rewrite(lambda stored: stored.update(version=3)),
+    "the version before knowledge entries": _rewrite(lambda stored: stored.update(version=5)),
     "a boolean version": _rewrite(lambda stored: stored.update(version=True)),
     "another fingerprint": _rewrite(lambda stored: stored.update(fingerprint="other")),
     "not the shape": lambda path: path.write_text("[]", encoding="utf-8"),
