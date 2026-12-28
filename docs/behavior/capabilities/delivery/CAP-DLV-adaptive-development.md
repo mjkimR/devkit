@@ -54,8 +54,9 @@ structured current-context record. `ADR-adaptive-extension-points` owns the exte
 
 The Host finishes a requested action with its usual checks. For a delegated outcome it assesses representative
 usage across attempts and reports what remains unmet (`ADR-adaptive-goal-completion`).
-When the method is uncertain, it tests local predictions and protects the strongest verified result
-(`ADR-adaptive-trial-evidence`).
+For a general question about a method, the Host looks first for an established solution that fits the project.
+It reserves exploratory trials for unanswered questions and protects the strongest verified result
+(`ADR-adaptive-trial-evidence`). Requested experiments and required checks still run.
 
 `ADR-adaptive-steering` explains the explicit controls for an active task.
 `ADR-paired-development-installation` owns distribution and asset placement.
@@ -65,6 +66,9 @@ Applies: global/intent/root-cause
 
 Scope: adaptive
 Applies: global/intent/change-value
+
+Scope: adaptive
+Applies: global/intent/adaptive-evidence
 
 Scope: adaptive
 Applies: global/intent/planned-direction
@@ -238,15 +242,17 @@ Applies: global/intent/orchestration-purpose
     the best verified result or lack of one, remaining limits and dependencies needed for the next action.
 45. **Outcome report**: WHEN reporting a delegated outcome, the Host MUST compare observed results with the
     request, identifying remaining gaps, evidence for stopping and conditions for another attempt.
-46. **Upstream investigation**: WHEN uncertainty could change the implementation method, the Host SHOULD seek
-    relevant open-source implementations, tests or issues within its authority using public search terms.
+46. **Upstream investigation**: WHEN an open implementation choice can benefit from external evidence, the Host
+    SHOULD seek authoritative documentation or mature open-source implementations, tests or issues that match
+    the relevant version and conditions before starting or delegating exploratory trials, using public search
+    terms within its authority.
 47. **Local prediction**: WHEN applying upstream evidence, the Host SHOULD derive a locally testable prediction
     from the mechanism, its source revision and differences in operating conditions.
 48. **Reuse eligibility**: WHEN selecting third-party code or a dependency, the Host MUST exclude reuse until
     it has checked provenance, applicable licence obligations, compatibility and maintenance costs, confirmed
     authorization for the intended use and verified that the benefit justifies the cost.
-49. **Trial selection**: WHEN observation alone cannot settle a choice, the Host SHOULD choose the cheapest
-    authorized trial whose outcome could change the next action.
+49. **Trial selection**: WHEN neither applicable references nor existing observations settle a choice,
+    the Host SHOULD choose the cheapest authorized trial that could change the next action.
 50. **Recoverable result**: WHEN a trial could disturb a verified result, the Host MUST preserve a recoverable
     version of the strongest verified result before starting the trial.
 51. **Method revision**: WHEN evidence contradicts an assumption or a working result falls short, the Host SHOULD
@@ -273,8 +279,8 @@ Applies: global/intent/orchestration-purpose
     file contents (including configuration and current context), the Git index, refs and history unchanged.
 60. **Investigation scope**: WHEN opening or extending an investigation, the Host SHOULD identify
     the unmet outcome, the observation that would change its next action and the stopping condition.
-61. **Pruning**: IF an investigation cannot change the next choice for an unmet outcome, THEN
-    the Host SHOULD set it aside until evidence or constraints change that assessment.
+61. **Pruning**: IF further research, trials or optional checks cannot change the next choice for an unmet
+    outcome, THEN the Host SHOULD stop that exploration until evidence or constraints change that assessment.
 62. **Steering scope**: WHEN the user invokes `/steer`, the Host MUST apply it only to the
     verified active adaptive task under the existing continuation and authority rules.
 63. **Incidental suggestions**: WHEN the user offers an idea without a directive or uses
@@ -296,8 +302,8 @@ Applies: global/intent/orchestration-purpose
 71. **Stop**: WHEN the user invokes `/steer stop`, the Host MUST halt product actions and
     follow interruption recovery without starting a finishing pass.
 72. **Investigation priority**: WHEN several investigations could change the next choice,
-    the Host SHOULD weigh their evidenced contribution to the remaining gap against the cost
-    of distinguishing them while reserving capacity for required verification.
+    the Host SHOULD weigh their contribution beyond evidence already available across agents and batches
+    against the cost of distinguishing them while reserving capacity for required verification.
 73. **Optional choice links**: The Host MAY link a choice to a specific assumption or earlier decision
     in existing free-form notes or project decisions.
 74. **Dependent choices**: WHEN asked for impact or when evidence challenges a premise, the Host MUST

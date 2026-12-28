@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T06:12:24.094601Z'
+status: completed
+summary: Verified all three targets against the skill, shared guidance, and tests. The adopted Intent and rules agree with the decision paths in UC-advance-an-idea.
+findings: []
+assumptions:
+- Self-verification at medium effort. All effects map directly to three identified documents in a single delivery capability and one package. No interpretation or cross-component work remains.
+checks:
+  choices: PASS owner query shows the Adaptive priority and exceptions
+diff_scope:
+  base: 63d5feea9424658e33a5897c176816b48c90cb34
+  head: 8d617e915186308c0a7bf05c271ed3f9de97988b
+activity_effort: medium

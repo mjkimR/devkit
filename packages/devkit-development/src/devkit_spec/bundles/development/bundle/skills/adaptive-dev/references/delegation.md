@@ -23,8 +23,8 @@ Work directly when a separate context adds nothing. Otherwise combine these free
 
 - **Parallel implementers**: split independent edits by path and run them together in one worktree.
 - **Leads**: give a task to a `lead` that splits it and runs its own subagents.
-- **Competing attempts**: try several approaches and keep the best. Read [competing trials](competing-trials.md).
-- **Scouts**: ask bounded questions in parallel and take back conclusions with their sources.
+- **Scouts**: ask distinct, bounded questions in parallel and share each answer and its sources with the tasks that need it.
+- **Competing attempts**: if applicable evidence leaves a choice open, compare the remaining alternatives using [competing trials](competing-trials.md).
 - **Builder and verifier**, **review lenses** or **council**: use independent eyes where a mistake would be costly.
 
 When the user names a pattern, use it. For `with lead`, start one lead for each independent task and run the leads
@@ -35,6 +35,7 @@ together. Keep that request until the task ends or the user withdraws it.
 Give each agent what it needs to finish without asking back:
 
 - the goal, the material to read and what to return;
+- the evidence that settles earlier choices, where it applies and what remains open;
 - for a writer, the paths it may edit, any Host-only path among them and whether it may commit;
 - whether it may start subagents or talk to other agents, when it should. Nesting needs a `lead` or another agent that
   can start subagents; `implementer` and `reviewer` cannot;
