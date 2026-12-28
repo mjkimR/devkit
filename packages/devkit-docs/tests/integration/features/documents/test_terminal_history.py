@@ -32,8 +32,8 @@ def _ids(result: Result) -> list[str]:
 def settled(workspace: Path, write: Write) -> Path:
     for status in FEEDBACK:
         write(f"specs/2026-10/feedback/20261026-{status}.md", _doc(f"FB-{status}", status=status, title="Slow sync"))
-    write("docs/decisions/records/2026-10/20261026-kept.md", _doc("ADR-kept", status="accepted"))
-    write("docs/decisions/records/2026-10/20261026-old.md", _doc("ADR-old", status="Superseded"))
+    write("docs/direction/decisions/2026-10/20261026-kept.md", _doc("ADR-kept", status="accepted"))
+    write("docs/direction/decisions/2026-10/20261026-old.md", _doc("ADR-old", status="Superseded"))
     write("docs/work/proposals/PROP-live/proposal.md", _doc("PROP-live", status="draft"))
     write("docs/work/proposals/PROP-no/proposal.md", _doc("PROP-no", status="rejected"))
     write("specs/2026-10/20261001-done/spec.md", _doc("SPEC-done", status="completed"))

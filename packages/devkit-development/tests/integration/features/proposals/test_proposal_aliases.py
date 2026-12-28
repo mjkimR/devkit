@@ -52,7 +52,7 @@ def test_handoff_carries_translates_and_rewrites_aliases(workspace: Path, write:
     _padr(workspace, "carry", "Cite", "PADR-cite-old", "\nSee `PADR-choice-old` and `PROP-carry-old`.\n")
     accept(proposal, "\naliases: [PROP-carry-old]")
     adr = write(
-        "docs/decisions/records/2026-01/20260101-earlier.md",
+        "docs/direction/decisions/2026-01/20260101-earlier.md",
         "---\nid: ADR-earlier\nstatus: accepted\n---\n# [ADR-earlier] Earlier\n\n`PROP-carry-old` `PADR-choice-old`\n",
     )
     other = write(
@@ -86,7 +86,7 @@ def test_handoff_refuses_a_graduating_adr_that_is_an_existing_alias(workspace: P
     CreateProposalDecisionUseCase().execute(workspace, "shadow", "Same")
     accept(proposal)
     write(
-        "docs/decisions/records/2026-01/20260101-kept.md",
+        "docs/direction/decisions/2026-01/20260101-kept.md",
         "---\nid: ADR-kept\nstatus: accepted\naliases: [ADR-same]\n---\n",
     )
     with pytest.raises(ProposalTargetExistsError):
@@ -127,7 +127,7 @@ def test_scaffolding_treats_a_spec_alias_like_a_declared_spec(workspace: Path, w
     with pytest.raises(SpecExistsError):
         create_spec(workspace, "old", day=TODAY)
     CreateProposalUseCase().execute(workspace, "fresh", today=TODAY)
-    write("docs/decisions/records/2026-01/20260101-kept.md", "---\nid: ADR-kept\nstatus: accepted\n---\n")
+    write("docs/direction/decisions/2026-01/20260101-kept.md", "---\nid: ADR-kept\nstatus: accepted\n---\n")
     write(
         "docs/work/proposals/PROP-fresh/decisions/PADR-first.md",
         "---\nid: PADR-first\nstatus: draft\naliases: [PADR-taken]\n---\n",
@@ -186,7 +186,7 @@ def test_handoff_rewrites_carried_references_to_a_handed_off_sibling(workspace: 
 
 def test_handoff_rewrites_carried_aliases_of_other_documents(workspace: Path, write: Write) -> None:
     write(
-        "docs/decisions/records/2026-01/20260101-new.md",
+        "docs/direction/decisions/2026-01/20260101-new.md",
         "---\nid: ADR-new\nstatus: accepted\naliases: [ADR-old]\n---\n",
     )
     _cite(_proposal(workspace, "uses"), "Follows `ADR-old`.")
@@ -200,15 +200,15 @@ def test_handoff_rewrites_carried_aliases_of_other_documents(workspace: Path, wr
 def test_handoff_leaves_outside_files_and_non_alias_references(workspace: Path, write: Write) -> None:
     _handed_off_sibling(write)
     outside_text = "---\nid: ADR-outside\nstatus: accepted\n---\n# [ADR-outside] O\n\nSee `PROP-sibling`.\n"
-    outside = write("docs/decisions/records/2026-01/20260101-outside.md", outside_text)
+    outside = write("docs/direction/decisions/2026-01/20260101-outside.md", outside_text)
     write("docs/work/proposals/PROP-draft/proposal.md", "---\nid: PROP-draft\nstatus: draft\n---\n# [PROP-draft] D\n")
     _cite(_proposal(workspace, "keeps", "PROP-keeps-old"), "Beside `PROP-draft`; once `SPEC-keeps-old`.")
     result = handoff_proposal(workspace, "keeps", today=TODAY)
     spec = (spec_dir(workspace, "keeps") / "spec.md").read_text(encoding="utf-8")
     assert "Beside `PROP-draft`; once `SPEC-keeps-old`." in spec
     assert outside.read_text(encoding="utf-8") == outside_text
-    assert not any(r.path == "docs/decisions/records/2026-01/20260101-outside.md" for r in result.rewritten)
-    assert {v.file for v in check(RULE, workspace)} == {"docs/decisions/records/2026-01/20260101-outside.md"}
+    assert not any(r.path == "docs/direction/decisions/2026-01/20260101-outside.md" for r in result.rewritten)
+    assert {v.file for v in check(RULE, workspace)} == {"docs/direction/decisions/2026-01/20260101-outside.md"}
 
 
 def test_handoff_rewrites_an_aliased_dependency_and_moved_feedback(workspace: Path, write: Write) -> None:

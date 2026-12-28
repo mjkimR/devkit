@@ -145,7 +145,7 @@ Applies: global/intent/recurring-decisions
    - keeps the Intent for each answer given for later cases, including drafts without a PADR, and preserves
      each supporting PADR as an ADR
      (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`);
-   - copies research still useful into the rejection ADR's evidence or a `docs/decisions/materials/` document, reading it from the
+   - copies research still useful into the rejection ADR's evidence or a `docs/reference/materials/` document, reading it from the
      branch (`git show <ref>:<path>`, `<ref>` being `plan-<slug>`, or `origin/plan-<slug>` when only the fetched
      remote branch exists);
    - moves the open proposal feedback by the retirement procedure below, reading branch files the same way; where a
@@ -458,7 +458,7 @@ rule of a capability or invariant document (`CAP-DLV-proposal-planning#planning-
 
 Markdown under `materials/` follows the material convention (file `<YYYYMMDD>-<slug>.md`, `id: MAT-<slug>`,
 `created_at`, H1 `# [MAT-<slug>] <title>`); `RULE-spec-format` skips `materials/` directories, so the frontmatter is
-recommended, not checked. Non-Markdown files need no metadata. After handoff the files live under `docs/decisions/materials/`.
+recommended, not checked. Non-Markdown files need no metadata. After handoff the files live under `docs/reference/materials/`.
 
 ### 4.2 Slugs
 
@@ -484,7 +484,7 @@ This table describes formal proposals. Adoption takes the request metadata from 
 | `namespace` | Optional (`--namespace`): `global` or a registered namespace (`CAP-DOCS-namespaces`); carried to `spec.md`. Every file of the bundle belongs to it. |
 | `priority` | `critical`, `high` (scaffolded), `medium`, `low`. |
 | `size` | An advisory execution estimate (`CAP-DLV-proposal-planning#advisory-execution-estimate`) counted in dependent waves (waves whose predecessors need verification), ignoring worker count, retries, review waits and capacity-driven serialization and, beyond `S`, leaf count: `S` one wave with one leaf; `M` (scaffolded) one wave; `L` two or three dependent waves; `XL` four or more dependent waves, including a single serial migration. The orchestrator chooses the leaf count. No command reads it; spec-next orders by it. |
-| `boundaries` | `owns` (scaffolded: the target area) and `excludes` (scaffolded: `docs/decisions/records/`); carried to `plan.md` and `tasks.md`. |
+| `boundaries` | `owns` (scaffolded: the target area) and `excludes` (scaffolded: `docs/direction/decisions/`); carried to `plan.md` and `tasks.md`. |
 | `task_kind` | `feature` (scaffolded default) or `bugfix` (`--task-kind`): the provisional `task-kind`, confirmed at `plan-accept`; the spec follows `sdd-spec-<task_kind>`. |
 | `planning_effort` | `low`, `medium` (scaffolded default) or `high` (`--planning-effort`): non-authoritative Planning `activity-effort` hint, stated at intake; not carried to `spec.md`. |
 | `dev_effort` | `low`, `medium` (scaffolded default) or `high` (`--dev-effort`): non-authoritative Development `activity-effort` hint, provisional in Backlog and refined during Planning before `plan-accept`; returned by `handoff` (`dev_effort`) and not carried to `spec.md`. |

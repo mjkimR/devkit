@@ -526,7 +526,7 @@ def test_context_link_setup_and_check_keep_consumer_authority() -> None:
     context_links = (SKILL / "references/context-links.md").read_text()
     assert_rule(context_links, "mutating link setup", "only on the user's request", "selected task route")
     assert_rule(context_links, "read-only inspection", "needs no setup request")
-    assert_rule(context_links, "default source", "docs/decisions/materials/impeccable", "neither creates content nor")
+    assert_rule(context_links, "default source", "docs/reference/materials/impeccable", "neither creates content nor")
     assert_rule(context_links, "stop other writers", "noncooperating concurrent writers")
     assert_rule(context_links, "preserve both versions", "never overwrite or repair automatically")
     assert_rule(context_links.split("Completion:", 1)[1], "LINK_ABSENT", "both source and root entry are missing")

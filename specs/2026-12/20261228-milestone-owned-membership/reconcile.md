@@ -18,77 +18,35 @@ targets:
     resolution: modified
   - file: docs/behavior/usecases/delivery/UC-route-development-intent.md
     resolution: modified
-  - file: docs/decisions/materials/2026-10/20261021-weekly-report/planning-evidence.md
+  - file: docs/direction/decisions/2026-11/20261102-adaptive-development-and-research.md
     resolution: modified
-  - file: docs/decisions/materials/2026-10/20261026-review-refactor/design-options.md
+  - file: docs/direction/decisions/2026-11/20261102-document-system.md
     resolution: modified
-  - file: docs/decisions/materials/2026-10/20261026-review-refactor/q2-internal-integration.md
+  - file: docs/direction/decisions/2026-11/20261102-mcp-runtime-and-shared-artifacts.md
     resolution: modified
-  - file: docs/decisions/materials/2026-10/20261026-ux-documentation/ux-documentation-practice.md
+  - file: docs/direction/decisions/2026-11/20261102-playbook-retrieval.md
     resolution: modified
-  - file: docs/decisions/materials/2026-10/20261026-ux-documentation/ux-object-modeling.md
+  - file: docs/direction/decisions/2026-11/20261102-roadmap-and-milestones-ledger.md
     resolution: modified
-  - file: docs/decisions/materials/2026-10/20261028-incubation-sdd-baseline/reuse-and-boundary-evidence.md
+  - file: docs/direction/decisions/2026-11/20261104-history-branch-publication.md
     resolution: modified
-  - file: docs/decisions/materials/2026-10/20261030-git-operator-batch-preparation/20261030-batch-dispatch-observation.md
+  - file: docs/direction/decisions/2026-11/20261104-namespace-milestone-roots.md
     resolution: modified
-  - file: docs/decisions/materials/2026-10/20261030-rename-incubation-to-adaptive-dev/20261030-rename-inventory.md
+  - file: docs/direction/decisions/2026-11/20261110-adaptive-dev-distribution.md
     resolution: modified
-  - file: docs/decisions/materials/2026-10/20261030-scope-activity-write-evidence/20261030-scope-collect-probe.md
+  - file: docs/direction/decisions/2026-11/20261116-internal-repository-viewer.md
     resolution: modified
-  - file: docs/decisions/materials/2026-11/20261104-maintenance-history/internal-constraints.md
+  - file: docs/direction/decisions/2026-12/20261207-adaptive-doc-first-direction.md
     resolution: modified
-  - file: docs/decisions/materials/2026-11/20261104-namespace-steering/namespace-steering-design.md
+  - file: docs/direction/decisions/2026-12/20261207-bare-planned-markers.md
     resolution: modified
-  - file: docs/decisions/materials/2026-11/20261104-viewer-namespace-roadmap/implementation-evidence.md
+  - file: docs/direction/decisions/2026-12/20261207-living-spec-lifecycle-status.md
     resolution: modified
-  - file: docs/decisions/materials/2026-11/20261110-adaptive-runtime-references/20261110-adaptive-runtime-references.md
+  - file: docs/direction/decisions/2026-12/20261222-shared-request-ownership.md
     resolution: modified
-  - file: docs/decisions/materials/2026-12/20261207-unified-docs-root-archive/20261207-archive-planning-evidence.md
+  - file: docs/direction/decisions/2026-12/20261227-external-evidence.md
     resolution: modified
-  - file: docs/decisions/materials/2026-12/20261209-volatile-remarks-store/20261209-volatile-remarks-store-evidence.md
-    resolution: modified
-  - file: docs/decisions/materials/2026-12/20261209-volatile-remarks-store/20261209-volatile-remarks-store-moonshot.md
-    resolution: modified
-  - file: docs/decisions/materials/2026-12/20261211-dist-global-scope/20261211-dist-global-scope-scout-projection.md
-    resolution: modified
-  - file: docs/decisions/materials/2026-12/20261212-oss-dispatch-feasibility/20261212-oss-dispatch-trial-design.md
-    resolution: modified
-  - file: docs/decisions/materials/2026-12/20261225-purpose-grouped-docs/20261225-decision-layout-trials.md
-    resolution: modified
-  - file: docs/decisions/materials/2026-12/20261226-decision-review/20261226-decision-review-missed-case.md
-    resolution: modified
-  - file: docs/decisions/materials/2026-12/20261226-proposal-purpose/20261226-purpose-statement-sample.md
-    resolution: modified
-  - file: docs/decisions/records/2026-11/20261102-adaptive-development-and-research.md
-    resolution: modified
-  - file: docs/decisions/records/2026-11/20261102-document-system.md
-    resolution: modified
-  - file: docs/decisions/records/2026-11/20261102-mcp-runtime-and-shared-artifacts.md
-    resolution: modified
-  - file: docs/decisions/records/2026-11/20261102-playbook-retrieval.md
-    resolution: modified
-  - file: docs/decisions/records/2026-11/20261102-roadmap-and-milestones-ledger.md
-    resolution: modified
-  - file: docs/decisions/records/2026-11/20261104-history-branch-publication.md
-    resolution: modified
-  - file: docs/decisions/records/2026-11/20261104-namespace-milestone-roots.md
-    resolution: modified
-  - file: docs/decisions/records/2026-11/20261110-adaptive-dev-distribution.md
-    resolution: modified
-  - file: docs/decisions/records/2026-11/20261116-internal-repository-viewer.md
-    resolution: modified
-  - file: docs/decisions/records/2026-12/20261207-adaptive-doc-first-direction.md
-    resolution: modified
-  - file: docs/decisions/records/2026-12/20261207-bare-planned-markers.md
-    resolution: modified
-  - file: docs/decisions/records/2026-12/20261207-living-spec-lifecycle-status.md
-    resolution: modified
-  - file: docs/decisions/records/2026-12/20261222-shared-request-ownership.md
-    resolution: modified
-  - file: docs/decisions/records/2026-12/20261227-external-evidence.md
-    resolution: modified
-  - file: docs/decisions/records/2026-12/20261228-milestone-owned-membership.md
+  - file: docs/direction/decisions/2026-12/20261228-milestone-owned-membership.md
     resolution: modified
   - file: docs/direction/intents/delivery/milestone-independence.md
     resolution: modified
@@ -101,6 +59,48 @@ targets:
   - file: docs/reference/development/reference/spec.md
     resolution: modified
   - file: docs/reference/development/reference/viewer.md
+    resolution: modified
+  - file: docs/reference/materials/2026-10/20261021-weekly-report/planning-evidence.md
+    resolution: modified
+  - file: docs/reference/materials/2026-10/20261026-review-refactor/design-options.md
+    resolution: modified
+  - file: docs/reference/materials/2026-10/20261026-review-refactor/q2-internal-integration.md
+    resolution: modified
+  - file: docs/reference/materials/2026-10/20261026-ux-documentation/ux-documentation-practice.md
+    resolution: modified
+  - file: docs/reference/materials/2026-10/20261026-ux-documentation/ux-object-modeling.md
+    resolution: modified
+  - file: docs/reference/materials/2026-10/20261028-incubation-sdd-baseline/reuse-and-boundary-evidence.md
+    resolution: modified
+  - file: docs/reference/materials/2026-10/20261030-git-operator-batch-preparation/20261030-batch-dispatch-observation.md
+    resolution: modified
+  - file: docs/reference/materials/2026-10/20261030-rename-incubation-to-adaptive-dev/20261030-rename-inventory.md
+    resolution: modified
+  - file: docs/reference/materials/2026-10/20261030-scope-activity-write-evidence/20261030-scope-collect-probe.md
+    resolution: modified
+  - file: docs/reference/materials/2026-11/20261104-maintenance-history/internal-constraints.md
+    resolution: modified
+  - file: docs/reference/materials/2026-11/20261104-namespace-steering/namespace-steering-design.md
+    resolution: modified
+  - file: docs/reference/materials/2026-11/20261104-viewer-namespace-roadmap/implementation-evidence.md
+    resolution: modified
+  - file: docs/reference/materials/2026-11/20261110-adaptive-runtime-references/20261110-adaptive-runtime-references.md
+    resolution: modified
+  - file: docs/reference/materials/2026-12/20261207-unified-docs-root-archive/20261207-archive-planning-evidence.md
+    resolution: modified
+  - file: docs/reference/materials/2026-12/20261209-volatile-remarks-store/20261209-volatile-remarks-store-evidence.md
+    resolution: modified
+  - file: docs/reference/materials/2026-12/20261209-volatile-remarks-store/20261209-volatile-remarks-store-moonshot.md
+    resolution: modified
+  - file: docs/reference/materials/2026-12/20261211-dist-global-scope/20261211-dist-global-scope-scout-projection.md
+    resolution: modified
+  - file: docs/reference/materials/2026-12/20261212-oss-dispatch-feasibility/20261212-oss-dispatch-trial-design.md
+    resolution: modified
+  - file: docs/reference/materials/2026-12/20261225-purpose-grouped-docs/20261225-decision-layout-trials.md
+    resolution: modified
+  - file: docs/reference/materials/2026-12/20261226-decision-review/20261226-decision-review-missed-case.md
+    resolution: modified
+  - file: docs/reference/materials/2026-12/20261226-proposal-purpose/20261226-purpose-statement-sample.md
     resolution: modified
   - file: docs/system/architecture/ARCH-01-introduction-and-goals.md
     resolution: modified
@@ -120,7 +120,7 @@ formal_docs:
 
 # Milestone membership reconciliation
 
-Compared 55 changed Living Spec files against `5c047e502`, including the 54 through `e1c1fce18` and the proposal guide repair for `reconcile-check-01`. The guide now directs authors to list the exact proposal ID in one milestone after creation. No target was deleted or waived.
+Compared 55 changed Living Spec files against `5c047e502`, including the 54 through `e1c1fce18` and the proposal guide repair for `reconcile-check-01`. The guide now directs authors to list the exact proposal ID in one milestone after creation. After merging the new document layout, verified all 55 target paths against `25f77383eeae628793efba6379576e1fcc956aeb`, including 15 decisions and 21 research materials. No target was deleted or waived.
 
 ## Membership and isolation
 

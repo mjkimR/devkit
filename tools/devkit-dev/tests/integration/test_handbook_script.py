@@ -646,7 +646,7 @@ def test_grouped_release_preserves_pinned_source_links_and_skips_support(script,
         ("glossary.md", "reference/background/glossary.md"),
         ("usecases", "behavior/usecases"),
         ("capabilities", "behavior/capabilities"),
-        ("decisions/2026-10", "decisions/records/2026-10"),
+        ("decisions/2026-10", "direction/decisions/2026-10"),
     ):
         target = repo / "docs" / new
         target.parent.mkdir(parents=True, exist_ok=True)

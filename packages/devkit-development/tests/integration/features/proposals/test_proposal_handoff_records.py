@@ -100,7 +100,7 @@ def test_drops_the_unit_records_and_carries_the_rest(workspace: Path, write: Wri
         f"{unit}/decisions/03-broken.yaml",
         f"{unit}/envelopes/scout-01.yaml",
     ]
-    materials = workspace / f"docs/decisions/materials/{MONTH}/{STAMP}-records"
+    materials = workspace / f"docs/reference/materials/{MONTH}/{STAMP}-records"
     assert sorted(path.relative_to(materials).as_posix() for path in materials.rglob("*") if path.is_file()) == [
         "decisions/notes.yaml",
         "notes.md",
@@ -116,7 +116,7 @@ def test_records_alone_create_no_materials_directory(workspace: Path) -> None:
     accept(proposal)
     result = handoff_proposal(workspace, "bare", today=TODAY)
     assert result.materials is None
-    assert not (workspace / "docs/decisions/materials").exists()
+    assert not (workspace / "docs/reference/materials").exists()
     assert len(result.dropped_records) == 2
 
 
@@ -308,7 +308,7 @@ def test_historical_record_citations(workspace: Path, write: Write, history: str
 
     result = handoff_proposal(workspace, "history", today=TODAY)
 
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-record-evidence.md").read_text()
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-record-evidence.md").read_text()
     assert not record.exists()
     assert "```text\n`envelopes/answer-01.yaml`\n```" in adr
     if history == "committed":

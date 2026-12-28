@@ -33,7 +33,7 @@ it('pins delivered Kind rows and preserves the immutable Planning pin', () => {
 	}
 	const historical = readFileSync(
 		new URL(
-			root + 'docs/decisions/materials/2026-11/20261116-design-document-viewer/core-contract.md',
+			root + 'docs/reference/materials/2026-11/20261116-design-document-viewer/core-contract.md',
 			import.meta.url
 		)
 	);
@@ -164,7 +164,7 @@ describe('archived formal documents classify by logical path and read at physica
 		for (const path of [
 			'docs/_archive/packages/pkg/designs/a/DESIGN-x/design.md',
 			'docs/_archive/decisions/ADR-old.md',
-			'docs/_archive/decisions/records/ADR-old.md',
+			'docs/_archive/direction/decisions/ADR-old.md',
 			'docs/work/roadmap/_archive/MS-old.md'
 		])
 			expect(localDocsPath(path)).toBe(path);

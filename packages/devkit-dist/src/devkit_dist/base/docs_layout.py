@@ -17,8 +17,8 @@ GROUPED = {
     "domain": "system/domain",
     "development": "reference/development",
     "operations": "reference/operations",
-    "decisions": "decisions/records",
-    "materials": "decisions/materials",
+    "decisions": "direction/decisions",
+    "materials": "reference/materials",
     "roadmap": "work/roadmap",
     "proposals": "work/proposals",
     "invariants": "direction/invariants",
@@ -60,7 +60,7 @@ def grouped_path(path: str) -> str:
             if relative.startswith(previous):
                 return root + "_archive/work/roadmap/" + relative.removeprefix(previous)
     first, slash, suffix = relative.partition("/")
-    if not root or first not in GROUPED or (first == "decisions" and suffix.split("/")[0] in ("records", "materials")):
+    if not root or first not in GROUPED:
         return path
     return root + GROUPED[first] + slash + suffix
 

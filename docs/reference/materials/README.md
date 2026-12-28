@@ -5,7 +5,7 @@ A directory for dated research artifacts, technical spikes, benchmarks, surveys,
 Files in this directory are exempt from strict Living Spec structure rules and preserve historical context.
 
 ```text
-docs/materials/
+docs/reference/materials/
 └── {YYYY-MM}/
     └── {YYYYMMDD}-{slug}/
 ```

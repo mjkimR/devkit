@@ -1,0 +1,21 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:03:03.976553Z'
+status: completed
+summary: The independent reviewer confirmed all moved files and found one historical suffix rewrite in AC-02.
+findings:
+- issue: A historical link can lose a nested directory.
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py:157 replaces the first occurrence anywhere in the target.
+  failure_condition: A historical docs/materials/ path includes docs/decisions/materials/ inside its suffix.
+  suggested_action: Match only the leading prefix and test the nested path.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated read-only reviewer with matching snapshots. Host verified tests separately.
+checks:
+  tests: SKIP reviewer inspected the mapping directly
+diff_scope:
+  base: 464042b0c373389a164904c84961d1111c7cea15
+  head: 2f9336e09799b206f5ac1952e339722b4131c025

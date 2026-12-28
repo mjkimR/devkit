@@ -36,12 +36,12 @@ Superseded in part by `ADR-retire-native-approval-and-moved-ownership-clauses`: 
 
 A direct acceptance must reach the same end state a Planning acceptance reaches: `status: accepted` and an accepted
 `gate:plan-accept`, which the handoff carries. The engine fixes the order
-([engine evidence](../../materials/2026-10/20261020-draft-direct-acceptance/engine-evidence.md)): `plan-intent` while
+([engine evidence](../../../reference/materials/2026-10/20261020-draft-direct-acceptance/engine-evidence.md)): `plan-intent` while
 the proposal is a draft, a passing `collect-feedback` sweep, `status: accepted` on disk, then `plan-accept`; anything
 else is `REQUEST_UNKNOWN`. The handoff checked the status but not the gate record, and the `plan-<slug>` readiness
 check ran only on the MCP integration path. Every executor edited the `status:` line by hand; 01 §10 already planned
 one writer for it, shared by every Host route. Where a direct acceptance is committed is compared in
-[options](../../materials/2026-10/20261020-draft-direct-acceptance/options-comparison.md); the user chose A2, Backlog
+[options](../../../reference/materials/2026-10/20261020-draft-direct-acceptance/options-comparison.md); the user chose A2, Backlog
 acceptance on the base under every policy, and allowed one request to ask both gates (`answer-01.yaml`).
 
 Every request not started now is a draft proposal (`SPEC-backlog-roadmap-and-issues`), so many drafts carry a

@@ -22,7 +22,7 @@ from devkit_docs.features.evidence.usecases.area import AreaRollup, AreaRollupUs
 
 X = "docs/behavior/capabilities/a/CAP-A-x.md"
 U = "docs/behavior/usecases/a/UC-a-u.md"
-D = "docs/decisions/records/ADR-d.md"
+D = "docs/direction/decisions/ADR-d.md"
 OPS = "docs/reference/operations/OPS-o.md"
 CAP_X = (
     "---\nid: CAP-A-x\ntitle: X\nsummary: S.\nstatus: active\narea: a\nentrypoints: [src/x.py, src/y.py]\n"
@@ -188,20 +188,20 @@ def test_evidence_counts_run_one_collection_only_when_asked(project: Path, runs:
 
 @pytest.mark.contract("CAP-DOCS-document-lookup#related-decisions")
 def test_related_decisions_come_from_references_and_parsed_traces(project: Path, write: Write) -> None:
-    write("docs/decisions/records/ADR-e.md", _doc("ADR-e", "accepted", body="\nBuilds on `CAP-A-x`.\n"))
+    write("docs/direction/decisions/ADR-e.md", _doc("ADR-e", "accepted", body="\nBuilds on `CAP-A-x`.\n"))
     write(
-        "docs/decisions/records/ADR-f.md",
+        "docs/direction/decisions/ADR-f.md",
         _doc("ADR-f", "accepted", body=_outcome('Clause. → CAP-A-x (planned) rule "First" (MUST)')),
     )
-    write("docs/decisions/records/ADR-g.md", _doc("ADR-g", "superseded", body="\nBuilds on `CAP-A-x`.\n"))
+    write("docs/direction/decisions/ADR-g.md", _doc("ADR-g", "superseded", body="\nBuilds on `CAP-A-x`.\n"))
     decisions = _data(_rollup(project))["decisions"]
     assert [
         (row["id"], row["status"], row["traces"], row["planned_traces"], row["stale_traces"], row["path"])
         for row in decisions
     ] == [
         ("ADR-d", "accepted", 1, 0, 0, D),
-        ("ADR-e", "accepted", 0, 0, 0, "docs/decisions/records/ADR-e.md"),
-        ("ADR-f", "accepted", 1, 0, 1, "docs/decisions/records/ADR-f.md"),
+        ("ADR-e", "accepted", 0, 0, 0, "docs/direction/decisions/ADR-e.md"),
+        ("ADR-f", "accepted", 1, 0, 1, "docs/direction/decisions/ADR-f.md"),
     ]
 
 

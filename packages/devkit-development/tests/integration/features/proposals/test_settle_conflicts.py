@@ -167,7 +167,7 @@ def test_an_id_rewrite_yields_to_a_real_edit_either_way(merge: Merge) -> None:
 
 @pytest.mark.contract("CAP-DLV-proposal-handoff#settled-result")
 def test_crossing_rewrites_on_an_adr_line_keep_the_base_side(merge: Merge) -> None:
-    adr = "docs/decisions/records/2026-12/20261203-evidence.md"
+    adr = "docs/direction/decisions/2026-12/20261203-evidence.md"
     text = "---\nid: ADR-evidence\ntitle: Evidence\nstatus: accepted\n---\n\n# [ADR-evidence] Evidence\n\nSee `PROP-a` and `PROP-b`.\n"
     root = merge(
         {adr: text},
@@ -321,7 +321,7 @@ def test_adaptive_attempt_is_not_evidence_of_a_formal_id_rewrite(merge: Merge) -
 @pytest.mark.contract("CAP-DLV-proposal-handoff#settlement-report")
 def test_json_output(merge: Merge) -> None:
     cap = "docs/behavior/capabilities/x/CAP-X-x.md"
-    adr = "docs/decisions/records/2026-12/20261203-e.md"
+    adr = "docs/direction/decisions/2026-12/20261203-e.md"
     text = "---\nid: ADR-e\n---\n\nSee [PROP-a].\n"
     root = merge(
         {cap: "One.\n", adr: text},

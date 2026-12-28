@@ -118,7 +118,7 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
    area and boundaries go into a `### Target Area & Boundaries` section of its carried notes.
 3. **Blueprint**: `target-docs.md` is copied into the spec bundle as written; `CAP-DLV-proposal-handoff#rewriting` then
    rewrites its `proposal` provenance and its links like those of any other file.
-4. **PADR promotion**: each `decisions/PADR-<slug>.md` becomes `docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`. Every
+4. **PADR promotion**: each `decisions/PADR-<slug>.md` becomes `docs/direction/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`. Every
    `PADR-<slug>` in it becomes `ADR-<slug>`, and a frontmatter `status: draft` (or `proposed`) becomes
    `status: accepted`. Promotion MUST change the status only in the frontmatter and MUST write no body status line;
    it MUST delete the block an earlier scaffold wrote: in the first list after the H1, the first visible
@@ -144,7 +144,7 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
    documents or to a non-ADR is left to `RULE-document-reference`
    (`SPEC-proposal-scaffold-and-handoff-pointers`).
 5. **Feedback and materials**: open `feedback/*.md` files move into the new spec's feedback directory;
-   settled feedback follows the generic extras route. `materials/` moves to `docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` when it holds a file other
+   settled feedback follows the generic extras route. `materials/` moves to `docs/reference/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` when it holds a file other
    than operating-system junk (`.DS_Store`, `Thumbs.db`, `desktop.ini`) or a symbolic link. Every other bundle file the
    steps above do not carry (settled feedback, a `notes.md` beside `proposal.md`, an image, a non-PADR file under `decisions/`, a
    hidden file other than junk) moves into the same directory, except the unit's workflow records (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`), at its path relative to the bundle, which is created
@@ -342,9 +342,9 @@ The composed `devkit spec proposal handoff <slug> --effort low|medium|high` is d
 ```text
 [HANDOFF: PROP-fast-engine spec=SPEC-fast-engine dir=specs/2026-10/20261013-fast-engine workflow=sdd-spec-feature dev_effort=medium]
 [TARGET_DOCS: specs/2026-10/20261013-fast-engine/target-docs.md]
-[MATERIALS: docs/decisions/materials/2026-10/20261013-fast-engine]
-[PROMOTED_ADR: ADR-use-ast-parser path=docs/decisions/records/2026-10/20261013-use-ast-parser.md padr=PADR-use-ast-parser]
-[SUPERSEDED_IN_PART: ADR-regex-rules path=docs/decisions/records/2026-09/20260901-regex-rules.md line=9 by=ADR-use-ast-parser]
+[MATERIALS: docs/reference/materials/2026-10/20261013-fast-engine]
+[PROMOTED_ADR: ADR-use-ast-parser path=docs/direction/decisions/2026-10/20261013-use-ast-parser.md padr=PADR-use-ast-parser]
+[SUPERSEDED_IN_PART: ADR-regex-rules path=docs/direction/decisions/2026-09/20260901-regex-rules.md line=9 by=ADR-use-ast-parser]
 [DROPPED_RECORD: docs/work/proposals/PROP-fast-engine/decisions/01-gate-plan-intent.yaml]
 [DROPPED_RECORD: docs/work/proposals/PROP-fast-engine/decisions/02-gate-plan-accept.yaml]
 [CARRIED_GATE: gate:plan-accept decision=specs/2026-10/20261013-fast-engine/decisions/01-gate-plan-accept.yaml]

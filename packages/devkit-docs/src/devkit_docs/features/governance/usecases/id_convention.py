@@ -2,7 +2,7 @@
 
 Checks the identifier targets:
 
-- ADRs at ``docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`` (``ADR-<slug>``);
+- ADRs at ``docs/direction/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`` (``ADR-<slug>``);
 - spec bundle files at ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>/{spec,plan,tasks,reconcile}.md`` (``SPEC-``, ``PLAN-``,
   ``TASKS-``, ``REC-<slug>``; a reconcile file declares ``reconcile_id``);
 - feedback at ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>/feedback/<slug>.md`` or
@@ -28,7 +28,7 @@ token other than the ID (fixable; in a spec bundle file the token may follow a l
 tasks or reconcile heading may also name its ``SPEC-<slug>``; an ID later in the heading is a reference, never the
 document's own), in any target but a spec bundle file (feedback included, in a bundle or not) a first H1 that does
 not open with an ID token but names one of the document's own kind (``# Capability [CAP-X-old] Title``; reported, not
-fixed), and an ADR, spec or Living Spec ID that another target's path also derives. Every Markdown file under ``docs/`` (except ``docs/decisions/materials/`` and the remark
+fixed), and an ADR, spec or Living Spec ID that another target's path also derives. Every Markdown file under ``docs/`` (except ``docs/reference/materials/`` and the remark
 stores) and ``specs/`` is reported for a date- or number-based reference (``ADR-0006``,
 ``SPEC-20261006``, ``UC-010``, ``CAP-HARN-007``, ``ARCH-06``) in its frontmatter or prose; code, HTML comments and
 escapes are skipped, link labels and targets are not.
@@ -43,7 +43,7 @@ A namespace docs root (``docs/packages/<name>/``, registered in ``[[tool.docs.na
 documents under the same conventions: ``docs/packages/<name>/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md`` is checked as
 ``docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md``, and so on. IDs stay repository-wide, so a slug a package shares
 with ``docs/`` or another package is a duplicate. A package's ``materials/`` directory is skipped like
-``docs/decisions/materials/``.
+``docs/reference/materials/``.
 
 Each docs root's archive (``<root>/_archive/``, ``CAP-DOCS-document-model#logical-path``) holds retired Living Spec
 documents under their kind directories. A file under ``<root>/_archive/<directory>/`` for a Living Spec directory is a
@@ -52,7 +52,7 @@ duplicate-ID findings and fixes as the same file in place, reported at its physi
 remediations name. Placement by status is checked in addition to every other finding, and never fixed: a Living Spec
 document whose status (trimmed, lower-cased) is ``retired`` outside its root's archive, or ``planned`` or ``active``
 inside it, is reported with the expected physical path across the archive boundary (a design bundle by its anchor).
-An indexed document under ``<root>/_archive/`` outside the archivable directories (``docs/_archive/decisions/...``,
+An indexed document under ``<root>/_archive/`` outside the archivable directories (``docs/_archive/direction/decisions/...``,
 ``docs/_archive/packages/<name>/...``) is misplaced under the archive.
 
 Milestones (``CAP-DOCS-document-model#milestone-archive-placement``) are read from each docs root's ``work/roadmap/``
@@ -277,7 +277,7 @@ def _stem(path: str) -> str:
 def _decision(path: str) -> _Target:
     parts = previous_path(path).split("/")
     if len(parts) != 4:
-        issue = "ADR must be stored at docs/decisions/records/{YYYY-MM}/{YYYYMMDD}-{slug}.md"
+        issue = "ADR must be stored at docs/direction/decisions/{YYYY-MM}/{YYYYMMDD}-{slug}.md"
         return _Target(path, Kind.DECISION, path_issue=issue)
     slug, issue = _dated(parts[2], _stem(path))
     return _Target(path, Kind.DECISION, slug=slug, expected_id="" if issue else f"ADR-{slug}", path_issue=issue)
@@ -501,7 +501,7 @@ def _markdown(ctx: RuleContext, directory: str) -> list[str]:
 def _targets(ctx: RuleContext) -> list[_Target]:
     """Every identifier target of the workspace, whatever the run targets, so duplicates are seen across it."""
     targets: list[_Target] = []
-    for path in _markdown(ctx, "docs/decisions/records"):
+    for path in _markdown(ctx, "docs/direction/decisions"):
         if not path.endswith("/README.md"):
             targets.append(_decision(path))
     for path in _markdown(ctx, "specs"):
@@ -589,7 +589,7 @@ def _reference_files(ctx: RuleContext) -> list[str]:
         path
         for path in _markdown(ctx, "docs")
         if grouped_path(path) == path
-        and not living_path(path, namespaces=registered).startswith("docs/decisions/materials/")
+        and not living_path(path, namespaces=registered).startswith("docs/reference/materials/")
         and not in_remark_store(path)
     ]
     return files + _markdown(ctx, "specs")

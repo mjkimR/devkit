@@ -538,9 +538,9 @@ def test_refs_with_aliases(aliased: Path) -> None:
     "CAP-DOCS-document-lookup#source-text",
 )
 def test_refs_supersedes_both_directions_alias_and_json(workspace: Path, write: Write) -> None:
-    write("docs/decisions/records/old.md", _doc("ADR-old", status="accepted"))
+    write("docs/direction/decisions/old.md", _doc("ADR-old", status="accepted"))
     write(
-        "docs/decisions/records/middle.md",
+        "docs/direction/decisions/middle.md",
         _doc(
             "ADR-middle",
             "Supersedes in part `ADR-old`: the `fast` mode.\n",
@@ -550,19 +550,19 @@ def test_refs_supersedes_both_directions_alias_and_json(workspace: Path, write: 
         ),
     )
     write(
-        "docs/decisions/records/new.md",
+        "docs/direction/decisions/new.md",
         _doc("ADR-new", "Supersedes in part `ADR-middle`: retries.\n", supersedes="ADR-middle", status="accepted"),
     )
     outgoing = _docs("refs", "ADR-alias", "--supersedes", workspace=workspace)
     assert outgoing.exit_code == 0, outgoing.output
     assert outgoing.stdout.splitlines() == [
-        '[REF: ADR-old path=docs/decisions/records/old.md status=accepted scope=partial line=7 text="the `fast` mode."]',
+        '[REF: ADR-old path=docs/direction/decisions/old.md status=accepted scope=partial line=7 text="the `fast` mode."]',
         "[PAGE: total=1 offset=0 limit=20 count=1 next=-]",
     ]
     incoming = _docs("refs", "ADR-alias", "--supersedes", "--direction", "in", workspace=workspace)
     assert incoming.exit_code == 0, incoming.output
     assert incoming.stdout.splitlines()[0] == (
-        "[REF: ADR-new path=docs/decisions/records/new.md status=accepted scope=partial line=6 text=retries.]"
+        "[REF: ADR-new path=docs/direction/decisions/new.md status=accepted scope=partial line=6 text=retries.]"
     )
     data = json.loads(_docs("refs", "ADR-alias", "--supersedes", "--format", "json", workspace=workspace).stdout)
     assert {key: data[key] for key in ("id", "direction", "supersedes", "total", "offset", "limit", "notices")} == {
@@ -577,28 +577,28 @@ def test_refs_supersedes_both_directions_alias_and_json(workspace: Path, write: 
     assert data["items"] == [
         {
             "id": "ADR-old",
-            "path": "docs/decisions/records/old.md",
+            "path": "docs/direction/decisions/old.md",
             "status": "accepted",
             "scope": "partial",
             "line": 7,
             "text": "the `fast` mode.",
         }
     ]
-    write("docs/decisions/records/old.md", _doc("ADR-old", status="superseded", superseded_by="ADR-alias"))
+    write("docs/direction/decisions/old.md", _doc("ADR-old", status="superseded", superseded_by="ADR-alias"))
     assert "scope=whole" in _docs("refs", "ADR-middle", "--supersedes", workspace=workspace).stdout
     assert "scope=whole" in _docs("refs", "ADR-old", "--supersedes", "--direction", "in", workspace=workspace).stdout
 
 
 @pytest.mark.contract("CAP-DOCS-document-lookup#both-directions", "CAP-DOCS-document-lookup#source-text")
 def test_refs_supersedes_pages_and_marks_an_unresolved_entry(workspace: Path, write: Write) -> None:
-    write("docs/decisions/records/a.md", _doc("ADR-a", status="accepted"))
-    write("docs/decisions/records/b.md", _doc("ADR-b", status="accepted"))
-    write("docs/decisions/records/new.md", _doc("ADR-new", supersedes="[ADR-b, ADR-gone, ADR-a]", status="accepted"))
+    write("docs/direction/decisions/a.md", _doc("ADR-a", status="accepted"))
+    write("docs/direction/decisions/b.md", _doc("ADR-b", status="accepted"))
+    write("docs/direction/decisions/new.md", _doc("ADR-new", supersedes="[ADR-b, ADR-gone, ADR-a]", status="accepted"))
     first = _docs("refs", "ADR-new", "--supersedes", "--limit", "2", workspace=workspace)
     assert first.exit_code == 0, first.output
     assert first.stdout.splitlines() == [
-        "[REF: ADR-a path=docs/decisions/records/a.md status=accepted scope=partial line=- text=-]",
-        "[REF: ADR-b path=docs/decisions/records/b.md status=accepted scope=partial line=- text=-]",
+        "[REF: ADR-a path=docs/direction/decisions/a.md status=accepted scope=partial line=- text=-]",
+        "[REF: ADR-b path=docs/direction/decisions/b.md status=accepted scope=partial line=- text=-]",
         "[PAGE: total=3 offset=0 limit=2 count=2 next=2]",
         f"[NEXT_CMD: uv run devkit docs refs ADR-new --supersedes --direction out -w {workspace} --limit 2 --offset 2]",
     ]

@@ -168,7 +168,7 @@ it('Files supporting SVG links preserve the view fragment and dispose the base p
 it('opens moved evidence from Specs and from an unindexed Files sibling in the same checkout', async () => {
 	const bundle = 'specs/2026-11/20261116-example/';
 	const suffix = '2026-11/20261116-example/support.md';
-	const target = 'docs/decisions/materials/' + suffix;
+	const target = 'docs/reference/materials/' + suffix;
 	const link = `[Evidence](../../../docs/materials/${suffix}#details)`;
 	const source = repository({
 		'docs/start.md': `[Plan](../${bundle}plan.md)`,

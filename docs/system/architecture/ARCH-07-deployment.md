@@ -246,6 +246,6 @@ and `packages/devkit-development/tests/e2e/package/test_adoption.py`.
 The devkit-catalog wheel requires devkit-essential at an exact pin and registers
 `deep-research = "devkit_catalog.deep_research"`; it deploys only after explicit
 `deep-research:core` selection and needs no devkit-development under either approach. The catalog owns its entry, references
-and four role contracts; retained materials under `docs/decisions/materials/` are project-owned and never a deployment output.
+and four role contracts; retained materials under `docs/reference/materials/` are project-owned and never a deployment output.
 Built-wheel isolation under the default `sdd` approach, the transient workspace example and material preservation are
 exercised by `bundles/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.

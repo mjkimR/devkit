@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from spec_support.proposals import accept, record_acceptance
 
-OLD = "docs/decisions/records/2026-09/20260901-old.md"
+OLD = "docs/direction/decisions/2026-09/20260901-old.md"
 
 
 def _devkit(root: Path, *args: str) -> subprocess.CompletedProcess[str]:

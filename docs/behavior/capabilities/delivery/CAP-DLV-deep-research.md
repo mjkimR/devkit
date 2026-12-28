@@ -17,7 +17,7 @@ entrypoints:
 
 The opt-in `deep-research` catalog bundle supplies `/deep-research`, an explicitly invoked entry for a bounded
 research team, and four optional skill-local research role instructions. The invoking agent is the coordinator. It compares independent
-directions with sourced evidence and retains the result as one indexed material under `docs/decisions/materials/` that
+directions with sourced evidence and retains the result as one indexed material under `docs/reference/materials/` that
 proposals, specs, decisions and adaptive current context cite by its `MAT-<slug>` ID. The entry works under either
 development approach and neither reads nor changes it.
 
@@ -102,7 +102,7 @@ inspectable cloud requests, report intake and pending-result resume.
     evidence rather than copy the whole run, and resolve retained references without transient-only dependencies;
     allocation edits no ignore rule and deletes no scratch automatically.
 20. **One material per investigation**: WHEN retaining a new investigation, the coordinator MUST create one directory
-    `docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` with an index document carrying `id: MAT-<slug>`. Test:
+    `docs/reference/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` with an index document carrying `id: MAT-<slug>`. Test:
     `test_retention_contract_and_no_commit_are_stated`.
 21. **Collision check**: IF a new investigation’s proposed ID resolves with `devkit docs resolve MAT-<slug>` or its
     directory exists, THEN the coordinator MUST choose another slug and preserve the existing material.
@@ -215,7 +215,7 @@ user names one.
 
 | Part | Contract |
 | --- | --- |
-| Directory | `docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` |
+| Directory | `docs/reference/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` |
 | Index | `<YYYYMMDD>-<slug>.md` with frontmatter `id: MAT-<slug>` and `created_at`, H1 `# [MAT-<slug>] <title>` |
 | Contents | Requested artifact in the index or linked notes, with supporting framing, alternatives, architecture or roadmap only where useful; factual results need no universal template or fixed file count |
 | Status | A `Status:` line (`complete` or `partial`), open questions and the next investigation |

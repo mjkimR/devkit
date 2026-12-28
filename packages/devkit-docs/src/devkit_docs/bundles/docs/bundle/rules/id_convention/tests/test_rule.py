@@ -82,18 +82,20 @@ def test_adaptive_body_is_free_form_and_fix_never_establishes_ownership(tmp_path
 
 def _fixture() -> dict[str, str]:
     files: dict[str, str] = {}
-    files["docs/decisions/records/README.md"] = "# ADR ledger\nREADME files are not identifier targets.\n"
-    files["docs/decisions/records/2026-10/20261003-alpha.md"] = (
+    files["docs/direction/decisions/README.md"] = "# ADR ledger\nREADME files are not identifier targets.\n"
+    files["docs/direction/decisions/2026-10/20261003-alpha.md"] = (
         "---\nid: ADR-alpha\nstatus: accepted\n---\n\n# [ADR-alpha] A\n"
     )
-    files["docs/decisions/records/2026-11/20261101-alpha.md"] = (
+    files["docs/direction/decisions/2026-11/20261101-alpha.md"] = (
         "---\nid: ADR-alpha\nstatus: accepted\n---\n\n# Alpha again\n"
     )
-    files["docs/decisions/records/ADR-0001-legacy.md"] = "---\nid: ADR-legacy\nstatus: accepted\n---\n\n# Legacy\n"
-    files["docs/decisions/records/2026-10/20261004-beta.md"] = (
+    files["docs/direction/decisions/ADR-0001-legacy.md"] = "---\nid: ADR-legacy\nstatus: accepted\n---\n\n# Legacy\n"
+    files["docs/direction/decisions/2026-10/20261004-beta.md"] = (
         "---\nid: ADR-wrong\nstatus: accepted\n---\n\n# [ADR-beta-old] Beta\n"
     )
-    files["docs/decisions/records/2026-09/20261005-gamma.md"] = "---\nid: ADR-gamma\nstatus: accepted\n---\n\n# Gamma\n"
+    files["docs/direction/decisions/2026-09/20261005-gamma.md"] = (
+        "---\nid: ADR-gamma\nstatus: accepted\n---\n\n# Gamma\n"
+    )
     files["specs/2026-10/20261005-delta/spec.md"] = (
         "---\nid: SPEC-20261005-delta\nstatus: planned\n---\n\n# [SPEC-20261005] D\n"
     )
@@ -114,7 +116,7 @@ def _fixture() -> dict[str, str]:
         "---\nid: CAP-X-alpha\narea: x\nstatus: active\n---\n\n# [CAP-X-alpha] X\n\n"
         "See ADR-0006 and SPEC-20261006-foo and PADR-0001.\n"
     )
-    files["docs/decisions/materials/2026-10/old.md"] = "ADR-0001 historical material is ignored\n"
+    files["docs/reference/materials/2026-10/old.md"] = "ADR-0001 historical material is ignored\n"
     return files
 
 
@@ -124,18 +126,18 @@ def test_dated_partitions(tmp_path: Path) -> None:
     assert not _missing(
         violations,
         {
-            "docs/decisions/records/ADR-0001-legacy.md": "Invalid partition path",
-            "docs/decisions/records/2026-10/20261003-alpha.md": "duplicated across",
-            "docs/decisions/records/2026-11/20261101-alpha.md": "duplicated across",
-            "docs/decisions/records/2026-10/20261004-beta.md": 'Frontmatter id is "ADR-wrong"',
-            "docs/decisions/records/2026-09/20261005-gamma.md": "month partition",
+            "docs/direction/decisions/ADR-0001-legacy.md": "Invalid partition path",
+            "docs/direction/decisions/2026-10/20261003-alpha.md": "duplicated across",
+            "docs/direction/decisions/2026-11/20261101-alpha.md": "duplicated across",
+            "docs/direction/decisions/2026-10/20261004-beta.md": 'Frontmatter id is "ADR-wrong"',
+            "docs/direction/decisions/2026-09/20261005-gamma.md": "month partition",
             "specs/2026-10/20261005-delta/spec.md": 'Frontmatter id is "SPEC-20261005-delta"',
             "specs/2026-10/20261005-delta/reconcile.md": 'Frontmatter reconcile_id is "REC-other"',
             "specs/2026-10/20261007-epsilon/reconcile.md": 'Frontmatter reconcile_id is ""',
             "specs/2026-10/20261005-delta/notes.md": '"ADR-0002"',
         },
     )
-    assert _has(violations, "docs/decisions/records/2026-10/20261004-beta.md", "Heading token [ADR-beta-old]")
+    assert _has(violations, "docs/direction/decisions/2026-10/20261004-beta.md", "Heading token [ADR-beta-old]")
     assert _has(violations, "specs/2026-10/20261005-delta/spec.md", "Heading token [SPEC-20261005]")
     capability = [
         (line, message) for file, line, message in _found(violations) if file.startswith("docs/behavior/capabilities/")
@@ -147,8 +149,8 @@ def test_dated_partitions(tmp_path: Path) -> None:
     ]
     flagged = {v.file for v in violations}
     assert not flagged & {
-        "docs/decisions/records/README.md",
-        "docs/decisions/materials/2026-10/old.md",
+        "docs/direction/decisions/README.md",
+        "docs/reference/materials/2026-10/old.md",
         "specs/2026-10/20261005-delta/plan.md",
         "specs/2026-10/20261005-delta/tasks.md",
     }
@@ -171,7 +173,7 @@ def test_fix_is_idempotent_and_honours_dry_run(tmp_path: Path) -> None:
     check(RULE, tmp_path, fix=True)
     spec = _read(tmp_path, "specs/2026-10/20261005-delta/spec.md")
     assert "id: SPEC-delta\n" in spec and "# [SPEC-delta] D" in spec
-    beta = _read(tmp_path, "docs/decisions/records/2026-10/20261004-beta.md")
+    beta = _read(tmp_path, "docs/direction/decisions/2026-10/20261004-beta.md")
     assert "id: ADR-beta\n" in beta and "# [ADR-beta] Beta" in beta
     assert "reconcile_id: REC-delta\n" in _read(tmp_path, "specs/2026-10/20261005-delta/reconcile.md")
     epsilon = _read(tmp_path, "specs/2026-10/20261007-epsilon/reconcile.md")
@@ -284,7 +286,7 @@ def _living_spec_fixture() -> dict[str, str]:
         "---\nreconcile_id: REC-delta\nstatus: resolved\n---\n\n# Reconcile\n\n"
         "Touched CAP-HARN-007 and usecases/UC-002-reconcile.md.\n"
     )
-    files["docs/decisions/materials/2026-10/old.md"] = "UC-010 CAP-HARN-007 ARCH-06 are ignored in materials\n"
+    files["docs/reference/materials/2026-10/old.md"] = "UC-010 CAP-HARN-007 ARCH-06 are ignored in materials\n"
     return files
 
 
@@ -330,7 +332,7 @@ def test_living_spec(tmp_path: Path) -> None:
         "docs/behavior/capabilities/README.md",
         "docs/behavior/usecases/README.md",
         "docs/system/architecture/README.md",
-        "docs/decisions/materials/2026-10/old.md",
+        "docs/reference/materials/2026-10/old.md",
     }
     for v in violations:
         if v.file in ("docs/behavior/capabilities/harness/CAP-HARN-wrong-area.md", usecase):
@@ -358,7 +360,7 @@ def test_living_spec_fix(tmp_path: Path) -> None:
 
 
 def test_fix_keeps_crlf_and_quoted_values(tmp_path: Path) -> None:
-    path = "docs/decisions/records/2026-10/20261004-beta.md"
+    path = "docs/direction/decisions/2026-10/20261004-beta.md"
     check(
         RULE, tmp_path, {path: '---\r\nid: "ADR-old"\r\nstatus: accepted\r\n---\r\n\r\n# `ADR-old` Beta\r\n'}, fix=True
     )
@@ -399,7 +401,7 @@ def test_namespace_docs_roots_follow_the_living_spec_conventions(tmp_path: Path)
         f"{root}/behavior/capabilities/auth/README.md": "# Capabilities\n",
         "docs/behavior/capabilities/auth/CAP-AUTH-login.md": _living("CAP-AUTH-login", "auth"),
         "docs/packages/web/behavior/capabilities/CAP-WEB-unregistered.md": "# not a namespace root\n",
-        f"{root}/decisions/materials/notes.md": "Old UC-010 survey\n",
+        f"{root}/reference/materials/notes.md": "Old UC-010 survey\n",
         f"{root}/notes.md": "See UC-010\n",
     }
     violations = check(RULE, tmp_path, files)
@@ -474,11 +476,13 @@ def test_only_a_leading_heading_token_is_the_documents_own_id(tmp_path: Path) ->
         return f"---\nid: {document_id}\ntitle: T\nstatus: active\n---\n\n# {heading}\n"
 
     files = {
-        "docs/decisions/records/2026-10/20261014-new-cache.md": doc(
+        "docs/direction/decisions/2026-10/20261014-new-cache.md": doc(
             "ADR-new-cache", "Supersede `ADR-old-cache` with Redis"
         ),
-        "docs/decisions/records/2026-10/20261014-old-cache.md": doc("ADR-old-cache", "[ADR-old-cache] Old cache"),
-        "docs/decisions/records/2026-10/20261014-wrong.md": doc("ADR-wrong", "`ADR-other` Wrong, see `ADR-old-cache`"),
+        "docs/direction/decisions/2026-10/20261014-old-cache.md": doc("ADR-old-cache", "[ADR-old-cache] Old cache"),
+        "docs/direction/decisions/2026-10/20261014-wrong.md": doc(
+            "ADR-wrong", "`ADR-other` Wrong, see `ADR-old-cache`"
+        ),
         "specs/2026-10/20261014-gamma/plan.md": doc("PLAN-gamma", "Technical Plan: `SPEC-other` Gamma"),
         "specs/2026-10/20261014-gamma/tasks.md": doc("TASKS-gamma", "Task Breakdown: `SPEC-gamma` Gamma"),
         "specs/2026-10/20261014-gamma/spec.md": doc("SPEC-gamma", "Gamma replaces [SPEC-old-gamma]"),
@@ -486,7 +490,7 @@ def test_only_a_leading_heading_token_is_the_documents_own_id(tmp_path: Path) ->
     violations = check(RULE, tmp_path, files)
     assert [(v.file, v.message) for v in violations if "Heading token" in v.message] == [
         (
-            "docs/decisions/records/2026-10/20261014-wrong.md",
+            "docs/direction/decisions/2026-10/20261014-wrong.md",
             "Heading token [ADR-other] does not match identifier ADR-wrong",
         ),
         (
@@ -497,16 +501,16 @@ def test_only_a_leading_heading_token_is_the_documents_own_id(tmp_path: Path) ->
     # An ADR heading that names another ADR but not its own ID is reported, never rewritten.
     assert [(v.file, v.message, v.fixable) for v in violations if v.message.startswith("Heading does not")] == [
         (
-            "docs/decisions/records/2026-10/20261014-new-cache.md",
+            "docs/direction/decisions/2026-10/20261014-new-cache.md",
             "Heading does not open with the document's own ID ADR-new-cache but names [ADR-old-cache]",
             False,
         )
     ]
     check(RULE, tmp_path, fix=True)
-    for path in ("docs/decisions/records/2026-10/20261014-new-cache.md", "specs/2026-10/20261014-gamma/spec.md"):
+    for path in ("docs/direction/decisions/2026-10/20261014-new-cache.md", "specs/2026-10/20261014-gamma/spec.md"):
         assert _read(tmp_path, path) == files[path]
     assert "# `ADR-wrong` Wrong, see `ADR-old-cache`\n" in _read(
-        tmp_path, "docs/decisions/records/2026-10/20261014-wrong.md"
+        tmp_path, "docs/direction/decisions/2026-10/20261014-wrong.md"
     )
     assert "# Technical Plan: `SPEC-gamma` Gamma\n" in _read(tmp_path, "specs/2026-10/20261014-gamma/plan.md")
 
@@ -568,8 +572,8 @@ def test_dated_slugs_need_a_letter_in_their_first_segment(tmp_path: Path) -> Non
         return f"---\nid: {document_id}\ntitle: T\nstatus: draft\n---\n"
 
     files = {
-        "docs/decisions/records/2026-10/20261014-2024-budget.md": doc("ADR-2024-budget"),
-        "docs/decisions/records/2026-10/20261014-budget-2024.md": doc("ADR-budget-2024"),
+        "docs/direction/decisions/2026-10/20261014-2024-budget.md": doc("ADR-2024-budget"),
+        "docs/direction/decisions/2026-10/20261014-budget-2024.md": doc("ADR-budget-2024"),
         "specs/2026-10/20261014-20261006-foo/spec.md": doc("SPEC-20261006-foo"),
         "specs/2026-10/20261014-q4-plan/spec.md": doc("SPEC-q4-plan"),
         "specs/2026-10/20261014-q4-plan/feedback/2024-notes.md": doc("FB-2024-notes"),
@@ -578,13 +582,13 @@ def test_dated_slugs_need_a_letter_in_their_first_segment(tmp_path: Path) -> Non
     violations = check(RULE, tmp_path, files)
     paths = sorted({v.file for v in violations if v.message.startswith("Invalid partition path")})
     assert paths == [
-        "docs/decisions/records/2026-10/20261014-2024-budget.md",
+        "docs/direction/decisions/2026-10/20261014-2024-budget.md",
         "specs/2026-10/20261014-20261006-foo/spec.md",
         "specs/2026-10/20261014-q4-plan/feedback/2024-notes.md",
         "specs/2026-10/feedback/20261014-001-review.md",
     ]
     assert not any(
-        v.file in ("docs/decisions/records/2026-10/20261014-budget-2024.md", "specs/2026-10/20261014-q4-plan/spec.md")
+        v.file in ("docs/direction/decisions/2026-10/20261014-budget-2024.md", "specs/2026-10/20261014-q4-plan/spec.md")
         for v in violations
     )
 
@@ -643,7 +647,7 @@ def test_misplaced_path_remediation_names_each_kinds_location(tmp_path: Path) ->
     files = {
         "docs/misplaced.md": "---\nid: MS-misplaced\n---\n# [MS-misplaced] Invalid\n",
         "docs/work/roadmap/MS-2026-q4.md": "---\nid: MS-2026-q4\n---\n# [MS-2026-q4] Invalid\n",
-        "docs/decisions/records/ADR-0001-legacy.md": "---\nid: ADR-legacy\n---\n# [ADR-legacy] Legacy\n",
+        "docs/direction/decisions/ADR-0001-legacy.md": "---\nid: ADR-legacy\n---\n# [ADR-legacy] Legacy\n",
         "specs/feedback/loose.md": "---\nid: FB-loose\n---\n# [FB-loose] Loose\n",
         "docs/behavior/capabilities/CAP-AUTH-flat.md": "---\nid: CAP-AUTH-flat\n---\n# [CAP-AUTH-flat] Flat\n",
     }
@@ -661,7 +665,7 @@ def test_misplaced_path_remediation_names_each_kinds_location(tmp_path: Path) ->
     assert remediations == {
         "docs/misplaced.md": milestone,
         "docs/work/roadmap/MS-2026-q4.md": milestone,
-        "docs/decisions/records/ADR-0001-legacy.md": dated,
+        "docs/direction/decisions/ADR-0001-legacy.md": dated,
         "specs/feedback/loose.md": dated,
         "docs/behavior/capabilities/CAP-AUTH-flat.md": living,
     }
@@ -1284,7 +1288,7 @@ def test_placement_is_reported_beside_a_path_issue(tmp_path: Path) -> None:
 
 @pytest.mark.contract("CAP-GOV-spec-rules#placement-by-status", "CAP-DOCS-document-model#archive-directories")
 def test_documents_outside_the_archivable_directories_are_misplaced(tmp_path: Path) -> None:
-    decision = "docs/_archive/decisions/records/2026-12/20261207-x.md"
+    decision = "docs/_archive/direction/decisions/2026-12/20261207-x.md"
     package = "docs/_archive/packages/pkg/capabilities/a/CAP-A-x.md"
     namespaced = "docs/packages/pkg/_archive/notes/CAP-A-y.md"
     files = {

@@ -88,7 +88,7 @@ restates bundle ownership. The partial-supersession statement below names the re
 Catalog integration and installed-consumer tests check prefixed assets, host projections, project extensions
 and installation without `devkit-spec`. Representative invocation exercises check flat/nested dispatch, capacity
 fallback and actual permission status. The Planning projection and read-only nesting observations are in
-[feasibility-spike.md](../../materials/2026-11/20261106-adaptive-swarm-development/feasibility-spike.md). `SPEC-adaptive-swarm-development` retains actual isolated fixture-writing, aggregate-failure and dirty-checkpoint
+[feasibility-spike.md](../../../reference/materials/2026-11/20261106-adaptive-swarm-development/feasibility-spike.md). `SPEC-adaptive-swarm-development` retains actual isolated fixture-writing, aggregate-failure and dirty-checkpoint
 observations using generic authored-contract emulation. Native named-role invocation, native enforcement,
 unexercised runtimes and performance remain unverified; static checks do not establish them.
 Review only for semantic ownership and overlay compatibility; packaging tests do not prove either.

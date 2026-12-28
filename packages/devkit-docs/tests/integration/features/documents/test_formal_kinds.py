@@ -424,7 +424,7 @@ def test_summary_quoting_uses_actual_yaml_value_not_body_examples(tmp_path: Path
 def test_material_opt_in_role_metadata_is_typed_without_policing_its_prose(
     tmp_path: Path, field: str, prefix: str, directory: str
 ) -> None:
-    material = "docs/decisions/materials/MAT-evidence.md"
+    material = "docs/reference/materials/MAT-evidence.md"
     parent = role_path(directory, f"{prefix}-sample")
     for value in ["not-a-list", "[12]", "[UC-wrong]", f"[{prefix}-absent]", f"[{prefix}-sample, {prefix}-sample]"]:
         assert check(

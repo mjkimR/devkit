@@ -100,7 +100,7 @@ def test_lifecycle(workspace: Path) -> None:
     assert "### 1. Background & Hypothesis" in spec
     assert "## 5. Carried Proposal Notes" in spec
     assert "### Complex Section\n\nHere is some `inline code` and:\n```yaml\nfoo: bar\n```" in spec
-    assert f"- **Preserved Materials**: `docs/decisions/materials/{MONTH}/{STAMP}-fast-engine`" in spec
+    assert f"- **Preserved Materials**: `docs/reference/materials/{MONTH}/{STAMP}-fast-engine`" in spec
     tasks = (target / "tasks.md").read_text(encoding="utf-8")
     assert "  - _Requirements: AC-01_" in tasks
     assert "  - **_Boundary**: capabilities/governance/" in tasks
@@ -117,7 +117,7 @@ def test_lifecycle(workspace: Path) -> None:
         ("ADR-parallel-file-worker-pool", "PADR-parallel-file-worker-pool"),
         ("ADR-use-go-ast-parser", "PADR-use-go-ast-parser"),
     ]
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-use-go-ast-parser.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-use-go-ast-parser.md").read_text(encoding="utf-8")
     assert "id: ADR-use-go-ast-parser\n" in adr
     assert "# [ADR-use-go-ast-parser] " in adr
     assert "\nstatus: accepted\n" in adr
@@ -125,8 +125,8 @@ def test_lifecycle(workspace: Path) -> None:
     assert "proposal: SPEC-fast-engine" in adr
     assert "PADR-" not in adr and "Draft" not in adr
 
-    assert result.materials == f"docs/decisions/materials/{MONTH}/{STAMP}-fast-engine"
-    assert (workspace / f"docs/decisions/materials/{MONTH}/{STAMP}-fast-engine/survey.md").is_file()
+    assert result.materials == f"docs/reference/materials/{MONTH}/{STAMP}-fast-engine"
+    assert (workspace / f"docs/reference/materials/{MONTH}/{STAMP}-fast-engine/survey.md").is_file()
     assert not proposal.parent.exists()
     assert result.workflow is None
     assert _codes(result) == ["SPEC_PROPOSAL_UNBOUND", "SPEC_PROPOSAL_REFS_REWRITTEN"]
@@ -279,12 +279,12 @@ def test_rewrites_links_into_the_bundle(workspace: Path, write: Write) -> None:
     result = handoff_proposal(workspace, "linked", today=TODAY)
 
     spec_rel = f"{SPEC}-linked"
-    mat_rel = f"docs/decisions/materials/{MONTH}/{STAMP}-linked"
+    mat_rel = f"docs/reference/materials/{MONTH}/{STAMP}-linked"
     assert set(result.rewritten_files) == {
         f"{mat_rel}/survey.md",
         "docs/work/proposals/PROP-other/proposal.md",
         "specs/note.md",
-        f"docs/decisions/records/{MONTH}/{STAMP}-pick-engine.md",
+        f"docs/direction/decisions/{MONTH}/{STAMP}-pick-engine.md",
         f"{spec_rel}/target-docs.md",
     }
     assert [u.to_dict() for u in result.unresolved] == [
@@ -308,12 +308,12 @@ def test_rewrites_links_into_the_bundle(workspace: Path, write: Write) -> None:
     got = other.read_text(encoding="utf-8")
     assert f"[prop](../../../../{spec_rel}/spec.md)" in got
     assert f"[blueprint](../../../../{spec_rel}/target-docs.md)" in got
-    assert f"[padr](../../../decisions/records/{MONTH}/{STAMP}-pick-engine.md)" in got
-    assert f"[mat](../../../decisions/materials/{MONTH}/{STAMP}-linked/survey.md)" in got
+    assert f"[padr](../../../direction/decisions/{MONTH}/{STAMP}-pick-engine.md)" in got
+    assert f"[mat](../../../reference/materials/{MONTH}/{STAMP}-linked/survey.md)" in got
     assert f"[dir](../../../../{spec_rel}/)" in got  # the trailing slash is kept
     assert "[decisions](../PROP-linked/decisions/)" in got
     # A link into the moved materials keeps pointing into them, as broken as before.
-    assert f"[missing](../../../decisions/materials/{MONTH}/{STAMP}-linked/absent/x.md)" in got
+    assert f"[missing](../../../reference/materials/{MONTH}/{STAMP}-linked/absent/x.md)" in got
     assert (
         "[ext](https://example.com/PROP-linked/proposal.md) [anchor](#top) [abs](/docs/work/proposals/PROP-linked/proposal.md)"
         in got
@@ -322,7 +322,7 @@ def test_rewrites_links_into_the_bundle(workspace: Path, write: Write) -> None:
 
     material = (workspace / mat_rel / "survey.md").read_text(encoding="utf-8")
     assert f"[back](../../../../../{spec_rel}/spec.md)" in material
-    assert f"[padr](../../../records/{MONTH}/{STAMP}-pick-engine.md#sec)" in material
+    assert f"[padr](../../../../direction/decisions/{MONTH}/{STAMP}-pick-engine.md#sec)" in material
     assert "[cap](../../../../behavior/capabilities/lifecycle/CAP-X.md)" in material
     assert f"[dirlink](../../../../../{spec_rel}/)" in material
     assert "[sibling](./notes.md)" in material
@@ -408,7 +408,7 @@ Nested detail.
     )
     assert (
         "### Origin and Reason for Handoff\n\nWhy this exists. See also "
-        f"[notes](../../../docs/decisions/materials/{MONTH}/{STAMP}-carry/notes.md).\n\n#### Detail heading"
+        f"[notes](../../../docs/reference/materials/{MONTH}/{STAMP}-carry/notes.md).\n\n#### Detail heading"
     ) in spec
     assert "## 3. Non-Goals\n\n1. **Scope Excluded**: Parsing meaning." in spec
     assert "### Non-Goals" not in spec
@@ -502,7 +502,7 @@ def test_carries_the_files_nothing_else_carries(workspace: Path, write: Write) -
 
     result = handoff_proposal(workspace, "relative", today=TODAY)
 
-    mat_rel = f"docs/decisions/materials/{MONTH}/{STAMP}-relative"
+    mat_rel = f"docs/reference/materials/{MONTH}/{STAMP}-relative"
     assert result.materials == mat_rel
     assert (workspace / mat_rel / "decisions/unpromoted.md").is_file()
     assert (workspace / mat_rel / "diagram.png").read_text() == "png"
@@ -511,7 +511,7 @@ def test_carries_the_files_nothing_else_carries(workspace: Path, write: Write) -
     assert f"[back](../../../../../{SPEC}-relative/spec.md) [mat](a.md)" in notes
     readme = (workspace / "docs/README.md").read_text(encoding="utf-8")
     assert "`SPEC-relative`" in readme and "[PADR-unpromoted]" in readme
-    assert f"[notes](decisions/materials/{MONTH}/{STAMP}-relative/notes.md)" in readme
+    assert f"[notes](reference/materials/{MONTH}/{STAMP}-relative/notes.md)" in readme
     assert result.unresolved == []
     assert not proposal.parent.exists()
 
@@ -521,7 +521,7 @@ def test_carried_files_only_need_a_materials_target(workspace: Path, write: Writ
     write("docs/work/proposals/PROP-loose/notes.md", "# Notes\n")
     accept(proposal)
     result = handoff_proposal(workspace, "loose", today=TODAY)
-    mat_rel = f"docs/decisions/materials/{MONTH}/{STAMP}-loose"
+    mat_rel = f"docs/reference/materials/{MONTH}/{STAMP}-loose"
     assert result.materials == mat_rel
     assert (workspace / mat_rel / "notes.md").is_file()
 
@@ -548,7 +548,7 @@ def test_promotes_a_draft_status_with_a_comment(workspace: Path) -> None:
     padr.write_text(text.replace("\nstatus: draft\n", "\nstatus: draft  # draft | accepted\n", 1), encoding="utf-8")
     accept(proposal)
     handoff_proposal(workspace, "commented", today=TODAY)
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-pick-one.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-pick-one.md").read_text(encoding="utf-8")
     assert "\nstatus: accepted  # draft | accepted\n" in adr
 
 
@@ -573,7 +573,7 @@ def test_promotion_deletes_the_legacy_scaffold_block(workspace: Path) -> None:
     _with_legacy_block(padr, LEGACY_BLOCK.replace("Draft", "Proposed"))
     accept(proposal)
     handoff_proposal(workspace, "legacy", today=TODAY)
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-store-format.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-store-format.md").read_text(encoding="utf-8")
     assert "\nstatus: accepted\n" in adr
     assert "- **Status**" not in adr and "- **Date**" not in adr
     assert "# [ADR-store-format] Store format\n\n## 1. Context & Problem Statement\n" in adr
@@ -587,7 +587,7 @@ def test_promotion_keeps_the_list_and_separator_when_other_items_remain(workspac
     _with_legacy_block(padr, LEGACY_BLOCK.replace("\n\n---", "\n- **Follow-up**: revisit\n\n---"))
     accept(proposal)
     handoff_proposal(workspace, "kept", today=TODAY)
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-store-format.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-store-format.md").read_text(encoding="utf-8")
     assert "# [ADR-store-format] Store format\n\n- **Follow-up**: revisit\n\n---\n\n## 1. Context" in adr
 
 
@@ -602,7 +602,7 @@ def test_promotion_leaves_fenced_and_commented_status_lines_unchanged(workspace:
     padr.write_text(padr.read_text(encoding="utf-8") + "\n## Example\n\n" + example, encoding="utf-8")
     accept(proposal)
     handoff_proposal(workspace, "examples", today=TODAY)
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-store-format.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-store-format.md").read_text(encoding="utf-8")
     assert "\nstatus: accepted" in adr and "- **Date**" not in adr
     assert "# [ADR-store-format] Store format\n\n" + comment + "## 1. Context" in adr
     assert adr.endswith(example)
@@ -616,7 +616,7 @@ def test_a_status_line_with_a_trailing_comment_is_deleted_with_its_block(workspa
     _with_legacy_block(padr, LEGACY_BLOCK.replace("Draft\n", "Draft <!-- todo -->\n", 1))
     accept(proposal)
     handoff_proposal(workspace, "noted", today=TODAY)
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-store-format.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-store-format.md").read_text(encoding="utf-8")
     assert "todo" not in adr and "- **Status**" not in adr
     assert "# [ADR-store-format] Store format\n\n## 1. Context" in adr
 
@@ -630,7 +630,7 @@ def test_a_padr_without_the_block_keeps_its_body(workspace: Path) -> None:
     text = padr.read_text(encoding="utf-8")
     accept(proposal)
     handoff_proposal(workspace, "plain", today=TODAY)
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-store-format.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-store-format.md").read_text(encoding="utf-8")
     heading = text.index("\n# [")
     assert adr[adr.index("\n# [") :] == text[heading:].replace("PADR-store-format", "ADR-store-format")
 
@@ -672,7 +672,7 @@ def test_promoted_adrs_keep_working_links(workspace: Path, write: Write) -> None
 
     result = handoff_proposal(workspace, "adr-links", today=TODAY)
 
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-pick-a.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-pick-a.md").read_text(encoding="utf-8")
     assert (
         f"[cap](../../../behavior/capabilities/x/CAP-X.md) [b]({STAMP}-pick-b.md) [p](../../../../{SPEC}-adr-links/spec.md)"
         in adr
@@ -681,7 +681,7 @@ def test_promoted_adrs_keep_working_links(workspace: Path, write: Write) -> None
     assert result.unresolved == []
 
 
-OLD_ADR = "docs/decisions/records/2026-09/20260901-old.md"
+OLD_ADR = "docs/direction/decisions/2026-09/20260901-old.md"
 OLD_TEXT = "---\nid: ADR-old\nstatus: accepted\ncreated_at: 2026-09-01\n---\n\n# [ADR-old] Old\n\nThe old decision.\n"
 Y = "For parsers, we pick A, to parse faster, accepting a rewrite."
 
@@ -714,7 +714,7 @@ def test_a_padr_supersedes_reaches_the_adr_and_the_named_adr_gets_the_pointer(wo
 
     result = handoff_proposal(workspace, "partial", today=TODAY)
 
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-pick-a.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-pick-a.md").read_text(encoding="utf-8")
     meta = parse(adr).data
     assert meta is not None and meta["supersedes"] == ["ADR-old"]
     assert (workspace / OLD_ADR).read_text(encoding="utf-8") == OLD_TEXT.replace(
@@ -765,7 +765,7 @@ def test_a_pointer_naming_an_alias_of_the_promoted_adr_counts(workspace: Path, w
 
 def test_targets_the_pointer_rule_does_not_need_are_left_alone(workspace: Path, write: Write) -> None:
     done = "---\nid: ADR-done\nstatus: superseded\nsuperseded_by: ADR-other\n---\n\n# [ADR-done] Done\n"
-    write("docs/decisions/records/2026-09/20260901-done.md", done)
+    write("docs/direction/decisions/2026-09/20260901-done.md", done)
     cap = "---\nid: CAP-X-thing\nstatus: active\n---\n\n# [CAP-X-thing] Thing\n"
     write("docs/behavior/capabilities/x/CAP-X-thing.md", cap)
     accept(_superseding(workspace, "skips", "Pick A", "[ADR-done, ADR-gone, CAP-X-thing]"))
@@ -773,9 +773,9 @@ def test_targets_the_pointer_rule_does_not_need_are_left_alone(workspace: Path, 
     result = handoff_proposal(workspace, "skips", today=TODAY)
 
     assert result.pointers == []
-    assert (workspace / "docs/decisions/records/2026-09/20260901-done.md").read_text(encoding="utf-8") == done
+    assert (workspace / "docs/direction/decisions/2026-09/20260901-done.md").read_text(encoding="utf-8") == done
     assert (workspace / "docs/behavior/capabilities/x/CAP-X-thing.md").read_text(encoding="utf-8") == cap
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-pick-a.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-pick-a.md").read_text(encoding="utf-8")
     meta = parse(adr).data
     assert meta is not None and meta["supersedes"] == ["ADR-done", "ADR-gone", "CAP-X-thing"]
 
@@ -808,7 +808,7 @@ def test_two_superseders_of_one_adr_write_two_pointers_in_decision_order(workspa
 def test_adjacent_statements_each_reach_only_their_own_adr(workspace: Path, write: Write) -> None:
     # FB-handoff-misplaces-adjacent-partial-statements: two statement lines without a blank line between them stay
     # two statements, so neither pointer copies the other's line.
-    other_adr = "docs/decisions/records/2026-09/20260902-older.md"
+    other_adr = "docs/direction/decisions/2026-09/20260902-older.md"
     older = OLD_TEXT.replace("ADR-old", "ADR-older").replace("2026-09-01", "2026-09-02")
     write(OLD_ADR, OLD_TEXT)
     write(other_adr, older)
@@ -839,7 +839,7 @@ def test_a_failed_write_restores_the_pointed_adr(workspace: Path, write: Write) 
     milestone = write("docs/work/roadmap/MS-retain.md", original)
     accept(proposal)
     write(
-        f"docs/decisions/materials/{MONTH}", "not a directory\n"
+        f"docs/reference/materials/{MONTH}", "not a directory\n"
     )  # the materials move, after the pointer write, fails
     with pytest.raises(ProposalHandoffError):
         handoff_proposal(workspace, "undo", today=TODAY)
@@ -933,7 +933,7 @@ def test_an_unused_supersedes_placeholder_does_not_reach_the_adr(workspace: Path
 
     handoff_proposal(workspace, "plain", today=TODAY)
 
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-pick-a.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-pick-a.md").read_text(encoding="utf-8")
     assert "supersedes" not in adr and "proposal: SPEC-plain\nstatus: accepted\n" in adr
 
 
@@ -959,11 +959,11 @@ def test_rewrites_code_span_paths_into_the_bundle(workspace: Path) -> None:
 
     result = handoff_proposal(workspace, "span-paths", today=TODAY)
 
-    materials = f"docs/decisions/materials/{MONTH}/{STAMP}-span-paths"
+    materials = f"docs/reference/materials/{MONTH}/{STAMP}-span-paths"
     spec = (workspace / f"{SPEC}-span-paths/spec.md").read_text(encoding="utf-8")
     assert f"`ADR-pick-a`, evidence in `{materials}/notes.md` and `materials/`; `src/app.py` stays." in spec
     assert "```text\n`materials/notes.md`\n```" in spec
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-pick-a.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-pick-a.md").read_text(encoding="utf-8")
     assert f"See `{materials}/notes.md`; every draft has `materials/`." in adr
     assert not any(item.old == "materials/" for item in result.rewritten)
     paths = [(item.old, item.new) for item in result.rewritten if item.kind == "path"]
@@ -1074,7 +1074,7 @@ def test_binds_the_proposal_workflow(workspace: Path) -> None:
     assert (
         "## 5. Carried Proposal Notes" in spec
         and "### Target Area & Boundaries\n\n- Target Area: behavior/capabilities/<area>/\n"
-        "- Planned Boundaries: `behavior/capabilities/<area>/`\n- Excluded Boundaries: `docs/decisions/records/`\n"
+        "- Planned Boundaries: `behavior/capabilities/<area>/`\n- Excluded Boundaries: `docs/direction/decisions/`\n"
         in spec
     )
     assert "### [AC-01] <scenario>" in spec
@@ -1137,10 +1137,10 @@ def test_refuses_to_overwrite_and_writes_nothing(workspace: Path, write: Write) 
     CreateProposalDecisionUseCase().execute(workspace, "clash", "Taken")
     write("docs/work/proposals/PROP-clash/materials/a.md", "# a\n")
     accept(proposal)
-    existing = write(f"docs/decisions/records/{MONTH}/{STAMP}-taken.md", "keep\n")
+    existing = write(f"docs/direction/decisions/{MONTH}/{STAMP}-taken.md", "keep\n")
     with pytest.raises(ProposalTargetExistsError) as raised:
         handoff_proposal(workspace, "clash", today=TODAY)
-    assert raised.value.target_files == (f"docs/decisions/records/{MONTH}/{STAMP}-taken.md",)
+    assert raised.value.target_files == (f"docs/direction/decisions/{MONTH}/{STAMP}-taken.md",)
     assert raised.value.to_dict()["advisory"]["mode"] == "BLOCKED"  # an existing target stays a guardrail
     assert existing.read_text(encoding="utf-8") == "keep\n"
     assert proposal.is_file() and (proposal.parent / "materials/a.md").is_file()
@@ -1168,7 +1168,7 @@ def test_refuses_an_adr_id_another_document_declares(workspace: Path, write: Wri
     proposal = _new(workspace, "twice")
     CreateProposalDecisionUseCase().execute(workspace, "twice", "Same")
     accept(proposal)
-    write("docs/decisions/records/2026-01/20260101-same.md", "---\nid: ADR-same\n---\n")
+    write("docs/direction/decisions/2026-01/20260101-same.md", "---\nid: ADR-same\n---\n")
     with pytest.raises(ProposalTargetExistsError):
         handoff_proposal(workspace, "twice", today=TODAY)
     assert proposal.is_file()
@@ -1179,7 +1179,7 @@ def test_a_failed_write_is_rolled_back(workspace: Path, write: Write) -> None:
     CreateProposalDecisionUseCase().execute(workspace, "fails", "Decision")
     write("docs/work/proposals/PROP-fails/materials/a.md", "# a\n")
     accept(proposal)
-    write(f"docs/decisions/records/{MONTH}", "not a directory\n")  # the ADR cannot be written
+    write(f"docs/direction/decisions/{MONTH}", "not a directory\n")  # the ADR cannot be written
     with pytest.raises(ProposalHandoffError):
         handoff_proposal(workspace, "fails", today=TODAY)
     assert not (workspace / "specs" / MONTH).exists()
@@ -1236,7 +1236,7 @@ def test_moves_across_file_systems(workspace: Path, write: Write, monkeypatch: p
     accept(proposal)
     monkeypatch.setattr("devkit_spec.features.proposals.usecases.specs.os.rename", _cross_device(proposal.parent))
     result = handoff_proposal(workspace, "far", today=TODAY)
-    preserved = workspace / f"docs/decisions/materials/{MONTH}/{STAMP}-far"
+    preserved = workspace / f"docs/reference/materials/{MONTH}/{STAMP}-far"
     assert result.materials == preserved.relative_to(workspace).as_posix()
     assert (preserved / "a.md").read_text(encoding="utf-8") == "# a\n"
     assert (preserved / "notes.md").is_file()
@@ -1248,7 +1248,7 @@ def test_a_partial_copy_across_file_systems_is_removed(
 ) -> None:
     proposal = _new(workspace, "partial")
     write("docs/work/proposals/PROP-partial/materials/a.md", "# a\n")
-    write(f"docs/decisions/materials/{MONTH}/kept.md", "# kept\n")  # the month directory exists already
+    write(f"docs/reference/materials/{MONTH}/kept.md", "# kept\n")  # the month directory exists already
     accept(proposal)
 
     def copytree(source: Path, destination: Path, **_: object) -> None:
@@ -1260,7 +1260,7 @@ def test_a_partial_copy_across_file_systems_is_removed(
     monkeypatch.setattr("devkit_spec.features.proposals.usecases.specs.shutil.copytree", copytree)
     with pytest.raises(ProposalHandoffError):
         handoff_proposal(workspace, "partial", today=TODAY)
-    assert sorted(p.name for p in (workspace / f"docs/decisions/materials/{MONTH}").iterdir()) == ["kept.md"]
+    assert sorted(p.name for p in (workspace / f"docs/reference/materials/{MONTH}").iterdir()) == ["kept.md"]
     assert not (workspace / "specs" / MONTH).exists()
     assert (proposal.parent / "materials/a.md").read_text(encoding="utf-8") == "# a\n"
 
@@ -1391,7 +1391,7 @@ def test_leaves_operating_system_junk_behind(workspace: Path, write: Write) -> N
     result = handoff_proposal(workspace, "junk", today=TODAY)
     assert result.materials is None
     assert "Preserved Materials" not in (spec_dir(workspace, "junk") / "spec.md").read_text(encoding="utf-8")
-    assert not (workspace / "docs/decisions/materials").exists() and not proposal.parent.exists()
+    assert not (workspace / "docs/reference/materials").exists() and not proposal.parent.exists()
 
 
 def test_carries_other_hidden_files(workspace: Path, write: Write) -> None:
@@ -1400,7 +1400,7 @@ def test_carries_other_hidden_files(workspace: Path, write: Write) -> None:
     write("docs/work/proposals/PROP-hidden/.notes", "keep")
     accept(proposal)
     result = handoff_proposal(workspace, "hidden", today=TODAY)
-    preserved = workspace / f"docs/decisions/materials/{MONTH}/{STAMP}-hidden"
+    preserved = workspace / f"docs/reference/materials/{MONTH}/{STAMP}-hidden"
     assert result.materials == preserved.relative_to(workspace).as_posix()
     assert sorted(path.name for path in preserved.iterdir()) == [".notes"]
 
@@ -1424,8 +1424,8 @@ def test_refuses_a_destination_that_resolves_outside_the_workspace(
     workspace: Path, write: Write, tmp_path_factory: pytest.TempPathFactory
 ) -> None:
     outside = tmp_path_factory.mktemp("outside")
-    (workspace / "docs/decisions/materials").mkdir(parents=True)
-    (workspace / f"docs/decisions/materials/{MONTH}").symlink_to(outside, target_is_directory=True)
+    (workspace / "docs/reference/materials").mkdir(parents=True)
+    (workspace / f"docs/reference/materials/{MONTH}").symlink_to(outside, target_is_directory=True)
     proposal = _new(workspace, "away")
     write("docs/work/proposals/PROP-away/notes.md", "# notes\n")
     accept(proposal)
@@ -1440,15 +1440,15 @@ def test_refuses_materials_whose_destination_resolves_outside_the_workspace(
     workspace: Path, write: Write, tmp_path_factory: pytest.TempPathFactory
 ) -> None:
     outside = tmp_path_factory.mktemp("outside")
-    (workspace / "docs/decisions/materials").mkdir(parents=True)
-    (workspace / f"docs/decisions/materials/{MONTH}").symlink_to(outside, target_is_directory=True)
+    (workspace / "docs/reference/materials").mkdir(parents=True)
+    (workspace / f"docs/reference/materials/{MONTH}").symlink_to(outside, target_is_directory=True)
     proposal = _new(workspace, "away")
     write("docs/work/proposals/PROP-away/materials/survey.md", "# survey\n")  # materials/ only, no other file
     accept(proposal)
     with pytest.raises(ProposalTargetExistsError) as raised:
         handoff_proposal(workspace, "away", today=TODAY)
     assert "outside the workspace" in raised.value.message
-    assert raised.value.target_files == (f"docs/decisions/materials/{MONTH}/{STAMP}-away",)
+    assert raised.value.target_files == (f"docs/reference/materials/{MONTH}/{STAMP}-away",)
     assert list(outside.iterdir()) == [] and not (workspace / "specs").exists()
     assert (proposal.parent / "materials/survey.md").is_file() and proposal.is_file()
 
@@ -1461,7 +1461,7 @@ def test_refuses_a_spec_or_decision_whose_directory_resolves_outside_the_workspa
     proposal = _new(workspace, "away")
     if decision:
         CreateProposalDecisionUseCase().execute(workspace, "away", "Pick One")
-    linked = workspace / (f"docs/decisions/records/{MONTH}" if decision else f"specs/{MONTH}")
+    linked = workspace / (f"docs/direction/decisions/{MONTH}" if decision else f"specs/{MONTH}")
     linked.parent.mkdir(parents=True, exist_ok=True)
     linked.symlink_to(outside, target_is_directory=True)
     accept(proposal)
@@ -1487,7 +1487,7 @@ def test_never_writes_extras_through_a_symlinked_materials_directory(
         handoff_proposal(workspace, "linky", today=TODAY)
     assert raised.value.target_files == ("docs/work/proposals/PROP-linky/notes.md",)
     assert sorted(path.name for path in linked.iterdir()) == ["keep.md"]
-    assert not (workspace / "specs").exists() and not (workspace / f"docs/decisions/materials/{MONTH}").exists()
+    assert not (workspace / "specs").exists() and not (workspace / f"docs/reference/materials/{MONTH}").exists()
     assert (proposal.parent / "materials").is_symlink() and (proposal.parent / "notes.md").is_file()
 
 
@@ -1519,7 +1519,7 @@ def test_a_roll_back_leaves_no_directory_inside_the_materials(
     bundle = proposal.parent
     assert sorted(p.relative_to(bundle).as_posix() for p in (bundle / "materials").rglob("*")) == ["materials/a.md"]
     assert (bundle / "extra/deep/notes.md").is_file() and (bundle / "z.md").is_file()
-    assert not (workspace / "docs/decisions/materials").exists() and not (workspace / "specs").exists()
+    assert not (workspace / "docs/reference/materials").exists() and not (workspace / "specs").exists()
 
 
 @pytest.mark.contract("CAP-DLV-proposal-planning#roll-back-a-failed-write")
@@ -1530,7 +1530,7 @@ def test_a_roll_back_never_removes_what_it_could_not_move_back(
     write("docs/work/proposals/PROP-stuck/materials/a.md", "# a\n")
     write("docs/work/proposals/PROP-stuck/z.md", "# z\n")
     accept(proposal)
-    preserved = workspace / f"docs/decisions/materials/{MONTH}/{STAMP}-stuck"
+    preserved = workspace / f"docs/reference/materials/{MONTH}/{STAMP}-stuck"
     monkeypatch.setattr(
         "devkit_spec.features.proposals.usecases.handoff.move_path", _failing_move(lambda path: path.name == "z.md")
     )
@@ -1560,7 +1560,7 @@ def test_a_roll_back_reports_a_stuck_file_where_a_later_move_back_carried_it(
     write("docs/work/proposals/PROP-carried/z.md", "# z\n")
     accept(proposal)
     bundle = proposal.parent.resolve()
-    preserved = workspace.resolve() / f"docs/decisions/materials/{MONTH}/{STAMP}-carried"
+    preserved = workspace.resolve() / f"docs/reference/materials/{MONTH}/{STAMP}-carried"
     monkeypatch.setattr(
         "devkit_spec.features.proposals.usecases.handoff.move_path", _failing_move(lambda path: path.name == "z.md")
     )
@@ -1589,7 +1589,7 @@ def test_links_into_an_unmoved_materials_directory_stay_unmapped(workspace: Path
     write("docs/README.md", "[foo](work/proposals/PROP-empty/materials/foo.md)\n")
     accept(proposal)
     result = handoff_proposal(workspace, "empty", today=TODAY)
-    assert result.materials == f"docs/decisions/materials/{MONTH}/{STAMP}-empty"
+    assert result.materials == f"docs/reference/materials/{MONTH}/{STAMP}-empty"
     assert (workspace / "docs/README.md").read_text(
         encoding="utf-8"
     ) == "[foo](work/proposals/PROP-empty/materials/foo.md)\n"
@@ -1609,7 +1609,7 @@ def test_promotes_only_a_draft_status_value(workspace: Path, status: str, promot
     padr.write_text(padr.read_text(encoding="utf-8").replace("\nstatus: draft\n", f"\nstatus: {status}\n", 1))
     accept(proposal)
     handoff_proposal(workspace, "quoted", today=TODAY)
-    adr = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-pick-one.md").read_text(encoding="utf-8")
+    adr = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-pick-one.md").read_text(encoding="utf-8")
     assert f"\nstatus: {promoted}\n" in adr
 
 
@@ -1676,7 +1676,7 @@ def test_pointer_and_statement_rewrite_proposal_reference_equally(workspace: Pat
     accept(proposal)
     handoff_proposal(workspace, "references", today=TODAY)
     pointer = (workspace / OLD_ADR).read_text()
-    statement = (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-pick-a.md").read_text()
+    statement = (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-pick-a.md").read_text()
     payload = "the `parser` choice of `SPEC-references`."
     assert f"Superseded in part by `ADR-pick-a`: {payload}" in pointer
     assert f"Supersedes in part `ADR-old`: {payload}" in statement
@@ -1817,6 +1817,6 @@ def test_rollback_keeps_other_work(
     assert not (spec / "spec.md").exists()
     if conflict == "recreated":
         assert any("source path was recreated" in detail for detail in raised.value.details)
-        assert (workspace / f"docs/decisions/materials/{MONTH}/{STAMP}-race/a.md").read_text() == "original"
+        assert (workspace / f"docs/reference/materials/{MONTH}/{STAMP}-race/a.md").read_text() == "original"
     else:
         assert source.read_text() == "original"

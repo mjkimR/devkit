@@ -206,11 +206,11 @@ def test_handoff_text(workspace: Path, write: Write) -> None:
     spec_dir = head.split(" dir=")[1].split(" ")[0]
     month, bundle = spec_dir.split("/")[1:]
     stamp = bundle.split("-")[0]
-    assert lines[1] == f"[MATERIALS: docs/decisions/materials/{month}/{stamp}-shipit]"
-    assert lines[2] == f"[PROMOTED_ADR: ADR-pick path=docs/decisions/records/{month}/{stamp}-pick.md padr=PADR-pick]"
+    assert lines[1] == f"[MATERIALS: docs/reference/materials/{month}/{stamp}-shipit]"
+    assert lines[2] == f"[PROMOTED_ADR: ADR-pick path=docs/direction/decisions/{month}/{stamp}-pick.md padr=PADR-pick]"
     assert "[REWRITTEN: docs/behavior/usecases/UC-a.md:4 kind=id from=PROP-shipit to=SPEC-shipit]" in lines
     assert (
-        f"[REWRITTEN: docs/decisions/materials/{month}/{stamp}-shipit/m.md:1 kind=link from=../proposal.md "
+        f"[REWRITTEN: docs/reference/materials/{month}/{stamp}-shipit/m.md:1 kind=link from=../proposal.md "
         f"to=../../../../../{spec_dir}/spec.md]"
     ) in lines
     assert (
@@ -256,7 +256,7 @@ def _merge_into_existing(workspace: Path, write: Write, slug: str, day: date) ->
     """An accepted proposal whose materials directory dated ``day`` already holds a file and a duplicate; returns it."""
     _proposal(workspace, "new", slug)
     _accept(workspace, slug)
-    dest = f"docs/decisions/materials/{day:%Y-%m}/{day:%Y%m%d}-{slug}"
+    dest = f"docs/reference/materials/{day:%Y-%m}/{day:%Y%m%d}-{slug}"
     write(f"{dest}/bench.json", "{}\n")
     write(f"{dest}/same.md", "# Same\n")
     write(f"docs/work/proposals/PROP-{slug}/materials/design.md", "# Design\n")
@@ -323,7 +323,7 @@ def test_handoff_reports_dropped_records_and_carried_gates(workspace: Path) -> N
     assert result.stderr == ""
 
 
-POINTED_ADR = "docs/decisions/records/2026-09/20260901-old.md"
+POINTED_ADR = "docs/direction/decisions/2026-09/20260901-old.md"
 
 
 def _pointed(workspace: Path, write: Write, slug: str, *padr: str) -> None:

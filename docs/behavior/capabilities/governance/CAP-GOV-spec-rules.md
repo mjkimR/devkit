@@ -88,7 +88,7 @@ commit.
 3. **History**: files of completed spec bundles and valid returned Adaptive attempts, their `feedback/` aside, are work history: checked only when named as explicit targets, never
    rewritten by a fix. `RULE-spec-lifecycle` checks formal SDD completion in every run.
    `RULE-document-reference` checks milestone membership and external milestone IDs even in history.
-4. **Materials**: `docs/decisions/materials/` (and any `/materials/` directory, including `docs/packages/<name>/decisions/materials/`)
+4. **Materials**: `docs/reference/materials/` (and any `/materials/` directory, including `docs/packages/<name>/reference/materials/`)
    is free-form and exempt from authoring rules, except identity declarations and the explicitly declared
    related_designs/related_domains/related_operations typed metadata contract. The milestone reference
    restriction in section 3.3 also applies to material prose.
@@ -236,7 +236,7 @@ The rule is deployed with `docs:core`, phase linter and severity error, with no 
 A document's ID is a slug derived from its path; dates order dated partitions and are never part of an ID, and
 sequence numbers are forbidden (they collide across parallel branches).
 
-- **Dated partitions**: ADR `docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md` with `ADR-<slug>`; spec bundle
+- **Dated partitions**: ADR `docs/direction/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md` with `ADR-<slug>`; spec bundle
   `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/{spec,plan,tasks,reconcile}.md` with `SPEC-`, `PLAN-`, `TASKS-<slug>` and
   `reconcile_id: REC-<slug>`; feedback `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/feedback/<name>.md` (no date prefix) or
   `specs/<YYYY-MM>/feedback/<YYYYMMDD>-<name>.md`, or proposal-local
@@ -751,7 +751,7 @@ Count only evidence added in the deletion commit. Children and successors must b
 
 - `decompose` requires at least two children with `decomposed_from` and no superseding draft.
 - `supersede` requires exactly one successor with `supersedes` and no decomposition children.
-- `abandon` requires exactly one accepted rejection ADR under `docs/decisions/records/` containing the
+- `abandon` requires exactly one accepted rejection ADR under `docs/direction/decisions/` containing the
   struck-through proposal ID, for example `~~PROP-api7~~`.
 - No other action permits children or superseding drafts, including `abandon`.
 

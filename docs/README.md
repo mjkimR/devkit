@@ -8,7 +8,7 @@ This project manages its documentation based on **Spec-Driven Development (SDD)*
 
 Put shared project values in `direction/steering/` and area values in `direction/steering/<area>/`.
 Keep a feature's intent under `direction/intents/<area>/`. File an adopted rationale under
-`decisions/records/` and an open proposal under `work/proposals/`.
+`direction/decisions/` and an open proposal under `work/proposals/`.
 
 | Statement | Edit here |
 | --- | --- |
@@ -52,7 +52,7 @@ Move existing files manually to the grouped paths above. Compare occupied destin
 | :--- | :--- | :--- |
 | **`system/architecture/`** | System Architecture | System blueprints (C4 L1-L3, runtime sequences, deployment infrastructure, cross-cutting concepts) |
 | **`behavior/capabilities/`** | System Capabilities (Living Spec) | Permanent functional capabilities and contracts partitioned by area (`CAP-<AREA>-<slug>`) |
-| **`decisions/records/`** | Architecture Decisions (ADR) | Context and rationale for critical technology selection and structural decisions (`ADR-<slug>`) |
+| **`direction/decisions/`** | Architecture Decisions (ADR) | Context and rationale for critical technology selection and structural decisions (`ADR-<slug>`) |
 | **`behavior/usecases/`** | Use Cases | How each actor reaches a goal: main success scenario, extensions, postconditions, acceptance criteria (`UC-<slug>`) |
 | **`behavior/ux/`** | UX Documents | What a person sees and operates: one screen, modal or panel per document, linked from the use case steps it serves (`UX-<slug>`) |
 | **`direction/invariants/`** | Invariant Documents | Every behavior rule of one subject: which states, results and changes are allowed (`<area>/INV-<slug>.md`, its TLA+ model under `INV-<slug>/model/`) |
@@ -62,7 +62,7 @@ Move existing files manually to the grouped paths above. Compare occupied destin
 | **`reference/operations/`** | Operations | Formal OPS IDs for symptom/evidence → existing action owner → normal-state observation (flat `OPS-<slug>.md`; support under `<ID>/artifacts/`) |
 | **`work/roadmap/`** | Milestones | Planned and active milestone themes (`MS-<slug>.md`); see `work/roadmap/README.md` |
 | **`_archive/`** | Archive | Retired Living Spec documents and done or dropped milestones, kept resolvable under the same kind directories (`_archive/behavior/capabilities/...`, `_archive/work/roadmap/...`) |
-| **`decisions/materials/`** | Reference & Spikes | Technical spikes, benchmarks, external libraries, competitor analysis reports |
+| **`reference/materials/`** | Reference & Spikes | Technical spikes, benchmarks, external libraries, competitor analysis reports |
 | **`work/proposals/`** | Proposals | Pre-spec proposals that plan uncertain work (`PROP-<slug>`) |
 | **`reference/development/`** | Development & Collaboration | Local environment setup, Git workflow, commit/PR conventions, CI/CD pipelines, and CLI/API quick references in `reference/development/reference/` |
 | **`reference/background/`** | Background | Project-wide background read on demand, one ID-free file per topic with `title` and `summary` frontmatter: `glossary.md` (ubiquitous terminology), `ux-objects.md` (UX object register) and `glossary.yaml` (search synonyms); `devkit get-context docs` lists each `.md` file's title and summary |

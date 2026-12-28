@@ -63,7 +63,7 @@ function rollup(area = 'viewer'): AreaRollup {
 			{
 				id: 'ADR-viewer-area-status-data-path',
 				status: 'accepted',
-				path: 'docs/decisions/records/ADR-viewer-area-status-data-path.md',
+				path: 'docs/direction/decisions/ADR-viewer-area-status-data-path.md',
 				traces: 6,
 				planned_traces: 1,
 				stale_traces: 0
@@ -288,7 +288,7 @@ describe('AreasView area status', { tags: ['CAP-VIEW-repository-viewer#area-view
 		);
 		await fireEvent.click(screen.getByRole('button', { name: 'UC-read-area-status' }));
 		expect(onOpen.mock.calls).toEqual([
-			['docs/decisions/records/ADR-viewer-area-status-data-path.md'],
+			['docs/direction/decisions/ADR-viewer-area-status-data-path.md'],
 			['docs/behavior/usecases/viewer/UC-read-area-status.md']
 		]);
 	});

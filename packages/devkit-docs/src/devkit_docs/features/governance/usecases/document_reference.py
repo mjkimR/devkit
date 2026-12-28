@@ -194,6 +194,8 @@ class DocumentReferenceRule(BaseRule):
     @staticmethod
     def relocated_markdown_target(ctx: RuleContext, source: str, target: str) -> str | None:
         """Preserve original dated evidence links in completed or returned work outside feedback."""
+        if target.startswith("docs/decisions/materials/"):
+            target = "docs/" + target.removeprefix("docs/decisions/")
         if (
             source.startswith("specs/")
             and target.startswith("docs/materials/")

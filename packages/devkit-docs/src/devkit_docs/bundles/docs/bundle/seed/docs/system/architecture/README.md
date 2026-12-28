@@ -21,7 +21,7 @@ For runtime interactions, use a Mermaid sequence diagram to show who calls whom 
 | 06 | Runtime View | Core scenario sequence diagrams |
 | 07 | Deployment View | Deployment & runtime environments |
 | 08 | Cross-cutting Concepts | Cross-cutting concerns (logging, security, etc.) |
-| 09 | Architecture Decisions | Managed by `../decisions/` (No ARCH file) |
+| 09 | Architecture Decisions | Managed by `../../direction/decisions/` (No ARCH file) |
 | 10 | Quality Requirements | (As needed) |
 | 11 | Risks and Technical Debts | (As needed) |
 | 12 | Glossary | Managed by `../../reference/background/glossary.md` (No ARCH file) |

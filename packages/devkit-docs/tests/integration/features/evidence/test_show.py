@@ -68,10 +68,10 @@ def test_the_text_lookup_prints_results_then_summary_then_text(project: Path, ru
     assert result.stdout.splitlines() == [
         "[RULE_STATUS: CAP-S-z#planned status=planned marker=planned counted=1 "
         f"excluded=1 conditional=0 document=CAP-S-z document_status=active path={PATH} line=17 name=Planned]",
-        "[RULE_DECISION: CAP-S-z#planned decision=ADR-a status=accepted path=docs/decisions/records/ADR-a.md]",
+        "[RULE_DECISION: CAP-S-z#planned decision=ADR-a status=accepted path=docs/direction/decisions/ADR-a.md]",
         "[RULE_DECISION: CAP-S-z#planned decision=PADR-b status=accepted "
         "path=docs/work/proposals/PROP-x/decisions/PADR-b.md]",
-        "[RULE_DECISION: CAP-S-z#planned decision=ADR-c status=superseded path=docs/decisions/records/ADR-c.md]",
+        "[RULE_DECISION: CAP-S-z#planned decision=ADR-c status=superseded path=docs/direction/decisions/ADR-c.md]",
         "[RULE_ENTRYPOINT: CAP-S-z#planned path=src/z.py source=rule]",
         "[RULE_ENTRYPOINT: CAP-S-z#planned path=src/z.py source=document]",
         "[EVIDENCE_TEST: tests/test_s.py::test_one rule=CAP-S-z#planned counted=yes reason=- conditional=no source=pytest]",

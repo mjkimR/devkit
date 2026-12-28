@@ -81,7 +81,7 @@ def test_invalid_feedback_refused_before_writes(workspace: Path, write: Write, c
         handoff_proposal(workspace, "review", today=TODAY)
     assert source.read_text() == content
     assert not spec_dir(workspace, "review").exists()
-    assert not (workspace / "docs/decisions/materials").exists()
+    assert not (workspace / "docs/reference/materials").exists()
 
 
 @pytest.mark.parametrize("kind", ["directory-link", "file-link", "nested", "dated"])
@@ -151,7 +151,7 @@ def test_failure_after_feedback_move_restores_sources(
     monkeypatch.setattr(specs_module.os, "rename", rename)
     assert source.read_text() == content and (bundle / "notes.md").read_text() == "notes"
     assert not spec_dir(workspace, "review").exists()
-    assert not (workspace / f"docs/decisions/materials/{MONTH}/{STAMP}-review").exists()
+    assert not (workspace / f"docs/reference/materials/{MONTH}/{STAMP}-review").exists()
 
 
 def test_unreadable_feedback_refused_before_writes(

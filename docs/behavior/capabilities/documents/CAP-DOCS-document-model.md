@@ -310,7 +310,8 @@ traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related
 
 1. **Purpose groups**: Authors MUST place each kind under its purpose at the selected docs root, retaining
    the area, date, owner, filename and adjacent support in the layouts of section 3.2.
-   `ADR-purpose-grouped-docs`, `CAP-DOCS-docs-bundle#root-selection`
+   File ADRs under `direction/decisions/` and independent materials under `reference/materials/`.
+   `ADR-purpose-grouped-docs`, `ADR-adr-material-locations`, `CAP-DOCS-docs-bundle#root-selection`
 2. **Direction placement**: Authors MUST keep shared Steering in `direction/steering/`, area values in
    `direction/steering/<area>/` and Intent in `direction/intents/<area>/`.
 3. **Invariant reservation**: Authors MUST keep each invariant document at `direction/invariants/<area>/INV-<slug>.md`
@@ -388,12 +389,12 @@ live; the index itself does not check it.
 | `UC` | `usecase` | `docs/behavior/usecases/<area>/UC-<slug>.md` |
 | `UX` | `ux` | `docs/behavior/ux/<area>/UX-<slug>.md` |
 | `ARCH` | `architecture` | `docs/system/architecture/ARCH-[<NN>[-<n>]-]<slug>.md` |
-| `ADR` | `decision` | `docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md` |
+| `ADR` | `decision` | `docs/direction/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md` |
 | `PROP` | `proposal` | `docs/work/proposals/...` |
 | `PADR` | `proposal-decision` | `docs/work/proposals/...` |
 | `SPEC`, `PLAN`, `TASKS`, `REC` | `spec`, `plan`, `tasks`, `reconcile` | `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/{spec,plan,tasks,reconcile}.md` |
 | `FB` | `feedback` | `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/feedback/<slug>.md`, `specs/<YYYY-MM>/feedback/<YYYYMMDD>-<slug>.md`, `docs/work/proposals/PROP-<slug>/feedback/<slug>.md` |
-| `MAT` | `material` | `docs/decisions/materials/...` |
+| `MAT` | `material` | `docs/reference/materials/...` |
 | `MS` | `milestone` | `<docs-root>/work/roadmap/MS-<slug>.md` (planned/active) or `<docs-root>/_archive/work/roadmap/MS-<slug>.md` (done/dropped) |
 | `DESIGN` | `design` | `<docs-root>/system/designs/<area>/DESIGN-<word-led-slug>/design.md` |
 | `DOMAIN` | `domain` | `<docs-root>/system/domain/<area>/DOMAIN-<word-led-slug>.md` |

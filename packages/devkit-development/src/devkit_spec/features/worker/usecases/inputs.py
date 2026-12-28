@@ -153,7 +153,7 @@ def derive_scope(root: Path, tip: str, unit: str, base: str) -> list[dict[str, A
             if p.strip().lower() not in NOT_APPLICABLE
         )
     parts = PurePosixPath(unit).parts
-    materials = "docs/decisions/materials"
+    materials = "docs/reference/materials"
     entries.append({"path": str(PurePosixPath(*parts[:-3], materials, *parts[-2:])), "source": "materials"})
     reconcile = f"{unit}/reconcile.md"
     if reconcile in paths:

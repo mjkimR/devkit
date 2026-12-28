@@ -227,7 +227,7 @@ def test_handoff_carries_the_original_claim_and_open_feedback(queued: Path) -> N
     git(queued, "switch", "-qc", "dev-cancel")
     result = handoff_proposal(queued, "cancel", today=TODAY, task_context=CONTEXT)
     assert result.materials is not None
-    assert result.materials == f"docs/decisions/materials/{MONTH}/{STAMP}-cancel"
+    assert result.materials == f"docs/reference/materials/{MONTH}/{STAMP}-cancel"
     assert (queued / result.materials / "pickup.yaml").read_bytes() == evidence
     assert (queued / result.dir / "feedback/retry.md").read_bytes() == feedback
     assert not bundle.exists()

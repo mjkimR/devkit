@@ -16,7 +16,7 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
    Reuse verified discovery for unchanged effects. Follow “Find what bears on the work” only for uncovered
    choices a person could care about. Follow owners and links without keyword or embedding search, even on retry. Check the design against accepted ADRs,
    `docs/system/architecture/` and affected capabilities and invariant documents (`devkit docs refs <ID> --direction in`). If an
-   architectural invariant must change, propose an ADR (`docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, template
+   architectural invariant must change, propose an ADR (`docs/direction/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, template
    `.devkit/managed/docs/templates/decision.md`). Read planned rules and `status: planned` documents as the
    SDD context's Living Spec and Scope section directs.
 2. **Choices**: inside the agreed intent, take the recommended option and record its reason. Outside it, raise a

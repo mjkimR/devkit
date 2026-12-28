@@ -208,7 +208,7 @@ def test_every_handle_opens_alone_across_two_namespaces(project: Path) -> None:
         )
         write_file(project, f"docs/packages/{name}/behavior/ux/UX-{name}.md", screen)
         old = f"---\nid: ADR-{name}\nstatus: superseded\n---\n`UX-{name}`\n"
-        write_file(project, f"docs/packages/{name}/decisions/records/ADR-{name}.md", old)
+        write_file(project, f"docs/packages/{name}/direction/decisions/ADR-{name}.md", old)
 
     def handles(*args: str) -> set[str]:
         data = json.loads(_run(project, *args[1:], command=args[0]))

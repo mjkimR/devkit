@@ -1073,13 +1073,13 @@
         "docs/behavior/capabilities/README.md",
         "docs/behavior/usecases/README.md",
         "docs/behavior/ux/README.md",
-        "docs/decisions/materials/README.md",
-        "docs/decisions/records/README.md",
+        "docs/direction/decisions/README.md",
         "docs/reference/background/glossary.md",
         "docs/reference/background/glossary.yaml",
         "docs/reference/development/ci-cd.md",
         "docs/reference/development/setup.md",
         "docs/reference/development/workflow.md",
+        "docs/reference/materials/README.md",
         "docs/system/architecture/ARCH-01-introduction-and-goals.md",
         "docs/system/architecture/ARCH-03-context.md",
         "docs/system/architecture/ARCH-05-1-containers.md",
@@ -1423,7 +1423,7 @@
     },
     ".agents/skills/app-uiux-improve/references/context-links.md": {
       "mode": 420,
-      "sha256": "94e66c686a137145b58d107bc9d0eeb949f29fb6983c4bbf298c55b11528c25f"
+      "sha256": "51c7b8ff80aea4a5f07fa4440bfff50c44abd3da33fd098456d99f26492865dd"
     },
     ".agents/skills/app-uiux-improve/references/design-guidance.md": {
       "mode": 420,
@@ -1459,11 +1459,11 @@
     },
     ".agents/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
       "mode": 420,
-      "sha256": "f0d55a18e474d3d6d833b035bea5b7f4383507200acd8ba90be9e56e3b8f158b"
+      "sha256": "d40af4d78e76220ff3c0e67dfbb86af866001e84992efa077d2ac57bfdb00dbb"
     },
     ".agents/skills/deep-research/SKILL.md": {
       "mode": 420,
-      "sha256": "ec84405e55530225996617a9de9f93baa3b042965a804bd65c12c344e6fe9864"
+      "sha256": "cc07324098cee7253c5b61b9d29c0cea966775349d6eb8ac29d1e5ff382e1ade"
     },
     ".agents/skills/deep-research/agents/openai.yaml": {
       "mode": 420,
@@ -1479,11 +1479,11 @@
     },
     ".agents/skills/deep-research/references/synthesis.md": {
       "mode": 420,
-      "sha256": "69e69f2aff7aba157d1da4c2cff91a4217d56bde4367552a0d356c99549faf00"
+      "sha256": "63d4faaeca133dbdfa96c2a8fd5ea3757624cda221b57366a07eda8cd05b89eb"
     },
     ".agents/skills/deep-research/references/workspace.md": {
       "mode": 420,
-      "sha256": "ca134dbe25ae419b93b8f2e1cd6eecf8e663e0018dcc9edba569a963db5b9341"
+      "sha256": "f26a93a8d26716ad15ca659a6649e05db8b17f93ab053a7d8eff3013feb3ba38"
     },
     ".agents/skills/deep-research/roles/direction-explorer.md": {
       "mode": 420,
@@ -1531,7 +1531,7 @@
     },
     ".agents/skills/discovery/references/retention.md": {
       "mode": 420,
-      "sha256": "48af517de4c232b68f082378930782628453e954512e46c32e500af16ee1f3cd"
+      "sha256": "47874d9bd52f581227d8ccf46ea0a4f89665bc7c7fa36dbb1c60ccd76235ad6d"
     },
     ".agents/skills/discovery/roles/evidence-researcher.md": {
       "mode": 420,
@@ -1635,7 +1635,7 @@
     },
     ".agents/skills/spec-plan/SKILL.md": {
       "mode": 420,
-      "sha256": "0ba62d5522775f0bc9a17b65f62b5a360d098b1d45fbd45aa30f8d847fe0a3a3"
+      "sha256": "549a1e94e7885dc7c2e4dde9aa34edeff8e38fed983038967ce8516d989ef663"
     },
     ".agents/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
@@ -1767,11 +1767,11 @@
     },
     ".agents/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "d221378c0124e2591a23eed6395225891575ac2c97cb6dae4879574a9e9fcba8"
+      "sha256": "45522d29ce4c895cb06fa821184e6c75c266f208d59d18e9e00112fb377a3469"
     },
     ".agents/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
-      "sha256": "e787773e93e3885ce672d2f5b13c17f7316c6a67651818c63917c9b06e874625"
+      "sha256": "383a307beb5c1b8a554f37b766dc1dc46ca9b8b559d7ce6ea6a42a5fc63e59f9"
     },
     ".agents/skills/spec/references/review-loop.md": {
       "mode": 420,
@@ -1899,7 +1899,7 @@
     },
     ".claude/skills/app-uiux-improve/references/context-links.md": {
       "mode": 420,
-      "sha256": "94e66c686a137145b58d107bc9d0eeb949f29fb6983c4bbf298c55b11528c25f"
+      "sha256": "51c7b8ff80aea4a5f07fa4440bfff50c44abd3da33fd098456d99f26492865dd"
     },
     ".claude/skills/app-uiux-improve/references/design-guidance.md": {
       "mode": 420,
@@ -1935,11 +1935,11 @@
     },
     ".claude/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
       "mode": 420,
-      "sha256": "f0d55a18e474d3d6d833b035bea5b7f4383507200acd8ba90be9e56e3b8f158b"
+      "sha256": "d40af4d78e76220ff3c0e67dfbb86af866001e84992efa077d2ac57bfdb00dbb"
     },
     ".claude/skills/deep-research/SKILL.md": {
       "mode": 420,
-      "sha256": "9c1b1bc0582f5e860b97a9283bb0dac67f23c12312a160dcc333b6fb44de9bad"
+      "sha256": "00e9ae3b42b5dc1c69f6dd7bc7cac8a03703f27a8a2e03f5df8c5edf8de0a3a1"
     },
     ".claude/skills/deep-research/references/cloud-handoff.md": {
       "mode": 420,
@@ -1951,11 +1951,11 @@
     },
     ".claude/skills/deep-research/references/synthesis.md": {
       "mode": 420,
-      "sha256": "69e69f2aff7aba157d1da4c2cff91a4217d56bde4367552a0d356c99549faf00"
+      "sha256": "63d4faaeca133dbdfa96c2a8fd5ea3757624cda221b57366a07eda8cd05b89eb"
     },
     ".claude/skills/deep-research/references/workspace.md": {
       "mode": 420,
-      "sha256": "ca134dbe25ae419b93b8f2e1cd6eecf8e663e0018dcc9edba569a963db5b9341"
+      "sha256": "f26a93a8d26716ad15ca659a6649e05db8b17f93ab053a7d8eff3013feb3ba38"
     },
     ".claude/skills/deep-research/roles/direction-explorer.md": {
       "mode": 420,
@@ -1991,7 +1991,7 @@
     },
     ".claude/skills/discovery/references/retention.md": {
       "mode": 420,
-      "sha256": "48af517de4c232b68f082378930782628453e954512e46c32e500af16ee1f3cd"
+      "sha256": "47874d9bd52f581227d8ccf46ea0a4f89665bc7c7fa36dbb1c60ccd76235ad6d"
     },
     ".claude/skills/discovery/roles/evidence-researcher.md": {
       "mode": 420,
@@ -2091,7 +2091,7 @@
     },
     ".claude/skills/spec-plan/SKILL.md": {
       "mode": 420,
-      "sha256": "0ba62d5522775f0bc9a17b65f62b5a360d098b1d45fbd45aa30f8d847fe0a3a3"
+      "sha256": "549a1e94e7885dc7c2e4dde9aa34edeff8e38fed983038967ce8516d989ef663"
     },
     ".claude/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
@@ -2223,11 +2223,11 @@
     },
     ".claude/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "d221378c0124e2591a23eed6395225891575ac2c97cb6dae4879574a9e9fcba8"
+      "sha256": "45522d29ce4c895cb06fa821184e6c75c266f208d59d18e9e00112fb377a3469"
     },
     ".claude/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
-      "sha256": "e787773e93e3885ce672d2f5b13c17f7316c6a67651818c63917c9b06e874625"
+      "sha256": "383a307beb5c1b8a554f37b766dc1dc46ca9b8b559d7ce6ea6a42a5fc63e59f9"
     },
     ".claude/skills/spec/references/review-loop.md": {
       "mode": 420,
@@ -2359,7 +2359,7 @@
     },
     ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/context-links.md": {
       "mode": 420,
-      "sha256": "94e66c686a137145b58d107bc9d0eeb949f29fb6983c4bbf298c55b11528c25f"
+      "sha256": "51c7b8ff80aea4a5f07fa4440bfff50c44abd3da33fd098456d99f26492865dd"
     },
     ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/references/design-guidance.md": {
       "mode": 420,
@@ -2395,7 +2395,7 @@
     },
     ".devkit/managed/app-uiux-improve/skills/app-uiux-improve/scripts/link-impeccable-context.sh": {
       "mode": 420,
-      "sha256": "f0d55a18e474d3d6d833b035bea5b7f4383507200acd8ba90be9e56e3b8f158b"
+      "sha256": "d40af4d78e76220ff3c0e67dfbb86af866001e84992efa077d2ac57bfdb00dbb"
     },
     ".devkit/managed/authoring/bundle.toml": {
       "mode": 420,
@@ -2403,7 +2403,7 @@
     },
     ".devkit/managed/authoring/instructions/agent-asset-writing.md": {
       "mode": 420,
-      "sha256": "23dfc6686335d04678e9b4f69b8803366c9e62aacd467faa589826f07fe1b710"
+      "sha256": "1d525bc3e659bf3fc7772253cafdd61712aee7fdeba9da6d0d85516dd408ba14"
     },
     ".devkit/managed/authoring/playbooks/agent-guide-authoring/SKILL.md": {
       "mode": 420,
@@ -2467,7 +2467,7 @@
     },
     ".devkit/managed/deep-research/skills/deep-research/SKILL.md": {
       "mode": 420,
-      "sha256": "ec84405e55530225996617a9de9f93baa3b042965a804bd65c12c344e6fe9864"
+      "sha256": "cc07324098cee7253c5b61b9d29c0cea966775349d6eb8ac29d1e5ff382e1ade"
     },
     ".devkit/managed/deep-research/skills/deep-research/references/cloud-handoff.md": {
       "mode": 420,
@@ -2479,11 +2479,11 @@
     },
     ".devkit/managed/deep-research/skills/deep-research/references/synthesis.md": {
       "mode": 420,
-      "sha256": "69e69f2aff7aba157d1da4c2cff91a4217d56bde4367552a0d356c99549faf00"
+      "sha256": "63d4faaeca133dbdfa96c2a8fd5ea3757624cda221b57366a07eda8cd05b89eb"
     },
     ".devkit/managed/deep-research/skills/deep-research/references/workspace.md": {
       "mode": 420,
-      "sha256": "ca134dbe25ae419b93b8f2e1cd6eecf8e663e0018dcc9edba569a963db5b9341"
+      "sha256": "f26a93a8d26716ad15ca659a6649e05db8b17f93ab053a7d8eff3013feb3ba38"
     },
     ".devkit/managed/deep-research/skills/deep-research/roles/direction-explorer.md": {
       "mode": 420,
@@ -2511,7 +2511,7 @@
     },
     ".devkit/managed/deep-research/skills/discovery/references/retention.md": {
       "mode": 420,
-      "sha256": "48af517de4c232b68f082378930782628453e954512e46c32e500af16ee1f3cd"
+      "sha256": "47874d9bd52f581227d8ccf46ea0a4f89665bc7c7fa36dbb1c60ccd76235ad6d"
     },
     ".devkit/managed/deep-research/skills/discovery/roles/evidence-researcher.md": {
       "mode": 420,
@@ -2587,7 +2587,7 @@
     },
     ".devkit/managed/development/playbooks/adr-consolidation/SKILL.md": {
       "mode": 420,
-      "sha256": "cf86ab411d6bde3f38a95b980e2f930ac0dd0d47b1626ee0a601986af5f0f0b2"
+      "sha256": "58648c9ab3f08b59a401a8b998c0c118675437d69fc4ac389f4912f8361ee1cb"
     },
     ".devkit/managed/development/playbooks/adr-consolidation/references/kept-adrs.md": {
       "mode": 420,
@@ -2595,15 +2595,15 @@
     },
     ".devkit/managed/development/playbooks/brownfield-adoption/SKILL.md": {
       "mode": 420,
-      "sha256": "237faf833de69df78dcad5996a61b7009a22a959f417e0439ce0e009cad1c558"
+      "sha256": "75426c1491c25c561f52962f9e2f274481637d8e5bda6c6063b49912cec2cb77"
     },
     ".devkit/managed/development/playbooks/brownfield-adoption/references/migration.md": {
       "mode": 420,
-      "sha256": "19186a6e187aab9588eb49388674a02fdc8f59ea6078a934df2e0aa00b0640a5"
+      "sha256": "eee3f90f5bece2ef561d521357462293000710ee7bafa1db9508d8322b8a225e"
     },
     ".devkit/managed/development/playbooks/feedback-consolidation/SKILL.md": {
       "mode": 420,
-      "sha256": "afb7f7485b5a648bb129aa8a93b162f31508b2381a0f883295a8a85de76d1cc3"
+      "sha256": "26d28797437b3e4631bc09abaa5fcc3982e108845dc03914a48ac4c5bfeeadea"
     },
     ".devkit/managed/development/playbooks/feedback-hygiene/SKILL.md": {
       "mode": 420,
@@ -2611,7 +2611,7 @@
     },
     ".devkit/managed/development/playbooks/sdd-baseline/SKILL.md": {
       "mode": 420,
-      "sha256": "487d45432c8202195d435ef4031e902266c109a3ff806abd75fbcd4e1d73575a"
+      "sha256": "96180fc2459a264239d60638a1996c9cc91c7cb36063a014dc81b28d689eac70"
     },
     ".devkit/managed/development/playbooks/sdd-baseline/references/report-template.md": {
       "mode": 420,
@@ -2835,7 +2835,7 @@
     },
     ".devkit/managed/development/skills/spec-plan/SKILL.md": {
       "mode": 420,
-      "sha256": "0ba62d5522775f0bc9a17b65f62b5a360d098b1d45fbd45aa30f8d847fe0a3a3"
+      "sha256": "549a1e94e7885dc7c2e4dde9aa34edeff8e38fed983038967ce8516d989ef663"
     },
     ".devkit/managed/development/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
@@ -2967,11 +2967,11 @@
     },
     ".devkit/managed/development/skills/spec/references/proposal-rejection.md": {
       "mode": 420,
-      "sha256": "d221378c0124e2591a23eed6395225891575ac2c97cb6dae4879574a9e9fcba8"
+      "sha256": "45522d29ce4c895cb06fa821184e6c75c266f208d59d18e9e00112fb377a3469"
     },
     ".devkit/managed/development/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
-      "sha256": "e787773e93e3885ce672d2f5b13c17f7316c6a67651818c63917c9b06e874625"
+      "sha256": "383a307beb5c1b8a554f37b766dc1dc46ca9b8b559d7ce6ea6a42a5fc63e59f9"
     },
     ".devkit/managed/development/skills/spec/references/review-loop.md": {
       "mode": 420,
@@ -3019,11 +3019,11 @@
     },
     ".devkit/managed/development/templates/proposal.md": {
       "mode": 420,
-      "sha256": "4544a000b7345d228be7f06be260998b7927376de349b74d5139a243b6abdc95"
+      "sha256": "ef028096b3120cf0eb6a7723294b8d0161e1fe35c6d994cff31a4e616a2b90e5"
     },
     ".devkit/managed/development/workflows/sdd-proposal.md": {
       "mode": 420,
-      "sha256": "e2727a6d700687fa19b6a7632c4f599fab1a7e27a01d4cd9d4e1321e74074b49"
+      "sha256": "a79cb8707dc21b22f8d09bfd5dd58912f6810bbf2bb0b2c956ee00266505546a"
     },
     ".devkit/managed/development/workflows/sdd-session-bugfix.md": {
       "mode": 420,
@@ -3143,7 +3143,7 @@
     },
     ".devkit/managed/docs/instructions/decision-writing.md": {
       "mode": 420,
-      "sha256": "85c3ad22edb08dd9b22894d057d8c3d58c0bc7e731e98c3a791ad2a55cd80588"
+      "sha256": "707294eda4795de3afb702b126ad3443868a80a0a0c33042b7f274c7520a1934"
     },
     ".devkit/managed/docs/instructions/design-writing.md": {
       "mode": 420,
@@ -3211,7 +3211,7 @@
     },
     ".devkit/managed/docs/rules/code_entrypoints/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "f9fd48ab08b21152c17531c8f66aa4fdc74f7e1da6d953f9721b7c2bdd9d48cd"
+      "sha256": "1c2b122e7ec72715071dad269693579db7e51ef2ad745e09e649c0f387f424a2"
     },
     ".devkit/managed/docs/rules/decision_supersession/guide.md": {
       "mode": 420,
@@ -3223,11 +3223,11 @@
     },
     ".devkit/managed/docs/rules/decision_supersession/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "5b722e983edff496bed7817eb6a3f5a6335a443b490a8a3c078ddd7c8da626b1"
+      "sha256": "9cdc6e43589bedc999a899b46c847e399675e16a3a900d8710d857d0a4427b03"
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,
-      "sha256": "ac3c6a65cdd46d24ffdc2b00010e7d06a0c94da3643a79c5a7b6e8dac0e2f693"
+      "sha256": "549d6c83f32ed5a1132303527083d4e7b938a63ec709578b11c65c969260435e"
     },
     ".devkit/managed/docs/rules/document_reference/rule.py": {
       "mode": 420,
@@ -3239,11 +3239,11 @@
     },
     ".devkit/managed/docs/rules/document_reference/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "67dfa53d9a9f7621997950fd1cca20bf952fc71ce5f1d59ea8cb151cb3d97526"
+      "sha256": "3455019c8394e397717e9a42996322812adb2b28194fa1ad1e6f77a4571f7067"
     },
     ".devkit/managed/docs/rules/document_summary/guide.md": {
       "mode": 420,
-      "sha256": "538869f618d02ab4b4f80b5eb1785813814624cb5541d08f12b60c7c1bdb1537"
+      "sha256": "5f9c680036c1f62b31d120efe4fc44f06cd110d86e2bc614b1389efbfae4e929"
     },
     ".devkit/managed/docs/rules/document_summary/rule.py": {
       "mode": 420,
@@ -3251,11 +3251,11 @@
     },
     ".devkit/managed/docs/rules/document_summary/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "55e9d57f90391662397ac5d9ee8d6164fc8646d0348954c7a3b2eb9536c7bdc2"
+      "sha256": "c1bde6791dc3b8fb875db67cd72bc203f0dd9fa3696bbaeb9cf1df49898e7927"
     },
     ".devkit/managed/docs/rules/id_convention/guide.md": {
       "mode": 420,
-      "sha256": "9a6c102a58dd3612e063324e03ba87de3bd269011a3a3ea2d79f2348ce91cc55"
+      "sha256": "a53e1c7313ae8df0ce219a746178cb6339f4fba157763b79f39a8de797c0bd1e"
     },
     ".devkit/managed/docs/rules/id_convention/rule.py": {
       "mode": 420,
@@ -3263,7 +3263,7 @@
     },
     ".devkit/managed/docs/rules/id_convention/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "f8541c9c20260cc3a47a4ba85354eec657cdd147d79f33f5ead4ef2410347ad5"
+      "sha256": "58b7ee54b47d701269a3b9523871cff9af3a4d079689d468e2f7192daa472142"
     },
     ".devkit/managed/docs/rules/invariant_model/guide.md": {
       "mode": 420,
@@ -3287,7 +3287,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "cd29ed841594e08d8400f07743df040145a4438005453cea7c3010bba3c95378"
+      "sha256": "e3d56d7cd904c5f94dce00cd28da61a487f471c05c1597bfa7f7e4ddaceecd10"
     },
     ".devkit/managed/docs/rules/steering_documents/guide.md": {
       "mode": 420,
@@ -3347,7 +3347,7 @@
     },
     ".devkit/managed/docs/templates/decision.md": {
       "mode": 420,
-      "sha256": "6995b627640e7078a0b026fe00d76a9c4076f04dea07abd4fd77e48c942d0bda"
+      "sha256": "9cda51d77344eec3a9d148d726e9297c5500c3a467316bf03c25db9ca29cdb0f"
     },
     ".devkit/managed/docs/templates/design.md": {
       "mode": 420,
@@ -3578,12 +3578,7 @@
     {
       "bundle": "docs",
       "id": "docs-skeleton",
-      "path": "docs/decisions/materials/README.md"
-    },
-    {
-      "bundle": "docs",
-      "id": "docs-skeleton",
-      "path": "docs/decisions/records/README.md"
+      "path": "docs/direction/decisions/README.md"
     },
     {
       "bundle": "docs",
@@ -3609,6 +3604,11 @@
       "bundle": "docs",
       "id": "docs-skeleton",
       "path": "docs/reference/development/workflow.md"
+    },
+    {
+      "bundle": "docs",
+      "id": "docs-skeleton",
+      "path": "docs/reference/materials/README.md"
     },
     {
       "bundle": "docs",

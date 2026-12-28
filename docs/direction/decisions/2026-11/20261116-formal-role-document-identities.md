@@ -46,7 +46,7 @@ All viable options register formal Kind/prefix/ID. ID-free canonical content is 
 - Topic-grouped formal filenames with independent stem IDs: physical detail cohesion; path and pin migrations
   are needed on regrouping, and the folder taxonomy adds classification separate from globally unique identity.
 
-Status, relation-field and source-entrypoint comparisons are recorded in [the contract](../../materials/2026-11/20261116-formal-document-kinds/core-contract.md).
+Status, relation-field and source-entrypoint comparisons are recorded in [the contract](../../../reference/materials/2026-11/20261116-formal-document-kinds/core-contract.md).
 No option is selected for implementation minimization.
 
 ## 4. Decision Outcome
@@ -98,7 +98,7 @@ Lifecycle and viewer phases must consume this contract before milestone completi
 
 `SPEC-formal-document-kinds` verifies F1–F6 through actual global/package role nodes, positive/negative schema and
 reference tests, composed artifact maintenance, real snapshot parent/source deletion, public compatibility,
-separate-process persistent memo and a docs-only installed-wheel consumer. The [core development evidence](../../materials/2026-11/20261116-formal-document-kinds/development-evidence.md)
+separate-process persistent memo and a docs-only installed-wheel consumer. The [core development evidence](../../../reference/materials/2026-11/20261116-formal-document-kinds/development-evidence.md)
 records the five canonical migrations and ordinary-link checks. RULE-id-convention, RULE-spec-format,
 RULE-document-summary, RULE-document-reference and RULE-code-entrypoints enforce applicable structure.
 Semantic ownership, source agreement, independent-detail classification and ordinary artifact links remain Review

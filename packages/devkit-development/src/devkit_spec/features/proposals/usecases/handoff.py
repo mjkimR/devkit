@@ -9,7 +9,7 @@ path it would create), then:
    ``sdd-spec-<task_kind>`` (the proposal's ``task_kind``, default ``feature``). A spec bound to ``sdd-spec-bugfix``
    gets ``spec.md`` only, with the proposal's target area and boundaries in its carried notes;
 2. copies ``target-docs.md`` into the spec bundle;
-3. promotes each ``decisions/PADR-<slug>.md`` to ``docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`` as an accepted
+3. promotes each ``decisions/PADR-<slug>.md`` to ``docs/direction/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`` as an accepted
    ``ADR-<slug>`` (its frontmatter, ``summary`` included, is kept, except the scaffold's unchanged commented
    ``supersedes`` line), and writes one "Superseded in part by ``ADR-<slug>``: <statement text>" line below the heading of
    each ADR its ``supersedes`` names that is not ``superseded`` and does not carry the pointer yet
@@ -17,7 +17,7 @@ path it would create), then:
    The pointer repeats the partial-supersession statement verbatim. A target that does not resolve to one ADR is left
    to ``RULE-document-reference``. Remove the consumed proposal from milestone membership before ID rewrites;
 4. moves open proposal ``feedback/*.md`` into the spec feedback directory; settled feedback follows generic extras.
-   Moves ``materials/`` to ``docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`` when it holds a file other than
+   Moves ``materials/`` to ``docs/reference/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`` when it holds a file other than
    operating-system junk (``JUNK_FILES``), together with every other file of the bundle that steps 1 to 3 do not
    carry (``notes.md``, a non-PADR file in ``decisions/``; junk aside), at its path relative to the bundle. Symbolic
    links are moved as links, never followed. When that directory already exists, the materials are merged into it

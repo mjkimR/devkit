@@ -271,7 +271,7 @@ is `guides/bundles/app-uiux-improve.md`, outside the bundle, linked from the cat
 ### 4.1 Context-link helper
 
 `sh <installed-skill>/scripts/link-impeccable-context.sh [--check] [--] [<source-dir>]` uses POSIX sh/utilities and
-Git. Default source is `docs/decisions/materials/impeccable`; relative arguments resolve from the physical current worktree
+Git. Default source is `docs/reference/materials/impeccable`; relative arguments resolve from the physical current worktree
 root. A source must be an existing physical in-worktree directory below the root and outside Git metadata, with no
 control characters. Present `PRODUCT.md`/`DESIGN.md` entries must be regular unlinked readable files; present
 `.impeccable` must be an unlinked readable/searchable directory. Missing entries are optional. Invalid preflight

@@ -12,6 +12,8 @@ created_at: 2026-12-25
 
 Superseded in part by `ADR-grouped-docs-only`: the clause retaining the installed layout of each root until explicit migration.
 
+Superseded in part by `ADR-adr-material-locations`: the assignment of decision records and materials to one purpose group.
+
 ## 1. Context & Problem Statement
 
 Participation in one feature can depend on a value, a trade-off and a subject rule

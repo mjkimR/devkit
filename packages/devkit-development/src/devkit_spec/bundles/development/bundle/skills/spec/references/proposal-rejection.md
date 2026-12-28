@@ -7,11 +7,11 @@ Rejection discards the Planning branch. Never merge a rejected proposal's `plan-
 Run these steps in this order. A draft without a Planning branch takes the same commit and skips steps 2-4.
 
 1. While `plan-<slug>` still exists, write the Backlog commit. It:
-   1. writes a rejection ADR under `docs/decisions/records/` only when the rejection is a lasting decision expected to come up again (a direction deliberately not taken), restating the decision and reason and naming the proposal as a deleted document (`~~PROP-<slug>~~`), never a branch commit;
+   1. writes a rejection ADR under `docs/direction/decisions/` only when the rejection is a lasting decision expected to come up again (a direction deliberately not taken), restating the decision and reason and naming the proposal as a deleted document (`~~PROP-<slug>~~`), never a branch commit;
    2. keeps the Intent record of each answer the user gave for later cases, even without a PADR.
       Read `target-docs.md` and any answers on the branch before discard. Preserve each supporting PADR as an ADR,
       update its citations and omit the deleted proposal from these records.
-   3. copies research still useful into the rejection ADR's evidence or a `docs/decisions/materials/` document;
+   3. copies research still useful into the rejection ADR's evidence or a `docs/reference/materials/` document;
    4. moves the open proposal feedback per [feedback retirement](feedback-retirement.md);
    5. applies the prerequisite disposition ([backlog](backlog.md)) to every incoming `depends_on` edge;
    6. removes the proposal ID from its milestone's `proposals` list and deletes the base's draft of the proposal directory;
@@ -34,7 +34,7 @@ Preserve the branch otherwise. The conditions of [backlog](backlog.md) apply to 
 1. Show the user the branch with its tip and the Planning work on it. Get one confirmation
    that covers the deletion and the branch.
 2. Prepare the deletion commit as [backlog](backlog.md) says. [Feedback retirement](feedback-retirement.md) also moves the
-   open feedback that exists only on the branch. Copy research still useful into a `docs/decisions/materials/` document.
+   open feedback that exists only on the branch. Copy research still useful into a `docs/reference/materials/` document.
    Keep lasting answers in the same commit by step 1.2 above.
 3. Right before you publish the deletion, and again before you delete the branch, compare its tip with the one you showed. If
    it moved, stop and ask again.

@@ -85,7 +85,7 @@ write, save a restorable copy of the affected roots and referring files, includi
    Sync leaves existing documents in place. A dependent write can stop at the first old file.
 2. Map `roadmap/_archive/` and `work/roadmap/_archive/` to `_archive/work/roadmap/` first.
    For other files, replace only the prefixes below. Keep each root, archive prefix and remaining path, including support
-   files and models. Leave `decisions/records/` and `decisions/materials/` in place.
+   files and models.
 
    | Previous prefix | Destination |
    | --- | --- |
@@ -98,8 +98,8 @@ write, save a restorable copy of the affected roots and referring files, includi
    | `architecture/` | `system/architecture/` |
    | `designs/` | `system/designs/` |
    | `domain/` | `system/domain/` |
-   | `decisions/YYYY-MM/` | `decisions/records/YYYY-MM/` |
-   | `materials/` | `decisions/materials/` |
+   | `decisions/YYYY-MM/` | `direction/decisions/YYYY-MM/` |
+   | `materials/` | `reference/materials/` |
    | `roadmap/` | `work/roadmap/` |
    | `proposals/` | `work/proposals/` |
    | `invariants/` | `direction/invariants/` |

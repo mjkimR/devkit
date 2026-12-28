@@ -317,7 +317,7 @@ def test_decision_authority_clause_and_partial_supersession(workspace: Path, wri
     )
     write(f"{FEATURE}/delivery/{ADAPTIVE}.md", _doc(ADAPTIVE, body))
     earlier = write(
-        "docs/decisions/records/2026-12/old.md",
+        "docs/direction/decisions/2026-12/old.md",
         _doc(
             "ADR-choice", f"## Decision Outcome\n\n- The Host chooses. → `{ADAPTIVE}#mixed` (MAY)", "status: accepted\n"
         ),
@@ -326,7 +326,7 @@ def test_decision_authority_clause_and_partial_supersession(workspace: Path, wri
     (row,) = _json(workspace, *args)["items"]
     assert row["text"] == "Host chooses." and "old.md#L7" in row["basis"]
     later = write(
-        "docs/decisions/records/2026-12/new.md",
+        "docs/direction/decisions/2026-12/new.md",
         _doc(
             "ADR-new",
             "Supersedes in part `ADR-choice`: only the example.",
@@ -1498,7 +1498,7 @@ def _checkout_intent(
 ) -> Path:
     paths = f"paths: {json.dumps(patterns)}\n" if patterns else ""
     write(
-        f"{root}/decisions/records/2026-12/20261226-{name}.md",
+        f"{root}/direction/decisions/2026-12/20261226-{name}.md",
         _doc(f"ADR-{name}", f"## 4. Decision Outcome\n{priority}", "status: accepted\n"),
     )
     return write(

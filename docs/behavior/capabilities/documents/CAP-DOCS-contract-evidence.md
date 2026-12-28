@@ -530,7 +530,7 @@ entrypoint `src/x.py`:
 
 ```text
 [RULE_STATUS: CAP-A-x#first status=linked marker=- counted=1 excluded=1 conditional=0 document=CAP-A-x document_status=active path=docs/behavior/capabilities/a/CAP-A-x.md line=12 name=First]
-[RULE_DECISION: CAP-A-x#first decision=ADR-a status=accepted path=docs/decisions/records/ADR-a.md]
+[RULE_DECISION: CAP-A-x#first decision=ADR-a status=accepted path=docs/direction/decisions/ADR-a.md]
 [RULE_ENTRYPOINT: CAP-A-x#first path=src/x.py source=document]
 [EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]
 [EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no source=pytest]

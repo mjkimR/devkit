@@ -72,7 +72,7 @@ coordinator/reviewer assessment; there is no deterministic baseline readiness en
 ## 4. Interfaces & Data Contracts
 
 `uv run devkit playbook get development/sdd-baseline` retrieves the procedure; retrieval authorizes no execution.
-The report defaults to `docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`, or reuses the repository's
+The report defaults to `docs/reference/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`, or reuses the repository's
 ordinary evidence location. It has no workflow binding, Unit anchor or lifecycle status.
 
 The report records repository/HEAD and relevant dirty identity, selected scope and exclusions, retained-item
