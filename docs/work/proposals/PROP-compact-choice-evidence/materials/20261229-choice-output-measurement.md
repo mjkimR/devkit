@@ -1,7 +1,7 @@
 ---
 id: MAT-choice-output-measurement
 title: Repeated output in Planning sessions and decision lookups
-summary: "Two Planning sessions show how much tool output repeated verbatim. A separate replay measures the byte cost of repeating evidence inside one docs choices response."
+summary: "Two Planning sessions show how much tool output repeated verbatim. Separate replays measure repeated evidence in docs choices and the cost of starting a process for each lookup."
 created_at: 2026-12-29
 ---
 
@@ -20,13 +20,13 @@ compacted its history. Counts exclude the parent and other agents' sessions.
 | Measure | `multi-query-search` | `knowledge-documents` |
 | --- | ---: | ---: |
 | Execution tool calls | 56 | 86 |
-| Estimated `devkit` invocations including help | 56 | 68 |
-| Estimated discovery invocations (`docs` and `get-context`) | 44 | 56 |
+| Execution tool calls containing discovery commands | 15 | 20 |
+| Estimated discovery invocations (`docs` and `get-context`, including help) | 44 | 63 |
 | `get-context` | 4 | 2 |
-| `docs list` | 5 | 7 |
-| `docs show` | 5 | 9 |
+| `docs list` | 5 | 8 |
+| `docs show` including one `--help` for `knowledge-documents` | 5 | 9 |
 | `docs choices` including one `--help` per worker | 11 | 14 |
-| `docs refs` | 5 | 12 |
+| `docs refs` | 5 | 18 |
 | `docs graph` | 14 | 11 |
 | `docs search` | 0 | 1 |
 | All recorded execution output, bytes | 414,841 | 700,397 |
@@ -122,3 +122,40 @@ The sample contained no conflicting table delimiters or literal unquoted referen
 need to handle both. Filters can separate references from their definitions. The replay measured neither how
 well agents follow those references nor whether they need extra lookups. It establishes no reduction in
 CLI calls, model tokens or end-to-end session cost.
+
+## Batching independent discovery queries
+
+Each estimate groups independent queries to the same subcommand within a single `functions.exec` call.
+A group of size *n* saves *n* − 1 process starts if one process can preserve each query's behavior.
+The scenarios build on one another. Each stops at decisions that depend on earlier results.
+Help, `get-context` and single queries stay separate. The two `graph detail` calls in `multi-query-search`
+and the one in `knowledge-documents` need handles from earlier results.
+
+| Scenario | `multi-query-search` group sizes | Processes left of 44 | `knowledge-documents` group sizes | Processes left of 63 |
+| --- | --- | ---: | --- | ---: |
+| Batch `choices` | 8, 2 | 36 | 12 | 52 |
+| Also batch `graph paths` | 6, 3, 2 | 28 | 10 | 43 |
+| Upper estimate of savings | `list` 3, `refs` 3, `show` 3 | 22 | `list` 2, 2, 2 and `refs` 7, 2, 2, 2, 4 | 28 |
+
+### Timing two groups from `knowledge-documents`
+
+Two sequential rounds on the same warm checkout at `c4a6393fb` compared a fresh `uv run --no-sync devkit`
+process for each query with repeated Click `CliRunner` invocations of `choices_cmd` and `paths_cmd` in one
+process. Each query produced matching stdout, stderr and exit status. The in-process times exclude
+startup and imports, measured separately at about 0.4 seconds per group.
+
+| Group | Fresh processes, seconds by round | One process, seconds by round |
+| --- | ---: | ---: |
+| First 12 `choices` queries above, omitting the default-limit repeat | 17.942, 17.709 | 6.262, 7.161 |
+| Ten `graph paths` queries | 14.509, 10.054 | 4.209, 5.149 |
+
+For each ID below, run `docs graph paths ID --direction in --depth 1` and repeat with `--direction out`.
+
+- `CAP-DOCS-document-model#prose-references`
+- `CAP-DOCS-document-model#memo-writes`
+- `CAP-DOCS-documentation-ownership#unique-authority`
+- `CAP-DOCS-contract-evidence#rule-arguments-only`
+- `CAP-DOCS-document-lookup#kinds`
+
+The timings cover only these two groups. The queries already shared execution tool calls.
+The experiment cannot establish savings in model turns, tokens or elapsed time for either historical session.
