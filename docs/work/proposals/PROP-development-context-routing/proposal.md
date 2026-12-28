@@ -129,6 +129,16 @@ Read `CAP-HARN-agent-guidance#context-first`, `CAP-HARN-agent-guidance#sdd-conti
 Group equivalent roles only with matching triggers and exceptions. Keep the cost of a fresh context.
 Show separate traces for a missing read, a late read, borrowed evidence and a wrong continuation.
 
+In one Adaptive context, start with an action for which a route does not match. Change the kind of
+work to a usability study. Re-evaluate routes and follow the matching document or skill before planning
+the study. Omitting the recheck must fail. The earlier action needs no such dependency.
+Read the Adaptive skill's `references/extensions.md` steps 1–3.
+
+On resuming an affected SDD Unit reproduction edit, reuse verified discovery while scope, sources and
+effects hold. Still read the original governing clause in force before editing the test. Omitting that read
+must fail. Witness an unrelated typo without this dependency. Read
+`CAP-HARN-agent-guidance#original-before-edit` and `CAP-HARN-agent-guidance#reuse-of-discovery`.
+
 ### [AC-03] Read Steering at the design trigger
 
 Check every SDD Planning turn and the first framing of any new or reopened design, including repair.
@@ -183,3 +193,7 @@ Independently remove a referenced target and exercise an unclassified passage. R
 delivery step alone and demonstrate the expected model failure. A harmless reflow must preserve meaning
 after review. Read `ADR-devkit-deterministic-checks` §4 and `CAP-HARN-agent-guidance#context-first`.
 Pay for a real installation. Keep fixture organization local and reuse existing wheel support.
+
+In a separate fixture change only a cited governing clause. Keep the expected table and delivered
+guidance fixed. The same reviewed-span comparison must identify the affected expectations for review.
+Leave the meaning of the change to the reviewer.
