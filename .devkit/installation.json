@@ -1380,7 +1380,7 @@
     },
     ".agents/skills/adaptive-dev/references/competing-trials.md": {
       "mode": 420,
-      "sha256": "31df484544cec0e11fec27577a8ce9072ad890b10d2bfefc5fe1f03dd7b198da"
+      "sha256": "e468f6526aae9bcf29d7cc5b4eb259e31fb67c44786c85d816536df8ab63fad5"
     },
     ".agents/skills/adaptive-dev/references/current-context.md": {
       "mode": 420,
@@ -1388,7 +1388,7 @@
     },
     ".agents/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "fcca6950353eb9f0a200482417b30806964729edc1d0e458a1c3c6a952d32ca3"
+      "sha256": "557c3d6828999087accb4808a5962250c8dfe87688a97391cef44941f37d5e19"
     },
     ".agents/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -1860,7 +1860,7 @@
     },
     ".claude/skills/adaptive-dev/references/competing-trials.md": {
       "mode": 420,
-      "sha256": "31df484544cec0e11fec27577a8ce9072ad890b10d2bfefc5fe1f03dd7b198da"
+      "sha256": "e468f6526aae9bcf29d7cc5b4eb259e31fb67c44786c85d816536df8ab63fad5"
     },
     ".claude/skills/adaptive-dev/references/current-context.md": {
       "mode": 420,
@@ -1868,7 +1868,7 @@
     },
     ".claude/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "fcca6950353eb9f0a200482417b30806964729edc1d0e458a1c3c6a952d32ca3"
+      "sha256": "557c3d6828999087accb4808a5962250c8dfe87688a97391cef44941f37d5e19"
     },
     ".claude/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,
@@ -2572,7 +2572,7 @@
     },
     ".devkit/managed/development/context/reference-first.md": {
       "mode": 420,
-      "sha256": "7ee5e01f940fde03f6fa5988595b98d54de69aca7886af37c3865d823439ffe1"
+      "sha256": "b54aa3186e03750c5eff606a5a6a5a90259455adfa42d1bc1c6267b085c6cb49"
     },
     ".devkit/managed/development/context/sdd.md": {
       "mode": 420,
@@ -2720,7 +2720,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/competing-trials.md": {
       "mode": 420,
-      "sha256": "31df484544cec0e11fec27577a8ce9072ad890b10d2bfefc5fe1f03dd7b198da"
+      "sha256": "e468f6526aae9bcf29d7cc5b4eb259e31fb67c44786c85d816536df8ab63fad5"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/current-context.md": {
       "mode": 420,
@@ -2728,7 +2728,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/delegation.md": {
       "mode": 420,
-      "sha256": "fcca6950353eb9f0a200482417b30806964729edc1d0e458a1c3c6a952d32ca3"
+      "sha256": "557c3d6828999087accb4808a5962250c8dfe87688a97391cef44941f37d5e19"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/discovery.md": {
       "mode": 420,

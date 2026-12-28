@@ -35,7 +35,8 @@ together. Keep that request until the task ends or the user withdraws it.
 Give each agent what it needs to finish without asking back:
 
 - the goal, the material to read and what to return;
-- the evidence that settles earlier choices, where it applies and what remains open;
+- the evidence behind settled choices and where it applies;
+- for open choices, relevant observations, what they rule out, their limits and what remains unresolved;
 - for a writer, the paths it may edit, any Host-only path among them and whether it may commit;
 - whether it may start subagents or talk to other agents, when it should. Nesting needs a `lead` or another agent that
   can start subagents; `implementer` and `reviewer` cannot;

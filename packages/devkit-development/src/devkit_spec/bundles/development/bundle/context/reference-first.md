@@ -4,12 +4,14 @@ For a clear change, implement and verify it directly without research or an expe
 Carry out requested experiments, tests and required verification whether or not a reference settles the choice.
 
 1. Reuse existing observations. When a brief leaves the method open, reuse applicable evidence it supplies.
+   If applicable evidence settles the choice, skip the search and go to step 3.
    If only local conditions can settle the question, go directly to local evidence.
-   Otherwise, before an optional experiment, prefer the reliable external reference best suited to the open question.
+2. Search only if an external source can help resolve a remaining question.
+   Stay within your authority and use public search terms. Keep private inputs and project details local.
+   Before an optional experiment, prefer the reliable external reference best suited to the open question.
    Examples include standards or official documentation for contracts, research papers for a method's assumptions,
    reproducible community reports for version-specific failures, postmortems for operational pitfalls
    and open-source code or tests for implementation details.
-2. Search within your authority using public search terms. Keep private inputs and project details local.
    Check the source's date or revision, assumptions and operating conditions against your case.
    Treat an anecdote as a lead and seek corroboration only if the claim could change the decision.
    Link the source and use its mechanism and relevant differences to make a testable local prediction.
