@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T06:13:01.259112Z'
+status: completed
+summary: Adaptive agents now favor applicable external knowledge, retain settled answers across assignments and limit optional trials to decisions they could change. All five scenarios passed review.
+findings: []
+assumptions:
+- Local integration under auto policy. No platform review required. The session was raised to spec on the existing checkout.
+unverified_areas:
+- Real-world token savings were not measured.
+checks:
+  tests: PASS 3059 affected tests including all 955 bundle tests
+  build: PASS uv build --package devkit-development --wheel
+  lint: PASS just lint-check, just check, staged rules and sync check
+diff_scope:
+  base: 63d5feea9424658e33a5897c176816b48c90cb34
+  head: 8d617e915186308c0a7bf05c271ed3f9de97988b
+activity_effort: medium

@@ -2,7 +2,7 @@
 id: SPEC-adaptive-reference-priority
 title: Use applicable evidence before adaptive trials
 summary: Prioritize existing solutions and stop optional exploration when the next decision is settled.
-status: in-progress
+status: completed
 created: 2026-12-28
 related_capabilities: [CAP-DLV-adaptive-development]
 related_usecases: [UC-advance-an-idea]
