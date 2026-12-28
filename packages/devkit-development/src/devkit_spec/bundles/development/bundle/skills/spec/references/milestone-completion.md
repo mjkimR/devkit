@@ -5,9 +5,9 @@ Read for a requested Backlog close review, or to propose one after the milestone
 ## Prepare one candidate
 
 1. Read the goal, exit condition and non-goals; judge whether the intended scope is fully decomposed into proposals. Empty membership proves nothing.
-2. List the direct members: `devkit docs refs MS-<slug> --direction in -n 0` (frontmatter membership, not prose references), with `devkit docs list proposal --history --all-namespaces -n 0` (rejected members included).
+2. Match the milestone's `proposals` list against `devkit docs list proposal --history --all-namespaces -n 0` (rejected members included).
    Count only direct proposals, including neutral requests. Treat historical placement as evidence and count no workspace as a member.
-3. Inspect the local base and known `plan-`/`dev-` activity without switching another task's checkout, and report the base commit used. Use focused Git inspection for a proposal that left through handoff; persist no descendant graph.
+3. Inspect the local base and known `plan-`/`dev-` activity without switching another task's checkout, and report the base commit used. Use Git to find former members removed on handoff or transfer; persist no descendant graph.
    Follow former IDs and return links with `shared-backlog` from `devkit get-context docs`.
    For transferred Adaptive work, verify the completed outcome and reachable verification file against the agreed scope.
 4. Prepare one candidate: each member delivered, explicitly excluded or moved, and the exit condition met for the agreed scope. Update the goal or exit condition when the scope shrank.

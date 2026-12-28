@@ -10,9 +10,10 @@ environment and the boundary and plan file formats. The commands dispatch no age
 ### Find or resume shared work
 
 Upgrade older readers and fixers before editing a mixed tree. Use `devkit docs list proposal spec --all-namespaces -n 0`.
-Add `--history` for completed and returned attempts. Filter the joined view by state and current or former
-milestone. Include unassigned requests. Find a former ID in pickup evidence and follow reciprocal return
-links. Check `git log --fixed-strings --grep=<original-ID> <base>` for dispositions.
+Add `--history` for completed and returned attempts. Join proposal IDs to the milestones' `proposals` lists
+across all namespaces. Include unassigned requests. On Adaptive pickup, remove the proposal from its
+milestone in the same commit. Use Git history for former placement. Find a former proposal ID in pickup
+evidence and follow reciprocal return links. Check `git log --fixed-strings --grep=<original-ID> <base>` for dispositions.
 
 Follow `shared-backlog` before pickup, retry, resume or return; `INV-request-ownership` owns the rules. The
 verification file of a transferred completion is relative to the workspace.

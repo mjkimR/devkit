@@ -34,7 +34,7 @@ divergence from the Planning design of `SPEC-volatile-remarks-store` per the Pla
 | # | Divergence | Class | Route |
 | --- | --- | --- | --- |
 | 1 | Append-only event files and a fold instead of one mutable file per remark | no better: no observed conflict on concurrent renew or resolve of the same remark; a fold and `contested` state add complexity without evidence | counted |
-| 2 | Content-addressed anchors instead of `git diff <verified_at>..HEAD` | better, blocked by no rule: meets the shallow-clone success outcome, needs no Git or time budget, and removes the stored commit SHA the draft had to distinguish from the `MS-living-spec-status-simplification` non-goal | Planning decision 3 |
+| 2 | Content-addressed anchors instead of `git diff <verified_at>..HEAD` | better, blocked by no rule: meets the shallow-clone success outcome, needs no Git or time budget, and removes the stored commit SHA the draft had to distinguish from the non-goal of the Living Spec status simplification effort | Planning decision 3 |
 | 3 | Span, symbol, section and glob anchors | no better: file anchors meet the goal; finer anchors have no recorded requirement | counted |
 | 4 | Document-status and section anchors | lacked context: targets already name document and rule IDs whose status the index holds | counted |
 | 5 | Closed `until` predicate vocabulary | no better: `valid_while` is read by humans; a predicate engine is unbacked | counted |

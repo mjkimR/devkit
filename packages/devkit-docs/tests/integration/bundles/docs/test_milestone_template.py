@@ -15,7 +15,9 @@ def test_the_milestone_template_carries_plain_completion_assertions() -> None:
     assert "- [ ]" not in body
     data = parse(template).data
     assert data is not None
-    assert set(data) == {"id", "title", "summary", "status", "created_at", "depends_on"}
+    assert set(data) == {"id", "title", "summary", "status", "created_at", "depends_on", "proposals"}
+    assert data["proposals"] == []
+    assert "milestone:" not in raw("templates/queued-proposal.md")
 
 
 def test_the_milestone_template_is_planned_without_dependencies() -> None:

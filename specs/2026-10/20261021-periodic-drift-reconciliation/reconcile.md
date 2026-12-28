@@ -36,7 +36,7 @@ these documents do not own catalog implementation. No unrelated entrypoint chang
 `FB-nested-role-skill-read-scope` is an imported observation, outside direct-fix scope. It stays open; Host owns
 any separate disposition. No direct-fix source was completed by this unit.
 Review-refactor companion delivery is retained in `FB-maintenance-companion-playbooks`; it is not acceptance work for this unit.
-Weekly-report is retained in `PROP-weekly-report`, under `MS-reporting-and-actionable-insights`.
+Weekly-report is retained in `PROP-weekly-report`, under the reporting and actionable insights milestone.
 After the Host base refresh, local ID resolution and proposal sections 1 and 3 verify that it identifies this
 maintenance delivery as its source, independently adds weekly-report/reporting and preserves upkeep.
 This existing destination owns its separately approved Planning; no duplicate feedback or implementation is created.

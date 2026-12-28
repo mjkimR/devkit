@@ -107,7 +107,7 @@ bodies are unchanged history. No relative Markdown link crossed the moved bounda
 - `ARCH-04-delivery-strategy`, `CAP-DLV-delivery-workflows`: a multi-area work item agreed in the sweep's decision
   round is classified like any change.
 - `ARCH-05-2-components`, `CAP-HARN-agent-guidance`, `UC-keep-the-living-spec-consistent`,
-  `CAP-TRACE-code-entrypoints`, `CAP-DLV-sdd-baseline-adoption`, `MS-living-spec-status-simplification`
+  `CAP-TRACE-code-entrypoints`, `CAP-DLV-sdd-baseline-adoption`, the Living Spec status simplification milestone
   (`status: planned`): the sweep's docs drift area replaces `drift-reconciliation`.
 - `CAP-DIST-content-packages`: the bundle deploys one `sweep` playbook with only the implicit `all` preset.
 - `CAP-DIST-context-and-playbooks`: its use case list names `UC-run-a-maintenance-sweep`; the co-deployed
@@ -121,7 +121,7 @@ bodies are unchanged history. No relative Markdown link crossed the moved bounda
 
 ## Planned direction
 
-No target document holds a `[planned]` rule this change delivers. `MS-living-spec-status-simplification` stays
+No target document holds a `[planned]` rule this change delivers. The Living Spec status simplification milestone stays
 `status: planned`; only its playbook names changed.
 
 ## Source feedback and deferred work

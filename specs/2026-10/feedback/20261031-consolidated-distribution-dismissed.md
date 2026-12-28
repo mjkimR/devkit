@@ -32,7 +32,7 @@ aliases:
 
 - **Symptom**: Track the independent maintenance review-refactor companion
 - **Response**: Dismissed outcome
-- **Reason**: dismissed. `MS-maintenance-operations` owns the `review-refactor` playbook of the `maintenance` bundle, so the roadmap already tracks this delivery.
+- **Reason**: dismissed. The maintenance operations milestone owns the `review-refactor` playbook of the `maintenance` bundle, so the roadmap already tracks this delivery.
 
 ## FB-parallel-pruning-cuts-both-owners
 

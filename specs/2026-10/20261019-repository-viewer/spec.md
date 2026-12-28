@@ -127,17 +127,17 @@ follow `ARCH-08-1-agent-output`: `0` after a normal stop, `2` when the command c
 - **Then** every viewer read goes to `/api/repos/<second id>/...` with that branch as `ref`
 
 ### [AC-11] Roadmap by status and readiness
-- **Given** milestones MS-a (`done`), MS-b (`active`, `depends_on: MS-a`), MS-c (`planned`,
-  `depends_on: MS-b`) and MS-d (`dropped`) under `docs/roadmap/`
+- **Given** milestones A (`done`), B (`active`, `depends_on: A`), C (`planned`,
+  `depends_on: B`) and D (`dropped`) under `docs/roadmap/`
 - **When** the roadmap view is computed with history hidden, then shown
-- **Then** hidden history lists MS-b then MS-c, MS-b ready and MS-c not ready (waiting for MS-b); shown history
-  also lists MS-a and MS-d; a `depends_on` naming no milestone is reported as unknown, never as satisfied
+- **Then** hidden history lists B then C, B ready and C not ready (waiting for B); shown history
+  also lists A and D; a `depends_on` naming no milestone is reported as unknown, never as satisfied
 
 ### [AC-12] Roadmap members across branches
-- **Given** on the default branch a proposal PROP-p (milestone MS-b, draft), a rejected proposal PROP-r
-  (milestone MS-b), a completed spec SPEC-s (milestone MS-b), an accepted proposal PROP-h
-  (milestone MS-b); and on local branch `dev-h` the spec SPEC-h (milestone MS-b, in-progress) that replaced it
-- **When** MS-b's members are computed from the default branch and the local `plan-` and `dev-` branches
+- **Given** on the default branch a proposal PROP-p (milestone B, draft), a rejected proposal PROP-r
+  (milestone B), a completed spec SPEC-s (milestone B), an accepted proposal PROP-h
+  (milestone B); and on local branch `dev-h` the spec SPEC-h (milestone B, in-progress) that replaced it
+- **When** B's members are computed from the default branch and the local `plan-` and `dev-` branches
 - **Then** the members are PROP-p (unsettled), SPEC-s (settled) and SPEC-h (unsettled, branch `dev-h`); PROP-r
   and PROP-h are not listed
 

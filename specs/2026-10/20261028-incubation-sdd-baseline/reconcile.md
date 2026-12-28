@@ -33,7 +33,7 @@ The source includes separately reviewed prerequisite policy and stacked guidance
 own entire feature, not a new review of those prerequisite implementations. The Host incorporated verified guidance main before baseline integration. Actual commands and simulated decisions are distinguished in materials/scenario-evidence.md.
 
 No concrete baseline requirement is deferred to another feature. Full milestone closure remains a Host/user decision
-after all three integrated results are compared with MS-idea-incubation.
+after all three integrated results are compared with the idea incubation milestone.
 
 ## Entrypoint review
 

@@ -9,15 +9,22 @@ const doc = (path: string, meta: Record<string, string | string[]>, title = path
 	);
 	return parseBlob(path, `---\n${lines.join('\n')}\ntitle: ${title}\n---\n\n# ${title}\n`, 'utf-8');
 };
-const milestone = (id: string, status: string, dependsOn?: string[]) =>
-	doc(
-		`docs/${['done', 'dropped'].includes(status) ? '_archive/' : ''}work/roadmap/${id}.md`,
-		dependsOn ? { id, status, depends_on: dependsOn } : { id, status }
-	);
-const proposal = (slug: string, status: string, milestone: string) =>
-	doc(`docs/work/proposals/PROP-${slug}/proposal.md`, { id: `PROP-${slug}`, status, milestone });
-const spec = (slug: string, status: string, milestone: string) =>
-	doc(`specs/2026-10/20261019-${slug}/spec.md`, { id: `SPEC-${slug}`, status, milestone });
+const milestone = (
+	id: string,
+	status: string,
+	dependsOn: string[] = [],
+	proposals: string[] = []
+) =>
+	doc(`docs/${['done', 'dropped'].includes(status) ? '_archive/' : ''}work/roadmap/${id}.md`, {
+		id,
+		status,
+		depends_on: dependsOn,
+		proposals
+	});
+const proposal = (slug: string, status: string) =>
+	doc(`docs/work/proposals/PROP-${slug}/proposal.md`, { id: `PROP-${slug}`, status });
+const spec = (slug: string, status: string) =>
+	doc(`specs/2026-10/20261019-${slug}/spec.md`, { id: `SPEC-${slug}`, status });
 
 const milestones = [
 	milestone('MS-a', 'done'),
@@ -49,28 +56,47 @@ describe('buildRoadmap order and readiness', () => {
 
 describe('buildRoadmap members', () => {
 	const base = [
-		...milestones,
-		proposal('p', 'draft', 'MS-b'),
-		proposal('r', 'rejected', 'MS-b'),
-		spec('s', 'completed', 'MS-b'),
-		proposal('h', 'accepted', 'MS-b'),
-		proposal('other', 'draft', 'MS-c')
+		milestone('MS-a', 'done', [], ['PROP-old']),
+		milestone('MS-b', 'active', ['MS-a'], ['PROP-p', 'PROP-r', 'PROP-h']),
+		proposal('p', 'draft'),
+		proposal('r', 'rejected'),
+		spec('s', 'completed'),
+		proposal('h', 'accepted'),
+		proposal('other', 'draft')
 	];
 
-	it('ignores SPEC metadata and leaves direct PROP members and rejected filtering intact', () => {
+	it('sorts listed proposals by ID and excludes unlisted and rejected proposals', () => {
 		const b = buildRoadmap(base, { history: false }).find((m) => m.id === 'MS-b')!;
 		expect(b.members.map((m) => m.id)).toEqual(['PROP-h', 'PROP-p']);
 	});
 
+	it('ignores legacy placement and matches only exact anchors once', () => {
+		const documents = [
+			doc('docs/work/roadmap/MS-a.md', { id: 'MS-a', status: 'active' }),
+			milestone(
+				'MS-b',
+				'planned',
+				[],
+				['PROP-x', 'PROP-x', 'PROP-alias', 'PROP-missing', 'SPEC-s']
+			),
+			doc('docs/work/proposals/PROP-x/proposal.md', { id: 'PROP-x', milestone: 'MS-a' }),
+			doc('docs/work/proposals/PROP-y/proposal.md', { id: 'PROP-y', aliases: ['PROP-alias'] }),
+			spec('s', 'completed')
+		];
+		const [a, b] = buildRoadmap(documents, { history: false });
+		expect(a.members).toEqual([]);
+		expect(b.members.map((m) => m.id)).toEqual(['PROP-x']);
+	});
+
 	it('does not replace PROP membership with a same-slug completed SPEC', () => {
-		const documents = [...base, spec('p', 'completed', 'MS-c')];
+		const documents = [...base, spec('p', 'completed')];
 		const b = buildRoadmap(documents, { history: true }).find((m) => m.id === 'MS-b')!;
 		expect(b.members.map((m) => m.id)).toEqual(['PROP-h', 'PROP-p']);
 		expect(b.members.every((m) => m.kind === 'proposal')).toBe(true);
 	});
 
 	it('retains proposal members when showing milestone history', () => {
-		const history = buildRoadmap([...base, proposal('old', 'draft', 'MS-a')], {
+		const history = buildRoadmap([...base, proposal('old', 'draft')], {
 			history: true
 		});
 		expect(history.find((m) => m.id === 'MS-a')!.members.map((m) => m.id)).toEqual(['PROP-old']);
@@ -79,7 +105,7 @@ describe('buildRoadmap members', () => {
 
 describe('loadRoadmapDocuments', () => {
 	const files: Record<string, string> = {
-		'docs/work/roadmap/MS-b.md': '---\nid: MS-b\nstatus: active\n---\n# B\n',
+		'docs/work/roadmap/MS-b.md': '---\nid: MS-b\nstatus: active\nproposals: [PROP-p]\n---\n# B\n',
 		'docs/work/roadmap/README.md': '# Roadmap\n',
 		'docs/_archive/work/roadmap/MS-old.md': '---\nid: MS-old\nstatus: done\n---\n# Old\n',
 		'docs/_archive/work/roadmap/year/MS-ignore.md': '# Ignore\n',
@@ -88,11 +114,10 @@ describe('loadRoadmapDocuments', () => {
 		'docs/_archive/work/roadmap/MS-dropped.md':
 			'---\nid: MS-dropped\nstatus: dropped\n---\n# Dropped\n',
 		'docs/work/roadmap/_archive/year/MS-ignore.md': '# Ignore\n',
-		'docs/work/proposals/PROP-p/proposal.md': '---\nid: PROP-p\nmilestone: MS-b\n---\n# P\n',
-		'docs/work/proposals/PROP-broken/proposal.md':
-			'---\nid: PROP-broken\nmilestone: [broken\n---\n',
+		'docs/work/proposals/PROP-p/proposal.md': '---\nid: PROP-p\n---\n# P\n',
+		'docs/work/proposals/PROP-broken/proposal.md': '---\nid: PROP-broken\nstatus: [broken\n---\n',
 		'docs/work/proposals/PROP-q/notes.md': '# not a bundle anchor\n',
-		'specs/2026-10/20261019-s/spec.md': '---\nid: SPEC-s\nmilestone: [broken\n---\n# S\n',
+		'specs/2026-10/20261019-s/spec.md': '---\nid: SPEC-s\nstatus: [broken\n---\n# S\n',
 		'docs/behavior/capabilities/a/CAP-A-x.md': '# unrelated\n'
 	};
 	const source = testSource({

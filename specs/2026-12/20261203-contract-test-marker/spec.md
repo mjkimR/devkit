@@ -32,7 +32,7 @@ one place is not validated everywhere.
 This spec adds a `contract` pytest marker naming the rules a test verifies, validated at collection by an always-on
 pytest plugin that `devkit-docs` ships (the new capability CAP-DOCS-contract-evidence), and the report
 `devkit docs evidence` built from one `pytest --collect-only` run of the same plugin. It is the base that
-`PROP-rule-status-lookup` and the backfill proposals of `MS-capability-contract-status` build on.
+`PROP-rule-status-lookup` and the backfill proposals of the capability contract status milestone build on.
 
 Examples use fixture IDs (CAP-A-x, CAP-A-x#first) as plain text or inside double-backtick spans, because a
 single-backtick span holding a capability ID with a fragment is a rule citation.

@@ -215,7 +215,7 @@ and `docs/materials/2026-10/20261030-integration-merge-moved-target/options.md`.
 
 ## 8. Lifecycle
 
-- Integration order: every child of `MS-git-operator-lifecycle-refinement` edits `spec-orchestrate/`, so Development
+- Integration order: every child of the Git operator lifecycle refinement milestone edits `spec-orchestrate/`, so Development
   integrates them one at a time in dependency order; this spec integrates before
   `PROP-git-operator-planning-completion-route`.
 - Baseline: at the accepted head `cf991c47`, `test_diverged_branch_is_refused_with_a_sha_preserving_fix` passes

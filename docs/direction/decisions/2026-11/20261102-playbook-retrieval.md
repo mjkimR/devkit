@@ -13,7 +13,7 @@ aliases:
 
 ## 1. Context & Problem Statement
 
-`MS-maintenance-operations` requires callers that already know a playbook ID to retrieve a task without discovery.
+Callers that already know a playbook ID need to retrieve a task without discovery.
 `ARCH-08-2-resource-taxonomy` describes explicit skill invocation or rule remediation as the entry conditions.
 Scheduled invocation needs an explicit boundary that preserves task-specific authority.
 

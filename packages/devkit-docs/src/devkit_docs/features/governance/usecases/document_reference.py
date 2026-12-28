@@ -1,6 +1,7 @@
 """``RULE-document-reference``: documents reference each other by exact, resolvable full IDs.
 
-Checks every current document that is not a material (``rules.is_material``), plus the three explicitly declared
+Milestone membership and external milestone IDs are checked even in history and materials.
+Otherwise checks every current document that is not a material (``rules.is_material``), plus the three explicitly declared
 typed role relation fields on indexed materials:
 
 - a relation field of the wrong shape, or holding something that is not a full ID, or an ID of the wrong kind
@@ -44,11 +45,23 @@ import re
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 
+import yaml
 from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation, match_path, validate_pattern
 from devkit_agt.features.rules.services.builtins import BaseRule
+from devkit_core.core import FrontmatterError
+from devkit_core.core.frontmatter import locate
 from devkit_dist.base.docs_layout import grouped_path
 
-from devkit_docs.features.documents import Document, DocumentIndex, Reference, is_id, relation_prefixes
+from devkit_docs.base.layout import unnamespaced
+from devkit_docs.features.documents import (
+    Document,
+    DocumentIndex,
+    Reference,
+    field_node,
+    is_id,
+    milestone_path_valid,
+    relation_prefixes,
+)
 from devkit_docs.features.documents.models.ids import CITATION_SOURCE, ID_SOURCE, Kind, is_rule_slug
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import is_unit_anchor
@@ -67,6 +80,8 @@ from devkit_docs.features.governance import (
 from devkit_docs.features.governance.services.documents import require_layout
 
 RULE_ID = "RULE-document-reference"
+_MILESTONE_ID = re.compile(rf"(?<![A-Za-z0-9-])(?=MS-){ID_SOURCE}")
+_MEMBERSHIP_FIELDS = {"milestone", "proposals"}
 _CITED = re.compile(rf"(?<!`)`({ID_SOURCE})`(?!`)")
 _CITED_RULE = re.compile(rf"(?<!`)`{CITATION_SOURCE}`(?!`)")
 # The repository's ID-free quick references: developer references, installation guides and package READMEs.
@@ -131,6 +146,36 @@ def _alias_target(index: DocumentIndex, document: Document, target: str) -> str 
     if found is None or found[1] is None or found[0] is document:
         return None
     return found[0].id
+
+
+def _target_paths(path: str, text: str) -> list[tuple[int, int]]:
+    """Spans of roadmap file evidence in spec targets. The body and other fields remain subject to the ban."""
+    if not path.startswith("specs/") or not path.endswith(("/reconcile.md", "/target-docs.md")):
+        return []
+    try:
+        block = locate(text)
+        if block is None:
+            return []
+        targets = field_node(block.header, "targets")
+    except (FrontmatterError, yaml.YAMLError):
+        return []
+    if targets is None or not isinstance(targets[1], yaml.SequenceNode):
+        return []
+    spans: list[tuple[int, int]] = []
+    for item in targets[1].value:
+        if not isinstance(item, yaml.MappingNode):
+            continue
+        for key, value in item.value:
+            if (
+                key.value == "file"
+                and isinstance(value, yaml.ScalarNode)
+                and re.fullmatch(
+                    r"docs/(?:packages/[^/]+/)?(?:_archive/)?(?:work/)?roadmap/(?:_archive/)?MS-[a-z0-9-]+\.md",
+                    value.value,
+                )
+            ):
+                spans.append((block.header_start + value.start_mark.index, block.header_start + value.end_mark.index))
+    return spans
 
 
 class DocumentReferenceRule(BaseRule):
@@ -209,17 +254,23 @@ class DocumentReferenceRule(BaseRule):
                             "Remove the proposal if it was already handed off, or rename it to an unused slug",
                         )
         self._identity(ctx, index, add)
+        self._memberships(ctx, index, add)
+        quick = self._quick_references(ctx, index)
+        found.extend(self._external_milestones(ctx, index, quick))
         for document in index.documents:
             if not reportable(ctx, index, document):
                 continue
             historical = index.is_historical(document)
             material = is_material(document)
             for issue in document.issues:
-                if material and issue.message.split(" ", 1)[0] not in _ROLE_FIELDS:
+                field_name = issue.message.split(" ", 1)[0]
+                if field_name in _MEMBERSHIP_FIELDS or (material and field_name not in _ROLE_FIELDS):
                     continue
                 add(document, issue.line, issue.message, "Use the documented relation field type")
             seen_role_relations: set[tuple[str, str]] = set()
             for ref in document.references:
+                if ref.field == "proposals" or (document.kind is not Kind.MILESTONE and ref.target.startswith("MS-")):
+                    continue
                 if material and ref.field not in _ROLE_FIELDS:
                     continue
                 if ref.field in _ROLE_FIELDS:
@@ -272,8 +323,78 @@ class DocumentReferenceRule(BaseRule):
         owners, examined = self._glossary(ctx, index)
         found.extend(owners)
         found.extend(self._steering(ctx, index, examined))
-        found.extend(self._quick(ctx, index))
+        found.extend(self._quick(ctx, index, quick))
         return found
+
+    def _memberships(self, ctx: RuleContext, index: DocumentIndex, add: Add) -> None:
+        """Every proposal has at most one owner across namespaces, including closed milestones."""
+        owners: dict[str, set[str]] = {}
+        for document in index.documents:
+            if document.kind is Kind.MILESTONE:
+                for member in document.proposals:
+                    owners.setdefault(member, set()).add(document.path)
+        for document in index.documents:
+            if not ctx.is_file_targeted(document.path):
+                continue
+            for issue in document.issues:
+                if issue.message.split(" ", 1)[0] in _MEMBERSHIP_FIELDS:
+                    add(document, issue.line, issue.message, "List proposal IDs only in the milestone's proposals list")
+            if document.kind is not Kind.MILESTONE:
+                continue
+            for ref in document.references:
+                if ref.field != "proposals":
+                    continue
+                declared = index.declares(ref.target)
+                if (
+                    len(declared) != 1
+                    or declared[0].kind is not Kind.PROPOSAL
+                    or declared[0].id != ref.target
+                    or not is_unit_anchor(declared[0])
+                ):
+                    add(
+                        document,
+                        ref.line,
+                        f"proposals requires one exact proposal anchor ID, got {ref.target!r}",
+                        "Use the current proposal ID or remove the entry if the proposal has left the backlog",
+                        column=ref.column,
+                    )
+                elif len(owners[ref.target]) > 1:
+                    paths = ", ".join(sorted(owners[ref.target]))
+                    add(
+                        document,
+                        ref.line,
+                        f"{ref.target} belongs to multiple milestones: {paths}",
+                        "Keep the proposal in only one milestone's proposals list",
+                        column=ref.column,
+                    )
+
+    def _external_milestones(self, ctx: RuleContext, index: DocumentIndex, quick: list[str]) -> Iterator[Violation]:
+        """Read raw Markdown so code, plain text and unindexed files obey the same reference boundary."""
+        milestones = {
+            d.path for d in index.documents if d.kind is Kind.MILESTONE and milestone_path_valid(unnamespaced(d.path))
+        }
+        paths = set(quick) - {".devkit/adaptive-dev.md"}
+        for directory in ("docs", "specs"):
+            for file in ctx.cache.find_files(ctx.workspace_root / directory, extensions=(".md",)):
+                path = ctx.cache.relative_name(file)
+                if ctx.is_file_targeted(path):
+                    paths.add(path)
+        for path in sorted(paths - milestones):
+            text = ctx.cache.read_text_strict(path)
+            if not text or "MS-" not in text:
+                continue
+            evidence = _target_paths(path, text)
+            for match in _MILESTONE_ID.finditer(text):
+                if any(start <= match.start() < end for start, end in evidence):
+                    continue
+                yield Violation(
+                    rule_id=self.id,
+                    file=path,
+                    line=text.count("\n", 0, match.start()) + 1,
+                    column=match.start() - text.rfind("\n", 0, match.start()),
+                    message=f"milestone ID {match.group()} is valid only in milestone documents",
+                    remediation="State the relevant facts here and keep proposal membership in the milestone",
+                )
 
     def _identity(self, ctx: RuleContext, index: DocumentIndex, add: Add) -> None:
         """Alias shape issues and alias collisions, on every targeted document (materials and history included)."""
@@ -399,7 +520,7 @@ class DocumentReferenceRule(BaseRule):
                 continue
             resolved = _normalize(f"{base}/{target}")
             destination = by_path.get(resolved) if resolved else None
-            if destination is not None:
+            if destination is not None and (document.kind is Kind.MILESTONE or destination.kind is not Kind.MILESTONE):
                 add(
                     document,
                     link.line,
@@ -525,10 +646,10 @@ class DocumentReferenceRule(BaseRule):
                 paths.append(path)
         return paths
 
-    def _quick(self, ctx: RuleContext, index: DocumentIndex) -> list[Violation]:
+    def _quick(self, ctx: RuleContext, index: DocumentIndex, paths: list[str]) -> list[Violation]:
         """Resolve the backtick-quoted IDs of the quick references; an alias is fixable, without graph edges."""
         found: list[Violation] = []
-        for path in self._quick_references(ctx, index):
+        for path in paths:
             text = ctx.cache.read_text_strict(path)
             if text is None:
                 continue
@@ -580,7 +701,13 @@ class DocumentReferenceRule(BaseRule):
         for document in index.documents:
             if document.path in invalid or index.is_historical(document) or not ctx.is_file_targeted(document.path):
                 continue
-            references = [ref for ref in document.references if not is_material(document) or ref.field in _ROLE_FIELDS]
+            references = [
+                ref
+                for ref in document.references
+                if ref.field != "proposals"
+                and (document.kind is Kind.MILESTONE or not ref.target.startswith("MS-"))
+                and (not is_material(document) or ref.field in _ROLE_FIELDS)
+            ]
             mapping: dict[str, str] = {}
             for ref in references:
                 spec = handed_off(index, ref.target)
@@ -645,7 +772,8 @@ def _owners(text: str) -> Iterator[tuple[int, int, str]]:
         start += sum(len(cell) + 1 for cell in raw[:2])
         for match in re.finditer(rf"`({ID_SOURCE})`|\[({ID_SOURCE})\]", raw[2]):
             group = 1 if match.group(1) else 2
-            yield line.number, line.offset + start + match.start(group), match.group(group)
+            if not match.group(group).startswith("MS-"):
+                yield line.number, line.offset + start + match.start(group), match.group(group)
 
 
 def _rewrite_owners(text: str, index: DocumentIndex) -> str:
@@ -685,7 +813,8 @@ def _cited(text: str) -> Iterator[tuple[int, int, re.Match[str]]]:
     for line in visible_lines(text):
         matches = [*_CITED.finditer(line.text), *_CITED_RULE.finditer(line.text)]
         for match in sorted(matches, key=lambda match: match.start()):
-            yield line.number, line.offset, match
+            if not match.group(1).startswith("MS-"):
+                yield line.number, line.offset, match
 
 
 def _citations(text: str) -> Iterator[tuple[int, int, str, str | None]]:

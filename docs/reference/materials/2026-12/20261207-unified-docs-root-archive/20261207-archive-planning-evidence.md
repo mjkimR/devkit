@@ -14,11 +14,11 @@ Evidence gathered in the first Planning turn of `SPEC-unified-docs-root-archive`
 | Retired capability, use case, UX, architecture, design, domain or operations documents | 0 | `devkit docs list --history --status retired`; frontmatter scan of the seven kind directories |
 | Done milestones under `docs/roadmap/_archive/` | 10 | `git ls-files 'docs/roadmap/_archive/MS-*.md'` |
 | Dropped milestones | 0 | same |
-| Planned milestones at `docs/roadmap/` | 2 | `MS-catalog-and-context-scaling`, `MS-living-spec-status-simplification` |
+| Planned milestones at `docs/roadmap/` | 2 | catalog and context scaling, living spec status simplification |
 | Registered namespace docs roots (`docs/packages/<name>/`) | 0 | no `docs/packages/` directory |
 | Completed reconcile targets naming a path that moves | 4, all milestones | `specs/2026-10/20261028-milestone-archive/reconcile.md:17-23` |
 
-The 10 archived milestones: `MS-adaptive-development-runtime`, `MS-backlog-subagent-roles`, `MS-capability-contract-status`, `MS-documentation-system-evolution`, `MS-git-operator-lifecycle-refinement`, `MS-idea-incubation`, `MS-maintenance-operations`, `MS-maintenance-run-history`, `MS-monorepo-namespace-support`, `MS-ux-documentation`.
+The 10 archived milestones: adaptive development runtime, backlog subagent roles, capability contract status, documentation system evolution, git operator lifecycle refinement, idea incubation, maintenance operations, maintenance run history, monorepo namespace support, UX documentation.
 
 Milestones are not entrypoint-bearing (`packages/devkit-docs/src/devkit_docs/features/documents/models/kinds.py:339`), so `devkit spec entrypoints derive` already skips the four milestone targets. Moving them changes no derive output.
 

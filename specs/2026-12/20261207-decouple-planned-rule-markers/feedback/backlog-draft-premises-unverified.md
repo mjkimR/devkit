@@ -35,7 +35,7 @@ created_at: 2026-12-07
 - **Conditions**: A draft decomposed from a larger draft into a six-proposal milestone.
 - **Workarounds Attempted**: Planning corrected the premises and put the two affected exit items to the user as
   questions.
-- **Related Assets**: `MS-living-spec-status-simplification`, `SPEC-decouple-planned-rule-markers`
+- **Related Assets**: the Living Spec status simplification milestone, `SPEC-decouple-planned-rule-markers`
   (historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-01.yaml`, historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-02.yaml`).
 
 ## Evidence

@@ -165,7 +165,7 @@ Search: `rg -n -i "NATIVE_DIRS|projection|HOME|global|user-level|~/"`.
 - `CAP-DIST-sync-and-transactions.md:416-417`: atomic replacement by `devkit_core.core.files.atomic_write_bytes` (temp sibling, `os.replace`).
 - `CAP-DIST-sync-and-transactions.md:392-415`: pre-flight checks ownership and collisions before any byte; a symlink where a directory must be replaced is `WORKSPACE_UNSAFE` in pre-flight.
 - No normative line in `docs/architecture/` mentions `HOME`, `user-level`, `~/`, or a global install scope. The only "global" hits are `GLOBAL` in unrelated docs (`docs/capabilities/documents/CAP-DOCS-namespaces.md:151`). The proposal's `$HOME`, `~/.config/devkit/` and `GLOBAL_NATIVE_DIRS` are new.
-- `docs/roadmap/MS-agent-asset-consolidation.md:19` describes the global scope as the milestone intent (not normative for code).
+- Line 19 of the agent asset consolidation milestone describes the global scope as the milestone intent (not normative for code).
 
 ## 8. Rule IDs (`<CAP ID>#<slug>`) verified with `devkit docs resolve`
 

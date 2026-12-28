@@ -17,9 +17,9 @@ const files: Record<string, string> = {
 	'docs/packages/web/work/roadmap/MS-web.md': header(
 		'MS-web',
 		'planned',
-		'depends_on: [MS-base, MS-api]\n'
+		'depends_on: [MS-base, MS-api]\nproposals: [PROP-api]\n'
 	),
-	'docs/work/proposals/PROP-api/proposal.md': header('PROP-api', 'draft', 'milestone: MS-web\n'),
+	'docs/work/proposals/PROP-api/proposal.md': header('PROP-api', 'draft'),
 	'docs/packages/api/_archive/work/roadmap/deep/MS-ignore.md': '# ignored',
 	'docs/packages/api/_archive/behavior/ux/MS-ignore.md': '# ignored',
 	'docs/_archive/packages/api/roadmap/MS-ignore.md': '# ignored',
@@ -217,12 +217,13 @@ describe('namespace milestone discovery', () => {
 				'planned',
 				'depends_on: [MS-web, MS-missing]\n'
 			),
-			'docs/work/proposals/PROP-reject/proposal.md': header(
-				'PROP-reject',
-				'rejected',
-				'milestone: MS-web\n'
+			'docs/packages/web/work/roadmap/MS-web.md': header(
+				'MS-web',
+				'planned',
+				'depends_on: [MS-base, MS-api]\nproposals:\n  - PROP-api\n  - PROP-reject\n'
 			),
-			'specs/month/unit/spec.md': header('SPEC-unit', 'in-progress', 'milestone: MS-web\n')
+			'docs/work/proposals/PROP-reject/proposal.md': header('PROP-reject', 'rejected'),
+			'specs/month/unit/spec.md': header('SPEC-unit', 'in-progress')
 		});
 		const result = await loadRoadmapDocuments(source, 'main', signal());
 		const graph = buildRoadmap(result.documents, { history: false });
@@ -239,6 +240,31 @@ describe('namespace milestone discovery', () => {
 		});
 		expect(graph.find((m) => m.id === 'MS-web')?.members.map((m) => m.id)).toEqual(['PROP-api']);
 		expect(graph.some((m) => ['MS-base', 'MS-api'].includes(m.id))).toBe(false);
+	});
+	it('reads package proposal bundles and exact global single files across roots', async () => {
+		const bundle = 'docs/packages/api/work/proposals/PROP-api/proposal.md';
+		const single = 'docs/work/proposals/PROP-web.md';
+		const source = fixture({
+			'docs/work/roadmap/MS-live.md': header(
+				'MS-live',
+				'active',
+				'proposals: [PROP-api, PROP-web, PROP-wrong, PROP-nested]\n'
+			),
+			[bundle]: header('PROP-api', 'draft'),
+			[single]: header('PROP-web', 'queued'),
+			'docs/work/proposals/PROP-other.md': header('PROP-wrong', 'draft'),
+			'docs/packages/api/work/proposals/PROP-nested.md': header('PROP-nested', 'draft')
+		});
+		const { documents, errors } = await loadRoadmapDocuments(source, 'main', signal());
+		expect(errors).toEqual([]);
+		expect(buildRoadmap(documents, { history: false })[0].members.map((m) => m.path)).toEqual([
+			bundle,
+			single
+		]);
+		expect(source.blob).not.toHaveBeenCalledWith(
+			'docs/packages/api/work/proposals/PROP-nested.md',
+			expect.anything()
+		);
 	});
 	it('counts archived milestones in totals but reads only open bodies, in order, without scanning trees', async () => {
 		const values: Record<string, string> = {

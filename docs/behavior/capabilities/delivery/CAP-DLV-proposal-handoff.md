@@ -77,7 +77,9 @@ Omission keeps project behavior. Task selection grants no approval.
 ### Adaptive pickup and return
 
 `INV-request-ownership` owns the rules; the `shared-backlog` instruction holds the publication procedure.
-Translate IDs and aliases from proposal to spec, preserve title and keep historical placement in `pickup.yaml`.
+Translate IDs and aliases from proposal to spec, preserve the title and remove the proposal from its milestone.
+Keep the source commit in `pickup.yaml` and recover prior placement from the roadmap at that commit.
+Restore valid placement on return under `INV-request-ownership#placement-on-return`.
 On return record `returned_to` in evidence or standalone notes and `returned_from` on the new request.
 Compare open feedback IDs, inventory and destinations,
 then check incoming and outgoing relative links, fragments and material contents in the candidate.
@@ -104,7 +106,7 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
 1. **Spec bundle** `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` with the skeletons of `CAP-DLV-spec-bundles`: `spec.md`
    (`SPEC-<slug>`, the proposal's `summary`, `status: planned`, `created`, the proposal's `namespace` and
    nonempty `depends_on`, `decomposed_from` and `supersedes`, and the proposal's `aliases` with `PROP-` replaced by
-   `SPEC-` (`CAP-DOCS-document-model` section 3.5); milestone membership is not carried; the two origin fields are provenance and do not require the source to survive. The problem statement starts with `Handed off from proposal PROP-<slug> on <date>.` and the
+   `SPEC-` (`CAP-DOCS-document-model` section 3.5); the handoff removes the proposal from the owning milestone's `proposals` list, including in an archive. The spec has no membership. In the spec, the two origin fields are provenance and do not require the source to survive. The problem statement starts with `Handed off from proposal PROP-<slug> on <date>.` and the
    preserved materials and blueprint references, then the carried body), `plan.md` and `tasks.md`
    (`CAP-DLV-spec-bundles` §4.3; the owned boundary is `boundaries.owns`, else `target_area`). The carried planned
    boundaries omit the proposal's own path, which the handoff removes: its bundle directory, with or without a
@@ -238,7 +240,8 @@ since feedback stays current.
   them with the intended relocated target. A destination into the proposal that still reaches its mapped target
   needs no review. Unrelated links in sibling proposals stay outside the report.
 - **Document ID references** (frontmatter reference fields, `` `ID` `` and `[ID]` in prose, and the `proposal`
-  provenance field) are rewritten from the IDs of the documents actually written: `PROP-<slug>` to `SPEC-<slug>`,
+  provenance field) are rewritten from the IDs of the documents actually written, except for the membership
+  entry removed under `CAP-DLV-proposal-handoff#spec-bundle`: `PROP-<slug>` to `SPEC-<slug>`,
   each `PADR-<slug>` to its `ADR-<slug>`, and `PROP-<slug>-target` to itself (a `[ID]` becomes `` `ID` ``). A
   reference written with an alias of the proposal or a promoted PADR is rewritten exactly like one written with its
   old ID, to the new canonical ID, across the same scan set (ADRs, the ADRs promoted in this handoff and feedback

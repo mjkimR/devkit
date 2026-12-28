@@ -24,7 +24,7 @@ Superseded in part by `ADR-adaptive-kernel-recast`: the clause "the presets `cor
 ## 1. Context & Problem Statement
 
 `ADR-adaptive-development-and-research` placed the `adaptive-dev` bundle in `devkit-catalog` and rejected a dedicated
-wheel because no runtime dependency required one. `MS-adaptive-development-runtime` plans commands that record
+wheel because no runtime dependency required one. The Adaptive runtime needs commands that record
 delegated assignments and verify returned results (`SPEC-adaptive-assignment-cli`). A command needs Python code, a
 `devkit.commands` entry point and runtime requirements.
 

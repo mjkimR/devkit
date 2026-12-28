@@ -26,13 +26,13 @@ bugfix so the table-driven document kinds refactor stays output-identical (see `
 - **Current behavior**:
   - Viewer: `renderDocument` in `packages/devkit-viewer/frontend/src/lib/api/documents.ts` matches prose references
     with `/\[((?:CAP|US|ARCH|ADR|PROP|SPEC|PLAN|TASKS|REC|MAT|PADR)-...)\]/`. A document whose body contains
-    `[UC-x]`, `[FB-x]` or `[MS-x]`, rendered with a document of that ID in the index, keeps the reference as plain
+    `[UC-x]`, `[FB-x]` or `[MS-<x>]`, rendered with a document of that ID in the index, keeps the reference as plain
     text instead of a link.
   - Rule: `IdConventionRule._target` in
     `packages/devkit-spec/src/devkit_spec/features/governance/usecases/id_convention.py` chooses the remediation by
     `target.kind in _LIVING_SPEC` (capability, use case, architecture); every other kind, including
     `Kind.MILESTONE`, gets "Move the file to {YYYY-MM}/{YYYYMMDD}-{slug} with the decision or start date, then run
-    `devkit rules fix`". A file `docs/misplaced.md` declaring `id: MS-misplaced`, or `docs/roadmap/MS-2026-q4.md`,
+    `devkit rules fix`". A file `docs/misplaced.md` declaring `id: MS-<misplaced>`, or `docs/roadmap/MS-<date>.md` (slug `2026-q4`),
     receives that dated-partition remediation.
 - **Expected behavior and its basis**:
   - Viewer: the linked prefixes are exactly the keys of `PREFIXES` in
@@ -49,7 +49,7 @@ bugfix so the table-driven document kinds refactor stays output-identical (see `
     partition remediation for ADR, spec bundle and feedback paths and the Living Spec remediation (rule tests in
     `rules/id_convention/tests/test_rule.py`).
 - **Reproduction conditions**: `just viewer test` with a `renderDocument` call over a document whose body holds
-  `[UC-a]`, `[FB-b]`, `[MS-c]` and indexed documents of those IDs; `just test devkit-spec` on the id_convention rule
+  `[UC-a]`, `[FB-b]`, `[MS-<c>]` and indexed documents of those IDs; `just test devkit-spec` on the id_convention rule
   test with a misplaced milestone fixture, asserting the remediation text.
 
 ## 3. Non-Goals
@@ -61,7 +61,7 @@ bugfix so the table-driven document kinds refactor stays output-identical (see `
 ## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Prose references with every current prefix link
-- **Given** a rendered document whose body holds `[UC-a]`, `[FB-b]` and `[MS-c]`, with documents of IDs UC-a, FB-b and MS-c indexed
+- **Given** a rendered document whose body holds `[UC-a]`, `[FB-b]` and `[MS-<c>]`, with documents of IDs UC-a, FB-b and the corresponding milestone ID indexed
 - **When** `renderDocument` renders it
 - **Then** the HTML holds 3 anchors, one per reference, each carrying its target's `data-doc-path`
 
@@ -71,7 +71,7 @@ bugfix so the table-driven document kinds refactor stays output-identical (see `
 - **Then** the HTML holds no anchor and both references appear as text
 
 ### [AC-03] A misplaced milestone is told its real location
-- **Given** `docs/misplaced.md` declaring `id: MS-misplaced` and `docs/roadmap/MS-2026-q4.md`
+- **Given** `docs/misplaced.md` declaring `id: MS-<misplaced>` and `docs/roadmap/MS-<date>.md` (slug `2026-q4`)
 - **When** `RULE-id-convention` checks the workspace
 - **Then** each milestone violation's remediation is exactly "Rename or move the file to docs/roadmap/MS-{slug}.md (the ID is the file stem), then run `devkit rules fix`"
 

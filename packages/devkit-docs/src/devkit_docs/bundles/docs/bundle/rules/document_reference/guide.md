@@ -5,8 +5,9 @@
 Documents refer to each other by full ID, never by Markdown path: `` `ADR-example` `` in prose, the bare ID in a
 relation field. An ID survives moves and renames and resolves with one lookup; a path breaks silently and a partial or
 ambiguous ID sends an agent to the wrong document. `usecases` and `related_usecases` take `UC` IDs, `capabilities` and
-`related_capabilities` `CAP` IDs, `invariants` (only on a capability) `INV` IDs, `spec` a `SPEC` ID and `plan` a `PLAN` ID. Set `milestone` on a proposal anchor
-to one `MS` ID. A spec retains placement as evidence only. Use `depends_on` for an acyclic list of `MS` IDs on
+`related_capabilities` `CAP` IDs, `invariants` (only on a capability) `INV` IDs, `spec` a `SPEC` ID and `plan` a `PLAN` ID. List exact proposal anchor IDs
+in a milestone's optional `proposals` list. Each proposal may appear once across all milestones, including closed
+milestones and other namespaces. Remove the entry when the proposal leaves the backlog. Use `depends_on` for an acyclic list of `MS` IDs on
 milestones or `PROP-` and `SPEC-` anchor IDs on proposals and specs. Completed and returned attempts have no
 live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 
@@ -15,6 +16,12 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   well-formed ID): their relation fields, the `` `ID` `` and `[ID]` references in their prose, and their relative
   Markdown links. Provenance fields need no existing target: a spec's `proposal:` is not checked, and an anchor's
   `decomposed_from` and `supersedes` must only be `PROP-` IDs.
+- **Milestone independence**: keep concrete milestone IDs inside milestone documents. This check reads raw
+  Markdown in `docs/`, `specs/` and configured quick references, including frontmatter, plain text, links, code,
+  materials, history and files without an ID. The masking and history exclusions below apply to other references.
+  Use `MS-<slug>` for syntax and state the relevant facts in other documents. File paths recorded as
+  `targets[].file` in a spec's `reconcile.md` or `target-docs.md` are change evidence.
+  The project handoff note `.devkit/adaptive-dev.md` may mention milestones without assigning membership.
 - **Glossary Owners**: additionally, `docs/reference/background/glossary.md` and each registered namespace's
   `docs/packages/<name>/reference/background/glossary.md` are checked without adding an ID or indexing them.
   In five-column tables headed `Term | Definition | Owner | Avoid | Code identifiers`, followed by a Markdown
@@ -62,13 +69,16 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 ## 2. Cause of Violation
 
 - A relation field of the wrong shape: `<field> must be a list of IDs` (list fields), `<field> must be one ID`
-  (`spec`, `plan`, `milestone` and the provenance fields `proposal`, `decomposed_from`, `supersedes`) or `<field>
+  (`spec`, `plan` and the provenance fields `proposal`, `decomposed_from`, `supersedes`) or `<field>
   must contain string IDs`.
-- A relation field on the wrong document: `milestone is valid only on proposal/spec anchors`, `depends_on is valid
+- A relation field on the wrong document: `proposals is valid only on milestones`, `depends_on is valid
   only on milestones and proposal/spec anchors`, `invariants is valid only on capabilities`.
 - A value that is not a full ID: `<field> must contain a full document ID, got '<value>'`.
 - An ID of the wrong kind: `<field> takes <PREFIX>- IDs, got <ID>` (`decomposed_from` and `supersedes`: `<field>
   takes PROP- IDs, got '<value>'`).
+- An obsolete `milestone` field, a repeated proposal, an alias, missing or auxiliary proposal in `proposals`,
+  or a proposal claimed by multiple milestones. Move membership to one milestone by hand. The fixer never
+  turns a member into a spec.
 - A `depends_on` chain that returns to a milestone, reported on each targeted milestone in the cycle: `milestone
   dependency cycle includes <ID>`.
 - `[ID]` in prose (fixable): `` prose reference <ID> must be written `<ID>`, not [<ID>] ``; a bracket rule citation
@@ -131,7 +141,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 ## 5. Exceptions
 
 No inline suppression. Mention a removed document in `~~strikethrough~~`, or keep free-form notes under a
-`materials/` directory; `[rules] exclude` removes a file from every rule. Write an example or placeholder ID in a
+`materials/` directory; `[rules] exclude` removes a file from every rule. For other kinds, write an example or placeholder ID in a
 quick reference as plain text or in a code block.
 
 ## 6. Example

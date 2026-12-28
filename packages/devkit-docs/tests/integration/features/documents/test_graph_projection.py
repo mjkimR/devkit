@@ -110,11 +110,11 @@ def test_only_prerequisites_are_dependencies(workspace: Path, write: Write) -> N
 @pytest.fixture
 def history(workspace: Path, write: Write) -> Graph:
     write("docs/work/roadmap/MS-base.md", _doc("MS-base", status="done"))
-    write("docs/work/roadmap/MS-next.md", _doc("MS-next", "`MS-base`", depends_on="[MS-base]"))
+    write("docs/work/roadmap/MS-next.md", _doc("MS-next", "`MS-base`", depends_on="[MS-base]", proposals="[PROP-next]"))
     write("specs/2026-11/20261101-old/spec.md", _doc("SPEC-old", status="completed"))
     write(
         "docs/work/proposals/PROP-next/proposal.md",
-        _doc("PROP-next", "`SPEC-old`", depends_on="[SPEC-old]", milestone="MS-next", decomposed_from="PROP-parent"),
+        _doc("PROP-next", "`SPEC-old`", depends_on="[SPEC-old]", decomposed_from="PROP-parent"),
     )
     write(
         "specs/2026-11/20261102-new/spec.md",
@@ -155,7 +155,8 @@ def test_all_partner_counts_match_ordinary_refs(workspace: Path, history: Graph)
         ("MS-next", "MS-base"),
         ("SPEC-new", "PROP-next"),
     ]
-    assert {e.field for e in refs} == {"body", "depends_on", "milestone"}
+    assert {e.field for e in refs} == {"body", "depends_on", "proposals"}
+    assert [(e.source.id, e.written) for e in refs if e.field == "proposals"] == [("MS-next", "PROP-next")]
     assert all(
         e.field == "supersedes" and e.source.id.startswith(("ADR-", "PADR-")) for e in history.edges if e not in refs
     )

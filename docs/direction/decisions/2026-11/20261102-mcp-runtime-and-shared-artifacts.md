@@ -41,7 +41,7 @@ while proposal review reports are regenerable presentation artifacts. Applying T
 violate the registry's non-expiring storage and read-only query contract in `ADR-worktrees-and-scope`
 (`SPEC-worker-shared-state-mcp`).
 
-**Weekly reports.** `MS-maintenance-operations` needs a manually useful weekly report before a scheduler or durable
+**Weekly reports.** Maintainers need a useful manual weekly report before a scheduler or durable
 history backend exists (`SPEC-weekly-report`). Commits, accepted proposals and current check results alone cannot
 prove weekly delivery or resolution, and an external publication can fail independently from successful evidence
 collection.
@@ -120,7 +120,7 @@ collection.
   connectors.
 - **A history backend and automatic maintenance sweeps with reporting** (rejected in
   `ADR-weekly-report-evidence-and-publication`): dependencies and external mutations beyond the manual reporting
-  milestone; durable history storage belongs to `MS-maintenance-operations`.
+  milestone. Durable history storage belongs to the broader maintenance effort.
 
 ---
 

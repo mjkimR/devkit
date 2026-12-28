@@ -67,7 +67,7 @@ process, such as idea incubation, could not build on the documents without SDD
 (`docs/materials/2026-10/20261028-document-layer-split/coupling-survey.md` lists the seams). Separating the
 implementations still left every distributable document asset in spec: a consumer that installs only devkit-docs
 lacks document guidance and rule deployment, and selecting spec introduces SDD entry obligations.
-`MS-idea-incubation` needs the document formats independently of that lifecycle.
+Incubation needs the document formats independently of that lifecycle.
 
 **Parse memo.** Every `DocumentIndex.load` walks `docs/` and `specs/`, reads each Markdown file and parses its
 frontmatter and prose. On this repository (693 candidate files, 637 documents) the load takes about 300 ms of the
@@ -562,8 +562,8 @@ place per kind fact.
     its own Living Spec. (ADR-docs-skeleton-is-opt-in)
   - `SPEC-document-bundle-split` provides a document-only installation. The viewer hard-codes kind prefixes and
     layout; a change to the kind table must be mirrored there. (ADR-document-package)
-  - Incubation runtime policy, orchestration and optional verified SDD adoption stay under `MS-idea-incubation`; the
-    bundle split does not satisfy those milestone exits. (ADR-document-and-sdd-bundles)
+  - Incubation runtime policy, orchestration and optional verified SDD adoption remain separate
+    incubation work. The bundle split does not deliver them. (ADR-document-and-sdd-bundles)
   - If measurement on larger workspaces shows the read dominating, a stat signature can be added in front of the digest
     as a pure optimization, under a new decision. (ADR-content-keyed-document-parse-memo)
   - `SPEC-ux-documentation` adds its kind through the table once the kind table lands.

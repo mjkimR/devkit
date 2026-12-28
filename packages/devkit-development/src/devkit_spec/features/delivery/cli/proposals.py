@@ -183,9 +183,6 @@ def proposal_group() -> None:
 @click.option("--title", "-t", default=None, help="Proposal title [default: the slug]")
 @click.option("--target-area", "-a", default=None, help="Capability area the proposal targets (capabilities/<area>/)")
 @click.option(
-    "--milestone", "-m", default=None, help="Existing MS-<slug> milestone ID at the global or a namespace roadmap root"
-)
-@click.option(
     "--task-kind",
     default=None,
     help="task-kind of the work: feature or bugfix; the spec follows sdd-spec-<task-kind> after handoff "
@@ -238,7 +235,6 @@ def new_cmd(
     slug: str,
     title: str | None,
     target_area: str | None,
-    milestone: str | None,
     task_kind: str | None,
     planning_effort: str | None,
     dev_effort: str | None,
@@ -259,7 +255,6 @@ def new_cmd(
         slug,
         title=title,
         target_area=target_area,
-        milestone=milestone,
         task_kind=task_kind,
         planning_effort=planning_effort,
         dev_effort=dev_effort,

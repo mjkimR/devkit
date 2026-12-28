@@ -237,3 +237,43 @@ describe.each(['docs', 'docs/packages/pkg'])('%s archived design', (root) => {
 		}
 	);
 });
+
+it('resolves membership in both directions from the exact proposal list only', () => {
+	const owner = doc(
+		'docs/packages/pkg/work/roadmap/MS-a.md',
+		'MS-a',
+		'',
+		'proposals: [PROP-x, PROP-alias]\n'
+	);
+	const proposal = doc(
+		'docs/work/proposals/PROP-x/proposal.md',
+		'PROP-x',
+		'',
+		'aliases: [PROP-alias]\nmilestone: MS-a\n'
+	);
+	const docs = [owner, proposal];
+	const refs = deriveReferences(proposal, docs);
+	expect(refs.incoming).toMatchObject([
+		{ id: 'MS-a', path: owner.path, field: 'proposals', referencedAs: 'PROP-x' }
+	]);
+	expect(refs.outgoing).toEqual([]);
+	expect(deriveReferences(owner, docs).outgoing).toMatchObject([
+		{ id: 'PROP-alias', path: null, unavailable: 'missing' },
+		{ id: 'PROP-x', path: proposal.path }
+	]);
+});
+
+it.each([
+	['docs/packages/api/work/proposals/PROP-x/proposal.md', true],
+	['docs/work/proposals/PROP-x.md', true],
+	['docs/work/proposals/PROP-y.md', false],
+	['docs/packages/api/work/proposals/PROP-x.md', false]
+] as const)('checks roadmap references to %s against the anchor and declared ID', (path, valid) => {
+	const owner = doc('docs/work/roadmap/MS-a.md', 'MS-a', '', 'proposals: [PROP-x]\n');
+	const proposal = doc(path, 'PROP-x');
+	const docs = [owner, proposal];
+	expect(deriveReferences(owner, docs).outgoing[0].path).toBe(valid ? path : null);
+	expect(deriveReferences(proposal, docs).incoming.map((ref) => ref.path)).toEqual(
+		valid ? [owner.path] : []
+	);
+});

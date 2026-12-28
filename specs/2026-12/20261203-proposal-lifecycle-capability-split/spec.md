@@ -50,7 +50,7 @@ mechanism detail the capability holds; this split keeps that level.
 1. **Scope Excluded**: changing any rule, interface, code, exit status or output meaning; the split moves text and
    only narrows a shared sentence's subject or a section pointer.
 2. **Scope Excluded**: assigning rule slug IDs, status markers or evidence links (`PROP-capability-rule-ids` and the
-   rest of `MS-capability-contract-status`); hand-maintained status documents, stored status reports or blocking
+   rest of the capability contract status milestone); hand-maintained status documents, stored status reports or blocking
    checks for planned rules; usecase-derived status display in the viewer.
 3. **Scope Excluded**: changing what a decision, a completed spec or a material states. ADR and spec feedback files
    change only by the alias reference repair; completed spec bundles outside `feedback/`, `docs/materials/` and

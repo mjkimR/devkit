@@ -4,7 +4,6 @@ title: Spec-code drift reconciliation maintenance playbook
 summary: 'Defines a manually invocable maintenance playbook that checks Living Spec, code, and guidance consistency using existing commands and evidence review, then resolves findings through user decisions: the Tier 2 reconciliation of ADR-dual-source-of-truth-and-periodic-reconciliation.'
 status: completed
 created: 2026-10-21
-milestone: MS-drift-reconciliation
 related_capabilities: []
 related_usecases: []
 workflow: sdd-spec-feature
@@ -214,7 +213,7 @@ or proposals instead of duplicating follow-ups.
 
 ### 5. Lifecycle & Retirement Criteria
 
-- **Milestone**: `MS-drift-reconciliation`; manual playbook delivery is independent of scheduling.
+- **Original theme**: Drift reconciliation. Manual playbook delivery is independent of scheduling.
 - **Priority**: medium. Evidence from other repositories can refine the playbook but is not a prerequisite for its
   initial delivery and manual verification.
 - The parent decision remains `ADR-dual-source-of-truth-and-periodic-reconciliation`. Existing rejected-detector

@@ -17,6 +17,8 @@ aliases:
 
 # [ADR-roadmap-and-milestones-ledger] Repository-owned roadmap, milestone documents, merging and archive
 
+Superseded in part by `ADR-milestone-owned-membership`: the proposal-side membership field and creation option, incoming membership lookup on a milestone, and clearing that field on drop.
+
 Superseded in part by `ADR-single-owner-backlog`: the Next work condition that a plan or development branch alone makes a Unit in progress.
 
 Superseded in part by `ADR-purpose-grouped-docs`: the remaining direct roadmap directory references in the milestone file, validation and skeleton clauses.
@@ -53,7 +55,7 @@ and proposal disappearance cannot certify completion.
 Granularity and exit-condition guidance was worded as SHOULD and SHOULD NOT, and keeping every `done` and `dropped`
 milestone as a separate historical document left small milestones created before the coarse-theme guidance as
 separate files even when one broader theme owned their scope. The repository merged five of them into
-`MS-maintenance-operations` (commit `e048c24f`) as a one-off: the theme lists their IDs in `aliases`, their files were
+one maintenance operations theme (commit `e048c24f`) as a one-off: the theme lists their IDs in `aliases`, their files were
 deleted and `devkit rules fix` moved current references.
 
 Root-only storage mixes done themes with current work. The document index already supports nested Markdown;
@@ -211,7 +213,7 @@ This decision involves `CAP-GOV-spec-rules`, `CAP-DLV-spec-bundles`, `CAP-DLV-ba
 - **Milestone document**: kind `milestone`, ID prefix `MS`, file `MS-<slug>.md` under `docs/roadmap/`. Frontmatter:
   `id`, `title`, English `summary`, `status`, `created_at`, optional `depends_on` (a list of `MS-` IDs). Body: the goal
   it advances (citing `ARCH-01-introduction-and-goals`), the exit condition, out of scope; no work items. The slug
-  starts with a word: release-style names read MS-release-1-0, not MS-1-0. Milestones are global; per-namespace
+  starts with a word, as in the release slug `release-1-0`. Milestones are global; per-namespace
   roadmaps are deferred until a repository needs them. (ADR-milestone-documents)
 - **Flat archive**: live milestones remain at the global roadmap root `docs/roadmap/`; `done` and `dropped` files use
   `docs/roadmap/_archive/` with the same filename and identity. Both statuses already satisfy milestone prerequisites,
@@ -340,7 +342,7 @@ This decision involves `CAP-GOV-spec-rules`, `CAP-DLV-spec-bundles`, `CAP-DLV-ba
 ## 5. Consequences
 
 - **Positive**:
-  - The roadmap converges on themes; the `MS-maintenance-operations` merge is the documented procedure.
+  - The roadmap converges on themes; the maintenance operations merge is the documented procedure.
     (ADR-milestone-merging)
   - Filesystem browsing, document tools and viewer history agree while old IDs and dependencies stay valid.
     (ADR-archive-terminal-milestones-in-roadmap)

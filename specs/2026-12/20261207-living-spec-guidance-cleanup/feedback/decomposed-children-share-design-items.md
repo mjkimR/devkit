@@ -30,7 +30,7 @@ created_at: 2026-12-07
 
 ## Diagnostic Details
 
-- **Reproduction**: Compare the §3 designs of the six children of `MS-living-spec-status-simplification` on the
+- **Reproduction**: Compare the §3 designs of the six children of the Living Spec status simplification milestone on the
   base.
 - **Expected / Actual**: Expected one child per design item; actual repeated items listed below.
 - **Versions**: base `6862c59bb`.

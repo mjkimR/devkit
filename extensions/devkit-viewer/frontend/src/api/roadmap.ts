@@ -1,7 +1,7 @@
 import { cachedResult, cacheGeneration, cacheResult } from './cache';
 import { isMilestonePath, loadMilestoneDocuments } from './milestones';
 import { parseBlob, type RepositoryDocument } from './documents';
-import { isProposalPath } from './identity';
+import { isRoadmapProposalPath } from './identity';
 import { normalizeTree, readBlobs, type RepositoryDataSource } from './repository';
 
 export interface Member {
@@ -35,33 +35,31 @@ const rank = (status: string) => {
 	return index < 0 ? ORDER.length : index;
 };
 
-function memberOf(doc: RepositoryDocument) {
-	if (!isProposalPath(doc.path)) return null;
+function memberOf(doc: RepositoryDocument): Member | null {
 	const id = text(doc.meta.id);
-	if (!id.startsWith('PROP-')) return null;
+	if (!id.startsWith('PROP-') || !isRoadmapProposalPath(doc.path, id)) return null;
 	const status = text(doc.meta.status) || 'unknown';
-	const member: Member = {
+	return {
 		id,
 		title: doc.title,
 		kind: 'proposal',
 		status,
 		path: doc.path
 	};
-	return { member, milestone: text(doc.meta.milestone), slug: id.replace(/^PROP-/, '') };
 }
 
 /**
  * Milestones of the registered checkout with their readiness and members. Direct PROP members only. One member per
- * slug, the first in `documents` order; rejected proposals are not members.
+ * proposal ID, the first in `documents` order; rejected proposals are not members.
  */
 export function buildRoadmap(
 	documents: RepositoryDocument[],
 	options: { history: boolean }
 ): Milestone[] {
-	const winners = new Map<string, { member: Member; milestone: string }>();
+	const proposals = new Map<string, Member>();
 	for (const doc of documents) {
 		const candidate = memberOf(doc);
-		if (candidate && !winners.has(candidate.slug)) winners.set(candidate.slug, candidate);
+		if (candidate && !proposals.has(candidate.id)) proposals.set(candidate.id, candidate);
 	}
 	const milestones = documents
 		.filter((doc) => isMilestonePath(doc.path) && text(doc.meta.id))
@@ -70,6 +68,10 @@ export function buildRoadmap(
 			title: doc.title,
 			status: text(doc.meta.status) || 'unknown',
 			path: doc.path,
+			members: [...new Set<string>(Array.isArray(doc.meta.proposals) ? doc.meta.proposals : [])]
+				.map((id) => proposals.get(id))
+				.filter((member): member is Member => !!member && member.status !== 'rejected')
+				.sort((a, b) => a.id.localeCompare(b.id)),
 			dependsOn: Array.isArray(doc.meta.depends_on)
 				? doc.meta.depends_on.filter((d: unknown) => typeof d === 'string')
 				: []
@@ -82,11 +84,7 @@ export function buildRoadmap(
 			const waitingFor = m.dependsOn.filter(
 				(d: string) => statusOf.has(d) && !FINISHED.has(statusOf.get(d)!)
 			);
-			const members = [...winners.values()]
-				.filter((w) => w.milestone === m.id && w.member.status !== 'rejected')
-				.map((w) => w.member)
-				.sort((a, b) => a.id.localeCompare(b.id));
-			return { ...m, ready: !unknown.length && !waitingFor.length, waitingFor, unknown, members };
+			return { ...m, ready: !unknown.length && !waitingFor.length, waitingFor, unknown };
 		})
 		.sort((a, b) => rank(a.status) - rank(b.status) || a.id.localeCompare(b.id));
 }
@@ -107,15 +105,15 @@ export async function loadRoadmapDocuments(
 	const milestones = await loadMilestoneDocuments(source, signal);
 	const errors = milestones.errors;
 	const paths: string[] = [];
-	const root = 'docs/work/proposals';
-	if (
-		!signal.aborted &&
-		milestones.docsEntries.some((item) => item.type === 'tree' && item.path === root)
-	) {
+	for (const root of milestones.proposalRoots) {
+		if (signal.aborted) break;
 		try {
-			for (const item of normalizeTree(await source.tree(root, signal)))
-				if (item.type === 'tree' && isProposalPath(`${item.path}/proposal.md`))
-					paths.push(`${item.path}/proposal.md`);
+			for (const item of normalizeTree(await source.tree(root, signal))) {
+				if (item.path.slice(0, item.path.lastIndexOf('/')) !== root) continue;
+				const path = item.type === 'tree' ? `${item.path}/proposal.md` : item.path;
+				if ((item.type === 'tree' || item.type === 'blob') && isRoadmapProposalPath(path))
+					paths.push(path);
+			}
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			if (!signal.aborted) errors.push(`${root}: ${message}`);
@@ -130,7 +128,8 @@ export async function loadRoadmapDocuments(
 		(path, error) => {
 			const message = error instanceof Error ? error.message : String(error);
 			// A proposal directory without proposal.md is not a proposal bundle; any other failure is listed.
-			if (!MISSING.test(message)) errors.push(`${path}: ${message}`);
+			if (!path.endsWith('/proposal.md') || !MISSING.test(message))
+				errors.push(`${path}: ${message}`);
 		}
 	);
 	const result = { documents: documents.sort((a, b) => a.path.localeCompare(b.path)), errors };

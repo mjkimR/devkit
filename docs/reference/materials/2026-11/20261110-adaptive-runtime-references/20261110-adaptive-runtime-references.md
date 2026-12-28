@@ -11,7 +11,7 @@ summary: "Source-level survey of the CLI, hook and state mechanisms in oh-my-cod
 `MAT-adaptive-swarm-references` compared role catalogs and team topologies. It described the two orchestration
 harnesses as prompt libraries with slash commands and did not examine their runtime code. This material records what
 their CLIs, hooks and state files do in code, to inform whether adaptive development needs a package that carries
-code (`MS-adaptive-development-runtime`).
+runtime code.
 
 Evidence is a read of shallow clones on 2026-11-10. Nothing from the clones was installed, built or run, so live
 hook delivery and runtime behavior are unverified.

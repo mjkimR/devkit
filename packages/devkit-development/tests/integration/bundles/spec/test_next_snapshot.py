@@ -71,10 +71,9 @@ def test_idle_inputs_survive_local_edits_and_a_moving_base(tmp_path: Path) -> No
     files = {
         config: '[[tool.docs.namespaces]]\nname = "api"\npath = "packages/api"',
         draft: (
-            "---\nid: PROP-api\nnamespace: api\nstatus: draft\npriority: high\nsize: S\n"
-            "milestone: MS-release\ndepends_on: [SPEC-core]\n---"
+            "---\nid: PROP-api\nnamespace: api\nstatus: draft\npriority: high\nsize: S\ndepends_on: [SPEC-core]\n---"
         ),
-        milestone: "---\nid: MS-release\nstatus: planned\ndepends_on: [MS-prior]\n---",
+        milestone: "---\nid: MS-release\nstatus: planned\nproposals: [PROP-api]\ndepends_on: [MS-prior]\n---",
         archive: "---\nid: MS-prior\nstatus: dropped\n---",
         spec: "---\nid: SPEC-core\ntitle: Core\napproach: adaptive-dev\nstatus: completed\n---",
         pickup: "outcome: Verified\nverification: results/check.md",

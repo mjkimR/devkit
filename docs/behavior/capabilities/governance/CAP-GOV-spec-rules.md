@@ -30,6 +30,9 @@ and `devkit rules fix`. This capability is the catalog and the contract summary 
 Scope: all
 Applies: global/intent/deterministic-checks
 
+Scope: all
+Applies: global/intent/milestone-independence
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: the rule catalog, behavior every spec rule shares (document index, targeting, history, namespaces,
@@ -54,7 +57,7 @@ commit.
 
 | Rule | Checks | Fix |
 | --- | --- | --- |
-| `RULE-document-reference` | Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve; rule citations name a valid slug their capability declares. | Bracket form to code-span form (a rule citation whole); a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
+| `RULE-document-reference` | Milestone IDs stay inside milestones. Milestones alone list member proposals. Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve; rule citations name a valid slug their capability declares. | Bracket form to code-span form (a rule citation whole); a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
 | `RULE-capability-rule-ids` | Every bold-named rule of a capability or invariant document has a valid ID, written as an explicit `{#<id>}` or derived from its name, and no two rules of one document share one. | none |
 | `RULE-invariant-model` | The model of an invariant document has a valid manifest and a run record for the present rules, model files and checker pin. | none |
 | `RULE-decision-supersession` | ADR whole and partial replacement status, metadata resolution and reciprocal partial pointers and partial-supersession statements agree; historical ADRs checked, materials excluded, PADRs checked for statements only. | none |
@@ -83,11 +86,12 @@ commit.
    several files (task coverage, lifecycle, traceability, entrypoints, role-artifact identity) states below where it reports when only one
    side is targeted.
 3. **History**: files of completed spec bundles and valid returned Adaptive attempts, their `feedback/` aside, are work history: checked only when named as explicit targets, never
-   rewritten by a fix. `RULE-spec-lifecycle` is the exception: its conditions concern completed bundles, so it checks
-   formal SDD completion in every run.
+   rewritten by a fix. `RULE-spec-lifecycle` checks formal SDD completion in every run.
+   `RULE-document-reference` checks milestone membership and external milestone IDs even in history.
 4. **Materials**: `docs/reference/materials/` (and any `/materials/` directory, including `docs/packages/<name>/reference/materials/`)
    is free-form and exempt from authoring rules, except identity declarations and the explicitly declared
-   related_designs/related_domains/related_operations typed metadata contract. Freeform material prose stays exempt.
+   related_designs/related_domains/related_operations typed metadata contract. The milestone reference
+   restriction in section 3.3 also applies to material prose.
 5. **Namespaces**: `docs/packages/<name>/` follows the conventions of `docs/` (`CAP-DOCS-namespaces`); IDs and
    references stay repository-wide.
 6. **Malformed `[tool.docs]`**: a malformed `[tool.docs]` table is not a violation. It MUST fail the run
@@ -116,7 +120,17 @@ Keep returned attempts out of live rewrites (`INV-request-ownership#unchanged-hi
 
 ### 3.3 `RULE-document-reference`
 
-Documents reference each other by exact, resolvable full IDs. Checks every current document that is not a material.
+Documents reference each other by exact, resolvable full IDs. Ordinary reference checks apply to current
+documents outside materials.
+
+1. **Milestone isolation**: IF targeted Markdown under `docs/` or `specs/` or a configured quick reference
+   contains a concrete milestone ID outside a milestone document, THEN `RULE-document-reference` MUST report
+   its location even when the ID resolves (`ADR-milestone-owned-membership`).
+   The check covers metadata and body text, including plain prose, code spans, fenced examples, links,
+   history, materials and files without document IDs. The syntax placeholder `MS-<slug>` names no milestone.
+   Under `specs/`, `targets[].file` in `reconcile.md` and `target-docs.md` records change paths rather than
+   document references. The working notes in `.devkit/adaptive-dev.md` may name a milestone without assigning
+   membership. Repair violations by hand. Explain the work independently and record membership in the milestone.
 A UX document's `usecases` take `UC` and its `capabilities` take `CAP` IDs, as on any document; the UX IDs a use case
 step or an Interactions Target cites in backticks are ordinary prose references.
 
@@ -150,17 +164,17 @@ document's alias is reported as `` <alias> is an alias of <ID>; reference `<ID>`
 fix` rewrites the code span to the canonical ID and nothing else in the file. A matching file that is an indexed
 document is checked once, as a document; a steering file keeps the steering check. Only targeted files are reported
 or rewritten (`[rules] exclude` applies); the rule keeps `inputs` unset, so a run targeting a quick reference
-evaluates it. Plain-text IDs and feedback `target` fields are not checked. None of the three ID-free inputs (glossary
+evaluates it. Apart from milestone isolation, the check skips plain-text IDs and feedback `target` fields. None of the three ID-free inputs (glossary
 Owners, steering files, quick references) is indexed or adds graph edges.
 
 - MUST report: a relation field of the wrong shape, a value that is not a full ID, or an ID of the wrong kind
   (`usecases`, `related_usecases` take `UC`; `capabilities`, `related_capabilities` take `CAP`; `invariants` takes `INV`; `spec` takes `SPEC`;
-  `plan` takes `PLAN`; proposal `milestone` and milestone `depends_on` take `MS`; unit `depends_on` takes exact PROP/SPEC anchors).
+  `plan` takes `PLAN`; milestone `proposals` takes exact PROP anchors and milestone `depends_on` takes `MS`; unit `depends_on` takes exact PROP/SPEC anchors).
 - MUST report a reference to an ID no document declares or several documents declare, except a missing `FB-*` ID in historical documents. Ambiguous historical feedback IDs remain errors. A reported ID is fixed by hand (the rule never guesses which document was meant).
 - MUST report a bracket reference in prose (fixable: converted to the code-span form).
 - MUST report a `PROP-<slug>` reference that does not resolve when exactly one formal `SPEC-<slug>` exists, declared or as
   an alias, typically added on another branch after the handoff (fixable: rewritten to the canonical ID of that spec,
-  so one fix pass converges). The fix never changes a spec's `proposal` provenance field and skips completed specs and returned Adaptive history
+  so one fix pass converges). The fix leaves milestone `proposals` lists and a spec's `proposal` provenance field unchanged and skips completed specs and returned Adaptive history
   and materials. In historical files such a reference, in prose or in a unit `depends_on`, was valid when written and
   resolves silently through that unique formal spec or its alias. Without a formal match, report the unresolved ID.
   Pickup provenance resolves no old ID (`INV-request-ownership#origin-is-history`), so an Adaptive transfer has to
@@ -686,7 +700,7 @@ packages' `bundles/<owner>/bundle/rules/`.
 
 ### Milestone hygiene advisories
 
-The `spec-rejected-proposals` hygiene extension also checks repository milestone membership on the base. It reads direct proposal anchors only; rejected proposals are excluded and SPEC milestone metadata is ignored. It never claims to inspect unmerged branches.
+The `spec-rejected-proposals` hygiene extension also checks repository milestone membership on the base. It joins the `proposals` lists of closed milestones to direct proposal anchors and excludes rejected proposals. It never claims to inspect unmerged branches.
 
 | Code | Level | Condition and resolution |
 | --- | --- | --- |
@@ -699,7 +713,11 @@ Warnings carry the milestone and member paths, deterministic remediation and the
 
 A milestone lives at `<docs-root>/work/roadmap/MS-<slug>.md` while planned or active and at `<docs-root>/_archive/work/roadmap/MS-<slug>.md` while done or dropped (`CAP-DOCS-document-model#milestone-archive-placement`, `CAP-DOCS-document-model#current-placement`), with word-led kebab-case slugs and matching ID/H1. `RULE-id-convention` validates the placement of a namespace milestone by mapping its physical path through `living_path` with the registered namespaces and without the logical path (`logical=False`) onto the global layout (`CAP-DOCS-namespaces` 4.5) and reports a misplaced one by `CAP-GOV-spec-rules#milestone-placement-errors`; other nesting, a file under the roadmap directory of an unregistered `docs/packages/<name>/`, and a milestone outside every docs root are invalid. Placement checks never move files or change lifecycle status; invalid archived live documents remain indexed and reportable. Duplicate milestone identities across locations remain errors. Format requires id, title, status and created_at; summary follows the English summary rule. Status is planned/active/done/dropped. Safe fixes fill missing metadata with planned status and created_at; existing invalid statuses need correction by hand.
 
-Milestone membership is a scalar existing MS ID on proposal anchors only; legacy SPEC metadata yields no membership edge. Depends_on is an MS-ID list on milestones and a PROP/SPEC-anchor-ID list on proposal/spec anchors. Wrong field locations/shapes/kinds, auxiliary targets, unresolved or duplicate targets and cycles (including self-cycles) are errors. A targeted run checks each typed graph through the complete index and reports participating targeted anchors even when other cycle members are untargeted. Completed SPEC anchors resolve as terminal targets and do not contribute outgoing cycle edges. Exact same-slug formal handoff fixes also rewrite live incoming depends_on references; they do not infer completion or successors. Decomposed_from/supersedes on anchors are scalar PROP provenance; deleted sources are valid. Done/dropped milestone history follows explicit targeting, except `CAP-GOV-spec-rules#milestone-placement-errors`, and is never rewritten automatically.
+The optional `proposals` list belongs only on milestones. Each member must name one exact proposal anchor.
+An omitted or empty list has no members. The rule rejects a repeated entry, a proposal listed in two milestones,
+an alias, an auxiliary target, a missing proposal, a same-slug spec substitution or the former `milestone` field.
+Check ownership across every namespace and archived milestone and report on targeted documents. No fix rewrites
+membership. `depends_on` takes a list of milestone IDs on milestones and a PROP/SPEC-anchor-ID list on proposal/spec anchors. Wrong field locations/shapes/kinds, auxiliary targets, unresolved or duplicate targets and cycles (including self-cycles) are errors. A targeted run checks each typed graph through the complete index and reports participating targeted anchors even when other cycle members are untargeted. Completed SPEC anchors resolve as terminal targets and do not contribute outgoing cycle edges. Exact same-slug formal handoff fixes also rewrite live incoming depends_on references; they do not infer completion or successors. Decomposed_from/supersedes on anchors are scalar PROP provenance; deleted sources are valid. Done/dropped milestone history follows explicit targeting, except for membership checks and `CAP-GOV-spec-rules#milestone-placement-errors`. Rule fixes leave that history intact.
 
 
 ## Lifecycle applicability during adaptive development

@@ -125,7 +125,7 @@ def test_the_rows_keep_each_kind_fact() -> None:
         "related_capabilities": "CAP-",
         "spec": "SPEC-",
         "plan": "PLAN-",
-        "milestone": "MS-",
+        "proposals": "PROP-",
         "depends_on": "MS-",
         "related_designs": "DESIGN-",
         "related_domains": "DOMAIN-",

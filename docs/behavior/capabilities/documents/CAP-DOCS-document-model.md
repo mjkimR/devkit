@@ -101,12 +101,13 @@ Applies: global/intent/documents-in-development
    summaries follow the same English requirement. Titles and bodies MAY use any language.
 7. **Historical documents**: The files of a spec bundle (`specs/<YYYY-MM>/<bundle>/...`) whose `spec.md` has
    `status: completed` or valid Adaptive `status: returned` are historical when ownership is valid (`INV-request-ownership#visible-conflict`). Browsing and search MUST hide them unless
-   `--history` is passed; the rules check them only when they are named as explicit targets. The bundle's
+   `--history` is passed; the rules normally check them only as explicit targets.
+   The milestone reference check also covers historical Markdown (`CAP-GOV-spec-rules`). The bundle's
    `feedback/` directory is the exception: observations may remain open after the bundle completes,
    so its feedback MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`); open
    feedback stays current, and feedback of a terminal status is historical by `CAP-DOCS-document-model#terminal-statuses`.
    Done and dropped milestones are historical as completed spec bundle files are: hidden unless `--history`,
-   resolvable, and checked by the rules only as explicit targets. A user-decided merge into a broader
+   resolvable, and checked as explicit targets. Membership validation also covers archived milestones. A user-decided merge into a broader
    theme milestone MAY delete one; its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
 8. **Terminal statuses**: A document whose own status is terminal for its kind, compared case-insensitively, is
    historical for browsing and search whatever bundle holds it: feedback `resolved`, `promoted`, `dismissed` and
@@ -454,7 +455,7 @@ documents stay `flat` at `<docs-root>/reference/operations/OPS-<slug>.md` and MU
 hidden from default browse/search, still resolvable and checked. Successors go in prose and optional related_*
 edges, not ADR supersession. DOMAIN/OPS MUST omit entrypoints; DESIGN MAY declare safe existing workspace-relative
 paths.
-Role documents MUST omit proposal, decomposed_from, depends_on, milestone, supersedes and superseded_by; spec/plan
+Role documents MUST omit proposal, proposals, decomposed_from, depends_on, milestone, supersedes and superseded_by; spec/plan
 current references and descriptive metadata stay available to them.
 
 related_designs, related_domains and related_operations MAY appear on every indexed kind as typed ID lists. Each
@@ -490,7 +491,11 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
 2. **Relation fields** (frontmatter): `usecases`, `capabilities`, `related_usecases`, `related_capabilities`, `related_designs`, `related_domains`, `related_operations`, `invariants` hold a list
    of IDs; `spec` and `plan` hold one ID. A UX document declares `usecases` (the use cases whose steps cite it) and
    `capabilities` (the capabilities whose state or operations it presents), and a scalar `element` (`screen`, `modal`
-   or `panel`) that is not a reference. Proposal anchors may declare `milestone`, one MS ID; SPEC milestone metadata is ignored and yields no membership reference. Milestones may declare `depends_on`, a list of MS IDs; proposal/spec anchors may declare a list of exact PROP/SPEC anchor IDs. Omit an empty optional field; an explicit empty list is valid. Auxiliary documents cannot declare unit prerequisites. Completed SPEC targets remain resolvable and are terminal for unit cycle traversal; the MS and unit graphs stay separate. A field of the wrong shape (a scalar where a list is expected, a non-string
+   or `panel`) that is not a reference. Only milestones may declare `proposals`, a list of distinct exact PROP anchor IDs.
+   Each item yields an outgoing `REFERENCES` edge to the proposal. An incoming lookup from the proposal finds
+   its owner (`INV-request-ownership#milestone-membership`). No document may declare `milestone`.
+   Milestones may declare `depends_on`, a list of MS IDs. On proposal and spec anchors `depends_on` takes
+   a list of exact PROP or SPEC anchor IDs. Omit an empty optional field; an explicit empty list is valid. Auxiliary documents cannot declare unit prerequisites. Completed SPEC targets remain resolvable and are terminal for unit cycle traversal; the MS and unit graphs stay separate. A field of the wrong shape (a scalar where a list is expected, a non-string
    item) is recorded as an issue and skipped; `RULE-document-reference` reports it.
 3. **Prose references**: A single-backtick code span holding exactly one ID (the canonical form) or the same ID in
    square brackets (the bracket form, which `devkit rules fix` converts to the canonical form). The span or bracket
@@ -622,7 +627,8 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
    declared ID always wins; an alias resolves only when exactly one document declares it and no document has it as
    its ID. Otherwise the alias collides: the collision is reported on every document involved, and the target
    resolves as it would without the alias, or stays ambiguous. Resolution, reference queries, the `depends_on` cycle
-   graphs, milestone membership, traceability and every identity check use this mapping.
+   graphs, traceability and identity checks use this mapping. Milestone membership requires the
+   proposal's own ID, so an alias cannot stand in for a list entry.
 5. **Renaming**: a document whose ID derives from its path (`CAP`, `UC`, `UX`, `ARCH`, `SPEC`, `PLAN`, `TASKS`, `REC`,
    `FB`) is renamed by moving the file, setting the new ID and keeping the old ID in `aliases`; renaming a spec bundle
    keeps an alias on every file whose ID derives from the bundle slug (`spec.md`, `plan.md`, `tasks.md`,
@@ -643,7 +649,7 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
 6. **Declaration across contracts**: wherever another contract refuses or reports an ID that a document declares (a
    taken spec or proposal slug, a duplicate PADR, a graduating ADR), an alias declaration counts as a declaration;
    wherever a command takes an ID argument that it resolves through the index (`devkit docs resolve`, `refs`,
-   `entrypoints --target`, `proposal new --milestone`), an alias resolves to its canonical document.
+   `entrypoints --target`), an alias resolves to its canonical document.
 7. **Rule citations**: the document part of a rule citation or rule ID MAY be an alias; it resolves through the
    canonical mapping, and the rename fix rewrites the document part and keeps the fragment. Rules have no aliases
    (user, `ADR-capability-rule-ids`): renaming a rule without an explicit ID changes its ID, and adding, changing or

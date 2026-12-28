@@ -65,7 +65,7 @@ spec: SPEC-maintenance-sweep
 - Current references updated: `ARCH-04-delivery-strategy`, `ARCH-05-2-components`, `CAP-DLV-delivery-workflows`,
   `CAP-DLV-sdd-baseline-adoption`, `CAP-DIST-content-packages`, `CAP-DIST-context-and-playbooks`,
   `CAP-HARN-agent-guidance`, `CAP-HARN-command-design`, `CAP-TRACE-code-entrypoints`,
-  `MS-living-spec-status-simplification`, `UC-keep-the-living-spec-consistent`, `docs/steering/glossary.md`
+  the Living Spec status simplification milestone, `UC-keep-the-living-spec-consistent`, `docs/steering/glossary.md`
   (drop the weekly-report "Publication destination" row).
 
 ## 3. Verification & Test Plan

@@ -6,6 +6,7 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 
 | Change | Check this if the project has… |
 | --- | --- |
+| [Unreleased milestone membership](#milestone-membership) | Proposal placement, milestone references or proposal creation scripts |
 | [Unreleased essential skills](#moonshot-in-essential) | A custom moonshot role or a separate moonshot selection |
 | [Unreleased since 0.3.0](#grouped-document-paths) | Documents under old paths, including package roots and archives |
 | [0.3.0](#030-paired-development) | Standalone SDD or Adaptive packages, selections, overrides or receipts |
@@ -20,6 +21,29 @@ packages, use the paired procedure in place of the ordinary upgrade. Complete re
 old runtime before replacing it. Check document paths before the first sync with the new runtime.
 
 ## Unreleased
+
+### Milestone membership
+
+After [grouping document paths](#grouped-document-paths), migrate placement and references together.
+Keep a restorable copy of the affected documents, including untracked changes.
+
+1. Inventory each proposal's `milestone` value. Resolve each value, including aliases, against
+   `work/roadmap/` and `_archive/work/roadmap/` in the global and registered package docs roots.
+   Resolve missing or conflicting assignments before removing any placement data.
+2. In the owning milestone's frontmatter, append the proposal anchor's exact ID to `proposals`,
+   for example `proposals: [PROP-import, PROP-export]`. Keep existing entries. A proposal may appear
+   once across all milestones, even across namespaces. Keep milestone aliases and `depends_on` intact.
+3. Compare each assignment with the inventory, then remove the proposal's `milestone` field.
+   Remove that field from historical specs too. Specs never become members. Preserve prior placement
+   in Git and leave existing non-Markdown pickup evidence intact.
+4. Outside milestone documents, replace concrete milestone IDs in Markdown metadata, prose, links
+   and code examples with the facts readers need. Include archived documents and completed specs.
+   Use `MS-<slug>` to illustrate the syntax. Keep literal change paths in `targets[].file` in
+   `reconcile.md` and `target-docs.md`.
+5. Remove `--milestone` and `-m` from `devkit spec proposal new` calls. After creating a proposal,
+   edit the milestone's list to assign it. After syncing, run `uv run devkit rules check`.
+   For each moved proposal, use `uv run devkit docs refs PROP-<slug> --direction in -n 0`
+   with its actual ID and verify its entry in the intended milestone's `proposals` list.
 
 ### Moonshot in essential
 

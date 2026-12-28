@@ -212,7 +212,7 @@ The playbook's content follows the accepted design; the plan maps it to files.
   measurement protocol and change classification decisions; for performance changes every found difference is a
   contract change.
 - Decided by `user`: `q1` the behavior-preserving work item follows the repository's feature workflow at its own
-  depth, for one module or several (O7 A); `q2` no milestone (`MS-maintenance-operations` stays `done`); `q3`
+  depth, for one module or several (O7 A); `q2` no milestone (the maintenance operations milestone stays `done`); `q3`
   procedure only, no bundled timing script, with tool-neutral timing-loop requirements in `references/measurement.md`
   (O4 B).
 

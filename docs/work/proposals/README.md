@@ -20,4 +20,5 @@ docs/work/proposals/PROP-{slug}/
 └── materials/             # (Optional) Spikes, benchmarks, surveys
 ```
 
-Assign an existing repository milestone with `--milestone MS-<slug>`; the field is an MS ID, not free text.
+To assign a proposal, add its exact anchor ID to the milestone's `proposals` list.
+Each proposal can belong to at most one milestone. Keep milestone IDs out of the proposal bundle.

@@ -25,7 +25,7 @@ spec: SPEC-feedback-followups
 | Area | Change | AC |
 | --- | --- | --- |
 | devkit-dist test docstring | Name devkit-essential's `essential` bundle and `ADR-essential-delegation-package` | AC-01 |
-| `MS-living-spec-status-simplification` (planned) | Three `sweep` playbook mentions become the `code-sweep` skill's docs drift area | AC-02 |
+| The Living Spec status simplification milestone (planned) | Three `sweep` playbook mentions become the `code-sweep` skill's docs drift area | AC-02 |
 | spec bundle `spec-sync` skill | Step 2 example gains a waived target with `rationale:` | AC-03 |
 | `distsupport.wheels` | Workspace dependency closure from `pyproject.toml` | AC-04 |
 | six `test_installed_consumer.py` | Name only packages under test | AC-05 |

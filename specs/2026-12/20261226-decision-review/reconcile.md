@@ -54,7 +54,7 @@ Run 1 reported four more findings, all with a repair and without a question:
 
 What the exports changed:
 
-- Both left out the other proposals, `MS-human-decisions`, Git history and the specs and materials on human decision
+- Both left out the other proposals, the human decisions milestone, Git history and the specs and materials on human decision
   authority, feature intent, proposal purpose and purpose-grouped documents, where the tree had them. Run 2 also left out
   those on orchestration intent, `SPEC-decision-context` and this spec.
 - Both had `context/settled-decisions.md` with only "Find what bears on the work" and "Check a change", with an example on

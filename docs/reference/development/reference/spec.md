@@ -19,7 +19,7 @@ Omit other creation options. Inspect `materials/pickup.yaml`, then publish as `s
 ```bash
 uv run devkit spec --version                                     # [VERSION: devkit-spec <version>]
 uv run devkit spec policy
-uv run devkit spec proposal new my-change --milestone MS-my-milestone
+uv run devkit spec proposal new my-change --task-context "$task_context"
 uv run devkit spec proposal accept-plan my-change --by user --mode accept_only
 uv run devkit spec proposal accept my-change --by user --direct --note "eligible draft"
 uv run devkit spec proposal handoff my-change
@@ -33,7 +33,7 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 
 | Command | Effect |
 | --- | --- |
-| `devkit spec proposal new <slug>` | Scaffold `docs/work/proposals/PROP-<slug>/`; `--milestone MS-<slug>` assigns a milestone (only direct PROP anchors are members); `--decomposed-from PROP-<parent>` preserves the original draft's identity |
+| `devkit spec proposal new <slug>` | Scaffold `docs/work/proposals/PROP-<slug>/`. `--decomposed-from PROP-<parent>` preserves the original draft's identity. |
 | `devkit spec proposal check <slug>` | Check the recorded draft status. A local or fetched Planning branch is informational. Before manual edits or deletion, compare the affected files with what you read. If they changed, reread and reconsider. |
 | `devkit spec proposal accept-plan <slug> --by user --mode accept_only\|accept_and_handoff` | Record the user's acceptance after Planning and merge the Planning branch |
 | `devkit spec proposal accept <slug> --by user --direct --note <reason>` | Accept an eligible draft on the base checkout without Planning; `accept` without `--direct` is refused |
@@ -47,11 +47,15 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 
 Repository roadmaps keep `MS-<slug>.md` at the milestone's docs root (global `docs/` or a registered namespace's
 `docs/packages/<name>/`): in its `work/roadmap/` for planned/active milestones and in its `_archive/work/roadmap/` for
-done/dropped history. `--milestone` accepts a milestone at either grouped root.
-Close, drop and reopen combine their existing user decision, applicable assertions or disposition and the movement in
-one commit; identities stay unchanged. Handoff does not carry milestone metadata into specs, and historical SPEC
-metadata is ignored. Direct specs have no milestone creation option. The Backlog and spec-next skills own lifecycle
-decisions and next-work ordering. GitHub issue integration is excluded.
+done/dropped history.
+
+After creating a proposal, add its exact anchor ID to the milestone's frontmatter, for example
+`proposals: [PROP-my-change]`. To find its owner, run `uv run devkit docs refs PROP-my-change --direction in -n 0`
+and check the referring milestone's `proposals` list. Handoff removes that entry. Specs have no membership.
+
+Close, drop and reopen combine the user's decision, applicable assertions or disposition and the move in
+one commit. Identities stay unchanged. The Backlog and spec-next skills own lifecycle decisions and
+next-work ordering. GitHub issue integration is excluded.
 
 ### `wave check`
 

@@ -1,6 +1,6 @@
 # Repository roadmap
 
-Milestones are `MS-<slug>.md` documents with a word-led slug (for example `MS-release-1-0`) at the global roadmap root
+Milestones are `MS-<slug>.md` documents with a word-led slug (for example `release-1-0`) at the global roadmap root
 or a registered namespace's roadmap root. Discover them with `devkit docs list milestone`, which follows the current
 directory (`--all-namespaces` shows every root, `--history` adds done/dropped).
 
@@ -10,10 +10,11 @@ directory (`--all-namespaces` shows every root, `--history` adds done/dropped).
 - Milestones are loosely managed themes: user and agent jointly review a multi-unit phase, release or architectural
   theme and decompose it into direct PROP members. A theme may initially have one proposal while broader scope is
   unauthored; prefer a broader theme over a milestone that only sequences one proposal.
-- Only direct PROP anchors declare membership, through `milestone`; milestone bodies list no work. Unit `depends_on`
-  holds PROP/SPEC prerequisites; milestone `depends_on` is MS-only.
-- Handoff does not carry milestone metadata to SPEC. Check historical placement in `pickup.yaml` and Git
-  for delivery evidence only. Count the queued successor of a returned attempt only through its own `milestone`.
+- List exact PROP anchor IDs in the milestone's optional `proposals` field. Count a queued successor only by its own ID.
+  Keep each proposal in at most one milestone across all namespaces, including archived milestones.
+  To find its owner, run `devkit docs refs PROP-<slug> --direction in -n 0` and check the matching lists.
+- Reserve unit `depends_on` for PROP/SPEC prerequisites and milestone `depends_on` for milestone prerequisites.
+- Handoff removes the proposal from the list. Check Git for historical placement and verify delivery separately.
 
 ## Exit condition
 

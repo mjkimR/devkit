@@ -4,7 +4,6 @@ title: Proposal review reports and unified plan-accept MCP approval
 summary: Generate PADR-focused proposal review reports in the shared workspace and provide a native MCP plan-accept confirmation that links the report and selects accept-only or combined handoff.
 status: completed
 created: 2026-10-21
-milestone: MS-autonomous-backlog-and-orchestration
 related_capabilities: []
 related_usecases: []
 workflow: sdd-spec-feature
@@ -15,6 +14,7 @@ workflow: sdd-spec-feature
 ## 1. Problem Statement & Motivation
 
 Handed off from proposal PROP-proposal-review-and-approval on 2026-10-21.
+- **Original theme**: Autonomous backlog and orchestration.
 - **Preserved Materials**: `docs/materials/2026-10/20261021-proposal-review-and-approval`
 
 ### 1. Background & Hypothesis

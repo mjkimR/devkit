@@ -15,7 +15,7 @@ imagegen and Nano Banana found no normative constraint on this experiment.
 
 The sole deliverable is the Pi review results material. No package, dependency, deployed process or
 persisted protocol changes under `ARCH-05-2-components` or `ARCH-07-deployment`. The simulated peers
-introduce no domain identity in `MS-oss-agent-dispatch`. Recovery observations change no operating
+introduce no domain identity in the OSS agent dispatch milestone. Recovery observations change no operating
 procedure in `CAP-DLV-codex-dispatch` or `CAP-DLV-uiux-improvement`. Compare the final file range
 to the handoff to confirm that only materials and Unit records changed.
 

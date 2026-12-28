@@ -142,9 +142,9 @@ def test_only_targets_are_reported(tmp_path: Path) -> None:
 
 def test_milestone_cycles_are_seen_through_untargeted_nodes(tmp_path: Path) -> None:
     files = {
-        "docs/work/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-b]\n"),
+        "docs/work/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-b]\nproposals: [PROP-x]\n"),
         "docs/work/roadmap/MS-b.md": _doc("MS-b", header="depends_on: [MS-a]\n"),
-        "docs/work/proposals/PROP-x/proposal.md": _doc("PROP-x", header="milestone: MS-a\n"),
+        "docs/work/proposals/PROP-x/proposal.md": _doc("PROP-x"),
     }
     found = check(RULE, tmp_path, files, targets=["docs/work/roadmap/MS-a.md"])
     assert len(found) == 1 and "dependency cycle includes MS-a" in found[0].message
@@ -160,7 +160,11 @@ def test_milestone_wrong_kind_and_historical_origins(tmp_path: Path) -> None:
     }
     # The deleted decomposed_from origin is historical provenance: it yields no finding.
     assert _found(check(RULE, tmp_path, files)) == [
-        ("docs/work/proposals/PROP-x/proposal.md", 4, "milestone takes MS- IDs, got PROP-x"),
+        (
+            "docs/work/proposals/PROP-x/proposal.md",
+            4,
+            "milestone is obsolete. List proposal IDs in the milestone's proposals field",
+        ),
         ("docs/work/roadmap/MS-a.md", 4, "depends_on takes MS- IDs, got PROP-x"),
     ]
 
@@ -172,6 +176,7 @@ def test_self_cycle_and_wrong_provenance_shape(tmp_path: Path) -> None:
         "docs/work/proposals/PROP-x/proposal.md": _doc("PROP-x", header="supersedes: MS-a\n"),
     }
     assert _found(check(RULE, tmp_path, files)) == [
+        ("docs/work/proposals/PROP-x/proposal.md", 4, "milestone ID MS-a is valid only in milestone documents"),
         ("docs/work/proposals/PROP-x/proposal.md", 4, "supersedes takes PROP- IDs, got 'MS-a'"),
         ("docs/work/roadmap/MS-a.md", 1, "milestone dependency cycle includes MS-a"),
     ]

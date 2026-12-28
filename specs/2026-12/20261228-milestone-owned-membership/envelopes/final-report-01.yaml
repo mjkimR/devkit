@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:28:01.429558Z'
+status: completed
+summary: Milestones own proposal lists. External references are rejected in governed Markdown. Handoff, viewer, checks and migration guidance use the new direction.
+findings: []
+assumptions:
+- Local route under automatic policy. One owner per proposal. Change target file paths remain literal evidence.
+unverified_areas:
+- No host browser tool available for live navigation.
+checks:
+  tests: PASS 5813 affected unit and integration, 1 skipped, 125 E2E, 308 viewer, 89 documentation rule tests
+  build: PASS just viewer build and generated check
+  lint: PASS just lint-check, just check, repository rules, viewer lint and check
+diff_scope:
+  base: 5c047e502ea2999997fa7e82a90dc8c50751a551
+  head: 39202bf9bec53d1bb330fcb2cfbb6049f72d4714

@@ -19,7 +19,7 @@ Milestones are meant to be loosely managed themes, but the roadmap guidance read
 roadmap README, the shipped seed README and the milestone template state granularity and exit-condition wording as
 SHOULD and SHOULD NOT. `ADR-roadmap-and-milestones` also keeps every `done` and `dropped` milestone as a historical
 document, so small milestones created before the coarse-theme guidance cannot be folded into the theme they belong
-to. The repository merged five such milestones into `MS-maintenance-operations` (base commit `e048c24f`) as a one-off:
+to. The repository merged five such milestones into the maintenance operations milestone (base commit `e048c24f`) as a one-off:
 the theme declares their IDs in `aliases`, their files are gone and `devkit rules fix` moved current references.
 Nothing documents that procedure or permits it.
 
@@ -36,7 +36,7 @@ Nothing documents that procedure or permits it.
 
 1. **Scope Excluded**: Code, CLI, rule or hygiene-warning changes; merging is a documented Backlog edit that uses the
    existing `aliases` field and `devkit rules fix`.
-2. **Scope Excluded**: Editing any milestone document (`docs/roadmap/MS-*.md`), including `MS-maintenance-operations`,
+2. **Scope Excluded**: Editing any milestone document (`docs/roadmap/MS-*.md`), including the maintenance operations milestone,
    which is the worked example only.
 3. **Scope Excluded**: Changing the closure assertions, their invalidation, or the reopen rule for a `done`
    milestone's own scope.

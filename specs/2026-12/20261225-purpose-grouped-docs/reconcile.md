@@ -3607,7 +3607,7 @@ for the relocated documents. The package roots, tests, shared directories and co
 files do not identify more specific entrypoints. The choice design names the three implementation
 files. Existing entrypoints cover the other operations. A move alone changes no reading start.
 
-This change delivers no marked future rule. `MS-human-decisions` and `MS-oss-agent-dispatch`
+This change delivers no marked future rule. The human decisions milestone and the OSS agent dispatch milestone
 remain planned. The first also requires Intent and Invariant delivery. Dispatch tooling stays
 with the second. The existing proposals retain their scope.
 `PROP-feature-intent` covers Intent semantics, `PROP-decision-context` covers delivery into

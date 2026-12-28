@@ -22,7 +22,7 @@ the tested revision during Development.
 | Inspect published interfaces and launch arguments | Which candidate advertises the requested inputs | Cheap to repeat. A successful request can still use a fallback or a replayed conversation. |
 | Compare matched trials with native dispatch and separate UI runs | Which effects a maintainer can reproduce and which controls remain local | Requires provider access and isolated test data. Keep a blocked result if the evidence is unavailable. |
 
-The second option tests both outcomes of `MS-oss-agent-dispatch`. A survey alone leaves the decisive
+The second option tests both outcomes of open source agent dispatch. A survey alone leaves the decisive
 runtime questions open. Start with MCO because the survey identifies a parallel invocation interface.
 A missing permission to run it says nothing about an upstream feature gap.
 

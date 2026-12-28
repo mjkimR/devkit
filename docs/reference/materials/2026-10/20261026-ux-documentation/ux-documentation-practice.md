@@ -7,7 +7,7 @@ created_at: 2026-10-26
 
 # [MAT-ux-documentation-practice] UX documentation and review practice
 
-Research input for `MS-ux-documentation`. External claims cite their source; several primary texts could not be
+Research input for UX documentation. External claims cite their source; several primary texts could not be
 reached and are cited through secondary sources (section 7). "A consumer project's draft procedure" is an unapplied
 draft procedure from one consumer project, reviewed read-only, and is described only by its generic parts.
 

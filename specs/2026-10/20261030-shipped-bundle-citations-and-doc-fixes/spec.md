@@ -60,7 +60,7 @@ Three open feedback items name small gaps between this repository's contracts an
 ### [AC-02] The scan reports a resolving citation and accepts placeholders and seeded IDs
 - **Given** a bundle file citing a resolving ID in backticks, and other lines with backticked placeholders
   (`ADR-<slug>`, `CAP-<AREA>-<slug>`, `RULE-*`), examples that resolve to nothing (such as ADR-example, a numbered use case example or
-  MS-release-1-0, backticked) and a backticked ID that a shipped bundle seeds
+  a release milestone ID, backticked) and a backticked ID that a shipped bundle seeds
 - **When** the test's scan reads the file
 - **Then** it reports exactly one finding, `<path>:<line>: <ID>` for the resolving citation, and none for the others
 

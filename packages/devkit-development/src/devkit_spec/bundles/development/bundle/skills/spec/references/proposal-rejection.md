@@ -14,7 +14,7 @@ Run these steps in this order. A draft without a Planning branch takes the same 
    3. copies research still useful into the rejection ADR's evidence or a `docs/reference/materials/` document;
    4. moves the open proposal feedback per [feedback retirement](feedback-retirement.md);
    5. applies the prerequisite disposition ([backlog](backlog.md)) to every incoming `depends_on` edge;
-   6. deletes the base's draft of the proposal directory;
+   6. removes the proposal ID from its milestone's `proposals` list and deletes the base's draft of the proposal directory;
    7. carries the decision sentence in its message.
 2. Close the Planning pull request.
 3. Delete a pushed remote branch within existing network authorization, or report it left.

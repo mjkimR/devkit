@@ -19,7 +19,7 @@ targets:
 
 # [Blueprint] PROP-living-spec-guidance-cleanup: Target Living Spec Structure for Reconcile Living Spec status guidance, seed files, and glossary
 
-This proposal runs last in `MS-living-spec-status-simplification`. Its three dependencies land first and rewrite many
+This proposal runs last in the Living Spec status simplification milestone. Its three dependencies land first and rewrite many
 of the passages named here. Each item states what must hold after this unit; where a landed dependency already says it,
 nothing changes. Development repeats the stale-wording scan of `MAT-stale-wording-baseline` at its own head and fixes
 only what remains.

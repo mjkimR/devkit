@@ -75,7 +75,7 @@ Sections of the proposal that did not map to a spec section. Trim or promote the
 
 ### 2. Planning Decisions
 
-- **D1 — Typed graphs:** Unit anchors accept only PROP/SPEC anchor IDs, and milestones retain MS-only
+- **D1 — Typed graphs:** Unit anchors accept only PROP/SPEC anchor IDs, and milestones retain milestone-only
   dependencies. The graphs remain separate. Validate list/string shape, exact target identity, ambiguity,
   self-edges and cycles across live unit anchors, including completed target resolution and namespaces; no lineage graph is stored.
 - **D2 — Lifecycle:** Handoff carries outgoing dependencies and rewrites incoming references to the resulting
@@ -99,7 +99,7 @@ Sections of the proposal that did not map to a spec section. Trim or promote the
   Remove `devkit spec new --milestone` and its direct-spec API parameter in place; direct spec templates
   do not advertise or write milestone membership. Existing SPEC milestone metadata is ignored for membership,
   without a legacy reader or compatibility shim; no bulk historical cleanup is performed.
-  On-demand code/Git inspection can answer downstream questions, without a stored MS-to-PROP-to-SPEC lineage.
+  On-demand code/Git inspection can answer downstream questions, without a stored milestone-to-proposal-to-spec lineage.
 - **D6 — Orthogonality:** `SPEC-deterministic-milestone-completion` is an independent work unit. This
   proposal assumes none of its schema, completion or lineage design. It adds direct prerequisite edges only,
   no confirmed-coverage evaluator, automatic completion or persistent delivery lineage.

@@ -208,7 +208,6 @@ def prepare_adoption(root: Path, anchor: Path, index: DocumentIndex, task: dict[
         "rationale": sections["Rationale"],
         "links": list(dict.fromkeys([*links, *(link.target for link in extract_links(parsed.body))])),
         "priority": data.get("priority"),
-        "milestone": data.get("milestone"),
         "paths": paths,
     }
     del data["approach"]

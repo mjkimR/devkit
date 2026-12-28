@@ -4,7 +4,6 @@ title: Evidence-based weekly maintenance reporting
 summary: Define a manually invoked weekly-report playbook that turns revision-bound repository evidence into a report and prioritized follow-ups while separating generation from authorized publication.
 status: completed
 created: 2026-10-21
-milestone: MS-reporting-and-actionable-insights
 related_capabilities: [CAP-DLV-weekly-report]
 related_usecases: [UC-inspect-weekly-repository-progress]
 workflow: sdd-spec-feature
@@ -19,7 +18,7 @@ Handed off from proposal PROP-weekly-report on 2026-10-21.
 
 ### 1. Background & Hypothesis
 
-`MS-reporting-and-actionable-insights` calls for a manually invoked report that makes completed work, decisions,
+The reporting and actionable insights milestone calls for a manually invoked report that makes completed work, decisions,
 repository health and next actions inspectable. The maintenance bundle introduced by `SPEC-periodic-drift-reconciliation`
 is the delivery home. A reporting procedure can consume available evidence without running drift or refactoring
 first, and without a scheduler or history backend.
@@ -207,6 +206,6 @@ transition belongs to this proposal.
 
 **Scope excluded:** scheduler implementation, external analytics, automatic source fixes or maintenance sweeps,
 new detection commands, standalone skills, a report database, GitHub orphan-branch history storage
-(`MS-maintenance-history`), automatic follow-up creation, and publication without authorization. The future history
+(the maintenance history milestone), automatic follow-up creation, and publication without authorization. The future history
 milestone remains the tracked destination for durable history integration and does not block manual reporting.
 

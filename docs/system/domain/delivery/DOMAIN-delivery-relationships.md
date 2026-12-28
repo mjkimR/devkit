@@ -22,7 +22,7 @@ In SDD the anchor identifies the Unit. A checklist task ID identifies work withi
 
 | Concept or relationship | Distinction | Authoritative owner |
 | --- | --- | --- |
-| Milestone membership | Answers which milestone groups this proposed work: a proposal's `milestone` names an MS anchor. SPEC milestone metadata supplies no membership reference. | `CAP-DOCS-document-model` §3.3 owns the grammar. |
+| Milestone membership | Answers which milestone groups this proposed work: a milestone's `proposals` list names proposal anchors. A spec has no membership. | `CAP-DOCS-document-model` §3.3 owns the grammar. |
 | Unit prerequisite | Answers which other Unit this Unit depends on: `depends_on` on a proposal/spec anchor names exact PROP/SPEC anchors. Milestone dependencies form a separate MS graph. | `CAP-DOCS-document-model` §3.3 owns both grammars. |
 | Provenance | Answers where this Unit originated: `proposal`, `decomposed_from` and Unit `supersedes` preserve origin outside the current reference graph; `refs` does not expose them as current references. | `CAP-DOCS-document-model` §3.3 owns their interpretation. |
 | Task identity | The enclosing spec and inline task ID together identify a task. The checklist ordinal identifies its position for retained scope-extension evidence. | `CAP-DLV-spec-bundles` §4 |
@@ -36,9 +36,9 @@ fulfillment claim. These transformations and their refusal behavior belong to `C
 
 A neutral request has an identity before a delivery task exists. One pickup connects a task to its request, and a
 return leaves two identities: the ended attempt and its successor.
-For example, an import request in Spring becomes an Adaptive workspace. Its pickup evidence retains Spring,
-but membership ends. After a return the queued successor, not the earlier attempt, belongs to Spring and is what the
-reporting feature waits for. `INV-request-ownership` owns these transitions.
+For example, an import request in Spring becomes an Adaptive workspace. Spring drops the proposal ID.
+The roadmap at the pickup source commit shows where the request belonged. On return, if the placement still holds,
+Spring lists the queued successor. The reporting feature waits for that successor. `INV-request-ownership` owns these transitions.
 
 ## Membership-change walkthrough
 

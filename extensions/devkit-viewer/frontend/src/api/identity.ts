@@ -115,6 +115,14 @@ export function identityResolver(documents: RepositoryDocument[]) {
 // [NOT_WHEN: "selecting the other files of a proposal bundle"]
 export const isProposalPath = (path: string) =>
 	/^docs\/work\/proposals\/PROP-[^/]+\/proposal\.md$/.test(path);
+
+/** Roadmap links also accept package bundles and global single files whose stem matches the declared ID. */
+export function isRoadmapProposalPath(path: string, id?: string): boolean {
+	if (isProposalPath(localDocsPath(path))) return true;
+	const single = /^docs\/work\/proposals\/(PROP-[^/]+)\.md$/.exec(path);
+	return !!single && (id === undefined || single[1] === id);
+}
+
 /** A feedback record under `docs/` or `specs/`: a Markdown file in a `feedback/` directory, not its README. */
 // [SHARED: isFeedbackPath topic=viewer summary="Tell whether a path is a feedback record"]
 // [USE_WHEN: "selecting or counting feedback records from the repository tree"]

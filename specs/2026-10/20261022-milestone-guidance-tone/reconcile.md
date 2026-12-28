@@ -27,7 +27,7 @@ targets:
   procedure the shipped Backlog reference follows; the reopen sentence stays. Its SHOULD granularity sentence stays,
   because RFC 2119 SHOULD already means "recommended" (spec Non-Goal 4).
 - `docs/roadmap/README.md`: recommendation wording, the merge paragraph citing `ADR-milestone-merging` with
-  `MS-maintenance-operations` as the example, and the reworded done-extension sentence.
+  the maintenance operations milestone as the example, and the reworded done-extension sentence.
 - Checked without change: `CAP-DOCS-document-lookup` (`--history` behavior holds for unmerged records),
   `CAP-GOV-spec-rules` (done/dropped history is still never rewritten by `devkit rules fix`; a merge is a user edit)
   and `ADR-immutable-decisions-editable-records` ("stay as written" applies to reference rewrites only).

@@ -30,9 +30,9 @@ work and maintain the roadmap without an external tracker. This extends `US-rout
 ## 4. Acceptance Criteria & Behavioral Contracts
 
 ### Scenario 1: [AC-01] Milestone identity and discovery
-- **Given** a global document at docs/roadmap/MS-release-1-0.md with id, title, summary, status and created_at
+- **Given** a global document at `docs/roadmap/MS-<slug>.md` (slug `release-1-0`) with id, title, summary, status and created_at
 - **When** documents are indexed, listed, resolved or searched
-- **Then** its kind is milestone, its ID is MS-release-1-0, and done/dropped milestones are hidden by default but remain resolvable and available with history.
+- **Then** its kind is milestone, its ID matches the filename stem, and done/dropped milestones are hidden by default but remain resolvable and available with history.
 
 ### Scenario 2: [AC-02] Milestone format and deterministic fixes
 - **Given** a milestone missing required metadata or carrying an unsupported status or path

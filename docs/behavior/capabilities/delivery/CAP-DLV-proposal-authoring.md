@@ -1,7 +1,7 @@
 ---
 id: CAP-DLV-proposal-authoring
 title: Proposal and PADR authoring
-summary: "Proposal authoring creates proposal bundles and their preliminary decision records (PADRs) and checks whether Backlog may still change a proposal. Its commands validate slugs, milestones, namespaces and summaries before writing anything."
+summary: "Proposal authoring creates proposal bundles and their preliminary decision records (PADRs) and checks whether Backlog may still change a proposal. Its commands validate slugs, namespaces and summaries before writing anything."
 area: delivery
 status: active
 created_at: 2026-12-03
@@ -55,9 +55,12 @@ Omission keeps project behavior. Task selection grants no approval.
 
 ### 4.1 Commands and Options
 
+Proposal creation takes no milestone option or library argument. To group the new proposal, add its ID to the
+milestone's `proposals` list (`CAP-DLV-backlog-and-milestones`). Adoption in place keeps existing membership.
+
 `devkit spec proposal new <slug> --from-queue --task-kind feature|bugfix --task-context JSON` accepts the exact slug or full proposal ID.
 Adopt from `docs/work/proposals/PROP-<slug>/proposal.md` at the project root, with namespace in metadata.
-Exclude title, summary, area, milestone, namespace, effort, ancestry, decomposition and target-docs options.
+Exclude title, summary, area, namespace, effort, ancestry, decomposition and target-docs options.
 `CreateProposalUseCase.execute` accepts `from_queue=True` with `task_kind` and `task_context`. Success keeps the ordinary proposal output,
 sets both efforts to medium and writes `materials/pickup.yaml` (`DESIGN-proposal-handoff`).
 `INV-request-ownership#sdd-pickup` and `INV-request-ownership#refused-sdd-pickup` decide the result.
@@ -72,7 +75,6 @@ Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and 
 
 ```bash
 uv run devkit spec proposal new fast-engine --title "Fast Engine" --target-area capabilities/governance/
-uv run devkit spec proposal new fast-engine --milestone MS-foundation --with-target-docs
 uv run devkit spec proposal new fast-engine --with-target-docs       # existing bundle: adds target-docs.md only
 uv run devkit spec proposal new rate-limits --namespace api --task-kind bugfix --planning-effort low --dev-effort high
 uv run devkit spec proposal new fast-engine-v2 --supersedes PROP-fast-engine        # close by supersede
@@ -87,7 +89,6 @@ uv run devkit spec proposal check fast-engine                        # before an
 | `--task-context JSON` | `new`, `padr` | Optional SDD continuation, including extension of an existing bundle. |
 | `--title/-t` | `new` | Title (default: the slug). |
 | `--target-area/-a` | `new` | Capability area the proposal targets (default `behavior/capabilities/<area>/`); also the owned boundary. |
-| `--milestone/-m` | `new` | One existing MS ID at the global or a namespace roadmap root, or one of its aliases, written as the canonical ID; otherwise ARGUMENT_INVALID before writes, with a fix naming `devkit docs list milestone --all-namespaces`. Proposal membership only; not carried to `spec.md`. |
 | `--decomposed-from` | `new` | Editable draft PROP ID; checks source existence and draft status before writing. |
 | `--task-kind` | `new` | Write `task_kind: feature\|bugfix` (default `feature`); anything else is `ARGUMENT_INVALID`. |
 | `--planning-effort` | `new` | Write `planning_effort: low\|medium\|high` (default `medium`); anything else is `ARGUMENT_INVALID`. |
@@ -97,7 +98,7 @@ uv run devkit spec proposal check fast-engine                        # before an
 | `--namespace` | `new` | Write `namespace: <name>`: `global` or registered in `[[tool.docs.namespaces]]`, else `ARGUMENT_INVALID` with the valid names in `[FIX]`. Omitted: the namespace the current directory lies in (`CAP-DOCS-namespaces`), else no field and the bundle is global. |
 | `--slug` | `padr` | The PADR slug for its ID and file name (default: the title's slug); refused when its first segment has no letter. |
 | `--summary` | `new`, `padr` | Write `summary: <text>`. After stripping surrounding whitespace, empty, longer than 300 characters, or with a letter outside the Latin script: `ARGUMENT_INVALID` (`[TARGET] --summary`), nothing written. A promoted ADR keeps its PADR's summary. |
-| `--with-target-docs` | `new` | Also write `target-docs.md`. When `docs/work/proposals/PROP-<slug>/proposal.md` exists, write only `target-docs.md` (the creation template, titled from `proposal.md`'s `title`, else the slug) and leave every other bundle file unchanged; any other option of `new` except `-w`, `--format`, `-q`, `-v` and `--strict` is then `ARGUMENT_INVALID`, an existing `target-docs.md` `SPEC_PROPOSAL_EXISTS` and an ineligible status `SPEC_PROPOSAL_IN_PLANNING`; nothing written. This add branch reports no notices (no `SPEC_PROPOSAL_UNBOUND` or `SPEC_PROPOSAL_MILESTONE_INACTIVE`) and reads `[tool.docs]` only when `proposal.md` has no `namespace` field. |
+| `--with-target-docs` | `new` | Also write `target-docs.md`. When `docs/work/proposals/PROP-<slug>/proposal.md` exists, write only `target-docs.md` (the creation template, titled from `proposal.md`'s `title`, else the slug) and leave every other bundle file unchanged; any other option of `new` except `-w`, `--format`, `-q`, `-v` and `--strict` is then `ARGUMENT_INVALID`, an existing `target-docs.md` `SPEC_PROPOSAL_EXISTS` and an ineligible status `SPEC_PROPOSAL_IN_PLANNING`; nothing written. This add branch reports no notices and reads `[tool.docs]` only when `proposal.md` has no `namespace` field. |
 
 ### 4.2 Output
 
@@ -128,7 +129,7 @@ padr.execute(root, "fast-engine", "Use AST parser", summary="Parses rules with a
 padr.execute(root, "fast-engine", "2024 roadmap", padr_slug="roadmap-2024")  # PADR-roadmap-2024
 ```
 
-`CreateProposalUseCase().execute` also takes `target_area`, `milestone`, `task_kind`, `planning_effort`, `dev_effort`, `namespace`, `summary`, `supersedes`, `decomposed_from`,
+`CreateProposalUseCase().execute` also takes `target_area`, `task_kind`, `planning_effort`, `dev_effort`, `namespace`, `summary`, `supersedes`, `decomposed_from`,
 `needs_decompose` and `cwd` (the
 directory whose namespace applies when `namespace` is omitted). With `with_target_docs=True` and an existing bundle
 `proposal.md`, it adds `target-docs.md` only, raises `ArgumentError` when any of those arguments except `cwd` is
@@ -152,7 +153,6 @@ Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an adviso
 | `SPEC_PROPOSAL_IN_PLANNING` | `ERROR` (`BLOCKED`) | `ProposalInPlanningError` | `check` (exit `1`) and `new --decomposed-from` (exit `2`) require a draft. `padr` and `new --with-target-docs` (exit `2`) allow a draft or a reviewing proposal in its own Planning checkout. |
 | `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. The proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; `new --with-target-docs` reads an existing bundle's `proposal.md`. Also applies to `--from-queue` when the bundle differs from its committed inventory, includes unsafe paths or pickup evidence, lacks verifiable neutral ownership or has incomplete history. |
 | `SPEC_PROPOSAL_NOT_APPROVED` | `ERROR` (`INTERACTION`) | `ProposalNotApprovedError` | `new`: the proposal `--supersedes` names is not `accepted`; a supersede replaces an accepted proposal only. |
-| `SPEC_PROPOSAL_MILESTONE_INACTIVE` | `NOTICE` | `ProposalMilestoneInactiveNotice` | `new --milestone`: the canonical milestone is done or dropped; creation succeeds and the notice names its ID and state and advises membership review. Milestone status and completion assertions are unchanged; no approval gate is added and `--strict` still exits `0` for this notice. |
 | `WORKFLOW_NOT_BINDABLE` | `ERROR` (`INPUT_ERROR`) | `WorkflowNotBindableError` | The workflow excludes the projected draft. Check its anchor and binding exclusions. |
 | `SPEC_PROPOSAL_WORKFLOW_INVALID` | `ERROR` | `ProposalWorkflowError` | With task context, `new` cannot bind the proposal workflow. Restore and validate it before retrying. Also applies to `--from-queue` when the required workflow is unavailable or invalid. |
 | `SPEC_PROPOSAL_UNBOUND` | `NOTICE` | `ProposalUnboundNotice` | `new` without context: `sdd-proposal` is not available, `proposal.md` is unbound. The `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`. |

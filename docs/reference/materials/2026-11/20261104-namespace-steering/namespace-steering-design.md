@@ -138,7 +138,7 @@ Provider contract (Development writes the exact signature and code name):
 ## 5. Q3: goals and the glossary
 
 - `ADR-roadmap-and-milestones-ledger` keeps goals as prose in `ARCH-01-introduction-and-goals` and names "goals per
-  namespace" as its reopen condition; `MS-monorepo-namespace-support` already states that goals stay prose "in
+  namespace" as its reopen condition; the monorepo namespace plan already states that goals stay prose "in
   `ARCH-01-introduction-and-goals` or a namespace steering file". A namespace steering file is ID-free, so a milestone
   body can cite it only by path (`RULE-document-reference` forbids relative links to ID-bearing documents only).
 - Decision for this proposal: a namespace steering file MAY hold the package's goals as prose (g-sandbox's

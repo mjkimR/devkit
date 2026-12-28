@@ -20,7 +20,7 @@ whose work is missing or ended. A bare `[planned]` is a malformed marker today
 (`packages/devkit-docs/src/devkit_docs/features/documents/models/rules.py`), so a planned rule cannot be written
 before a proposal or spec exists.
 
-The milestone `MS-living-spec-status-simplification` keeps bare `[planned]`, `[partial]` and work-ID-free
+The plan to simplify Living Spec statuses keeps bare `[planned]`, `[partial]` and work-ID-free
 `Replaces **<old>**.` and moves active-work visibility to an on-demand overlay computed from work documents
 (`SPEC-active-work-cli-overlay`, a `depends_on` prerequisite still in Planning). Without a work ID, the hygiene
 signal "the work that owns this rule ended" disappears, so drift needs other non-blocking signals; contract evidence

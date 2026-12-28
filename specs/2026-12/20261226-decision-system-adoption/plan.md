@@ -10,7 +10,7 @@ spec: SPEC-decision-system-adoption
 - `CAP-HARN-shared-code#move-escalation` keeps the question and gains the exception that `CAP-DOCS-documentation-ownership#protected-changes`
   already gives in general. The paragraph on ordering claims in `CAP-DLV-backlog-and-milestones` gains the same order of steps.
 - Settled from: `CAP-DOCS-documentation-ownership`, `ADR-decision-context`, `ADR-invariant-documents` and the user's instruction in
-  `MS-human-decisions` that agents choose the extent.
+  the human decisions milestone that agents choose the extent.
 - Design, domain and operations: `DOMAIN-feedback-lifecycle` keeps meanings only; no design or operations document is affected.
 
 ## 2. Component Breakdown & Interface Contracts

@@ -8,12 +8,13 @@ const main: Record<string, string> = {
 		'---\nid: MS-old\ntitle: Archived milestone\nstatus: done\n---\n# Historical detail\n',
 	'docs/work/roadmap/MS-b.md': '---\nid: MS-b\ntitle: Main milestone\nstatus: active\n---\n# B\n',
 	'specs/2026-10/20261019-s/spec.md':
-		'---\nid: SPEC-s\ntitle: Done on main\nstatus: completed\nmilestone: MS-b\n---\n# S\n'
+		'---\nid: SPEC-s\ntitle: Done on main\nstatus: completed\n---\n# S\n'
 };
 const planX: Record<string, string> = {
-	'docs/work/roadmap/MS-b.md': '---\nid: MS-b\ntitle: Stale copy\nstatus: planned\n---\n# B\n',
+	'docs/work/roadmap/MS-b.md':
+		'---\nid: MS-b\ntitle: Stale copy\nstatus: planned\nproposals: [PROP-x]\n---\n# B\n',
 	'docs/work/proposals/PROP-x/proposal.md':
-		'---\nid: PROP-x\ntitle: In planning\nstatus: reviewing\nmilestone: MS-b\n---\n# X\n'
+		'---\nid: PROP-x\ntitle: In planning\nstatus: reviewing\n---\n# X\n'
 };
 
 /** The checked out branch's files: the server reads only the checkout. */

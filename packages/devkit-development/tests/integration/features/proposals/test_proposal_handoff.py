@@ -132,6 +132,65 @@ def test_lifecycle(workspace: Path) -> None:
     assert _codes(result) == ["SPEC_PROPOSAL_UNBOUND", "SPEC_PROPOSAL_REFS_REWRITTEN"]
 
 
+@pytest.mark.parametrize(
+    ("directory", "status", "members", "remaining"),
+    [
+        ("docs/work/roadmap", "active", " [PROP-retire]", []),
+        ("docs/packages/api/_archive/work/roadmap", "done", "\n  - PROP-keep\n  - 'PROP-retire'", ["PROP-keep"]),
+    ],
+)
+def test_handoff_removes_membership_without_replacing_it_with_a_spec(
+    workspace: Path, write: Write, directory: str, status: str, members: str, remaining: list[str]
+) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname = "api"\npath = "services/api"\n')
+    (workspace / "services/api").mkdir(parents=True)
+    accept(_new(workspace, "retire"))
+    _new(workspace, "keep")
+    path = f"{directory}/MS-theme.md"
+    milestone = write(
+        path,
+        f"---\nid: MS-theme\nstatus: {status}\nproposals:{members}\n---\n## Completion review\nPending.\n",
+    )
+
+    result = handoff_proposal(workspace, "retire", today=TODAY)
+
+    assert path in result.rewritten_files
+    record = parse(milestone.read_text())
+    assert record.data == {"id": "MS-theme", "status": status, "proposals": remaining}
+    assert record.body == "## Completion review\nPending.\n"
+    assert "MS-theme" not in (workspace / result.dir / "spec.md").read_text()
+
+
+@pytest.mark.parametrize(
+    ("members", "expected"),
+    [
+        (" [PROP-retire, 'PROP-keep']", " ['PROP-keep']"),
+        (" [PROP-keep, PROP-retire, PROP-next]", " [PROP-keep, PROP-next]"),
+        (" [\n  PROP-keep,\n  PROP-retire\n]", " [\n  PROP-keep\n]"),
+        (" [\n  PROP-keep, # keep, please\n  PROP-retire\n]", " [\n  PROP-keep, # keep, please\n]"),
+        (" [PROP-retire,]", " []"),
+        ("\n  - PROP-retire\n  - PROP-keep # keep", "\n  - PROP-keep # keep"),
+        ("\n  - PROP-keep # keep\n  - PROP-retire\n  - PROP-next", "\n  - PROP-keep # keep\n  - PROP-next"),
+        ("\n- PROP-keep # keep\n- PROP-retire", "\n- PROP-keep # keep"),
+        ("\n- PROP-retire", "\n  []"),
+        ("\n  - PROP-keep # keep\n  - |-\n    PROP-retire", "\n  - PROP-keep # keep"),
+    ],
+)
+def test_handoff_preserves_the_other_members_verbatim(
+    workspace: Path, write: Write, members: str, expected: str
+) -> None:
+    accept(_new(workspace, "retire"))
+    _new(workspace, "keep")
+    _new(workspace, "next")
+    prefix = "---\nid: MS-theme\nstatus: active\nproposals:"
+    suffix = "\ndepends_on: []\n---\n## Completion review\nPending.\n"
+    milestone = write("docs/work/roadmap/MS-theme.md", prefix + members + suffix)
+
+    handoff_proposal(workspace, "retire", today=TODAY)
+
+    assert milestone.read_text() == prefix + expected + suffix
+
+
 @pytest.mark.contract("CAP-DLV-proposal-handoff#blueprint")
 def test_intent_draft_survives_without_a_padr(workspace: Path) -> None:
     proposal = _new(workspace, "exports", title="Exports", with_target_docs=True)
@@ -776,6 +835,8 @@ def test_a_failed_write_restores_the_pointed_adr(workspace: Path, write: Write) 
     write(OLD_ADR, OLD_TEXT)
     proposal = _superseding(workspace, "undo", "Pick A", "[ADR-old]")
     write("docs/work/proposals/PROP-undo/materials/a.md", "# a\n")
+    original = "---\nid: MS-retain\nstatus: active\nproposals: [PROP-undo]\n---\n"
+    milestone = write("docs/work/roadmap/MS-retain.md", original)
     accept(proposal)
     write(
         f"docs/reference/materials/{MONTH}", "not a directory\n"
@@ -783,6 +844,7 @@ def test_a_failed_write_restores_the_pointed_adr(workspace: Path, write: Write) 
     with pytest.raises(ProposalHandoffError):
         handoff_proposal(workspace, "undo", today=TODAY)
     assert (workspace / OLD_ADR).read_text(encoding="utf-8") == OLD_TEXT
+    assert milestone.read_text() == original
     assert proposal.is_file() and not (workspace / "specs" / MONTH).exists()
 
 

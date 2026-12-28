@@ -1,9 +1,11 @@
 import { visibleReferences, type RepositoryDocument } from '../../api/documents';
+import { isMilestonePath } from '../../api/milestones';
 import {
 	documentId,
 	ID_PATTERN,
 	identityResolver,
 	isArtifactPath,
+	isRoadmapProposalPath,
 	isFormal
 } from '../../api/identity';
 
@@ -21,14 +23,16 @@ const lists = [
 	'related_usecases',
 	'related_capabilities',
 	'depends_on',
+	'proposals',
 	'related_designs',
 	'related_domains',
 	'related_operations',
 	'invariants'
 ];
-const scalars = ['spec', 'plan', 'milestone'];
+const scalars = ['spec', 'plan'];
 const provenance = ['proposal', 'decomposed_from', 'supersedes'];
 const typed: Record<string, string> = {
+	proposals: 'PROP-',
 	related_designs: 'DESIGN-',
 	related_domains: 'DOMAIN-',
 	related_operations: 'OPS-',
@@ -80,7 +84,7 @@ function facts(doc: RepositoryDocument) {
 		if (!(field in doc.meta)) continue;
 		const anchor = /(?:\/proposal\.md|\/spec\.md)$/.test(doc.path);
 		if (['supersedes', 'decomposed_from'].includes(field) && !anchor) continue;
-		if (field === 'milestone' && (!anchor || documentId(doc).startsWith('SPEC-'))) continue;
+		if (field === 'proposals' && !isMilestonePath(doc.path)) continue;
 		const value: unknown = doc.meta[field];
 		const list = lists.includes(field);
 		if (list ? !Array.isArray(value) : typeof value !== 'string') {
@@ -107,9 +111,19 @@ export function deriveReferences(subject: RepositoryDocument, indexed: Repositor
 		subject
 	];
 	const resolver = identityResolver(documents);
-	const row = (written: string, field: string): ReferenceRow => {
-		const result = resolver.resolve(written),
-			doc = result.document;
+	const resolve = (written: string, field: string) => {
+		const result = resolver.resolve(written);
+		if (
+			field === 'proposals' &&
+			result.document &&
+			(!isRoadmapProposalPath(result.document.path, written) ||
+				documentId(result.document) !== written)
+		)
+			return { document: null, unavailable: 'missing' };
+		return result;
+	};
+	const row = (written: string, field: string, result = resolve(written, field)): ReferenceRow => {
+		const doc = result.document;
 		return {
 			written,
 			field,
@@ -132,8 +146,11 @@ export function deriveReferences(subject: RepositoryDocument, indexed: Repositor
 		if (!ID_PATTERN.test(documentId(doc)) || doc.path === subject.path) continue;
 		const references = facts(doc);
 		for (const ref of references.current)
-			if (resolver.resolve(ref.written).document?.path === subject.path)
-				incoming.push({ ...row(documentId(doc), ref.field), referencedAs: ref.written });
+			if (resolve(ref.written, ref.field).document?.path === subject.path)
+				incoming.push({
+					...row(documentId(doc), ref.field, resolver.resolve(documentId(doc))),
+					referencedAs: ref.written
+				});
 		issues.push(...references.issues.map((issue) => `${documentId(doc)}: ${issue}`));
 	}
 	return {

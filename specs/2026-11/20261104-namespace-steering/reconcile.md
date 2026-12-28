@@ -55,7 +55,7 @@ targets:
 
 Follow-ups the decision records, outside this spec's scope (`SPEC-namespace-steering` Non-Goals):
 
-- A namespace copy of `docs/steering/ux-objects.md` for the UX rules work of `MS-monorepo-namespace-support`:
+- A namespace copy of `docs/steering/ux-objects.md` for the UX rules work of the monorepo namespace support milestone:
   `FB-namespace-ux-objects-copy`.
 - The root glossary (`docs/steering/glossary.md`) versus package glossary (`docs/packages/<name>/glossary.md`)
   asymmetry, and namespace search synonyms: `FB-package-glossary-asymmetry`.

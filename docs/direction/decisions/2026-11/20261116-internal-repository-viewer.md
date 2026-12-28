@@ -10,6 +10,8 @@ created_at: 2026-11-16
 
 # [ADR-internal-repository-viewer] Internal single-host repository viewer
 
+Superseded in part by `ADR-milestone-owned-membership`: the inclusion of specs among roadmap members.
+
 Superseded in part by `ADR-workspace-root-taxonomy`: the location clauses placing `devkit-viewer` and its frontend
 under `packages/devkit-viewer/`; they move to `extensions/devkit-viewer/`. All other decisions remain in force.
 

@@ -1,0 +1,20 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:26:46.064712Z'
+status: completed
+summary: The changed paths and role assessment match, but one authoring guide still gives a removed flag.
+findings:
+- issue: The proposal guide still tells authors to assign a milestone using the removed option.
+  evidence: docs/work/proposals/README.md:23
+  failure_condition: An author follows the creation example and gets an unknown option error.
+  suggested_action: Explain how to add the exact proposal ID to the milestone and include the guide in the inventory.
+  resolution: open
+  severity: P1
+checks:
+  inventory: PASS 54 changed docs matched the listed targets
+  lint: PASS git diff --check
+diff_scope:
+  base: 5c047e502ea2999997fa7e82a90dc8c50751a551
+  head: 3799a61550baf560f49df3301adc4f02dbfa035b

@@ -20,7 +20,7 @@ workflow: sdd-spec-feature
 ## 1. Problem Statement & Motivation
 
 Handed off from proposal PROP-reconcile-rule-evidence on 2026-12-04, decomposed from the draft
-~~PROP-capability-contract-status~~ into `MS-capability-contract-status`.
+~~PROP-capability-contract-status~~ into the capability contract status milestone.
 
 Reconcile checks Living Spec changes as prose rewrites with diff evidence. Since `SPEC-planned-rule-markers`,
 accepted direction is written in capability bodies as rules marked `[planned: <ID>]`, and `spec-sync` removes the

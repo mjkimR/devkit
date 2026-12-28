@@ -9,7 +9,7 @@ unneeded code, guidance, options and commands.
 
 | Option | Evidence | Cost | Risk |
 | --- | --- | --- | --- |
-| A. One `review-refactor` playbook covering code, guidance and CLI, run in batches (chosen) | Milestone exit names one broad pass (`MS-maintenance-operations`); cross-surface findings exist, such as a CLI docstring against guidance (q1 RC-L4) | One asset, one capability, one use case | The playbook must stay within the skill size budget (12288 bytes) |
+| A. One `review-refactor` playbook covering code, guidance and CLI, run in batches (chosen) | The maintenance operations exit condition names one broad pass; cross-surface findings exist, such as a CLI docstring against guidance (q1 RC-L4) | One asset, one capability, one use case | The playbook must stay within the skill size budget (12288 bytes) |
 | B. Three playbooks, one per surface | Criteria sets are distinct (q1 §2) | Three assets, three capabilities, triple packaging edits | Duplicated intake, decision and report text; contradicts the proposal's single asset |
 
 ## O2. Bounding a run (spike Q2; user question)

@@ -32,7 +32,7 @@ answers the same question again, or loses the choice without noticing.
 - `CAP-DOCS-document-model#direction-placement` reserves `direction/intents/<area>/`, and `devkit docs choices` already
   reads records there. No instruction or template says what to write.
 
-This change serves the goal of `MS-human-decisions`: agents resolve recurring choices without asking again. The
+This change serves the goal of resolving recurring choices without asking again. The
 proposal of this work agreed the direction, `ADR-intent-records` holds the decision, `target-docs.md` the drafts and
 `MAT-feature-intent-check` the evidence of the format check.
 

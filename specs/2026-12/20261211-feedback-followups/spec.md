@@ -27,7 +27,7 @@ Agreed scope (Host intent; the user asked for the feedback work and follow-ups t
 
 - `FB-dist-test-docstring-names-docs-bundle`: name the `essential` bundle in the devkit-dist test docstring.
 - `FB-roadmap-names-retired-sweep-playbook`: replace the retired `sweep` playbook mentions in
-  `MS-living-spec-status-simplification` with the `code-sweep` skill's docs drift area (wording only).
+  the Living Spec status simplification milestone with the `code-sweep` skill's docs drift area (wording only).
 - `FB-reconcile-waiver-key-unnamed`: show a waived target with its `rationale:` key in the spec-sync step 2 example
   (edit the source bundle, not `.devkit/managed/`).
 - `FB-e2e-wheel-lists-miss-new-pins`: let the installed-consumer e2e wheel helper add the workspace dependency closure
@@ -83,8 +83,8 @@ Agreed scope (Host intent; the user asked for the feedback work and follow-ups t
   `ADR-essential-delegation-package`, and `rg -n "devkit-docs' \`\`docs\`\` bundle"` on the file matches 0 lines
 
 ### [AC-02] The milestone names the code-sweep docs drift area
-- **Given** `MS-living-spec-status-simplification`
-- **When** `rg -n "sweep\` playbook" docs/roadmap/MS-living-spec-status-simplification.md` runs
+- **Given** the Living Spec status simplification milestone
+- **When** the author searches that file for mentions of the `sweep` playbook
 - **Then** it matches 0 lines, and the three former mentions name the `code-sweep` skill's docs drift area of the
   `essential` bundle, with no other wording changed
 

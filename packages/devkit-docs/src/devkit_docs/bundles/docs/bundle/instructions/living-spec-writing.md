@@ -27,6 +27,7 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   by the same steps.
 - Update behavior and decisions in place. Omit dated headings, correction notes and history sections.
 - Keep checklists and tasks in the approach's work records.
+- Use milestone IDs only in milestone documents.
 
 ## Decision Placement
 

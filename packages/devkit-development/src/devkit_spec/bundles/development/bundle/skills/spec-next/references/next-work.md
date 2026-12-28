@@ -23,6 +23,7 @@ Recommend without selecting a task, starting work, accepting a proposal or activ
      Exclude returned attempts and rank their queued successors on their own merits.
    - In `docs/` and every registered `docs/packages/<name>/`, resolve the complete milestone set from `work/roadmap/`
      and `_archive/work/roadmap/` before filtering history.
+   - Join each exact proposal ID to the owning milestone's `proposals` list.
    - Read status, membership, `needs_decompose`, ordering fields and both kinds of `depends_on` from snapshot
      frontmatter. A milestone is ready only when every prerequisite ID resolves to a done or dropped milestone.
 2. Apply the [direct unit prerequisite procedure](#direct-unit-prerequisite-procedure) to every candidate, including
