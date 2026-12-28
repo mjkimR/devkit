@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:54:37.251905Z'
+status: completed
+review: review-01.yaml
+summary: Round 2 confirmed the required Adaptive implementation reading routes clear third-party reuse to the shared eligibility checks. The focused regression failed before the fix and passed after it.
+findings:
+- issue: A clear Adaptive change can miss third-party reuse eligibility checks.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/evidence-and-iteration.md:7 and context/reference-first.md:19-20
+  failure_condition: The agent adds a known dependency or copies third-party code without an open method choice or optional trial.
+  suggested_action: Route third-party reuse from required Adaptive implementation guidance to the shared eligibility checks even for a clear method and assert this route.
+  resolution: resolved
+  severity: P1
+assumptions:
+- Fresh independent reviewer, emulated Codex boundaries, unchanged HEAD, index and tree.
+checks:
+  tests: SKIP reviewer inspected the route and regression without rerunning Host checks
+diff_scope:
+  base: 783a638695ea6399786351ded90a9f017665025e
+  head: 5e0723c8cfd90976784c6aaeba0ea147440f4bb7
