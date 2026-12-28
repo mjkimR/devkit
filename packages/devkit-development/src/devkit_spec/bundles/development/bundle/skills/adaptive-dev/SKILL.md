@@ -78,7 +78,8 @@ Immediate work may skip both queue and workspace.
    or before adding a capability, setting or API even when the request is clear.
 4. Choose the next action from what remains unresolved, even before discovery ends.
    If the method is clear, implement it directly.
-   If the method is uncertain, seek authoritative external references first unless only local evidence can answer the question.
+   If the method is uncertain, seek reliable external references first unless only local evidence can answer the question.
+   Choose the sources that best answer that question.
    Once applicable evidence settles the choice, stop searching and apply it.
    Start or delegate an optional trial only if the remaining uncertainty could change the next action.
    Keep experiments the user requested and all required verification.

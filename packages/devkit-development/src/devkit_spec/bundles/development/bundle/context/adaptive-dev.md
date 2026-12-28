@@ -20,6 +20,6 @@ Adaptive development can stay the project's approach; product size or elapsed ti
 - The Host keeps current facts in project-owned `.devkit/adaptive-dev.md`; a role leaves that file alone unless its brief hands it over.
 - As a role, follow your brief: return to the agent that started you, and delegate or contact others only where the brief allows it.
 - When a brief leaves the method open, reuse applicable evidence it supplies.
-  For an unresolved choice, prefer an authoritative external reference over a new trial unless the answer depends on local conditions alone.
+  For an unresolved choice, start with the reliable external references that best answer the question unless only local evidence can settle it.
 - Land only content that passed the verification the project requires, or with a failure the user accepted.
 - Use the project's ordinary Git and host permissions; no per-change SDD Unit, approval, envelope or immutable experiment history is required.

@@ -1366,7 +1366,7 @@
     },
     ".agents/skills/adaptive-dev/SKILL.md": {
       "mode": 420,
-      "sha256": "28b1f71cd325c4b96b77d8a4ad8b67e22bf45dc4a1b97e92087cfea562528e5b"
+      "sha256": "24c29f2bc098474004535e904ce6ee3640362e9ff48e2dffd92cf566fa908fc0"
     },
     ".agents/skills/adaptive-dev/references/batch-sequence.md": {
       "mode": 420,
@@ -1398,7 +1398,7 @@
     },
     ".agents/skills/adaptive-dev/references/evidence-and-iteration.md": {
       "mode": 420,
-      "sha256": "883ea4ec64b77bb8b7ee2bc598ade4f6fe345b8c26473ee05811ae25d56cdb5f"
+      "sha256": "84f2803c4f67f651cc30bf45c92240ea7cd287045918422f01e82a822f1a4b6e"
     },
     ".agents/skills/adaptive-dev/references/extensions.md": {
       "mode": 420,
@@ -1846,7 +1846,7 @@
     },
     ".claude/skills/adaptive-dev/SKILL.md": {
       "mode": 420,
-      "sha256": "28b1f71cd325c4b96b77d8a4ad8b67e22bf45dc4a1b97e92087cfea562528e5b"
+      "sha256": "24c29f2bc098474004535e904ce6ee3640362e9ff48e2dffd92cf566fa908fc0"
     },
     ".claude/skills/adaptive-dev/references/batch-sequence.md": {
       "mode": 420,
@@ -1878,7 +1878,7 @@
     },
     ".claude/skills/adaptive-dev/references/evidence-and-iteration.md": {
       "mode": 420,
-      "sha256": "883ea4ec64b77bb8b7ee2bc598ade4f6fe345b8c26473ee05811ae25d56cdb5f"
+      "sha256": "84f2803c4f67f651cc30bf45c92240ea7cd287045918422f01e82a822f1a4b6e"
     },
     ".claude/skills/adaptive-dev/references/extensions.md": {
       "mode": 420,
@@ -2562,7 +2562,7 @@
     },
     ".devkit/managed/development/context/adaptive-dev.md": {
       "mode": 420,
-      "sha256": "d05308953db25cad37e272fb4ce511a90d26506d0dec6f98ea4080cd7466531e"
+      "sha256": "c184503e64580d932d2084996d03e6c751f437c0c02dd127b35468b8933323d4"
     },
     ".devkit/managed/development/context/project-steering.md": {
       "mode": 420,
@@ -2702,7 +2702,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/SKILL.md": {
       "mode": 420,
-      "sha256": "28b1f71cd325c4b96b77d8a4ad8b67e22bf45dc4a1b97e92087cfea562528e5b"
+      "sha256": "24c29f2bc098474004535e904ce6ee3640362e9ff48e2dffd92cf566fa908fc0"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/batch-sequence.md": {
       "mode": 420,
@@ -2734,7 +2734,7 @@
     },
     ".devkit/managed/development/skills/adaptive-dev/references/evidence-and-iteration.md": {
       "mode": 420,
-      "sha256": "883ea4ec64b77bb8b7ee2bc598ade4f6fe345b8c26473ee05811ae25d56cdb5f"
+      "sha256": "84f2803c4f67f651cc30bf45c92240ea7cd287045918422f01e82a822f1a4b6e"
     },
     ".devkit/managed/development/skills/adaptive-dev/references/extensions.md": {
       "mode": 420,

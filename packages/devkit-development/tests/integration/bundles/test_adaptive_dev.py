@@ -190,6 +190,7 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
         assert_rule((entry / "SKILL.md").read_text(), f"]({reference})", "before research", "implementation")
         evidence = (entry / reference).read_text()
         assert_rule(evidence, "open-source", "public search terms", "local prediction")
+        assert_rule(evidence, "question", "community", "papers")
         assert_rule(evidence, "licence obligations", "authorization", "exclude reuse")
         assert_rule(evidence, "working result falls short", "revisit the method")
         assert_rule(evidence, "strongest verified result", "recoverable revision", "stop condition")

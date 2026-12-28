@@ -59,11 +59,15 @@ bottleneck before exploring a cache that can save at most one second.
 
 1. If evidence contradicts an assumption or a working result falls short, revisit the method immediately, even before any repair fails.
    Keep the goal and constraints fixed.
-2. Start with official documentation or mature open-source implementations, tests or issues.
-   If only local conditions can settle the question, go directly to local evidence.
+2. If only local conditions can settle the question, go directly to local evidence.
+   Otherwise start with the external source best suited to the question.
+   Examples include standards or official documentation for contracts, research papers for a method's assumptions,
+   reproducible community reports for version-specific failures, postmortems for operational pitfalls
+   and open-source code or tests for implementation details.
    Search within your authority using public search terms. Keep private inputs and project details local.
-   Check that the source applies to your version and operating conditions.
-   Use its link, revision, mechanism and failure cases to turn relevant differences into a local prediction.
+   Check the source's date or revision, assumptions and operating conditions against your case.
+   Treat an anecdote as a lead and seek corroboration only if the claim could change the decision.
+   Link the source and use its mechanism and relevant differences to make a local prediction.
    If access fails, identify the gap and continue with local evidence.
 3. As soon as applicable evidence settles the choice, stop searching and apply the answer without a speculative trial.
    Keep a useful lesson in a local test or design choice.
