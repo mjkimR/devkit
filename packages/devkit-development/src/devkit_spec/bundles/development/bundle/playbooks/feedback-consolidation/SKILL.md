@@ -30,7 +30,7 @@ Step 3 to extend. Leave each of these in place and record it with the reason for
   `git branch --no-merged HEAD --format='%(refname:short)'` lists;
 - a file that fails `uv run devkit rules check <file>` or has an unknown status.
 
-Feedback under `docs/decisions/materials/` stays as written.
+Feedback under `docs/reference/materials/` stays as written.
 
 ## Step 2: Group
 

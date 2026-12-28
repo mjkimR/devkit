@@ -36,7 +36,7 @@ Scope: all
 Choice: #order-form
 Basis: `ADR-order-form` names the fields.
 """,
-    "docs/decisions/records/2026-01/20260101-order-form.md": """---
+    "docs/direction/decisions/2026-01/20260101-order-form.md": """---
 id: ADR-order-form
 title: Fields of the order form
 summary: The form asks for an address.
@@ -45,7 +45,7 @@ status: accepted
 # [ADR-order-form] Fields of the order form
 """,
     # What a session writes for a lasting answer: the ADR and the record, without adoption lines in the feature.
-    "docs/decisions/records/2026-01/20260102-late-cancellation.md": """---
+    "docs/direction/decisions/2026-01/20260102-late-cancellation.md": """---
 id: ADR-late-cancellation
 title: Free late cancellation
 summary: A customer may cancel an order late without a fee.
@@ -214,7 +214,7 @@ def test_a_miss_before_a_brief_reaches_an_unknown_subject_without_listing_everyt
     assert "summary: Read before charging for a cancellation." in metadata
     assert "after the deadline, except after dispatch" in body.split("## Situation")[1]
     basis = body.split("Basis: `ADR-")[1].split("`")[0]
-    (source,) = (shop / "docs/decisions/records").rglob(f"*-{basis}.md")
+    (source,) = (shop / "docs/direction/decisions").rglob(f"*-{basis}.md")
     assert "late cancellation without a fee" in source.read_text()
     assert_rule(
         raw("context/settled-decisions.md"),
@@ -236,7 +236,7 @@ def test_a_later_page_and_a_missing_basis_cannot_be_ignored(shop: Path) -> None:
     later = _run(shop, command + " --offset 1")
     situation = next(item for item in later["items"] if item["owner"] == f"{RECORD}#situation")
     assert "except after dispatch" in (shop / situation["path"]).read_text().split("## Situation")[1]
-    source = shop / "docs/decisions/records/2026-01/20260102-late-cancellation.md"
+    source = shop / "docs/direction/decisions/2026-01/20260102-late-cancellation.md"
     source.rename(shop / "missing.md")
     assert "ADR-late-cancellation" in str(_run(shop, command)["notices"])
     guide = raw("context/settled-decisions.md")
@@ -272,7 +272,7 @@ def test_an_open_checkout_question_reaches_the_surviving_dispatch_exception(shop
         owner.read_text().replace("status: active", "status: active\nentrypoints: [src/checkout.py]")
         + f"\nScope: all\nApplies: {RECORD}\n"
     )
-    original = shop / "docs/decisions/records/2026-01/20260102-late-cancellation.md"
+    original = shop / "docs/direction/decisions/2026-01/20260102-late-cancellation.md"
     original.write_text(
         original.read_text()
         + "After dispatch the fee still applies. Requests must be made by phone.\n"

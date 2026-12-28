@@ -65,8 +65,8 @@ def test_nothing_outside_docs_or_without_namespaces(monorepo: Path, workspace: P
     [
         "decisions",
         "decisions/context",
-        "decisions/records",
-        "decisions/materials",
+        "direction/decisions",
+        "reference/materials",
         "decisions/2026-1",
         "decisions/2026-120/context",
         "_archive/decisions/context",

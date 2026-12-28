@@ -188,7 +188,7 @@ sequenceDiagram
 ## 4. Postconditions
 
 - **Success guarantee**: A Planning proposal is reviewed at its final committed source before its acceptance. One spec bundle `SPEC-<slug>` replaces the proposal and is bound to `sdd-spec-<task_kind>`.
-  Its PADRs are accepted ADRs, its materials and settled feedback live under `docs/decisions/materials/`, its open feedback
+  Its PADRs are accepted ADRs, its materials and settled feedback live under `docs/reference/materials/`, its open feedback
   sits in the spec with unchanged IDs, statuses and observation dates, and its `plan-accept` record
   is carried by name. Live references name the spec and the ADRs. After a direct acceptance the same holds without a
   Planning run.
@@ -214,7 +214,7 @@ sequenceDiagram
   `materials/`, in a checkout on `dev-<slug>`
 - **When**: the agent runs `devkit spec proposal handoff <slug>`
 - **Then**: `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` exists with `spec.md` bound to `sdd-spec-feature`, the PADR is an
-  accepted ADR under `docs/decisions/records/<YYYY-MM>/`, the materials are under `docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`,
+  accepted ADR under `docs/direction/decisions/<YYYY-MM>/`, the materials are under `docs/reference/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`,
   the proposal directory is gone, and the output lists `[PROMOTED_ADR: ...]`, `[MATERIALS: ...]` and
   `[NEXT_CMD: uv run devkit workflow next --unit <dir>]`
 

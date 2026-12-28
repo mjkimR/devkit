@@ -184,9 +184,9 @@ describe('SddViewer reading tab', () => {
 
 describe('Files index trigger', () => {
 	const files: Record<string, string> = {
-		'docs/decisions/old.md':
+		'docs/direction/decisions/old.md':
 			'---\nid: ADR-old\ntitle: Old decision\nstatus: accepted\n---\n# Old body',
-		'docs/decisions/new.md':
+		'docs/direction/decisions/new.md':
 			'---\nid: ADR-new\ntitle: New decision\nstatus: accepted\nsupersedes: ADR-old\n---\n# New body\n\nSee [ADR-old].',
 		'docs/system/designs/DESIGN-x.md':
 			'---\nid: DESIGN-x\ntitle: Design X\nstatus: active\n---\n# Design body\n\nSee [ADR-old].',
@@ -213,7 +213,7 @@ describe('Files index trigger', () => {
 			await openFile('docs/plain.md');
 			await screen.findByText('Ordinary body');
 			expect(source.treeRecursive).not.toHaveBeenCalled();
-			await openFile('docs/decisions/new.md');
+			await openFile('docs/direction/decisions/new.md');
 			await screen.findByRole('heading', { name: 'New body' });
 			await settle(source);
 			expect(source.treeRecursive).not.toHaveBeenCalled();
@@ -223,7 +223,7 @@ describe('Files index trigger', () => {
 			await screen.findByRole('link', { name: '[ADR-old]' });
 			expect(source.treeRecursive).toHaveBeenCalledTimes(2);
 			await fireEvent.click(screen.getByRole('button', { name: /Raw/ }));
-			await openFile('docs/decisions/new.md');
+			await openFile('docs/direction/decisions/new.md');
 			await screen.findByRole('button', { name: /Preview/ });
 			expect(source.treeRecursive).toHaveBeenCalledTimes(2);
 		}

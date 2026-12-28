@@ -90,7 +90,7 @@ describe.each([
 				`aliases: [${prefix}-old_name]\nrelated_capabilities: [CAP-A-owner]\nproposal: PROP-origin\n`
 			);
 			const incoming = doc(
-				'docs/decisions/materials/MAT-evidence.md',
+				'docs/reference/materials/MAT-evidence.md',
 				'MAT-evidence',
 				`See [${prefix}-old_name].`,
 				`${field}: [${prefix}-new]\n`
@@ -157,7 +157,7 @@ it.each([
 		);
 		expect(old.meta.entrypoints).toBeUndefined();
 		const historical = doc(
-			`docs/decisions/materials/history/${dir}/${prefix}-new/artifacts/MAT-history.md`,
+			`docs/reference/materials/history/${dir}/${prefix}-new/artifacts/MAT-history.md`,
 			'MAT-history'
 		);
 		expect(identityResolver([historical]).resolve('MAT-history').document).toBe(historical);

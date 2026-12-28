@@ -113,7 +113,7 @@ def test_create_proposal_bundle(workspace: Path) -> None:
     assert meta["status"] == "draft"
     assert meta["target_area"] == "capabilities/governance/"
     assert meta["milestone"] == "MS-foundation"
-    assert meta["boundaries"] == {"owns": ["capabilities/governance/"], "excludes": ["docs/decisions/records/"]}
+    assert meta["boundaries"] == {"owns": ["capabilities/governance/"], "excludes": ["docs/direction/decisions/"]}
     assert "workflow" not in meta and meta["task_kind"] == "feature"
     assert meta["planning_effort"] == "medium" and meta["dev_effort"] == "medium"
     assert "supersedes" not in meta and "needs_decompose" not in meta

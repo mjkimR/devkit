@@ -105,8 +105,8 @@ CAP_S = textwrap.dedent(
 
 STATUS_FILES = {
     "docs/behavior/capabilities/s/CAP-S-z.md": CAP_S,
-    "docs/decisions/records/ADR-a.md": "---\nid: ADR-a\nstatus: accepted\n---\n# [ADR-a] A\n",
-    "docs/decisions/records/ADR-c.md": "---\nid: ADR-c\nstatus: superseded\n---\n# [ADR-c] C\n",
+    "docs/direction/decisions/ADR-a.md": "---\nid: ADR-a\nstatus: accepted\n---\n# [ADR-a] A\n",
+    "docs/direction/decisions/ADR-c.md": "---\nid: ADR-c\nstatus: superseded\n---\n# [ADR-c] C\n",
     "docs/work/proposals/PROP-x/proposal.md": "---\nid: PROP-x\nstatus: accepted\n---\n# [PROP-x] X\n",
     "docs/work/proposals/PROP-x/decisions/PADR-b.md": "---\nid: PADR-b\nstatus: accepted\n---\n# B\n",
     "src/z.py": "",

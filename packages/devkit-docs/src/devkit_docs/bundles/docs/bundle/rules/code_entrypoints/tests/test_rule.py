@@ -71,8 +71,8 @@ def test_symlink_outside_workspace_is_dead(tmp_path: Path, tmp_path_factory: pyt
 def test_only_targets_and_bearing_documents(tmp_path: Path) -> None:
     files = {
         USECASE: "---\nid: UC-invalid\nentrypoints: [missing]\n---\n",
-        "docs/decisions/records/2026-10/20261001-x.md": "---\nid: ADR-x\nentrypoints: [missing]\n---\n",
-        "docs/decisions/materials/MAT-x.md": "---\nid: MAT-x\nentrypoints: [missing]\n---\n",
+        "docs/direction/decisions/2026-10/20261001-x.md": "---\nid: ADR-x\nentrypoints: [missing]\n---\n",
+        "docs/reference/materials/MAT-x.md": "---\nid: MAT-x\nentrypoints: [missing]\n---\n",
         VALID: "---\nid: CAP-TEST-valid\n---\n",
     }
     assert [file for file, _, _ in _found(check(RULE, tmp_path, files))] == [USECASE]
@@ -192,7 +192,7 @@ def test_archived_documents_are_checked_as_in_place(tmp_path: Path) -> None:
         capability: "---\nid: CAP-A-x\nstatus: retired\nentrypoints: [src/gone.py]\n---\n",
         design: "---\nid: DESIGN-x\nstatus: retired\nentrypoints: [src/gone/]\n---\n",
         "docs/packages/pkg/_archive/system/designs/a/DESIGN-x/notes.md": "---\nentrypoints: [src/ignored.py]\n---\nDESIGN-x\n",
-        "docs/_archive/decisions/records/2026-12/20261207-x.md": "---\nid: ADR-x\nentrypoints: [src/ignored.py]\n---\n",
+        "docs/_archive/direction/decisions/2026-12/20261207-x.md": "---\nid: ADR-x\nentrypoints: [src/ignored.py]\n---\n",
     }
     assert _found(check(RULE, tmp_path, files)) == [
         (capability, 4, "Dead code entrypoint: 'src/gone.py' (missing or outside workspace)"),

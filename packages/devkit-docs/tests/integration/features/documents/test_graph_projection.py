@@ -122,10 +122,10 @@ def history(workspace: Path, write: Write) -> Graph:
     )
     write("docs/target.md", _doc("CAP-X-target", "1. **Rule**", aliases="[CAP-X-old]"))
     write("docs/source.md", _doc("UC-source", "`CAP-X-target` `CAP-X-old#rule` `CAP-X-old#rule`"))
-    write("docs/decisions/records/a.md", _doc("ADR-a", aliases="[ADR-old]", status="accepted"))
-    write("docs/decisions/records/b.md", _doc("ADR-b", status="superseded", superseded_by="ADR-alias"))
+    write("docs/direction/decisions/a.md", _doc("ADR-a", aliases="[ADR-old]", status="accepted"))
+    write("docs/direction/decisions/b.md", _doc("ADR-b", status="superseded", superseded_by="ADR-alias"))
     write(
-        "docs/decisions/records/new.md",
+        "docs/direction/decisions/new.md",
         _doc(
             "ADR-new",
             "Superseded in part by `ADR-a`: pointer.\nSupersedes in part `ADR-a`: **only**\n  the first clause.\n",

@@ -9,7 +9,7 @@ An accepted ADR decision is never changed in place: reversing, invalidating or c
 ## Directory Layout & Naming Conventions
 
 ```text
-docs/decisions/records/
+docs/direction/decisions/
 └── {YYYY-MM}/
     └── {YYYYMMDD}-{slug}.md
 ```

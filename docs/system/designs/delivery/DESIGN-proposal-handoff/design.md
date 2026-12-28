@@ -21,7 +21,7 @@ entrypoints:
 # [DESIGN-proposal-handoff] Proposal handoff mechanism
 
 A handoff turns an accepted proposal bundle into a spec unit in one pass that writes, moves, edits and deletes files
-across `specs/`, `docs/decisions/records/`, `docs/decisions/materials/` and every document that pointed into the proposal. Its contract
+across `specs/`, `docs/direction/decisions/`, `docs/reference/materials/` and every document that pointed into the proposal. Its contract
 is stated rule by rule in `CAP-DLV-proposal-handoff` §4.1 to §4.3, but the rules do not show the order the source
 applies them in. That order decides which refusals leave the repository untouched, which failures are rolled back
 and which are only reported once the handoff is done. This walk-through follows the composed

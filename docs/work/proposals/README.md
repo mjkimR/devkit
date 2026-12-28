@@ -7,7 +7,7 @@ A Planning space to propose and mature new features, technical spikes, or archit
 ## 1. Lifecycle Principles
 
 - **Draft & Review (`draft` / `reviewing`)**: Scaffold the bundle using `devkit spec proposal new <slug>` and write `proposal.md`: its purpose first, then the hypothesis and spike questions.
-- **Graduation (`accepted`)**: When accepted, handoff creates execution specifications under `specs/` and promotes preliminary decisions to `docs/decisions/records/`.
+- **Graduation (`accepted`)**: When accepted, handoff creates execution specifications under `specs/` and promotes preliminary decisions to `docs/direction/decisions/`.
 - **Rejection**: the Planning branch is discarded unmerged; a lasting rejection becomes an ADR, and the draft is deleted on the base.
 
 ## 2. Bundle Layout

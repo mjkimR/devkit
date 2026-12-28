@@ -145,5 +145,5 @@ def reportable(ctx: RuleContext, index: DocumentIndex, document: Document) -> bo
 
 
 def is_material(document: Document) -> bool:
-    """Free-form materials (``docs/decisions/materials/``, any ``/materials/`` directory) follow no authoring convention."""
+    """Free-form materials (``docs/reference/materials/``, any ``/materials/`` directory) follow no authoring convention."""
     return "/materials/" in document.path

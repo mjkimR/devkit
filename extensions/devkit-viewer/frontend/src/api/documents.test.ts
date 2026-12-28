@@ -26,7 +26,7 @@ describe.each([
 	[
 		'repository blobs',
 		(text: string) => {
-			const doc = parseBlob('docs/decisions/records/ADR-demo.md', text, 'utf-8');
+			const doc = parseBlob('docs/direction/decisions/ADR-demo.md', text, 'utf-8');
 			return { meta: doc.meta, body: doc.body };
 		}
 	],
@@ -74,7 +74,7 @@ describe('renderDocument ID references', () => {
 			doc('specs/feedback/b.md', 'FB-b'),
 			doc('docs/work/roadmap/MS-c.md', 'MS-c'),
 			doc('docs/behavior/ux/a/UX-d.md', 'UX-d'),
-			doc('docs/decisions/records/2026-10/20261001-e.md', 'ADR-e'),
+			doc('docs/direction/decisions/2026-10/20261001-e.md', 'ADR-e'),
 			doc('docs/direction/invariants/a/INV-f.md', 'INV-f')
 		];
 		const page = doc(
@@ -90,7 +90,7 @@ describe('renderDocument ID references', () => {
 			['[FB-b]', 'specs/feedback/b.md'],
 			['[MS-c]', 'docs/work/roadmap/MS-c.md'],
 			['[UX-d]', 'docs/behavior/ux/a/UX-d.md'],
-			['[ADR-e]', 'docs/decisions/records/2026-10/20261001-e.md'],
+			['[ADR-e]', 'docs/direction/decisions/2026-10/20261001-e.md'],
 			['[INV-f]', 'docs/direction/invariants/a/INV-f.md']
 		]);
 	});
@@ -154,50 +154,53 @@ it.each([
 	expect(decodeURIComponent(documentAnchor(path).slice(4))).toBe(path);
 });
 
-describe('historical evidence links', () => {
-	const bundle = 'specs/2026-11/20261116-example/';
-	const suffix = '2026-11/20261116-example/support.md';
-	const written = 'docs/materials/' + suffix;
-	const moved = 'docs/decisions/materials/' + suffix;
-	const spec = (status: string) =>
-		parseBlob(bundle + 'spec.md', `---\nstatus: ${status}\n---\n`, 'utf-8');
-	function link(
-		status: string,
-		paths: string[],
-		file = 'target-docs.md',
-		unreadable: string[] = []
-	) {
-		const origin = parseBlob(bundle + file, `[Evidence](/${written}#section)`, 'utf-8');
-		const docs = [
-			origin,
-			spec(status),
-			...paths.map((path) => parseBlob(path, '# Evidence', 'utf-8'))
-		];
-		const wrapper = document.createElement('div');
-		wrapper.innerHTML = renderDocument(origin, docs, [
-			...docs,
-			...unreadable.map((path) => ({ path }))
-		]).html;
-		return wrapper.querySelector('a')!;
+describe.each(['docs/materials/', 'docs/decisions/materials/'])(
+	'historical evidence links from %s',
+	(prefix) => {
+		const bundle = 'specs/2026-11/20261116-example/';
+		const suffix = '2026-11/20261116-example/support.md';
+		const written = prefix + suffix;
+		const moved = 'docs/reference/materials/' + suffix;
+		const spec = (status: string) =>
+			parseBlob(bundle + 'spec.md', `---\nstatus: ${status}\n---\n`, 'utf-8');
+		function link(
+			status: string,
+			paths: string[],
+			file = 'target-docs.md',
+			unreadable: string[] = []
+		) {
+			const origin = parseBlob(bundle + file, `[Evidence](/${written}#section)`, 'utf-8');
+			const docs = [
+				origin,
+				spec(status),
+				...paths.map((path) => parseBlob(path, '# Evidence', 'utf-8'))
+			];
+			const wrapper = document.createElement('div');
+			wrapper.innerHTML = renderDocument(origin, docs, [
+				...docs,
+				...unreadable.map((path) => ({ path }))
+			]).html;
+			return wrapper.querySelector('a')!;
+		}
+
+		it.each(['completed', 'returned'])('links the exact grouped file for %s work', (status) => {
+			const a = link(status, [moved]);
+			expect(a.dataset.docPath).toBe(moved);
+			expect(a.dataset.originPath).toBe(bundle + 'target-docs.md');
+			expect(a.getAttribute('href')).toBe('#' + documentAnchor(moved) + '--section');
+		});
+
+		it('prefers the written file even when it cannot be parsed', () => {
+			expect(link('completed', [written, moved]).dataset.docPath).toBe(written);
+			expect(link('completed', [moved], 'plan.md', [written]).dataset.repoPath).toBe(written);
+		});
+
+		it('leaves current, missing, changed and ambiguous paths alone', () => {
+			expect(link('active', [moved]).dataset.repoPath).toBe(written);
+			expect(link('returned', [moved], 'feedback/README.md').dataset.repoPath).toBe(written);
+			expect(link('completed', []).dataset.repoPath).toBe(written);
+			expect(link('completed', [moved.replace('example', 'other')]).dataset.repoPath).toBe(written);
+			expect(link('completed', [moved, moved]).dataset.repoPath).toBe(written);
+		});
 	}
-
-	it.each(['completed', 'returned'])('links the exact grouped file for %s work', (status) => {
-		const a = link(status, [moved]);
-		expect(a.dataset.docPath).toBe(moved);
-		expect(a.dataset.originPath).toBe(bundle + 'target-docs.md');
-		expect(a.getAttribute('href')).toBe('#' + documentAnchor(moved) + '--section');
-	});
-
-	it('prefers the written file even when it cannot be parsed', () => {
-		expect(link('completed', [written, moved]).dataset.docPath).toBe(written);
-		expect(link('completed', [moved], 'plan.md', [written]).dataset.repoPath).toBe(written);
-	});
-
-	it('leaves current, missing, changed and ambiguous paths alone', () => {
-		expect(link('active', [moved]).dataset.repoPath).toBe(written);
-		expect(link('returned', [moved], 'feedback/README.md').dataset.repoPath).toBe(written);
-		expect(link('completed', []).dataset.repoPath).toBe(written);
-		expect(link('completed', [moved.replace('example', 'other')]).dataset.repoPath).toBe(written);
-		expect(link('completed', [moved, moved]).dataset.repoPath).toBe(written);
-	});
-});
+);

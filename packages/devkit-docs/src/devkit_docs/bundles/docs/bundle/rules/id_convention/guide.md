@@ -9,7 +9,7 @@ of an ID, and neither are sequence numbers: they collide across parallel branche
 - **What is checked**: the identifier targets below (path, frontmatter ID, `area`, heading token, uniqueness), and
   every Markdown file under `docs/` and `specs/` for date- or number-based references. `README.md` files are not
   identifier targets, but their references are checked.
-- **What is not**: files and directories whose name starts with `.`; references in `docs/decisions/materials/` and a namespace's `docs/packages/<name>/decisions/materials/`; references
+- **What is not**: files and directories whose name starts with `.`; references in `docs/reference/materials/` and a namespace's `docs/packages/<name>/reference/materials/`; references
   in the remark stores `docs/remarks/` and `docs/packages/<name>/remarks/`; references
   inside code blocks, indented code, inline code, HTML comments and escapes. Markdown link labels and targets are
   checked.
@@ -23,7 +23,7 @@ of an ID, and neither are sequence numbers: they collide across parallel branche
 
 | Document | Path | ID |
 | :--- | :--- | :--- |
-| ADR | `docs/decisions/records/{YYYY-MM}/{YYYYMMDD}-{slug}.md` | `ADR-{slug}` |
+| ADR | `docs/direction/decisions/{YYYY-MM}/{YYYYMMDD}-{slug}.md` | `ADR-{slug}` |
 | Spec bundle | `specs/{YYYY-MM}/{YYYYMMDD}-{slug}/spec.md`, `plan.md`, `tasks.md`, `reconcile.md` | `SPEC-{slug}`, `PLAN-{slug}`, `TASKS-{slug}`, `reconcile_id: REC-{slug}` |
 | Feedback in a bundle | `specs/{YYYY-MM}/{YYYYMMDD}-{slug}/feedback/{name}.md` | `FB-{name}` |
 | Proposal feedback | `docs/work/proposals/PROP-{slug}/feedback/{name}.md` | `FB-{name}` |
@@ -47,7 +47,7 @@ The ID is the file stem:
 
 The first segment of `{slug}` must contain a letter: `CAP-HARN-001-foo` and `UC-010-bar` are sequence numbers.
 `{NN}` is an arc42 chapter `01`-`11` in arc42's order (`05-1` containers, `05-2` components), except `09` (decisions
-live in `docs/decisions/records/`); `12` (the glossary) is `docs/reference/background/glossary.md`. A deep-dive outside the chapters is
+live in `docs/direction/decisions/`); `12` (the glossary) is `docs/reference/background/glossary.md`. A deep-dive outside the chapters is
 `ARCH-{slug}`. Chapters: 01 Introduction and Goals, 02 Architecture Constraints, 03 System Scope and Context (C4 L1),
 04 Solution Strategy, 05 Building Block View, 06 Runtime View, 07 Deployment View, 08 Cross-cutting Concepts, 09
 Architecture Decisions, 10 Quality Requirements, 11 Risks and Technical Debts, 12 Glossary.

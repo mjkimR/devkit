@@ -13,12 +13,12 @@ const living: Record<string, string> = {
 	'docs/reference/background/glossary.md':
 		'---\ntitle: Glossary\nsummary: Terms.\n---\n# Glossary\n',
 	'docs/reference/development/dev.md': '# Dev notes\n',
-	'docs/decisions/records/2026-10/ADR-a.md': doc('ADR-a', 'Decision A'),
+	'docs/direction/decisions/2026-10/ADR-a.md': doc('ADR-a', 'Decision A'),
 	'docs/behavior/usecases/UC-a.md': doc('UC-a', 'Use case A'),
 	'docs/behavior/capabilities/x/CAP-a.md': doc('CAP-a', 'Capability A'),
 	'docs/system/architecture/ARCH-a.md': doc('ARCH-a', 'Architecture A'),
 	'docs/overview.md': '# Overview\n',
-	'docs/decisions/materials/m.md': '# Material\n',
+	'docs/reference/materials/m.md': '# Material\n',
 	'docs/work/proposals/PROP-a/proposal.md':
 		'---\nid: PROP-a\ntitle: Proposal A\nstatus: draft\n---\n# Proposal A\n',
 	'specs/2026-10/20261026-a/spec.md': '---\nid: SPEC-a\ntitle: Spec A\nstatus: planned\n---\n# A\n'

@@ -10,7 +10,7 @@ from devkit_agt.features.rules.services.testing import write_files
 from devkit_docs.features.governance.usecases.document_reference import DocumentReferenceRule
 
 BUNDLE = "specs/2026-12/20261225-demo"
-EVIDENCE = "docs/decisions/materials/2026-12/20261225-demo/example.md"
+EVIDENCE = "docs/reference/materials/2026-12/20261225-demo/example.md"
 SOURCE = f"{BUNDLE}/target-docs.md"
 LINK = "[evidence](../../../docs/materials/2026-12/20261225-demo/example.md#part)"
 
@@ -23,12 +23,14 @@ def _files(status: str = "completed") -> dict[str, str]:
     }
 
 
-def test_only_the_exact_historical_destination_resolves(tmp_path: Path) -> None:
-    write_files(tmp_path, _files())
+@pytest.mark.parametrize("prefix", ["docs/materials", "docs/decisions/materials"])
+def test_only_the_exact_historical_destination_resolves(tmp_path: Path, prefix: str) -> None:
+    link = LINK.replace("docs/materials", prefix)
+    write_files(tmp_path, {**_files(), SOURCE: link})
     assert len(MarkdownLinkRule().check(RuleContext(tmp_path))) == 1
     result = evaluate_rules(RuleContext(tmp_path, fix=True), [MarkdownLinkRule(), DocumentReferenceRule()])
     assert result.ok
-    assert (tmp_path / SOURCE).read_text() == LINK
+    assert (tmp_path / SOURCE).read_text() == link
 
 
 @pytest.mark.parametrize("case", ["live", "other", "alias", "deleted"])

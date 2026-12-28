@@ -151,10 +151,10 @@ class DocumentReferenceRule(BaseRule):
         """Preserve original dated evidence links in completed or returned work outside feedback."""
         if (
             source.startswith("specs/")
-            and target.startswith("docs/materials/")
+            and target.startswith(("docs/materials/", "docs/decisions/materials/"))
             and document_index(ctx).is_historical_path(source)
         ):
-            return grouped_path(target)
+            return grouped_path(target.replace("docs/decisions/materials/", "docs/materials/", 1))
         return None
 
     def validate_settings(self, settings: DocumentReferenceSettings) -> None:

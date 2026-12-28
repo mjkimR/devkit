@@ -83,7 +83,7 @@ def test_the_default_status_follows_the_table(tmp_path: Path, monkeypatch: pytes
 
 
 def test_the_terminal_statuses_follow_the_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    path = tmp_path / "docs/decisions/records/2026-10/20261001-choice.md"
+    path = tmp_path / "docs/direction/decisions/2026-10/20261001-choice.md"
     path.parent.mkdir(parents=True)
     path.write_text("---\nid: ADR-choice\nstatus: accepted\n---\n# [ADR-choice] Choice\n", encoding="utf-8")
     index = DocumentIndex.load(tmp_path)

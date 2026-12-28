@@ -149,7 +149,8 @@ The docs bundle's `docs-skeleton` asset seeds `docs/`, each file written once wh
 docs/
 ├── README.md                                  # entry
 ├── behavior/{capabilities,usecases,ux}/README.md
-├── decisions/{records,materials}/README.md
+├── direction/decisions/README.md
+├── reference/materials/README.md
 ├── reference/background/                     # glossary.md and glossary.yaml
 ├── reference/development/                    # setup.md, workflow.md and ci-cd.md
 └── system/architecture/                      # README.md and arc42 chapters 01, 03, 05-1, 05-2, 06, 07, 08

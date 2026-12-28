@@ -21,7 +21,7 @@ Refer to each arc42 chapter by its full document ID.
 | 06 | Runtime View | `ARCH-06-runtime-view` | Sync transactions, rule evaluation and fix cycles, workflow execution, worktrees |
 | 07 | Deployment View | `ARCH-07-deployment` | Wheel distribution, Git dependency sources, projected agent directory layout |
 | 08 | Cross-cutting Concepts | `ARCH-08-cross-cutting` | Agent Advisory Protocol, agent-first output sentinels, resource taxonomy, command plugins |
-| 09 | Architecture Decisions | `docs/decisions/records/` | ADRs |
+| 09 | Architecture Decisions | `docs/direction/decisions/` | ADRs |
 | 12 | Glossary | [glossary.md](../../reference/background/glossary.md) | Ubiquitous vocabulary |
 
 ## 2. Conventions

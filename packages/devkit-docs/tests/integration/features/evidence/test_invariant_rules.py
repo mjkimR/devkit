@@ -58,7 +58,7 @@ FILES = {
     INV_PATH: INV,
     CAP_PATH: CAP,
     "docs/direction/invariants/shop/INV-old.md": INV.replace("INV-order-owner", "INV-old").replace("active", "retired"),
-    "docs/decisions/records/ADR-a.md": "---\nid: ADR-a\nstatus: accepted\n---\n# [ADR-a] A\n",
+    "docs/direction/decisions/ADR-a.md": "---\nid: ADR-a\nstatus: accepted\n---\n# [ADR-a] A\n",
     "src/owner.py": "",
     "src/shared.py": "",
 }
@@ -183,7 +183,7 @@ def test_show_of_an_invariant_rule_lists_its_own_entrypoints_and_text(project: P
         f"[RULE_ENTRYPOINT: {REFUSAL} path=src/shared.py source=document]",
     ]
     assert _lines(result, "RULE_DECISION") == [
-        f"[RULE_DECISION: {ONE_OWNER} decision=ADR-a status=accepted path=docs/decisions/records/ADR-a.md]"
+        f"[RULE_DECISION: {ONE_OWNER} decision=ADR-a status=accepted path=docs/direction/decisions/ADR-a.md]"
     ]
     assert f"[RULE_TEXT: {ONE_OWNER} lines=2]\n{OWNER_TEXT}\n" in result.stdout
     alone = _data(docs(project, "show", ONE_OWNER, "--format", "json"))

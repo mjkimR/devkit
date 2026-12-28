@@ -120,7 +120,7 @@ def test_each_signal_in_order(
     write: Write,
 ) -> None:
     write("docs/behavior/capabilities/x/CAP-X-gone.md", doc("CAP-X-gone", area="alpha", status="retired"))
-    write("docs/decisions/records/ADR-old.md", doc("ADR-old", status="superseded"))
+    write("docs/direction/decisions/ADR-old.md", doc("ADR-old", status="superseded"))
     write("specs/2026-12/20261201-new/spec.md", doc("SPEC-new", status="in-progress"))
     write("src/crlf.py", "a\nb\n")
     write("src/gone.py", "x\n")

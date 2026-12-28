@@ -109,7 +109,7 @@ def _disposition(before: Tree, after: Tree, proposal: str, action: str, retired:
             if data.get("supersedes") == proposal:
                 replacements.add(doc.id)
         if (
-            path.startswith("docs/decisions/")
+            path.startswith("docs/direction/decisions/")
             and doc.id.startswith("ADR-")
             and data.get("status") == "accepted"
             and f"~~{proposal}~~" in text

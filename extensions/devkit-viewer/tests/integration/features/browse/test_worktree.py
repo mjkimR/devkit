@@ -86,7 +86,7 @@ def test_dashboard_reads_only_candidate_frontmatter(repo: Path) -> None:
         "docs/work/proposals/PROP-a/plan.md": "ignore",
         "specs/month/unit/feedback/deep/a.md": "---\nid: FB-a\nseverity: critical\n---\nfeedback body",
         "specs/month/unit/feedback/README.md": "ignore",
-        "docs/decisions/materials/feedback/plain.md": "# No frontmatter\nbody",
+        "docs/reference/materials/feedback/plain.md": "# No frontmatter\nbody",
     }
     for path, content in files.items():
         target = repo / path
@@ -113,7 +113,7 @@ def test_dashboard_reads_only_candidate_frontmatter(repo: Path) -> None:
     assert "feedback body" not in str(feedback)
     assert "FB-a" in str(feedback)
     assert "README" not in str(feedback)
-    assert "docs/decisions/materials/feedback/plain.md" in str(feedback)
+    assert "docs/reference/materials/feedback/plain.md" in str(feedback)
     with pytest.raises(ReadError) as caught:
         reader.dashboard_headers("../outside")
     assert caught.value.code == "VIEWER_PATH_INVALID"

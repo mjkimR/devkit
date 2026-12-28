@@ -723,6 +723,6 @@ def test_a_package_archive_is_checked_only_for_a_registered_namespace(tmp_path: 
     files = {
         CONFIG: _namespaces("api"),
         "docs/packages/web/_archive/behavior/capabilities/a/CAP-A-x.md": "# Unregistered\n",
-        "docs/_archive/decisions/records/2026-12/20261207-x.md": "# Not a format-scoped directory\n",
+        "docs/_archive/direction/decisions/2026-12/20261207-x.md": "# Not a format-scoped directory\n",
     }
     assert check(RULE, tmp_path, files) == []
