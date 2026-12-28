@@ -44,7 +44,7 @@ Applies: global/intent/documents-in-development
 - **In-Scope**:
   - What a document is: location, frontmatter identity, exclusions.
   - The ID grammar and the kind each prefix names.
-  - The reference forms (frontmatter relation fields, prose ID spans and brackets, rule citations) and what prose
+  - The reference forms (frontmatter relation fields, prose ID spans and brackets, rule and entry citations) and what prose
     excludes.
   - Rules of capability and invariant documents: which numbered items are rules, their IDs `<document ID>#<slug>`, computed from the name or written
     as an explicit `{#<id>}` suffix, and their extents (`ADR-capability-rule-ids`, `ADR-explicit-rule-ids`,
@@ -78,7 +78,7 @@ Applies: global/intent/documents-in-development
    `CAP-DOCS-volatile-remarks`), and symbolic links (files or directories) MUST NOT be indexed.
 3. **Identity**: A file is a document only when its frontmatter declares a well-formed ID (section 3.2) in `id`, or
    in `reconcile_id` for a reconcile record. A file without frontmatter, without an ID, or with an ID outside the
-   grammar is not a document (a README, a glossary, a guide) and is silently left out.
+   grammar is not a document (a README, a background glossary, a guide) and is silently left out.
 4. **Frontmatter grammar**: The frontmatter MUST follow devkit's grammar (`devkit_core.core.frontmatter`) and MUST be
    parsed through the shared LibYAML safe boundary (`devkit_core.core.yaml`). The parser preserves Python value types
    and rejects duplicate keys. `id`, `reconcile_id` and `status`, when present, MUST be strings. A file that cannot
@@ -96,9 +96,9 @@ Applies: global/intent/documents-in-development
    this namespace (section 3.5).
 6. **Summary**: `summary` is one or two English sentences saying what the document defines. It is REQUIRED on
    capabilities, invariant documents, use cases, UX documents, design, domain and operations documents, decisions,
-   architecture documents, milestones, `proposal.md` and formal `spec.md` (`RULE-document-summary`) and is the main
+   architecture documents, knowledge, milestones, `proposal.md` and formal `spec.md` (`RULE-document-summary`) and is the main
    signal of document search (`CAP-DOCS-document-search`). A valid Adaptive workspace MAY omit the summary. Supplied
-   summaries follow the same English requirement. Titles and bodies MAY use any language.
+   summaries follow the same English requirement. Outside the English knowledge fields in §3.2, titles and bodies MAY use any language.
 7. **Historical documents**: The files of a spec bundle (`specs/<YYYY-MM>/<bundle>/...`) whose `spec.md` has
    `status: completed` or valid Adaptive `status: returned` are historical when ownership is valid (`INV-request-ownership#visible-conflict`). Browsing and search MUST hide them unless
    `--history` is passed; the rules normally check them only as explicit targets.
@@ -395,6 +395,7 @@ live; the index itself does not check it.
 | `SPEC`, `PLAN`, `TASKS`, `REC` | `spec`, `plan`, `tasks`, `reconcile` | `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/{spec,plan,tasks,reconcile}.md` |
 | `FB` | `feedback` | `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/feedback/<slug>.md`, `specs/<YYYY-MM>/feedback/<YYYYMMDD>-<slug>.md`, `docs/work/proposals/PROP-<slug>/feedback/<slug>.md` |
 | `MAT` | `material` | `docs/reference/materials/...` |
+| `KN` | `knowledge` | `docs/reference/knowledge/<topic>/KN-<slug>.md` or `glossary.md` |
 | `MS` | `milestone` | `<docs-root>/work/roadmap/MS-<slug>.md` (planned/active) or `<docs-root>/_archive/work/roadmap/MS-<slug>.md` (done/dropped) |
 | `DESIGN` | `design` | `<docs-root>/system/designs/<area>/DESIGN-<word-led-slug>/design.md` |
 | `DOMAIN` | `domain` | `<docs-root>/system/domain/<area>/DOMAIN-<word-led-slug>.md` |
@@ -485,11 +486,43 @@ the design bundle and domain area path grammar. The design/domain/operations Kin
 ones, whose values and order stay, and add no Document/Reference JSON key. Templates include the three formal role
 files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
 
+#### Knowledge files
+
+1. **Knowledge addresses**: Authors MUST place knowledge under a project or registered package docs root in
+   `reference/knowledge/<topic>/`, using `KN-<slug>.md` matching the ID or one `glossary.md` per topic. `RULE-id-convention`
+2. **Knowledge names**: Authors MUST use lowercase ASCII letters and digits in words separated by single hyphens,
+   with a letter in the first word, for topics, knowledge slugs and entry keys. `RULE-id-convention`
+   Reserve the topic `materials` and all filenames excluded by `CAP-DOCS-document-model#index-exclusions`.
+3. **Knowledge header**: Authors MUST supply English frontmatter with the fields below and a matching
+   `# [<ID>] <Title>` heading. `RULE-spec-format`
+4. **Entry extent**: WHEN reading a glossary, the parser MUST associate each unfenced column-zero
+   `## <English name> {#<key>}` with the body until the next level-two heading or end of file.
+   Ignore comments and fenced examples. Preserve the unique local key through display edits.
+5. **Evidence coverage**: Authors MUST identify a supporting passage and its limits for each external claim.
+
+Knowledge is supporting material with no area, status, archive path, numbered rules or entrypoints.
+Require nonblank strings for `id`, `title`, `summary` and `type` and a nonempty list of nonblank
+situations in `when`. Only `glossary.md` takes type `glossary`. Other pages take `concept`, `method`,
+`pattern`, `standard` or `case`. Optional `terms` lists alternate nonblank English expressions.
+Reserve `aliases` for document identity. Use `Equivalent:` in the body for translated spellings.
+
+A glossary contains at least one entry. Give each entry one nonblank English `Definition:` line,
+at least one English `When:` line and optionally one English expression per `Terms:` line.
+Put at least one evidence row on each page or in each entry, below the claim or group it supports.
+
+```text
+Evidence: <source> | <passage> | <version> | <YYYY-MM-DD> | <limits>
+```
+
+All five cells are nonblank and pipe-free. Use a material ID in a code span or an absolute HTTP(S)
+URL with a host and a numeric port in range when specified. Identify the supporting passage, revision (or `unversioned`), calendar day checked
+and limits for that source. Keep different conditions separately attributable.
+
 ### 3.3 References
 
 1. **Full IDs only**: A document MUST reference another by its full ID, never by a Markdown path.
 2. **Relation fields** (frontmatter): `usecases`, `capabilities`, `related_usecases`, `related_capabilities`, `related_designs`, `related_domains`, `related_operations`, `invariants` hold a list
-   of IDs; `spec` and `plan` hold one ID. A UX document declares `usecases` (the use cases whose steps cite it) and
+   of IDs; `spec` and `plan` hold one ID. On knowledge documents, `related` lists knowledge document IDs. A UX document declares `usecases` (the use cases whose steps cite it) and
    `capabilities` (the capabilities whose state or operations it presents), and a scalar `element` (`screen`, `modal`
    or `panel`) that is not a reference. Only milestones may declare `proposals`, a list of distinct exact PROP anchor IDs.
    Each item yields an outgoing `REFERENCES` edge to the proposal. An incoming lookup from the proposal finds
@@ -499,10 +532,10 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
    item) is recorded as an issue and skipped; `RULE-document-reference` reports it.
 3. **Prose references**: A single-backtick code span holding exactly one ID (the canonical form) or the same ID in
    square brackets (the bracket form, which `devkit rules fix` converts to the canonical form). The span or bracket
-   may instead hold a rule citation: a capability or invariant document ID, `#` and a fragment, every character up to
+   may instead hold a rule or entry citation with a capability, invariant or knowledge document ID, `#` and a fragment, every character up to
    the closing backtick or bracket (`[` and `]` excluded inside a code span), such as
-   `CAP-DOCS-document-lookup#workspace`. Only the `CAP` and `INV` prefixes take a fragment; any other `<ID>#...` is no
-   reference. A rule citation is a reference to its document whatever its fragment, so a malformed fragment is
+   `CAP-DOCS-document-lookup#workspace`. Only `CAP` and `INV` (rules) and `KN` (entries) take a fragment; any other `<ID>#...` is no
+   reference. A rule or entry citation is a reference to its document whatever its fragment, so a malformed fragment is
    reported rather than ignored (`ADR-rule-references`).
 4. **Prose exclusions**: fenced code blocks (a run of three or more backticks or tildes indented at most three
    spaces, closed by a run of the same character at least as long), lines indented four or more spaces, HTML
@@ -514,7 +547,7 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
 6. **Provenance**: `proposal` (the proposal a spec was handed off from), and `decomposed_from`/`supersedes` on Unit anchors, are provenance, not current references. They are kept apart from the reference graph: `refs` does not show them and reference rules do not require their sources to exist. New origin fields are scalar PROP IDs; wrong shapes and kinds are errors.
 7. **Positions**: every reference MUST keep its field (`body` for prose), its 1-based line and column, and the
    character offsets of the document ID in the file (quotes included for a quoted frontmatter value), so a fix
-   rewrites exactly what was read and nothing else. A rule citation also keeps its fragment as written and the offset
+   rewrites exactly what was read and nothing else. A rule or entry citation also keeps its fragment as written and the offset
    where the fragment ends; any other reference has no fragment.
 
 8. **Graph projection**: The document graph MUST resolve document and alias identities through the index built
@@ -522,7 +555,7 @@ files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
 9. **Graph citation identity**: Each edge MUST preserve the physical source path and ID, field, position, written
    target and any source rule from the citation's extent and target fragment as written.
 10. **Graph target resolution**: IF a target cannot be uniquely resolved, THEN the graph MUST record the failure
-    at the document or rule level where it occurs, retaining a uniquely resolved document for a failed fragment.
+    at the document, rule or entry level where it occurs, retaining a uniquely resolved document for a failed fragment.
 11. **Declared dependency**: The graph MUST represent each explicit prerequisite of a milestone or Unit anchor
     once as `DEPENDS_ON` and each other indexed reference once as `REFERENCES`.
 12. **Graph supersession**: The graph MUST represent each ADR or PADR supersession entry separately as
@@ -580,41 +613,48 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
    (`devkit_core.core.memo`): no symbolic link, non-directory or directory that resolves elsewhere at any component from
    `.devkit/` down, and a regular file or none at the memo path; a writing load creates a missing `docs/`. A memo with
    any top-level key besides `version`, `fingerprint` and `entries` is discarded. A memoized load MUST return the same
-   rules, rule markers and rule citations as a fresh one; format version `5` stores each rule's `marker`,
+   entries, rules, markers, citation fragments and offsets as a fresh one. Format version `6` stores each rule's `marker`,
    `malformed` and `declared` explicit ID without a work ID and no reference `marker` (`ADR-bare-planned-markers`,
    `ADR-explicit-rule-ids`), so an older memo is discarded.
    Deleting the file is always safe: the next load rebuilds it.
-4. **Memo writes**: only a load that walks the workspace with the default reader MUST write the memo, and only when
+4. **Memo writes**: only a load that walks the workspace with the default reader outside a non-writing scope MUST write the memo, and only when
    its entries differ from those it read (a new, changed or removed file, or a discarded memo), by atomic replace
    without a lock; a load with a supplied file list or reader reads the memo and never writes it
    (`ADR-document-system`).
 5. **Memo silence**: IF the memo is unreadable, malformed, of another version or fingerprint, holds an entry
    that cannot be rebuilt, is a non-regular file or cannot be written, THEN the index MUST return a fresh build's
    result with no advisory, notice or exit-status change, logging one line visible under `-v`; a non-regular file
-   at the memo path is never removed or replaced. A missing memo is created without a log line
+   at the memo path is never removed or replaced. A writing load creates a missing memo without a log line
    (`packages/devkit-docs/tests/integration/features/documents/test_memo_index.py`).
 6. **Resolution**: resolving an ID MUST go through the canonical mapping (section 3.5) and return the one document
    it names, else raise `DOCS_ID_UNRESOLVED` (no document) or `DOCS_ID_DUPLICATE` (several declare the ID, or
    several declare the alias; `[TARGET]` lists their paths).
 7. **Reference queries**: Outgoing references are grouped by canonical target ID (an alias with its document) and
    incoming references, written with the document's ID or a resolving alias, by source ID, both in ID order. A target
-   that no single document declares stays in the result (a dangling or ambiguous reference). A rule citation counts as
+   that no single document declares stays in the result (a dangling or ambiguous reference). A rule or entry citation counts as
    a reference to its document. For one rule, incoming references are the citations whose fragment is exactly its
    slug, and outgoing references the prose references within its extent (section 3.6).
 8. **Rewriting**: `rewrite` replaces only parsed references whose target a mapping names, never other occurrences
    of the ID. A quoted frontmatter value keeps its quote style; a bracket reference becomes a code-span reference
-   (mapping an ID to itself converts the notation only). A rule citation keeps its fragment: only its document ID is
+   (mapping an ID to itself converts the notation only). A rule or entry citation keeps its fragment: only its document ID is
    replaced, and its bracket form is converted whole.
 9. **Rule resolution**: Resolving a rule ID `<document ID>#<slug>` MUST resolve its document part as in
    `CAP-DOCS-document-model#resolution`, then return the one rule of that document with that slug, else raise
    `DOCS_RULE_UNRESOLVED` (the fragment is not a valid slug, or no rule of the document has it) or
    `DOCS_RULE_DUPLICATE` (several rules share it; `[TARGET]` lists their lines) (`ADR-rule-references`).
-10. **Incoming citations**: WHEN a document, rule or alias changes, the reader MUST revisit affected references in
+10. **Incoming citations**: WHEN a document, entry, rule or alias changes, the reader MUST revisit affected references in
     unchanged sources, including previously unresolved names.
+
+11. **Entry resolution**: WHEN resolving a knowledge fragment, the index MUST resolve the document first and match
+    exactly one key in that glossary. `ADR-knowledge-entry-references`
+12. **Entry references**: The index MUST count entry citations toward their parent, restrict incoming entry
+    references to the canonical document and key and restrict outgoing references to the selected entry extent.
+13. **Entry repairs**: WHEN canonicalizing an alias or bracket form, a fix MUST preserve the written entry
+    fragment and replace only the parsed span. `RULE-document-reference`
 
 ### 3.5 Aliases
 
-1. **Field**: any ID-bearing document (`CAP`, `UC`, `UX`, `ARCH`, `ADR`, `MS`, `MAT`, `PROP`, `PADR`, `SPEC`, `PLAN`,
+1. **Field**: any ID-bearing document (`CAP`, `UC`, `UX`, `ARCH`, `ADR`, `MS`, `MAT`, `KN`, `PROP`, `PADR`, `SPEC`, `PLAN`,
    `TASKS`, `REC`, `FB`; namespace documents included) MAY declare `aliases`, a list of previous or alternate IDs of
    itself. No kind refuses it.
 2. **Shape**: each item MUST be a full ID with the declaring document's own prefix, MUST NOT be its own ID, MUST NOT
@@ -722,6 +762,9 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
 | `status` | string | Lifecycle status (`CAP-DOCS-document-model#living-spec-status` for Living Spec kinds); `completed` on a `spec.md` makes its bundle historical, its feedback aside; a terminal status makes the document historical for browsing (`CAP-DOCS-document-model#terminal-statuses`). |
 | `title` | string | Display title (any language). |
 | `summary` | string | One or two English sentences; embedded by search. |
+| `type` | string | Knowledge page or glossary type (§3.2). |
+| `when`, `terms` | list of strings | Use situations and optional alternate English terms. |
+| `related` | list of IDs | Knowledge documents related to this knowledge document. |
 | `area` | string | Area of a capability, use case, UX, design, domain or invariant document (its area directory). |
 | `element` | string | What a UX document describes: `screen`, `modal` or `panel` (read by `RULE-ux-links`). |
 | `usecases`, `capabilities`, `related_usecases`, `related_capabilities`, `related_designs`, `related_domains`, `related_operations` | list of IDs | Relation fields. |
@@ -737,7 +780,7 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
 Commands that print documents in JSON use the record `id`, `kind`, `path` (workspace-relative), `status`, `title`,
 `area`, `summary`; an absent or non-string value is `""`. A reference is `target`, `source`, `path`, `field`, `line`,
 `column`, `bracket` (`true` for the bracket form) and `rule` (the fragment of a rule citation as written, `null`
-otherwise); a rule marker yields no reference (`CAP-DOCS-document-model#marker-lookalikes`).
+otherwise), plus `entry` for the written knowledge fragment (null otherwise). Both are null on a bare ID. A rule marker yields no reference (`CAP-DOCS-document-model#marker-lookalikes`).
 
 ### 4.3 Error Codes
 
@@ -772,7 +815,14 @@ index.is_browsing_historical(document)  # what list and search hide unless asked
 document, rule, alias = index.lookup_rule("CAP-CORE-search#ranking")  # UnresolvedRuleError, DuplicateRuleError
 index.rule_incoming(document, rule.slug)  # {source ID: [Reference, ...]}: citations of that rule
 index.rule_outgoing(document, rule)  # {canonical target ID: [Reference, ...]}: references inside its extent
+glossary, entry, alias = index.lookup_entry("KN-animation-glossary#pivot")
+index.entry_incoming(glossary, entry.key)
+index.entry_outgoing(glossary, entry)
 ```
+
+`document.entries` lists `KnowledgeEntry` records with `key`, `name`, `line` and inclusive `end_line`.
+`Reference.entry` and `Reference.entry_end` hold the written key and exclusive fragment end.
+Use `split_entry` for entry addresses. Contract markers still accept only rule IDs.
 
 `document.rules` lists the `Rule` records of a capability or invariant document (`slug`, `name`, `line`, `end_line`, `marker`, `malformed`,
 `declared`) in document order; `Reference.rule` is a citation's fragment. `devkit_docs.features.documents.models.ids` holds the one implementation

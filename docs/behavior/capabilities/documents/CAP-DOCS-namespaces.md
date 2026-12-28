@@ -100,7 +100,9 @@ support, and the archivable directories of its `_archive/`
 check its `work/roadmap/` and its `_archive/` (`CAP-DOCS-document-model#archive-placement`) as they check `docs/work/roadmap/`
 and `docs/_archive/`, so a registered namespace keeps its
 own milestones there (`ADR-namespace-milestone-roots`; `CAP-GOV-spec-rules` Milestone validation contract); `RULE-ux-links` and `RULE-ux-coverage` read its UX
-documents and use cases as the global ones. `RULE-steering-documents` checks a registered namespace's
+documents and use cases as the global ones. At either root `reference/knowledge/<topic>/` follows
+`CAP-GOV-spec-rules#knowledge-placement` and the same namespace selection as other documents.
+Knowledge stays outside the background register. `RULE-steering-documents` checks a registered namespace's
 `reference/background/` as it checks `docs/reference/background/`, per directory and including optional `glossary.md` and `ux-objects.md`;
 `glossary.yaml` is accepted in both. A registered namespace MAY keep these registers under its steering directory
 (`ADR-namespace-steering-registers`). `RULE-document-reference` resolves cited IDs and glossary Owner cells there

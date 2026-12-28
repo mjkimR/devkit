@@ -60,6 +60,15 @@ For example, delete a target rule while leaving the document in place. Its node 
 by ID and by alias from untouched files gain a rule error on the candidate side, because their rules resolve against the
 candidate index. A fourth source that cites only a referring document stays equal and cancels in pairing.
 
+## Removing a glossary entry
+
+A method cites the key `pivot` in a knowledge glossary. If the author changes only the display
+heading, both projections resolve the same key. If the author removes that entry while keeping its
+glossary and the method unchanged, the projections still pair the same source span. The candidate
+retains the glossary ID and path and the written `fragment`. Its `reason` records the missing entry.
+The comparison reports a lost target and detail reopens both sides. The rule fields stay clear.
+Moving the glossary while keeping its ID and keys changes the path without losing the target.
+
 ## Pairing and reopening evidence
 
 Within one source ID, path, source rule and target fragment, order occurrences by start, end and
@@ -89,6 +98,9 @@ staged history view of namespace `api` looks like `c-sh-0123456789abcdef-api`.
 
 ## Authority boundary
 
+`CAP-DOCS-document-model#entry-resolution` and `CAP-DOCS-document-model#graph-target-resolution`
+own local key matching and the level of failure.
+
 `CAP-DOCS-document-model#incoming-citations` owns the effect of a changed target on untouched sources.
 `CAP-DOCS-document-lookup` §3.10 owns comparison, grouping, ordering, paging and refusal, with
 `CAP-DOCS-document-lookup#read-isolation` for the absence of writes and `CAP-DOCS-document-lookup#change-evidence` for stale
@@ -100,4 +112,4 @@ When reserved paths or ownership markers change, check `CAP-DOCS-document-model`
 
 Recheck this design when `GraphChangesUseCase`, `GraphDetailUseCase`, the manifest, pairing or handle fields change.
 Replay the example and the handle checks with
-`uv run pytest packages/devkit-docs/tests/integration/features/documents/test_graph_snapshots.py packages/devkit-docs/tests/integration/features/documents/test_graph_changes.py`.
+`uv run pytest packages/devkit-docs/tests/integration/features/documents/test_graph_snapshots.py packages/devkit-docs/tests/integration/features/documents/test_graph_changes.py packages/devkit-docs/tests/integration/features/documents/test_knowledge_graph.py`.

@@ -31,11 +31,11 @@ The current fragment grammar addresses rules of capabilities and invariant docum
 ## 4. Decision Outcome
 
 - Knowledge citations use an explicit key so heading edits preserve references.
-  → `CAP-DOCS-document-model` the **Entry extent** draft
+  → `CAP-DOCS-document-model#entry-extent`
 - The document remains the reference target and the entry fragment stays distinct from a rule.
-  → `CAP-DOCS-document-model` the **Citation offsets** draft
+  → `CAP-DOCS-document-model#positions`
 - Entry lookup checks the document first so missing or duplicate identities remain visible.
-  → `CAP-DOCS-document-model` the **Entry resolution** draft
+  → `CAP-DOCS-document-model#entry-resolution`
 
 Supersedes in part `ADR-rule-references`: the exclusion of knowledge document fragments from prose references in clause 1.
 

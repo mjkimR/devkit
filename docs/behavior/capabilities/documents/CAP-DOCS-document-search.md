@@ -89,6 +89,10 @@ Applies: global/intent/documents-in-development
 12. **Match evidence**: WHERE `--explain` is supplied, search MUST report the contributing ranks and
     matching original members of each returned hit as specified in §4.
 
+13. **Explicit knowledge selection**: WHEN search includes `--kind knowledge`, it MUST use the non-writing
+    read of `CAP-DOCS-document-lookup#knowledge-reads`. Rank entire documents with the same fields and
+    combination policy as other kinds.
+
 ## 4. Interfaces & Data Contracts
 
 ### 4.1 Command
