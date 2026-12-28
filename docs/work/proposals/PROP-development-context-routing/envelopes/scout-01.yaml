@@ -1,0 +1,33 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T14:12:50.437838Z'
+status: completed
+summary: SDD context is per actor. Each fresh designer reads Steering before framing options, also after loss or repair. Settled implementation adds no full read.
+findings:
+- issue: Every direct and delegated SDD actor loads both contexts after loss.
+  evidence: CAP-HARN-agent-guidance#context-first docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md:68-74, CAP-DLV-delivery-roles:68-73, packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/development-worker.md:33-39 and roles/implementer.md:8-14
+  failure_condition: A delegate relies on the caller's context.
+  resolution: open
+- issue: The direction setter reads at Planning and at a new or reopened design.
+  evidence: CAP-HARN-agent-guidance#sdd-design-reading docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md:259-264, development bundle context/sdd.md:19-28, skills/spec/references/planning.md:3-7 and skills/spec-specify/SKILL.md:15-18
+  failure_condition: A repair frames options first.
+  resolution: open
+- issue: All active regular direct Markdown topics count. Check revisions and inventory before reuse and read again after loss.
+  evidence: CAP-HARN-agent-guidance docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md:265-286, development bundle context/project-steering.md:3-20, ADR-project-steering-reading:33-61
+  failure_condition: Selective reads, a handoff summary or a stale inventory substitutes for the required read.
+  resolution: open
+- issue: Early evidence stays independent, the brief-only designer receives no additional input, and a blocked read holds only the affected choice.
+  evidence: CAP-HARN-agent-guidance docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md:259-262,283-286, development bundle context/project-steering.md:15-20, ADR-direct-scout-discovery:32-52
+  failure_condition: Evidence waits on a design read or missing inputs authorize an affected choice.
+  resolution: open
+assumptions:
+- Codex emulated. Clean working tree at 4dc735adaaf7c0436283fdd7c08b64ad7d2a87df, scoped reads. Caller compared tree, HEAD and real index before and after. No outside source read reported.
+- Inbound queries returned 324 references to CAP-HARN-agent-guidance and 85 to ADR-document-system. See ADR-project-steering-reading and ADR-direct-scout-discovery section 4, CAP-DLV-delivery-roles lines 48–51 and 68–73, CAP-DLV-delivery-workflows.
+unverified_areas:
+- Documented guidance only. Runtime and tests outside scout scope. Environment lock warnings did not prevent lookup.
+checks: {}
+diff_scope:
+  base: 4dc735adaaf7c0436283fdd7c08b64ad7d2a87df
+  head: 4dc735adaaf7c0436283fdd7c08b64ad7d2a87df
