@@ -12,7 +12,7 @@ uv run devkit docs --version                       # [VERSION: devkit-docs <vers
 uv run devkit docs resolve CAP-DOCS-document-model # workspace-relative path; a rule ID also prints its line
 uv run devkit docs refs ADR-document-system --direction in
 uv run devkit docs list capability --active-work
-uv run devkit docs search "contract evidence"
+uv run devkit docs search "contract evidence" --query "linked tests" --query "rule coverage" --limit 5 --explain
 uv run devkit docs evidence CAP-DOCS-contract-evidence --status unlinked
 uv run devkit docs show CAP-DOCS-contract-evidence
 uv run devkit docs remarks list
@@ -28,7 +28,7 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 | `devkit docs refs <ID>` | Documents the ID references (`--direction out`) or that reference it (`--direction in`); takes a rule ID `<document ID>#<slug>`; `--supersedes` lists a decision's supersession pairs with their replaced scope |
 | `devkit docs graph` | Discover the schema, trace paths, expand evidence, compare Git snapshots and run bounded read-only Cypher |
 | `devkit docs list [KIND]...` | Current documents, filtered by `--status`, `--area`, `--where`, `--file`, `--namespace`; `--history` adds historical ones; `--active-work` keeps the documents an active proposal or spec targets and adds their work IDs |
-| `devkit docs search <QUERY>...` | Ranked documents; the `search` extra (devkit's embedding runtime) enables the dense and hybrid `--mode` |
+| `devkit docs search <QUERY>... [--query TEXT]... [--explain]` | One ranked list for the positional query and optional rewrites. Explanation shows ranks and exact matches by input number (`CAP-DOCS-document-search`). The `search` extra (devkit's embedding runtime) enables the dense and hybrid `--mode` |
 | `devkit docs evidence [ID]...` | Per rule, the collected tests marked `@pytest.mark.contract("<document ID>#<slug>")`, merged with the tests of the declared evidence sources its selection routes to, and the computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted per area |
 | `devkit docs show <ID>...` | One rule's status, cited decisions, entrypoints, tests and text, or a Living Spec document's metadata, with the active work of each document and the invariant documents a capability follows |
 | `devkit docs model check <INV ID>` | Run every configuration of the document's TLA+ model, or those `--only` names, compare each result and write `record.json` after a complete passing run; `--workers` sets the parallel processes |

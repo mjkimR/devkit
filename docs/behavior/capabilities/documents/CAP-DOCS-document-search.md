@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-search
 title: Document Search
-summary: "Defines devkit docs search, which ranks spec documents for a free-text query, expands global and selected namespace glossary synonyms through a required LibYAML safe parser, and narrows results by kind, history and namespace."
+summary: "Ranks selected documents for one or more queries, expands glossary terms, pins exact matches and explains the evidence for each returned hit."
 area: documents
 status: active
 usecases:
@@ -9,7 +9,7 @@ usecases:
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py
   - libs/devkit-core/src/devkit_core/core/yaml.py
-  - packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py
 created_at: 2026-10-13
 ---
 
@@ -50,10 +50,10 @@ Applies: global/intent/documents-in-development
 2. **Fields**: a document's ID and its English `summary` are its metadata, ranked lexically and densely (the ID alone
    for a document without a summary). The title, the area and the body after the frontmatter are ranked lexically
    only, in any language. A valid Adaptive workspace without a summary uses the ID-only metadata fallback under `CAP-DOCS-document-model#summary`.
-3. **Pinning**: a query equal to a document's ID, one of its declared `aliases`, its workspace-relative path or file
-   name (compared case-insensitively after trimming) MUST put that document first, whatever the ranking, with
-   `score=-` (`null` in JSON) and `pinned=yes`. A pinned document is not repeated among the ranked hits. A layout
-   anchor file name shared by every bundle of a kind (`design.md`) MUST NOT pin; its bundle path and ID still do.
+3. **Pinning**: WHEN a trimmed original query matches a candidate's ID, alias, workspace-relative path
+   or file name case-insensitively, search MUST pin that document once ahead of ranked results by
+   earliest matching member then path, with `pinned=yes` and `score=-` (JSON `null`).
+   Shared layout anchor names such as `design.md` are excluded from file-name matches.
 4. **Glossary expansion**: search MUST read optional project-owned `docs/reference/background/glossary.yaml` followed by the
    selected registered namespaces' `docs/packages/<name>/reference/background/glossary.yaml` files in namespace-name order,
    through the shared `devkit_core.core.yaml` LibYAML safe parser (`ADR-namespace-steering-registers`). Explicit or
@@ -75,22 +75,34 @@ Applies: global/intent/documents-in-development
    tail of the dense ranking in `dense` and `hybrid` modes.
 7. **Limit**: `--limit/-n` (default `10`, `0` for all) caps the hits, pinned ones included. A negative limit MUST fail
    with `ARGUMENT_INVALID`.
-8. **Query**: English queries work best, since the summary is the main dense signal. A query that is empty or only
-   whitespace once its words are joined MUST fail with `ARGUMENT_INVALID` (`[TARGET]` `QUERY`) and print no
-   `[SEARCH: ...]` line, so a malformed query is never mistaken for a search with no hit
-   (`SPEC-search-blank-query`).
+8. **Query**: IF the joined positional words or an additional query are blank after trimming,
+   THEN search MUST reject the request before loading documents with `ARGUMENT_INVALID` targeting
+   `QUERY` or `--query` respectively, exit 2 and no result list.
+9. **Read-only batch**: WHERE any `--query` is supplied, search MUST leave indexes and parse memos untouched
+   even for duplicate inputs or errors, using the strict UTF-8 supplied-reader contract
+   (`CAP-DOCS-document-model#memo-writes`).
+10. **Separate expansion**: WHERE `--query` is supplied, search MUST expand each distinct trimmed
+    input independently once with the same selected glossaries and rank each distinct expansion once.
+    Both comparisons use case-sensitive string equality. Pins use originals only.
+11. **Combined results**: Search MUST apply the limit once to the pins followed by the remaining
+    ranked paths in order, retaining all candidates including pins when computing ranks.
+12. **Match evidence**: WHERE `--explain` is supplied, search MUST report the contributing ranks and
+    matching original members of each returned hit as specified in §4.
 
 ## 4. Interfaces & Data Contracts
 
 ### 4.1 Command
 
 ```text
-devkit docs search QUERY... [--kind KIND]... [--history] [--namespace NAME | --all-namespaces]
+devkit docs search QUERY... [--query TEXT]... [--explain] [--kind KIND]... [--history] [--namespace NAME | --all-namespaces]
     [--mode auto|lexical|dense|hybrid] [--limit/-n N] [--min-similarity F] [-w ROOT] [--format text|json]
 ```
 
 The words of `QUERY...` are joined with single spaces, and the joined query must not be blank. `KIND` is one of the
-document kinds of `CAP-DOCS-document-model`.
+document kinds of `CAP-DOCS-document-model`. Each `--query` adds one independent member after
+the positional query. The agent supplies the rewrites. Without extras the original positional
+string goes through glossary expansion without trimming. `CAP-SRCH-document-search` §2 defines
+the combined ranking over document paths.
 
 ```bash
 devkit docs search "link integrity between documents"
@@ -110,11 +122,26 @@ devkit docs search "cache policy" --kind decision --kind capability --history
 document, best first. `score` has four decimals; a hit also carries `namespace=` (before `title`) in a workspace that
 registers namespaces.
 
+With extras, the header adds `queries=N` for the total supplied member count unless explained.
+An explained batch prints `[QUERY: ordinal= query= expanded= vote=]` for each member immediately
+after the header instead. With `--explain`, each hit is followed by its matching
+`[CONTRIBUTION: ordinal= rank=]` and `[PIN: ordinal= reason=]` rows, if any.
+
 ### 4.3 JSON Keys
 
 `query`, `expanded` (the query after glossary expansion), `mode` (the ranking that ran), `namespace` (the selection,
 `null` for every namespace), `hits` (document records `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, `namespace`,
 plus `score` and `pinned`), `notices`.
+
+With extras, `query` and `expanded` still describe member one. The additional `queries` array
+lists every supplied member in order as `{query, expanded, vote}`. The query preserves the
+original spelling and whitespace. The vote is the first original ordinal with this expansion.
+
+With `--explain`, each returned hit adds two arrays, empty when there is no corresponding evidence.
+`contributions` holds `{ordinal, rank}` for each voting expansion that ranked this path, including
+a pinned path. `pins` holds `{ordinal, reason}` for every matching original, taking the first
+reason in `id`, `alias`, `path`, `filename` order. Both use input order. Ordinals and ranks
+start at one, including when the positional query stands alone.
 
 ### 4.4 Glossary File
 
@@ -145,8 +172,10 @@ warnings `1` only under `--strict`.
 ### 4.6 Library
 
 `devkit_docs.features.documents.usecases.search.search_documents(index, query, kinds=..., history=..., mode=..., limit=..., min_similarity=...,
-accept=..., glossary_paths=...)` returns `SpecSearchResult` (`query`, `expanded`, `mode`, `hits` of `SpecHit`: `document`, `score`,
-`pinned`); `accept` narrows candidates further (a namespace selection). `load_glossary`, `expand_query` and
+accept=..., glossary_paths=..., extra_queries=())` returns `SpecSearchResult` (`query`, `expanded`, `mode`, `queries`, `hits` of `SpecHit`: `document`, `score`,
+`pinned`, `contributions`, `pins`). A bare string for `extra_queries` or a blank member raises `ValueError`
+before ranking. The helper exposes all members and hit evidence regardless of CLI rendering.
+`accept` narrows candidates further (a namespace selection). `load_glossary`, `expand_query` and
 `metadata` (the embedded text) expose the policy steps. `load_glossary(root)` defaults to the global file;
 `load_glossary(root, paths)` merges the supplied paths. The search use case supplies paths from its existing
 namespace selection; a library caller selecting candidates with `accept` supplies matching glossary paths explicitly.
