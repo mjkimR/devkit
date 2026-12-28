@@ -306,6 +306,7 @@ def test_batch_sequence_lands_large_goals_in_working_steps() -> None:
     assert_rule(sequence, "observable results", "finished goal must show")
     assert_rule(sequence, "start independent work of a later step whenever it is useful")
     assert_rule(sequence, "each step in a working state", "revise the remaining plan")
+    assert_rule(sequence, "carry applicable evidence", "later steps", "reopen", "changed conditions")
     assert_rule(sequence, "at the end", "every result", "combined tree")
     assert_rule((SKILL / "SKILL.md").read_text(), "`references/batch-sequence.md`", "too large", "resuming")
 
@@ -382,6 +383,28 @@ def test_outcome_work_continues_within_actual_limits_and_reports_the_gap() -> No
     entry = (SKILL / "SKILL.md").read_text()
     assert_rule(entry, "return to step 4", "authorized action within actual limits", "blocking uncertainty")
     assert_rule(entry, "original request", "remaining gap", "why work stopped", "another attempt")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#upstream-investigation")
+@pytest.mark.contract("CAP-DLV-adaptive-development#trial-selection")
+def test_uncertain_methods_favor_applicable_references_before_optional_trials() -> None:
+    entry = (SKILL / "SKILL.md").read_text()
+    assert_rule(entry, "method is clear", "implement it directly")
+    assert_rule(entry, "method is uncertain", "external references first", "only local evidence")
+    assert_rule(entry, "delegate", "optional trial only if", "change the next action")
+    evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
+    assert_rule(evidence, "sources conflict", "cheapest authorized trial")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#pruning")
+@pytest.mark.contract("CAP-DLV-adaptive-development#retained-result-check")
+def test_settled_choices_stop_optional_work_and_keep_usage_checks() -> None:
+    entry = (SKILL / "SKILL.md").read_text()
+    assert_rule(entry, "settles the choice", "stop searching")
+    assert_rule(entry, "keep experiments", "user requested", "required verification")
+    evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
+    assert_rule(evidence, "skip optional checks", "confidence")
+    assert_rule(evidence, "exercise actual usage", "expected flow")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#candidate-selection")

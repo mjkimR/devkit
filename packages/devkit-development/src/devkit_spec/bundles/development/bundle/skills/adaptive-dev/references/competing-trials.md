@@ -1,13 +1,15 @@
 # Competing trials
 
-Compare approaches when distinct hypotheses could change the choice and the answer is worth the effort. Otherwise use
-the ordinary path in [evidence and iteration](evidence-and-iteration.md). While converging, follow `steering.md` and
-start no new trial.
+While converging, follow `steering.md` and start no new trial.
+For optional comparisons, use applicable references and previous results to rule out candidates before starting trials.
+Compare only when distinct hypotheses still compete and the answer is worth the effort.
+If one observation can settle the choice, use the ordinary path in [evidence and iteration](evidence-and-iteration.md).
 
 1. Compare like with like: give every trial the same starting source, workload, environment and required checks, and
    decide beforehand how you will rank them.
 2. Start with the smallest probe that could rule an approach out, and stop a ruled-out trial early.
-3. Run trials in parallel where you can. Attempts that edit the same files need separate worktrees, or one after another.
+3. If one result could eliminate other trials, get it first. Run independent trials in parallel when useful.
+   Attempts that edit the same files need separate worktrees, or one after another.
 4. Before you drop or replace a trial, keep what you may need again: its base, contents and check results.
    Redirect the freed effort where it can still change the choice. For example, when a scheduling race corrupts a clean
    build, use it for a cold-cache challenge of the caching trial.

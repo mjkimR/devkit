@@ -11,7 +11,7 @@
    Hold only dependent work and continue independent authorized actions.
    For example, while permission for remote indexing is pending, test local lookups without uploading code.
 5. Choose the narrowest first version that exercises a representative flow; no complete backlog or architecture comes first.
-6. If a concrete uncertainty blocks that version, start bounded research or implementation evidence instead of extending a fixed questionnaire.
+6. If the method blocks that version, use [existing evidence first](evidence-and-iteration.md#investigate-an-uncertain-method).
 7. Reopen only the question a working result invalidates, without restarting a formal planning lifecycle.
 
 Example: for a shared household list, reuse the stated mobile-web constraint and ask whether two people edit at once before choosing storage; ask neither for the platform again nor for a feature backlog.
@@ -25,7 +25,7 @@ Example: for a shared household list, reuse the stated mobile-web constraint and
 3. Compare reuse, extension or consolidation with keeping separate paths.
    Prefer one owner for the decision unless distinct permissions, responsibilities or lifetimes justify separation.
    If the overlap is a code symbol, such as a helper or component, decide its reuse by `.devkit/managed/development/context/shared-code.md`.
-4. If testing an assumption requires a separate path, limit it to a bounded experiment.
+4. Try a separate path only if existing evidence leaves a choice that a bounded experiment can settle.
 5. Return to step 3 of Product clarification with any unresolved choices.
 
 For example, before adding a reviewer field, check whether an existing policy can select the reviewer from request details.

@@ -76,7 +76,12 @@ Immediate work may skip both queue and workspace.
    For a delegated outcome, read the [representative check](references/evidence-and-iteration.md#representative-check-for-a-delegated-outcome) before choosing the next action.
    Read [`references/discovery.md`](references/discovery.md) when the next action needs clarification or comparison,
    or before adding a capability, setting or API even when the request is clear.
-4. Choose the next action from the missing evidence. Research or implementation can start before discovery ends.
+4. Choose the next action from what remains unresolved, even before discovery ends.
+   If the method is clear, implement it directly.
+   If the method is uncertain, seek authoritative external references first unless only local evidence can answer the question.
+   Once applicable evidence settles the choice, stop searching and apply it.
+   Start or delegate an optional trial only if the remaining uncertainty could change the next action.
+   Keep experiments the user requested and all required verification.
 5. Read [`references/batch-sequence.md`](references/batch-sequence.md) when the goal looks too large to land in one go or when resuming a sequence.
 6. Read [`references/documents.md`](references/documents.md) before splitting work that project documents govern, writing a project document or maintaining formal domain, design or operations documents.
    Write only documents that help the next decision or describe retained behavior.

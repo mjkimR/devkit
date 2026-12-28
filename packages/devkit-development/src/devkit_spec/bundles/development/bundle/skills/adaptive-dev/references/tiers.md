@@ -1,7 +1,8 @@
 # Checks and landing
 
-Beyond what must hold before landing, you decide what to check, when and who checks it. Match the effort to what a
-mistake would cost.
+Beyond what must hold before landing, you decide what to check, when and who checks it.
+Reuse evidence that still covers the inputs and conditions. Add a check when its result could change what you keep,
+repair or report and the cost of a mistake warrants it.
 
 ## What must hold before landing
 
