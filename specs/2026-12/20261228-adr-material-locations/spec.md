@@ -2,7 +2,7 @@
 id: SPEC-adr-material-locations
 title: File decisions under direction and materials under reference
 summary: Use direction/decisions for ADRs and reference/materials for research across devkit, keeping two directory levels, document identity and proposal-local files.
-status: planned
+status: completed
 created: 2026-12-28
 related_capabilities: [CAP-DOCS-document-model, CAP-DLV-proposal-handoff, CAP-VIEW-repository-viewer]
 related_usecases: []
