@@ -4,12 +4,11 @@
 [Investigation](#investigate-an-uncertain-method) · [Selection](#compare-and-select) · [Repair](#failure-probes-and-repair)
 
 1. State the concrete decision or intended flow and its current source/artifact identity.
-2. For a clear change, implement and verify it directly without research or a trial.
-   When the method is uncertain, use the investigation below at the point of choice, even during implementation.
-3. Carry out requested experiments and required verification even when the implementation choice is settled.
-   For research, verify time-sensitive facts against current primary sources and record links, limits and the recommendation.
+2. When the method is uncertain, use the [investigation below](#investigate-an-uncertain-method) at the point of choice, even during implementation.
+3. For research, verify time-sensitive facts against current primary sources and record links, limits and the recommendation.
 4. Separate observed evidence from inference; an unavailable check or inconclusive experiment stays a gap.
 5. Implement a representative flow end to end with commands to set up, run and verify it; add structure and tooling only as the implementation needs them.
+   Before copying third-party code or adding a dependency, apply the reuse checks in `.devkit/managed/development/context/reference-first.md` even when the method is clear.
 6. Inside the agreed goal, replace features, technologies, data models, tests and documents when the retained result warrants it.
    Before keeping an experiment's result, compare its actual behavior with existing paths to the same outcome.
    If the experiment independently makes a decision that an existing path already makes,
@@ -57,29 +56,9 @@ bottleneck before exploring a cache that can save at most one second.
 
 ## Investigate an uncertain method
 
-1. If evidence contradicts an assumption or a working result falls short, revisit the method immediately, even before any repair fails.
-   Keep the goal and constraints fixed.
-2. If only local conditions can settle the question, go directly to local evidence.
-   Otherwise start with the external source best suited to the question.
-   Examples include standards or official documentation for contracts, research papers for a method's assumptions,
-   reproducible community reports for version-specific failures, postmortems for operational pitfalls
-   and open-source code or tests for implementation details.
-   Search within your authority using public search terms. Keep private inputs and project details local.
-   Check the source's date or revision, assumptions and operating conditions against your case.
-   Treat an anecdote as a lead and seek corroboration only if the claim could change the decision.
-   Link the source and use its mechanism and relevant differences to make a local prediction.
-   If access fails, identify the gap and continue with local evidence.
-3. As soon as applicable evidence settles the choice, stop searching and apply the answer without a speculative trial.
-   Keep a useful lesson in a local test or design choice.
-   Before copying code or adding a dependency, check provenance, applicable licence obligations, compatibility, maintenance cost and authorization for that use.
-   Exclude reuse if any check is unresolved or the verified benefit fails to justify the cost.
-4. If sources conflict, fall short or leave a local question open, isolate what could still change the next action.
-   If observation alone cannot settle it, choose the cheapest authorized trial that distinguishes the alternatives.
-   For instance, reuse an upstream regression case with safe local inputs if it distinguishes competing explanations.
-   Stop once the answer selects the next action.
-
-For example, if the installed version documents an option for following redirects, use it and verify the flow.
-If the local proxy can strip the redirect header, inspect one response before building a custom client.
+If evidence contradicts an assumption or a working result falls short, revisit the method immediately, even before any repair fails.
+Keep the goal and constraints fixed.
+For the open choice, follow `.devkit/managed/development/context/reference-first.md`.
 
 ## Compare and select
 

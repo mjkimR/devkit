@@ -1,23 +1,23 @@
 ---
 title: Learn from established solutions before experimenting
-summary: Read when choosing between an external reference, a local trial and another check in Adaptive work.
+summary: "Read when deciding whether a method needs an experiment in SDD or Adaptive and what still needs testing."
 ---
 
 # Learn from established solutions before experimenting
 
 Subject: adaptive-evidence
 Owning area: delivery
-Scope: adaptive
+Scope: all
 Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: The project owner chose to prioritize external evidence suited to the question in Adaptive work, including community reports and academic papers. Finding an open-source implementation is optional. Local experiments can settle remaining questions.
+Basis: The project owner extended Adaptive's preference for applicable external evidence to SDD and distinguished experiments from tests in both approaches. Community reports and academic papers can answer the question. Finding an open-source implementation is optional.
 
 ## Situation
 
-The Host or a delegate chooses how to resolve an uncertain method. Large tasks can multiply the cost
-when agents or successive batches investigate the same question.
+In SDD or Adaptive, the Host or a delegate chooses a method before or during implementation.
+Several agents or successive batches can spend time investigating the same question.
 
 ## Priority
 
@@ -28,9 +28,11 @@ The owner accepts the effort of finding and assessing relevant sources, with no 
 
 ## Left open
 
-The Host chooses sources and methods. A clear change can proceed directly.
-If sources are weak, conflicting or unavailable, or only the local environment can answer the question,
-the agent can use local evidence. Requested experiments and required verification still stand.
+The Host chooses sources and methods and can leave a choice to a delegate. A clear change can proceed directly.
+If only the local environment can answer the question, use local evidence. When sources are weak, conflicting
+or unavailable, a local experiment can resolve a remaining uncertainty.
+Tests still verify expected behavior even when a reference settles the method.
+Requested experiments and required verification still stand.
 
 ## Ask first
 
@@ -40,7 +42,7 @@ open. Requiring an independent trial for every established solution or a web sea
 ## Examples
 
 - A community report reproduces the same parser failure on the installed version and identifies the option
-  that fixes it. Apply and verify the fix without searching for another implementation
-  (`CAP-DLV-adaptive-development#upstream-investigation`).
-- The fastest batch size depends on the local workload. Measure the relevant alternatives on that workload
-  (`CAP-DLV-adaptive-development#trial-selection`).
+  that fixes it. Apply the option and run a regression test on the affected input
+  (`CAP-HARN-agent-guidance#reference-first`).
+- The fastest batch size depends on the local workload. If existing timings leave the choice open,
+  compare the relevant sizes on that workload (`CAP-HARN-agent-guidance#reference-first`).

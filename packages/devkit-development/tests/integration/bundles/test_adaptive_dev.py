@@ -12,6 +12,7 @@ from devkit_dist.features.distribution.models.errors import SelectionError
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import update_config
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
+from devkit_dist.features.distribution.usecases.context import GetContext
 from devkit_dist.features.distribution.usecases.sync import sync_project
 from distsupport.guidance import assert_rule
 
@@ -49,6 +50,7 @@ REMOVED_PATHS = (
     "skills/adaptive-dev/references/orchestration.md",
 )
 SKILL = BUNDLE / "skills/adaptive-dev"
+REFERENCE_FIRST = ".devkit/managed/development/context/reference-first.md"
 
 
 def _installed() -> list[InstalledBundle]:
@@ -73,6 +75,7 @@ def _adaptive_files() -> set[Path]:
         "skills/adaptive-dev",
         "skills/steer",
         "context/adaptive-dev.md",
+        "context/reference-first.md",
         "context/settled-decisions.md",
         "context/shared-code.md",
         "context/project-steering.md",
@@ -122,6 +125,45 @@ def test_removed_sources_are_gone_from_the_bundle() -> None:
     assert {path.name for path in (BUNDLE / "adaptive/roles").iterdir()} == {f"{role}.md" for role in KERNEL_ROLES}
 
 
+@pytest.mark.contract("CAP-HARN-agent-guidance#reference-first")
+def test_both_approaches_route_uncertain_methods_to_the_installed_reference(synced_template: Path) -> None:
+    constitution = GetContext().execute(synced_template, "development").constitution
+    assert constitution
+    assert_rule(constitution, "experiment resolves uncertainty", "choose a method", "test verifies expected behavior")
+    assert_rule(
+        constitution,
+        "SDD and Adaptive",
+        "method is uncertain",
+        REFERENCE_FIRST,
+        "Host or delegate",
+        "during implementation",
+        "before starting or delegating an optional experiment",
+    )
+    guidance = (synced_template / REFERENCE_FIRST).read_text()
+    assert_rule(guidance, "clear change", "implement and verify", "without research or an experiment")
+    assert_rule(guidance, "requested experiments", "tests", "required verification", "whether or not a reference")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#reference-first")
+@pytest.mark.contract("CAP-DLV-adaptive-development#local-prediction")
+@pytest.mark.contract("CAP-DLV-adaptive-development#reuse-eligibility")
+def test_installed_guidance_reserves_optional_experiments_for_open_choices(synced_template: Path) -> None:
+    guidance = (synced_template / REFERENCE_FIRST).read_text()
+    assert_rule(guidance, "only local conditions", "directly to local evidence")
+    assert_rule(guidance, "before an optional experiment", "prefer", "reliable external reference", "best suited")
+    assert_rule(guidance, "open-source", "question", "community", "papers")
+    assert_rule(guidance, "public search terms", "private inputs", "project details local")
+    assert_rule(guidance, "date or revision", "operating conditions", "local prediction")
+    assert_rule(guidance, "access fails", "continue with local evidence")
+    assert_rule(guidance, "settles the choice", "stop searching", "without a speculative experiment")
+    assert_rule(guidance, "licence obligations", "authorization", "exclude reuse")
+    assert_rule(guidance, "reuse existing observations", "brief", "reuse applicable evidence")
+    assert_rule(guidance, "weak", "conflicting", "unavailable", "local question", "observation alone")
+    assert_rule(guidance, "skip an optional experiment", "unless", "could change the next action")
+    assert_rule(guidance, "cheapest authorized experiment", "distinguishes", "alternatives")
+    assert_rule(guidance, "stop once", "selects the next action")
+
+
 @pytest.mark.contract("CAP-DLV-adaptive-development#kernel-selection")
 def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seeding(tmp_path: Path) -> None:
     """AC-01: both skills with their references, the six role files, the template and the pointer."""
@@ -139,6 +181,7 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
             "AGENTS.md",
             "bundle.toml",
             "context/adaptive-dev.md",
+            "context/reference-first.md",
             "context/settled-decisions.md",
             "context/shared-code.md",
             "context/project-steering.md",
@@ -153,6 +196,7 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
             "AGENTS.md",
             "bundle.toml",
             "context/adaptive-dev.md",
+            "context/reference-first.md",
             "context/settled-decisions.md",
             "context/shared-code.md",
             "context/project-steering.md",
@@ -189,16 +233,12 @@ def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seedi
         reference = "references/evidence-and-iteration.md"
         assert_rule((entry / "SKILL.md").read_text(), f"]({reference})", "before research", "implementation")
         evidence = (entry / reference).read_text()
-        assert_rule(evidence, "open-source", "public search terms", "local prediction")
-        assert_rule(evidence, "question", "community", "papers")
-        assert_rule(evidence, "licence obligations", "authorization", "exclude reuse")
-        assert_rule(evidence, "working result falls short", "revisit the method")
+        assert_rule(evidence, "working result falls short", "revisit the method", REFERENCE_FIRST)
         assert_rule(evidence, "strongest verified result", "recoverable revision", "stop condition")
         assert_rule(evidence, "complete outputs", "skipped required work", "displaced costs")
         assert_rule(evidence, "stop condition", "eligible incumbent", "tie", "inconclusive comparison")
         assert_rule(evidence, "retained version", "rerun instructions", "usage is blocked")
         assert_rule(evidence, "counterexample", "retry condition", "user edits")
-        assert_rule(evidence, "clear change", "without research or a trial")
     # Only the SDD component projects subagents.
     for agents in (".codex/agents", ".claude/agents", ".agents/agents"):
         directory = tmp_path / agents
