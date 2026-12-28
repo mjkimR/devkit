@@ -241,6 +241,31 @@ describe('namespace milestone discovery', () => {
 		expect(graph.find((m) => m.id === 'MS-web')?.members.map((m) => m.id)).toEqual(['PROP-api']);
 		expect(graph.some((m) => ['MS-base', 'MS-api'].includes(m.id))).toBe(false);
 	});
+	it('reads package proposal bundles and exact global single files across roots', async () => {
+		const bundle = 'docs/packages/api/work/proposals/PROP-api/proposal.md';
+		const single = 'docs/work/proposals/PROP-web.md';
+		const source = fixture({
+			'docs/work/roadmap/MS-live.md': header(
+				'MS-live',
+				'active',
+				'proposals: [PROP-api, PROP-web, PROP-wrong, PROP-nested]\n'
+			),
+			[bundle]: header('PROP-api', 'draft'),
+			[single]: header('PROP-web', 'queued'),
+			'docs/work/proposals/PROP-other.md': header('PROP-wrong', 'draft'),
+			'docs/packages/api/work/proposals/PROP-nested.md': header('PROP-nested', 'draft')
+		});
+		const { documents, errors } = await loadRoadmapDocuments(source, 'main', signal());
+		expect(errors).toEqual([]);
+		expect(buildRoadmap(documents, { history: false })[0].members.map((m) => m.path)).toEqual([
+			bundle,
+			single
+		]);
+		expect(source.blob).not.toHaveBeenCalledWith(
+			'docs/packages/api/work/proposals/PROP-nested.md',
+			expect.anything()
+		);
+	});
 	it('counts archived milestones in totals but reads only open bodies, in order, without scanning trees', async () => {
 		const values: Record<string, string> = {
 			...Object.fromEntries(

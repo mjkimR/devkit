@@ -15,7 +15,7 @@ export const isMilestonePath = (path: string) =>
 export async function discoverMilestonePaths(
 	source: RepositoryDataSource,
 	signal: AbortSignal
-): Promise<{ paths: string[]; errors: string[]; docsEntries: TreeItem[] }> {
+): Promise<{ paths: string[]; errors: string[]; proposalRoots: string[] }> {
 	const errors: string[] = [];
 	const list = async (path: string): Promise<TreeItem[]> => {
 		if (signal.aborted) return [];
@@ -44,12 +44,12 @@ export async function discoverMilestonePaths(
 		for (const pkg of await list('docs/packages'))
 			if (pkg.type === 'tree') docsRoots.push([pkg.path, await list(pkg.path)]);
 	const paths: string[] = [];
-	const workEntries: TreeItem[] = [];
+	const proposalRoots: string[] = [];
 	for (const [root, rootEntries] of docsRoots) {
 		const entries: TreeItem[] = [];
 		if (hasTree(rootEntries, `${root}/work`)) {
 			const work = await list(`${root}/work`);
-			if (root === 'docs') workEntries.push(...work);
+			if (hasTree(work, `${root}/work/proposals`)) proposalRoots.push(`${root}/work/proposals`);
 			if (hasTree(work, `${root}/work/roadmap`))
 				entries.push(...(await list(`${root}/work/roadmap`)));
 		}
@@ -64,15 +64,15 @@ export async function discoverMilestonePaths(
 		for (const item of entries)
 			if (item.type === 'blob' && isMilestonePath(item.path)) paths.push(item.path);
 	}
-	return { paths: [...new Set(paths)].sort(), errors, docsEntries: workEntries };
+	return { paths: [...new Set(paths)].sort(), errors, proposalRoots };
 }
 
 /** The discovered milestone bodies, read with six continuous workers. */
 export async function loadMilestoneDocuments(
 	source: RepositoryDataSource,
 	signal: AbortSignal
-): Promise<DocumentIndex & { docsEntries: TreeItem[] }> {
-	const { paths, errors, docsEntries } = await discoverMilestonePaths(source, signal);
+): Promise<DocumentIndex & { proposalRoots: string[] }> {
+	const { paths, errors, proposalRoots } = await discoverMilestonePaths(source, signal);
 	const documents: DocumentIndex['documents'] = [];
 	await readBlobs(
 		source,
@@ -82,5 +82,9 @@ export async function loadMilestoneDocuments(
 		(path, error) =>
 			errors.push(`${path}: ${error instanceof Error ? error.message : String(error)}`)
 	);
-	return { documents: documents.sort((a, b) => a.path.localeCompare(b.path)), errors, docsEntries };
+	return {
+		documents: documents.sort((a, b) => a.path.localeCompare(b.path)),
+		errors,
+		proposalRoots
+	};
 }

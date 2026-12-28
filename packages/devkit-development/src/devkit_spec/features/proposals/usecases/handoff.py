@@ -48,7 +48,6 @@ from __future__ import annotations
 
 import filecmp
 import hashlib
-import json
 import os
 import re
 import shutil
@@ -58,6 +57,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, NoReturn
 
+import yaml
 from devkit.advisory import Actor, AdvisoryError
 from devkit_agt.features.workflow import (
     Binding,
@@ -68,12 +68,13 @@ from devkit_agt.features.workflow import (
     write_decision,
 )
 from devkit_core.core import FrontmatterError
-from devkit_core.core.frontmatter import locate, parse, set_field
+from devkit_core.core.frontmatter import locate, parse
 from devkit_core.core.logs import get_logger
+from devkit_core.core.yaml import require_libyaml
 from devkit_dist.base.docs_layout import GROUPED, check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT
-from devkit_docs.features.documents import DocumentIndex, Kind, parse_document
+from devkit_docs.features.documents import DocumentIndex, Kind, field_node, parse_document
 from devkit_docs.features.documents.models.ids import is_legacy_id
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import Document
@@ -935,6 +936,48 @@ def _plan_pointers(root: Path, index: DocumentIndex, decisions: list[_Decision])
     return planned
 
 
+def _without_member(text: str, position: int) -> str | None:
+    """Remove one YAML sequence entry, keeping comments, quoting and line breaks of other members."""
+    block = locate(text)
+    if block is None or (field := field_node(block.header, "proposals")) is None:
+        return None
+    sequence = field[1]
+    if not isinstance(sequence, yaml.SequenceNode) or position >= len(sequence.value):
+        return None
+    item = sequence.value[position]
+    header = block.header
+    start, end = item.start_mark.index, item.end_mark.index
+    # Scan separators so punctuation in quoted values or comments is never treated as a comma or dash.
+    separator = yaml.FlowEntryToken if sequence.flow_style else yaml.BlockEntryToken
+    markers = [
+        token.start_mark.index
+        for token in yaml.scan(header, Loader=require_libyaml())
+        if isinstance(token, separator)
+        and sequence.start_mark.index <= token.start_mark.index < sequence.end_mark.index
+    ]
+    replacement = ""
+    if sequence.flow_style:
+        if position < len(markers):
+            end = markers[position] + 1
+            while header[end : end + 1] in (" ", "\t"):
+                end += 1
+        elif position and header[markers[-1] + 1 : start].strip() == "":
+            start = markers[-1]
+        # A comment between the previous comma and the last item belongs to the survivor.
+        # In that case leave the comma as a legal trailing separator.
+    else:
+        start = markers[position]
+        # A literal or folded scalar span can include the newline before the next field.
+        if header[end - 1] == "\n":
+            end -= 1
+        if len(sequence.value) == 1:
+            replacement = "[]" if header[start - 1] != "\n" else "  []"
+    line = header.rfind("\n", 0, start) + 1
+    if not replacement and not header[line:start].strip() and header[end : end + 1] == "\n":
+        start, end = line, end + 1
+    return text[: block.header_start + start] + replacement + text[block.header_start + end :]
+
+
 def _plan_membership_removal(index: DocumentIndex, source: Document) -> dict[Path, tuple[str, str]]:
     """Retire membership in the rollback-protected edits before general references become spec IDs."""
     changes = {}
@@ -945,9 +988,10 @@ def _plan_membership_removal(index: DocumentIndex, source: Document) -> dict[Pat
         _require_inside(index.root, target)
         original = _read(target, index.root)
         members = [member for member in milestone.proposals if member != source.id]
-        final = set_field(original, "proposals", json.dumps(members))
+        final = _without_member(original, milestone.proposals.index(source.id))
         if (
-            milestone.frontmatter["proposals"] != list(milestone.proposals)
+            final is None
+            or milestone.frontmatter["proposals"] != list(milestone.proposals)
             or parse(original).data != milestone.frontmatter
             or parse(final).data != {**milestone.frontmatter, "proposals": members}
         ):

@@ -1,7 +1,7 @@
 import { cachedResult, cacheGeneration, cacheResult } from './cache';
 import { isMilestonePath, loadMilestoneDocuments } from './milestones';
 import { parseBlob, type RepositoryDocument } from './documents';
-import { isProposalPath } from './identity';
+import { isRoadmapProposalPath } from './identity';
 import { normalizeTree, readBlobs, type RepositoryDataSource } from './repository';
 
 export interface Member {
@@ -36,9 +36,8 @@ const rank = (status: string) => {
 };
 
 function memberOf(doc: RepositoryDocument): Member | null {
-	if (!isProposalPath(doc.path)) return null;
 	const id = text(doc.meta.id);
-	if (!id.startsWith('PROP-')) return null;
+	if (!id.startsWith('PROP-') || !isRoadmapProposalPath(doc.path, id)) return null;
 	const status = text(doc.meta.status) || 'unknown';
 	return {
 		id,
@@ -106,15 +105,15 @@ export async function loadRoadmapDocuments(
 	const milestones = await loadMilestoneDocuments(source, signal);
 	const errors = milestones.errors;
 	const paths: string[] = [];
-	const root = 'docs/work/proposals';
-	if (
-		!signal.aborted &&
-		milestones.docsEntries.some((item) => item.type === 'tree' && item.path === root)
-	) {
+	for (const root of milestones.proposalRoots) {
+		if (signal.aborted) break;
 		try {
-			for (const item of normalizeTree(await source.tree(root, signal)))
-				if (item.type === 'tree' && isProposalPath(`${item.path}/proposal.md`))
-					paths.push(`${item.path}/proposal.md`);
+			for (const item of normalizeTree(await source.tree(root, signal))) {
+				if (item.path.slice(0, item.path.lastIndexOf('/')) !== root) continue;
+				const path = item.type === 'tree' ? `${item.path}/proposal.md` : item.path;
+				if ((item.type === 'tree' || item.type === 'blob') && isRoadmapProposalPath(path))
+					paths.push(path);
+			}
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			if (!signal.aborted) errors.push(`${root}: ${message}`);
@@ -129,7 +128,8 @@ export async function loadRoadmapDocuments(
 		(path, error) => {
 			const message = error instanceof Error ? error.message : String(error);
 			// A proposal directory without proposal.md is not a proposal bundle; any other failure is listed.
-			if (!MISSING.test(message)) errors.push(`${path}: ${message}`);
+			if (!path.endsWith('/proposal.md') || !MISSING.test(message))
+				errors.push(`${path}: ${message}`);
 		}
 	);
 	const result = { documents: documents.sort((a, b) => a.path.localeCompare(b.path)), errors };

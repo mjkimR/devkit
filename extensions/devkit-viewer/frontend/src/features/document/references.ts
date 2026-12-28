@@ -5,7 +5,7 @@ import {
 	ID_PATTERN,
 	identityResolver,
 	isArtifactPath,
-	isProposalPath,
+	isRoadmapProposalPath,
 	isFormal
 } from '../../api/identity';
 
@@ -116,7 +116,8 @@ export function deriveReferences(subject: RepositoryDocument, indexed: Repositor
 		if (
 			field === 'proposals' &&
 			result.document &&
-			(!isProposalPath(result.document.path) || documentId(result.document) !== written)
+			(!isRoadmapProposalPath(result.document.path, written) ||
+				documentId(result.document) !== written)
 		)
 			return { document: null, unavailable: 'missing' };
 		return result;
