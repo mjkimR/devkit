@@ -69,6 +69,13 @@ def test_written_fragment_keeps_exact_offsets_and_stays_out_of_rule_ids(key: str
     assert refs[3].entry is None and refs[3].rule == "rule"
 
 
+@pytest.mark.parametrize("key", ["[pivot]", "pivot]", "pi`vot", "pi\nvot"])
+def test_lookup_keeps_the_whole_key_even_with_markdown_delimiters(key: str) -> None:
+    assert split_entry(f"KN-sprites#{key}") == ("KN-sprites", key)
+    refs = body_references(f"`KN-sprites#{key}`", path="README.md")
+    assert [r.entry for r in refs] == (["pi"] if "`" in key else [])
+
+
 def test_entry_prose_obeys_existing_exclusions() -> None:
     text = "~~[KN-g#x]~~ [KN-g#x](url) ``KN-g#x`` `UC-x#x`\n<!-- `KN-g#x` -->\n```\n[KN-g#x]\n```\n"
     assert not body_references(text, path="README.md")

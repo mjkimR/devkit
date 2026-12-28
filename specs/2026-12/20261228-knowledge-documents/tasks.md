@@ -95,3 +95,13 @@ Starting HEAD `8814b08babcfa5884c25a07f71b2ac3d58357a61`. Observed base `724d92e
    repository rules and sync. The paired pivot CLI exercise verified display edits, promotion and a topic move.
 4. T-03 restored the README example. No deferred deliverables or expected failures remain.
 5. Submit the combined range for independent review. No scope or decision change requested.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD `e683a7e948783121d7f3ff8156b690e1d3fe676f`. Observed base `724d92e9d4f0717cf7d89873628978c4d8d9db47`. Task T-01.
+
+1. T-01 separates CLI argument splitting in ids.py from delimiter checks in markdown.py and adds unit cases in test_knowledge.py.
+2. The reviewer found malformed keys bypassing parent resolution. Keep Markdown span recognition strict.
+3. Both task exits, lint, type, affected unit and integration tests and repository rules passed. No E2E file changed.
+4. T-03 and T-04 will check CLI errors, T-04 evidence line alignment, T-05 ports and T-06 enclosing syntax. No expected failures carried.
+5. Recheck the second wave against the revised splitter.

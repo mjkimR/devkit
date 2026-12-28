@@ -75,7 +75,6 @@ CITATION_SOURCE = rf"({_tokens(RULE_PREFIXES)}){_FRAGMENT}"
 ENTRY_CITATION_SOURCE = rf"({_tokens((_KNOWLEDGE,))}){_FRAGMENT}"
 PROSE_CITATION_SOURCE = rf"({_tokens((*RULE_PREFIXES, _KNOWLEDGE))}){_FRAGMENT}"
 _CITATION = re.compile(rf"^{CITATION_SOURCE}$")
-_ENTRY = re.compile(ENTRY_CITATION_SOURCE)
 _RULE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
 _NOT_SLUG = re.compile(r"[^a-z0-9]+")
 
@@ -121,9 +120,9 @@ def split_citation(value: str) -> tuple[str, str] | None:
 
 
 def split_entry(value: str) -> tuple[str, str] | None:
-    """The knowledge document ID and written key, including empty or malformed keys."""
-    match = _ENTRY.fullmatch(value)
-    return (match.group(1), match.group(2)) if match is not None else None
+    """Split a lookup argument before key validation. Markdown delimiters apply only in prose."""
+    parent, separator, key = value.partition("#")
+    return (parent, key) if separator and kind_of(parent) is Kind.KNOWLEDGE else None
 
 
 def rule_slug(name: str) -> str:
