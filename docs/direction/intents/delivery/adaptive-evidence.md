@@ -12,7 +12,7 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: The project owner chose to prioritize applicable external knowledge over independent rediscovery in Adaptive work, with local experiments for questions that references cannot settle.
+Basis: The project owner chose to prioritize external evidence suited to the question in Adaptive work, including community reports and academic papers. Finding an open-source implementation is optional. Local experiments can settle remaining questions.
 
 ## Situation
 
@@ -22,6 +22,7 @@ when agents or successive batches investigate the same question.
 ## Priority
 
 Prefer a reliable, applicable external reference over an experiment that rediscovers the same answer.
+Choose sources by how well they answer the question under the relevant conditions.
 Rediscovery adds no value by itself. Rechecking a settled choice just for confidence wastes the owner's time and tokens.
 The owner accepts the effort of finding and assessing relevant sources, with no bound stated.
 
@@ -38,7 +39,8 @@ open. Requiring an independent trial for every established solution or a web sea
 
 ## Examples
 
-- A maintainer's regression test settles which parser option handles quoted fields. Share it with the next
-  batch and verify the selected fix (`CAP-DLV-adaptive-development#upstream-investigation`).
+- A community report reproduces the same parser failure on the installed version and identifies the option
+  that fixes it. Apply and verify the fix without searching for another implementation
+  (`CAP-DLV-adaptive-development#upstream-investigation`).
 - The fastest batch size depends on the local workload. Measure the relevant alternatives on that workload
   (`CAP-DLV-adaptive-development#trial-selection`).
