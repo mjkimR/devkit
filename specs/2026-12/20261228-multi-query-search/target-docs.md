@@ -2,7 +2,7 @@
 id: PROP-multi-query-search-target
 title: Target Living Spec Structure for PROP-multi-query-search
 status: draft
-proposal: PROP-multi-query-search
+proposal: SPEC-multi-query-search
 created_at: 2026-12-28
 targets:
   - file: docs/behavior/capabilities/search/CAP-SRCH-document-search.md
