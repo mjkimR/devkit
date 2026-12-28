@@ -6,6 +6,7 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 
 | Change | Check this if the project has… |
 | --- | --- |
+| [Unreleased Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
 | [Unreleased milestone membership](#milestone-membership) | Proposal placement, milestone references or proposal creation scripts |
 | [Unreleased essential skills](#moonshot-in-essential) | A custom moonshot role or a separate moonshot selection |
 | [Unreleased since 0.3.0](#grouped-document-paths) | Documents under old paths, including package roots and archives |
@@ -21,6 +22,14 @@ packages, use the paired procedure in place of the ordinary upgrade. Complete re
 old runtime before replacing it. Check document paths before the first sync with the new runtime.
 
 ## Unreleased
+
+### Knowledge search
+
+For `devkit docs search --kind knowledge`, group hits by `address`. Two entries such as
+KN-animation#pivot and KN-animation#offset share a path and a parent `id`.
+Check that both survive deduplication and open each address with `devkit docs show`.
+Use `devkit docs list knowledge` for a file inventory. Default and mixed searches keep
+their existing file keys. No source conversion is needed.
 
 ### Milestone membership
 

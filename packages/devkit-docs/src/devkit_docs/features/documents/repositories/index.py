@@ -286,6 +286,9 @@ class DocumentIndex:
     historical: set[str] = field(default_factory=set)
     workspaces: dict[str, Workspace] = field(default_factory=dict)
 
+    # The same snapshot as the entry ranges, including reads from an overlay. Never serialized.
+    knowledge_text: dict[str, str] = field(default_factory=dict, repr=False)
+
     @classmethod
     def load(
         cls,
@@ -337,6 +340,8 @@ class DocumentIndex:
                 index.problems.append(DocumentInvalidWarning(message, target_files=[relative]))
             elif document is not None:
                 index.add(document)
+                if document.kind is Kind.KNOWLEDGE:
+                    index.knowledge_text[relative] = text
                 if is_spec_anchor(relative) or is_proposal_anchor(unnamespaced(layout)):
                     anchors.append((document, text if document.status == "queued" else ""))
         if memo is not None:

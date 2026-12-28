@@ -1,8 +1,8 @@
 ---
 id: FB-consolidated-distribution-dismissed
 title: Distribution feedback, dismissed
-summary: Bundle asset synchronization, presets, package distribution, and the command form of bundle prose.
-target: docs/capabilities/distribution/
+summary: Bundle asset synchronization, template selection, presets, package distribution and command forms.
+target: docs/behavior/capabilities/distribution/
 status: dismissed
 created_at: 2026-10-31
 aliases:
@@ -12,6 +12,7 @@ aliases:
   - FB-maintenance-companion-playbooks
   - FB-parallel-pruning-cuts-both-owners
   - FB-presentation-fallback-field-unused
+  - FB-spec-templates-only-preset
 ---
 
 # [FB-consolidated-distribution-dismissed] Distribution feedback, dismissed
@@ -45,3 +46,9 @@ aliases:
 - **Symptom**: The presentation language fallback field is now always false
 - **Response**: Dismissed outcome
 - **Reason**: Dismissed as moot. Under the user decision recorded with the return to build-verify (`decisions/02-return-build-verify.yaml`), an unsupported `[presentation] language` again resolves to `en` with `fallback=true`, and `language_notices` reads that field to return the `PRESENTATION_LANGUAGE_UNSUPPORTED` warning from `devkit sync`, `devkit status` and `devkit config show`. The field is no longer constant or unused.
+
+## FB-spec-templates-only-preset
+
+- **Symptom**: devkit-spec offers no templates-only selection for an adaptive-dev repository
+- **Response**: Dismissed. Keep the existing preset selection.
+- **Reason**: Document templates come from the docs bundle. The spec bundle offered only the proposal template. Revisit if a consumer needs that template alone.

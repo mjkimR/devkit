@@ -1,0 +1,8 @@
+request: return:build-verify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: build-verify
+note: Preserve page spelling order when terms precede title, then verify command and
+  namespace inventories.
+at: '2026-12-28T15:06:56.380192Z'

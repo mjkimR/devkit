@@ -1,8 +1,8 @@
 ---
 id: FB-consolidated-delivery-dismissed
 title: Delivery feedback, dismissed
-summary: Delivery workflow stages, envelopes, proposal handoff records, worker write boundaries, and proposal scaffolding.
-target: docs/capabilities/delivery/
+summary: Delivery stages, handoff, worker boundaries, planning, scheduling, guidance tests and verification.
+target: docs/behavior/capabilities/delivery/
 status: dismissed
 created_at: 2026-10-31
 aliases:
@@ -24,6 +24,16 @@ aliases:
   - FB-spike-complete-without-evidence
   - FB-split-feedback-disposition-outside-scope
   - FB-target-docs-not-scaffoldable-after-new
+  - FB-guidance-tests-pin-sentences-across-files
+  - FB-shared-rule-with-planning-dependency
+  - FB-bugfix-reference-carries-evidence-procedure
+  - FB-discovery-scratch-in-deep-research-namespace
+  - FB-envelope-scope-extension-prose-duplicates-cli
+  - FB-narrow-planned-marker-inspection
+  - FB-relax-draft-pickup
+  - FB-scope-collect-omits-scheduling-decision
+  - FB-wave-replay-script-shipped-inline
+  - FB-worker-continue-on-sync-drift
 ---
 
 # [FB-consolidated-delivery-dismissed] Delivery feedback, dismissed
@@ -129,3 +139,63 @@ aliases:
 - **Symptom**: No command adds target-docs.md to a proposal bundle created without it
 - **Response**: Dismissed: no additional CLI or asset is planned
 - **Reason**: Adding a scaffold command or template for an existing proposal is not required by the current contract; manual authoring using the blueprint structure in `CAP-DLV-proposal-planning` section 4.4 is sufficient.
+
+## FB-guidance-tests-pin-sentences-across-files
+
+- **Symptom**: Spec bundle guidance tests pin exact sentences, and some pin one rule in two files
+- **Response**: Dismissed. Keep the existing guidance assertions.
+- **Reason**: Revisit if a cross-file assertion actually blocks an edit constrained by the size budget.
+
+## FB-shared-rule-with-planning-dependency
+
+- **Symptom**: Planning has no procedure for a rule that a depends_on proposal still in Planning also changes
+- **Response**: Dismissed. Keep separate rule drafts and the Planning procedure for citing dependencies.
+- **Reason**: Planning no longer edits the shared capability. Revisit if a sibling replacement prevents Development from applying a draft.
+
+## FB-bugfix-reference-carries-evidence-procedure
+
+- **Symptom**: spec-specify's bugfix reference also owns the reproduce and fix-verify evidence procedure
+- **Response**: Dismissed. Keep the evidence procedure in `references/bugfix.md`.
+- **Reason**: The placement is deliberate and the verification stage already routes to `spec-specify`.
+
+## FB-discovery-scratch-in-deep-research-namespace
+
+- **Symptom**: The discovery skill keeps scratch in the deep-research skill's transient directory
+- **Response**: Dismissed. Keep the shared scratch location.
+- **Reason**: Run names already distinguish the skills. Revisit if one skill cleans up another's files.
+
+## FB-envelope-scope-extension-prose-duplicates-cli
+
+- **Symptom**: worker-records.md restates the scope-extension field constraints the envelope CLI already enforces
+- **Response**: Dismissed. Keep the field constraints in the worker guidance.
+- **Reason**: Removing the explanation saves little and requires changing a pinned test.
+
+## FB-narrow-planned-marker-inspection
+
+- **Symptom**: Planned-marker inspection at reconcile could cover fewer documents
+- **Response**: Dismissed. Keep full planned-marker inspection at reconciliation.
+- **Reason**: No failure or cost was demonstrated. A narrower scan risks leaving a delivered rule marked planned. Revisit with measured inspection cost.
+
+## FB-relax-draft-pickup
+
+- **Symptom**: Draft pickup could need fewer conditions
+- **Response**: Dismissed. Keep the draft pickup conditions.
+- **Reason**: No particular step was shown to block queued work. The earlier non-goal alone supplies no such case.
+
+## FB-scope-collect-omits-scheduling-decision
+
+- **Symptom**: devkit spec scope collect leaves the sequential/parallel decision to SKILL.md prose
+- **Response**: Dismissed. Retain the evidence-only behavior of `devkit spec scope collect` under `ADR-collect-only-scope-observation`.
+- **Reason**: The caller owns scheduling. Reconsider if a scheduling error occurs.
+
+## FB-wave-replay-script-shipped-inline
+
+- **Symptom**: spec-orchestrate's recovery reference ships an inline Python wave-replay script importing internal modules
+- **Response**: Dismissed. Keep the inline replay script and its test.
+- **Reason**: The test executes the shipped script. Revisit if it misses a breakage or another consumer needs replay.
+
+## FB-worker-continue-on-sync-drift
+
+- **Symptom**: A development worker could continue on sync check drift instead of stopping
+- **Response**: Dismissed. Keep the worker stop on synchronization drift.
+- **Reason**: Continuing could return drift with a change. Revisit if a worker encounters an actual stop outside its write scope.

@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-development-context-routing
+by: user
+at: '2026-12-28T14:45:48.508376Z'

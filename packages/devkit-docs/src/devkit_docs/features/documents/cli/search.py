@@ -53,6 +53,7 @@ def _evidence(hit: SpecHit) -> dict[str, object]:
     type=click.Choice([str(kind) for kind in Kind]),
     help="Only this kind (repeatable)",
 )
+@click.option("--topic", help="With knowledge alone, select this exact topic directory")
 @click.option("--history", is_flag=True, help=HISTORY_HELP)
 @NAMESPACE
 @ALL_NAMESPACES
@@ -80,6 +81,7 @@ def search_cmd(
     explain: bool,
     kinds: tuple[str, ...],
     history: bool,
+    topic: str | None,
     namespace: str | None,
     all_namespaces: bool,
     mode: str,
@@ -121,18 +123,27 @@ def search_cmd(
         limit,
         min_similarity,
         extra_queries=extra_queries,
+        topic=topic,
     )
+    explain_senses = explain and set(kinds) == {Kind.KNOWLEDGE}
+    queries: list[dict[str, object]] = [
+        {"query": m.query, "expanded": m.expanded, "vote": m.vote} for m in result.queries
+    ]
     if is_json(output_format):
+        if explain_senses:
+            for row, member in zip(queries, result.queries, strict=True):
+                row["additions"] = [asdict(item) for item in member.additions]
         echo_json(
             {
                 "query": result.query,
                 "expanded": result.expanded,
-                **({"queries": [asdict(member) for member in result.queries]} if extra_queries else {}),
+                **({"queries": queries} if extra_queries or explain_senses else {}),
                 "mode": str(result.mode),
                 "namespace": scope.selection.name,
                 "hits": [
                     hit.document.to_dict()
                     | {"namespace": scope.namespace_of(hit.document), "score": hit.score, "pinned": hit.pinned}
+                    | (asdict(hit.source) if hit.source else {})
                     | (_evidence(hit) if explain else {})
                     for hit in result.hits
                 ],
@@ -142,9 +153,12 @@ def search_cmd(
     else:
         count = {"queries": len(result.queries)} if extra_queries and not explain else {}
         click.echo(fields_line("SEARCH", query=result.query, mode=str(result.mode), count=len(result.hits), **count))
-        if extra_queries and explain:
+        if (extra_queries and explain) or explain_senses:
             for ordinal, member in enumerate(result.queries, start=1):
-                click.echo(fields_line("QUERY", ordinal=ordinal, **asdict(member)))
+                click.echo(fields_line("QUERY", ordinal=ordinal, **queries[ordinal - 1]))
+                if explain_senses:
+                    for addition in member.additions:
+                        click.echo(fields_line("ADDITION", ordinal=ordinal, **asdict(addition)))
         for hit in result.hits:
             document = hit.document
             score = None if hit.score is None else f"{hit.score:.4f}"
@@ -159,6 +173,7 @@ def search_cmd(
                     path=document.path,
                     **scope.fields(document),
                     title=document.title,
+                    **(asdict(hit.source) if hit.source else {}),
                 )
             )
             if explain:

@@ -1,0 +1,20 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:13:29.921033Z'
+status: completed
+summary: Closes reconcile-check-01. Independent reviewer confirmed all four fixes across lookup, search, namespaces, command catalog, use case, CLI reference and migration guide.
+findings: []
+assumptions:
+- Emulated read boundary, scoped commands and unchanged Git snapshots. No outside reads. The command inventory belongs to CAP-HARN-command-mount.
+unverified_areas:
+- Reviewer did not run the broader affected suite.
+checks:
+  diff: PASS matching HEAD and git diff --check
+  reflection: PASS seven targets, inbound references, support links and no delivered planned markers or waivers
+  prior_findings: PASS source ordering and display, address hits and ranks, command and paging catalog, namespace interfaces
+  tests: SKIP static review. Caller supplied 13 retrieval tests and 6 of 6 lexical and hybrid labels at bb85c29b784ec02e3c257e9bb21bdddc46f481ea
+diff_scope:
+  base: 533311b32da1ab1c535a9391a9bf74b2d46feb32
+  head: b14f665a588740e4d2746fc61bf0bb748085e9ca

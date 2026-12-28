@@ -12,6 +12,7 @@ capabilities:
   - CAP-DOCS-document-search
   - CAP-DOCS-namespaces
 entrypoints:
+  - packages/devkit-docs/src/devkit_docs/features/documents/cli/knowledge.py
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/choices.py
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py
 created_at: 2026-10-13
@@ -26,7 +27,7 @@ created_at: 2026-10-13
   agent, and follow their references, without reading the whole `docs/` tree, so that the agent changes code against
   the current contract, cites documents by their exact IDs and spends its context budget only on documents that
   matter
-- **Scope**: `devkit docs resolve`, `refs` (with `--supersedes` for decisions), `graph`, `list`, `choices` and `search` over the document index
+- **Scope**: `devkit docs resolve`, `refs` (with `--supersedes` for decisions), `graph`, `list`, `knowledge`, `terms`, `choices` and `search` over the document index
 - **Trigger**: the agent starts or continues development work holding one handle: an ID quoted in a task or a review,
   a feature, subject, area, package, code path, a free-text description of the intent, or a document it already has open
 - **Preconditions**: the project has devkit-docs installed and the `docs` bundle selected; the Living Spec documents may be
@@ -51,7 +52,7 @@ created_at: 2026-10-13
 ## 3. Extensions
 
 - **1a.** The agent knows a symptom or intent. It can search by meaning and add technical rewrites.
-  The system ranks current documents by ID and English summary, using title, area and body for
+  For default or mixed searches the system ranks whole documents by ID and English summary, using title, area and body for
   lexical matches. The agent can narrow the search to designs, domain models or operations guides.
   Exact ID, alias, path and file-name matches come first. The agent can trace a chosen hit to
   the matching input and resumes at step 3 (`CAP-DOCS-document-search`).
@@ -79,6 +80,12 @@ created_at: 2026-10-13
   For conflicting priorities without precedence, the agent refers only the unresolved effect
   to the responsible person and continues independent work
   (`CAP-DOCS-documentation-ownership#unresolved-authority`).
+- **1i.** The agent needs external knowledge about a symptom. It lists topics with `docs knowledge`,
+  compares candidate meanings with `docs terms` and narrows `docs search --kind knowledge` by
+  `--topic`. It can supply a rewrite with `--query`. It opens a matching address with `docs show`,
+  checks the source and limits, and resumes at step 3. Project choices still follow 1g.
+- **1j.** An invalid topic or a topic used with mixed search kinds gives `ARGUMENT_INVALID`.
+  The agent corrects the selection and resumes at 1i. An empty result succeeds and permits another query.
 - **2a.** No document declares the ID: the system reports the resolved IDs first, then fails with
   `DOCS_ID_UNRESOLVED`; the agent searches by meaning; resumes at 1a.
 - **2b.** Several documents declare the ID: the system fails with `DOCS_ID_DUPLICATE` and lists them; the use case
@@ -111,6 +118,7 @@ created_at: 2026-10-13
   the documents linked to them; historical documents (completed spec bundles, done or dropped milestones and
   terminal-status feedback, decisions, proposals and role documents) stayed out of the results unless the agent asked for history or
   named their status, and `list` reported how many it left out (`hidden=` with a `[HISTORY_CMD: ...]` line).
+- In 1i the agent can open the exact page or entry and check its meaning in context.
 - For scoped choices, the agent can distinguish project commitments from package refinements and
   planned direction. It can trace each match and its declared purposes separately. A partial selection identifies the gap and preserves independently usable results.
 - **Minimal guarantee**: every lookup reads only and changes no file. The index omits unreadable
@@ -145,6 +153,14 @@ created_at: 2026-10-13
   requesting one explained hit
 - **Then**: the guide appears once, pinned by the second input's ID match, and the agent can follow
   its references
+
+### Scenario 2b. Read the right sense of a term
+
+- **Covers**: 1i, 1j
+- **Given**: pivot has animation and equipment meanings, and a sprite jumps after trimming
+- **When**: the agent compares both terms, selects animation and supplies an English symptom rewrite
+- **Then**: the matching page address opens the placement passage and its unrotated, top-left limits.
+  A valid topic with no matches exits 0. A reserved topic exits 2 with `ARGUMENT_INVALID`.
 
 ### Scenario 3: Finds the documents that own a code path
 - **Covers**: 1b

@@ -1,6 +1,7 @@
 """Document search: devkit's ranking (``devkit_dist.features.search``) with the document search policy.
 
-The policy on top of the generic ranking:
+Knowledge-only requests project current pages and glossary entries, keyed by address.
+All other selections retain the whole-document policy:
 
 - **Candidates** are the indexed documents (``documents.DocumentIndex``), without the historical ones
   (``DocumentIndex.is_browsing_historical``: completed or returned bundles, closed milestones, terminal statuses) unless
@@ -34,9 +35,10 @@ from devkit_core.core.yaml import safe_load
 from devkit_dist.base.docs_layout import GROUPED
 from devkit_dist.features.search import SearchContribution, SearchDocument, SearchIndex, SearchMode, tokenize
 
-from devkit_docs.base.errors import GlossaryInvalidError
+from devkit_docs.base.errors import DocumentInvalidWarning, GlossaryInvalidError
 from devkit_docs.features.documents import Document, DocumentIndex, Kind, definition
 from devkit_docs.features.documents.repositories.index import read_only_index
+from devkit_docs.features.documents.services.knowledge import Sense, check_topic, declaration_line, senses
 from devkit_docs.features.documents.usecases.browse import NamespaceScope
 
 GLOSSARY_PATH = f"docs/{GROUPED['steering']}/glossary.yaml"
@@ -46,17 +48,33 @@ DEFAULT_MIN_SIMILARITY = 0.35
 
 
 @dataclass(frozen=True)
+class Addition:
+    term: str
+    origin: str
+
+
+@dataclass(frozen=True)
 class QueryMember:
     """Original input, prepared ranking text and the first ordinal for that text."""
 
     query: str
     expanded: str
     vote: int
+    additions: tuple[Addition, ...] = ()
 
 
 @dataclass(frozen=True)
 class Pin:
     ordinal: int
+    reason: str
+
+
+@dataclass(frozen=True)
+class SourceMatch:
+    address: str
+    topic: str
+    section: str
+    line: int
     reason: str
 
 
@@ -69,6 +87,7 @@ class SpecHit:
     pinned: bool
     contributions: tuple[SearchContribution, ...]
     pins: tuple[Pin, ...]
+    source: SourceMatch | None = None
 
 
 @dataclass(frozen=True)
@@ -78,6 +97,7 @@ class SpecSearchResult:
     mode: SearchMode
     hits: list[SpecHit]
     queries: tuple[QueryMember, ...]
+    warnings: tuple[DocumentInvalidWarning, ...] = ()
 
 
 def load_glossary(root: Path, paths: Sequence[str] | None = None) -> dict[tuple[str, ...], list[str]]:
@@ -129,13 +149,19 @@ def _contains(words: list[str], sequence: tuple[str, ...]) -> bool:
     return any(tuple(words[start : start + width]) == sequence for start in range(len(words) - width + 1))
 
 
-def expand_query(query: str, glossary: dict[tuple[str, ...], list[str]]) -> str:
+def expand_query(
+    query: str,
+    glossary: dict[tuple[str, ...], list[str]],
+    *,
+    external: Sequence[Sense] = (),
+    additions: list[Addition] | None = None,
+) -> str:
     """``query`` followed by the synonym clusters of the glossary terms it contains.
 
     Terms and query are compared as devkit's ``tokenize`` words, so ``Work_Scope`` matches the term ``work-scope``
     and ``cafe`` the term ``café``; a term of several words matches them consecutively.
     """
-    if not glossary:
+    if not glossary and not external:
         return query
     words = tokenize(query)
     extra: list[str] = []
@@ -146,6 +172,27 @@ def expand_query(query: str, glossary: dict[tuple[str, ...], list[str]]) -> str:
                 for term in cluster
                 if term not in extra and not (tokenize(term) and _contains(words, tuple(tokenize(term))))
             )
+    if additions is not None:
+        additions.extend(Addition(term, "project") for term in extra)
+    if external:
+        owners: dict[tuple[str, ...], set[str]] = {}
+        for item in external:
+            for spelling in item.spellings:
+                trigger = tuple(tokenize(spelling.text))
+                if trigger and trigger not in glossary and _contains(words, trigger):
+                    owners.setdefault(trigger, set()).add(item.address)
+        matches = {next(iter(group)) for group in owners.values() if len(group) == 1}
+        seen = {tuple(tokenize(term)) for term in extra}
+        for item in sorted(external, key=lambda item: item.address):
+            if item.address not in matches:
+                continue
+            for spelling in sorted(item.spellings, key=lambda row: (row.line, row.column)):
+                tokens = tuple(tokenize(spelling.text))
+                if tokens and tokens not in seen and not _contains(words, tokens):
+                    extra.append(spelling.text)
+                    seen.add(tokens)
+                    if additions is not None:
+                        additions.append(Addition(spelling.text, item.address))
     return " ".join([query, *extra]) if extra else query
 
 
@@ -190,18 +237,92 @@ def _validate_queries(query: str, extra_queries: Sequence[str]) -> None:
 
 
 def _prepare_queries(
-    query: str, extra_queries: Sequence[str], glossary: dict[tuple[str, ...], list[str]]
+    query: str, extra_queries: Sequence[str], glossary: dict[tuple[str, ...], list[str]], external: Sequence[Sense]
 ) -> tuple[QueryMember, ...]:
-    expansions: dict[str, str] = {}
+    expansions: dict[str, tuple[str, tuple[Addition, ...]]] = {}
     votes: dict[str, int] = {}
     members = []
     for ordinal, original in enumerate((query, *extra_queries), start=1):
         spelling = original.strip() if extra_queries else original
         if spelling not in expansions:
-            expansions[spelling] = expand_query(spelling, glossary)
-        expanded = expansions[spelling]
-        members.append(QueryMember(original, expanded, votes.setdefault(expanded, ordinal)))
+            additions: list[Addition] = []
+            prepared = expand_query(spelling, glossary, external=external, additions=additions)
+            expansions[spelling] = prepared, tuple(additions)
+        expanded, origins = expansions[spelling]
+        members.append(QueryMember(original, expanded, votes.setdefault(expanded, ordinal), origins))
     return tuple(members)
+
+
+def _rankable(item: Sense) -> SearchDocument:
+    """Each selected page or entry has one vector, with translations only in lexical fields."""
+    if item.document.knowledge_type == "glossary":
+        dense = (item.spellings[0], item.meaning)
+        lexical = (row for row in item.body if row.line != item.meaning.line)
+    else:
+        dense = (item.meaning, *item.situations)
+        body_lines = {row.line for row in item.body}
+        lexical = iter((*(spelling for spelling in item.spellings if spelling.line not in body_lines), *item.body))
+    return SearchDocument(item.address, "\n".join(row.text for row in dense), "\n".join(row.text for row in lexical))
+
+
+def _source_match(
+    item: Sense, members: Sequence[QueryMember], contributions: Sequence[SearchContribution], mode: SearchMode
+) -> SourceMatch:
+    entry = item.document.knowledge_type == "glossary"
+    fields = (
+        ("situation", item.situations),
+        ("spelling", item.spellings),
+        ("definition" if entry else "summary", (item.meaning,)),
+        ("body", item.body),
+    )
+    source = SourceMatch(
+        item.address, item.document.topic, "metadata", item.line if entry else item.meaning.line, "dense"
+    )
+    if mode is SearchMode.DENSE:
+        return source
+    best: tuple[int, int, int, int, int] | None = None
+    for contribution in contributions:
+        member = members[contribution.ordinal - 1]
+        original = tuple(tokenize(member.query))
+        expanded = set(tokenize(member.expanded))
+        for priority, (section, passages) in enumerate(fields):
+            for passage in passages:
+                words = tokenize(passage.text)
+                count = len(expanded.intersection(words))
+                if not count:
+                    continue
+                exact = bool(original) and _contains(words, original)
+                order = (int(exact), 0 if exact else count, -contribution.ordinal, -priority, -passage.line)
+                if best is None or order > best:
+                    best = order
+                    source = SourceMatch(
+                        item.address, item.document.topic, section, passage.line, "phrase" if exact else "words"
+                    )
+    return source
+
+
+def _knowledge_pins(
+    index: DocumentIndex, candidates: Sequence[Document], addresses: dict[str, Sense], original: str
+) -> dict[str, str]:
+    """Resolve the parent globally. A fragment is an exact, case-sensitive key."""
+    parent, fragment, key = original.strip().partition("#")
+    wanted = parent.casefold()
+    matches = {}
+    for document in candidates:
+        reason = _pin_reason(document, wanted)
+        if not reason:
+            continue
+        if reason == "alias":
+            alias = next(alias for alias in document.aliases if alias.casefold() == wanted)
+            if index.resolve(alias) is not document:
+                continue
+        if fragment:
+            address = f"{document.id}#{key}"
+            if reason in {"alias", "id"} and address in addresses:
+                matches[address] = reason
+        else:
+            matches[document.id] = reason
+    return matches
 
 
 def search_documents(
@@ -216,51 +337,71 @@ def search_documents(
     min_similarity: float = DEFAULT_MIN_SIMILARITY,
     accept: Callable[[Document], bool] | None = None,
     glossary_paths: Sequence[str] | None = None,
+    topic: str | None = None,
 ) -> SpecSearchResult:
     """Rank the documents of ``index`` for ``query`` under the document search policy; ``limit`` ``0`` returns all.
 
     ``extra_queries`` contribute independent rankings. ``accept`` narrows candidates (a namespace selection).
     """
     _validate_queries(query, extra_queries)
+    knowledge_only = set(kinds) == {Kind.KNOWLEDGE}
+    check_topic(topic, knowledge_only=knowledge_only)
     candidates = [
         document
         for document in index.documents
         if (not kinds or document.kind in kinds)
+        and (topic is None or document.topic == topic)
         and (history or not index.is_browsing_historical(document))
         and (accept is None or accept(document))
     ]
-    members = _prepare_queries(query, extra_queries, load_glossary(index.root, glossary_paths))
+    warnings: list[DocumentInvalidWarning] = []
+    selected = senses(index, candidates, warnings) if knowledge_only else []
+    addresses = {item.address: item for item in selected}
+    members = _prepare_queries(query, extra_queries, load_glossary(index.root, glossary_paths), selected)
     votes = [member for ordinal, member in enumerate(members, start=1) if member.vote == ordinal]
     pins: dict[str, list[Pin]] = {}
     for ordinal, member in enumerate(members, start=1):
-        wanted = member.query.strip().casefold()
-        for document in candidates:
-            if reason := _pin_reason(document, wanted):
-                pins.setdefault(document.path, []).append(Pin(ordinal, reason))
-    ranking = SearchIndex(
-        [
-            SearchDocument(
-                document.path,
-                metadata(document),
-                "\n".join([document.title, document.area, _body(index.root, document)]),
-            )
-            for document in candidates
-        ]
-    )
+        if knowledge_only:
+            for address, reason in _knowledge_pins(index, candidates, addresses, member.query).items():
+                pins.setdefault(address, []).append(Pin(ordinal, reason))
+        else:
+            wanted = member.query.strip().casefold()
+            for document in candidates:
+                if reason := _pin_reason(document, wanted):
+                    pins.setdefault(document.path, []).append(Pin(ordinal, reason))
+    if knowledge_only:
+        documents = {doc.id: doc for doc in candidates}
+        documents.update({item.address: item.document for item in selected})
+        ranking = SearchIndex([_rankable(item) for item in selected])
+    else:
+        documents = {doc.path: doc for doc in candidates}
+        ranking = SearchIndex(
+            [
+                SearchDocument(doc.path, metadata(doc), "\n".join([doc.title, doc.area, _body(index.root, doc)]))
+                for doc in candidates
+            ]
+        )
     result = ranking.search_many([member.expanded for member in votes], mode=mode, min_similarity=min_similarity)
-    by_path = {document.path: document for document in candidates}
     ranked = {hit.id: hit for hit in result.hits}
-    paths = sorted(pins, key=lambda path: (pins[path][0].ordinal, path))
-    paths.extend(path for path in ranked if path not in pins)
+    keys = sorted(pins, key=lambda key: (pins[key][0].ordinal, documents[key].path, key))
+    keys.extend(key for key in ranked if key not in pins)
     hits = []
-    for path in paths[:limit] if limit else paths:
-        hit = ranked.get(path)
-        score = hit.score if hit and path not in pins else None
+    for key in keys[:limit] if limit else keys:
+        hit = ranked.get(key)
+        score = hit.score if hit and key not in pins else None
         contributions = tuple(
             SearchContribution(votes[item.ordinal - 1].vote, item.rank) for item in (hit.contributions if hit else ())
         )
-        hits.append(SpecHit(by_path[path], score, path in pins, contributions, tuple(pins.get(path, ()))))
-    return SpecSearchResult(query, members[0].expanded, result.mode, hits, members)
+        document = documents[key]
+        source = None
+        if knowledge_only:
+            if key in pins:
+                line = addresses[key].line if key in addresses else declaration_line(index, document)
+                source = SourceMatch(key, document.topic, "address", line, pins[key][0].reason)
+            else:
+                source = _source_match(addresses[key], members, contributions, result.mode)
+        hits.append(SpecHit(document, score, key in pins, contributions, tuple(pins.get(key, ())), source))
+    return SpecSearchResult(query, members[0].expanded, result.mode, hits, members, tuple(warnings))
 
 
 class SearchDocumentsUseCase(BaseUseCase):
@@ -279,6 +420,7 @@ class SearchDocumentsUseCase(BaseUseCase):
         min_similarity: float,
         *,
         extra_queries: Sequence[str] = (),
+        topic: str | None = None,
     ) -> tuple[SpecSearchResult, Sequence[AdvisoryError], NamespaceScope]:
         _validate_queries(query, extra_queries)
         with read_only_index(Kind.KNOWLEDGE in kinds):
@@ -286,24 +428,26 @@ class SearchDocumentsUseCase(BaseUseCase):
                 index = DocumentIndex.load(root, read=lambda path: path.read_text(encoding="utf-8"))
             else:
                 index = DocumentIndex.load(root)
-        scope = NamespaceScope.of(index, namespace, all_namespaces)
-        result = search_documents(
-            index,
-            query,
-            extra_queries=extra_queries,
-            kinds={Kind(kind) for kind in kinds},
-            history=history,
-            mode=SearchMode(mode),
-            limit=limit,
-            min_similarity=min_similarity,
-            accept=scope.accepts,
-            glossary_paths=[
-                GLOSSARY_PATH,
-                *(
-                    f"{item.docs}/{GROUPED['steering']}/glossary.yaml"
-                    for item in sorted(scope.namespaces, key=lambda item: item.name)
-                    if scope.selection.matches(item.name)
-                ),
-            ],
-        )
-        return result, index.problems, scope
+            with index.problems_on_refusal():
+                scope = NamespaceScope.of(index, namespace, all_namespaces)
+                result = search_documents(
+                    index,
+                    query,
+                    extra_queries=extra_queries,
+                    topic=topic,
+                    kinds={Kind(kind) for kind in kinds},
+                    history=history,
+                    mode=SearchMode(mode),
+                    limit=limit,
+                    min_similarity=min_similarity,
+                    accept=scope.accepts,
+                    glossary_paths=[
+                        GLOSSARY_PATH,
+                        *(
+                            f"{item.docs}/{GROUPED['steering']}/glossary.yaml"
+                            for item in sorted(scope.namespaces, key=lambda item: item.name)
+                            if scope.selection.matches(item.name)
+                        ),
+                    ],
+                )
+                return result, [*index.problems, *result.warnings], scope

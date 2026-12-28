@@ -1,0 +1,30 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:16:47.104538Z'
+status: completed
+summary: round 2; Edited and Retired now fail on action two, study keeps its target and delegated roles omit coordinator prerequisites. Two source association gaps remain, including the recurring omission.
+findings:
+- issue: 'recurs: review-01.yaml #3; Removing a required role association still passes the complete inventory check.'
+  evidence: packages/devkit-development/tests/integration/bundles/test_context_sources.py:73-104 omits essential/subagents/implementer.md. Changing context_spans.tsv:153 to Delegate alone passed the complete inventory. Changing the role handoff then omitted Implementer despite Delivery.tla:9 and Expected.tla:56.
+  failure_condition: Removing the Implementer association from the essential subagent leaves aggregate coverage intact and drops the affected case from a later handoff diagnostic.
+  suggested_action: Check essential handoffs independently and test omissions for implementer, reviewer and Scout.
+  resolution: open
+  severity: P1
+- issue: The revised mapping omits overlay consumers and design cases governed by delegation.
+  evidence: packages/devkit-development/tests/support/spec_support/context_spans.tsv:49,53 and test_context_sources.py:63-88. In-memory mutations of extensions.md:8 omitted Planner and Implementer from diagnostics. Changing delegation.md:16 omitted Outcome.
+  failure_condition: The file digest changes but the diagnostic misdirects review when the overlay or design trigger changes.
+  suggested_action: Keep coordinator-only entry reads. Add Planner and Implementer for the overlay passage and design cases for delegation. Check the associations and mutate each passage.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated isolation with matching HEAD, index and worktree snapshots. No outside reads reported.
+unverified_areas:
+- Reviewer did not rerun TLC or installed checks.
+checks:
+  reviewer: PASS in-memory source mutations reproduced both gaps
+  tests: SKIP worker ran nine integration tests and 81 TLC entries at 77285899bceb9077a6f4edf871d73565bd26bf31. Full suite pending during review.
+diff_scope:
+  base: 80e7fa011dd4e88d58836217f732bbf808e5d9a0
+  head: 1de5176f525fa2928de35ffe17b42b83264404d8

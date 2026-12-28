@@ -1,0 +1,18 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:35:09.171265Z'
+status: completed
+summary: round 4; PASS. The six named-role cases match the Essential handoffs. RoleLate, NestedLate and OverlayEarly preserve the required inputs and expose the misplaced read, including after nested context loss. The coordinator and brief-only exceptions remain intact. No check was loosened.
+findings: []
+assumptions:
+- Emulated confinement with matching tree, HEAD and real index. No outside reads reported. Project pin and bounded cases define executable scope.
+unverified_areas:
+- Reviewer did not replay TLC or installed wheels. Fresh full suite and final checks pending at dispatch.
+checks:
+  reviewer: PASS Matched 88 file hashes, 84 replay results, six role cases against source cues and three faults against their named invariants. Git diff check passed.
+  tests: SKIP Worker ran 28 integration, six installed and 84 model cases at e7f808f7d10926829ee6acc8c0ab64758cf3b88e per reverify-03.yaml, unchanged except for records.
+diff_scope:
+  base: 3c6cdf3a6d3e1725529d07dc88ef9504472060fd
+  head: bb3a95bf2cf5cc7ec030c59545c1d4b51e368d4c

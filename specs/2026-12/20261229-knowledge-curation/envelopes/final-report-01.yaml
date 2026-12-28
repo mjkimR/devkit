@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T16:18:39.790796Z'
+status: completed
+summary: Both approaches reach the same docs-only usage and curation instructions. Independent readers distinguished the two pivot senses, recovered both offset versions and left rotation claims and tooltip focus open.
+findings: []
+assumptions:
+- Consumer cases test local fixtures. Neither source checks nor models guarantee general agent behavior.
+checks:
+  tests: PASS just test-affected --base main --tier all -- -n 4 at 999bbf844cac9163cf459bbaf01de9ae745a74fc against c6c1e14cd6bef7332b75f996d1961f8aa2e5aa19, mode=full 11778 passed 17 skipped
+  build: PASS clean docs and development wheels, devkit generated check 2/2 and devkit docs model check INV-development-context-verification --workers 3 85/85 at 999bbf844cac9163cf459bbaf01de9ae745a74fc
+  lint: PASS just lint-check and just check at 999bbf844cac9163cf459bbaf01de9ae745a74fc, devkit rules check --ci --base main, devkit sync --check and git diff --check across the handoff
+diff_scope:
+  base: e624a2f9f2da9625dde8c53440881e4b1c1e69e5
+  head: 3a6c4e4cce136442c588793b5e9f4116cad69a03

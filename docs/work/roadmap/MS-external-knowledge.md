@@ -6,8 +6,7 @@ status: planned
 created_at: 2026-12-28
 depends_on: []
 proposals:
-  - PROP-knowledge-retrieval
-  - PROP-knowledge-curation
+  []
 ---
 
 # [MS-external-knowledge] Find and reuse external knowledge in development

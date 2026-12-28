@@ -1,0 +1,43 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:00:07.554628Z'
+status: completed
+summary: Independent review of AC-01 through AC-04 reproduced four gaps in passage extraction, spelling order and paging. Default ranking and direct lookup remain unchanged.
+findings:
+- issue: Inline code is lost from meanings and searchable text.
+  evidence: services/knowledge.py:94-98 masks pivotSize in a code span. Probe found no lexical hit.
+  failure_condition: A technical term is written as inline code.
+  suggested_action: Preserve inline code while excluding fences and comments. Test display and search.
+  resolution: open
+  severity: P1
+- issue: Merged YAML fields disappear or raise KeyError on parent pins.
+  evidence: services/knowledge.py:58-79,132-137 ignores merged terms and situations and assumes a direct id node.
+  failure_condition: YAML supplies the id, terms or when through a merge key.
+  suggested_action: Resolve field locations for merged values and test both pages and parent pins.
+  resolution: open
+  severity: P1
+- issue: Expansion groups Terms before Equivalent irrespective of declaration order.
+  evidence: services/knowledge.py:123. An Equivalent line before Terms was appended last.
+  failure_condition: Interleaved alternate spelling fields.
+  suggested_action: Collect and explain additions in source order.
+  resolution: open
+  severity: P1
+- issue: A leading dash in a spelling breaks the next command.
+  evidence: cli/knowledge.py:63-72. The continuation of terms --limit 1 -- --pivot exits 2.
+  failure_condition: A spelling starting with a dash matches several pages.
+  suggested_action: Retain the option terminator and replay the continuation.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh Codex reviewer with emulated read boundary. Before and after temporary trees, real index and HEAD matched. No outside reads reported.
+unverified_areas:
+- Affected suite was still running at review time.
+checks:
+  independent: PASS git diff --check, unchanged HEAD and in-memory probes
+  tests: SKIP caller ran 927 documents integration tests at fefdef2cda8953553201ad6aa89eed6806f1a465
+  lint: SKIP caller ran lint, types and 28 rules at fefdef2cda8953553201ad6aa89eed6806f1a465
+diff_scope:
+  base: 533311b32da1ab1c535a9391a9bf74b2d46feb32
+  head: fefdef2cda8953553201ad6aa89eed6806f1a465

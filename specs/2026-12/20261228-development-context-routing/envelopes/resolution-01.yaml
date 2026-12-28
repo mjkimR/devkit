@@ -1,0 +1,12 @@
+kind: resolution
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:24:06.227847Z'
+status: completed
+summary: Host-directed recovery under review-loop section 4 authorizes fresh independent round 3 for review-02 findings 1 and 2, including recurring review-01 finding 3. Exact per-source case sets now cover every dynamic source including essential role files, overlay and design consumers. The 17 added probes failed before repair. All 28 integration cases pass after the full audit.
+findings: []
+assumptions:
+- A whole-file checksum covers edits outside the named cues. Separate cue diagnostics distinguish coordinator product reads from delegated role overlays and design triggers. No runtime obligations or model inputs changed.
+checks: {}
+resolves: worker-01.yaml

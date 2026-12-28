@@ -1,13 +1,15 @@
 ---
 id: CAP-DOCS-document-lookup
 title: Document Lookup
-summary: "Defines ID lookup, choice selection by scope and path, purpose explanations, citations, UX matrices, Git comparisons and read-only Cypher, decision supersession, browsing, area rollups and active-work and blockers overlays."
+summary: "Defines ID lookup, choice selection by scope and path, purpose explanations, citations, UX matrices, Git comparisons and read-only Cypher, decision supersession, Knowledge topics and spellings, browsing, area rollups and active-work and blockers overlays."
 area: documents
 status: active
 usecases:
   - UC-find-the-right-documents
 invariants: [INV-request-ownership]
 entrypoints:
+  - packages/devkit-docs/src/devkit_docs/features/documents/cli/knowledge.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/usecases/knowledge.py
   - packages/devkit-docs/src/devkit_docs/features/documents/usecases/choices.py
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/choices.py
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py
@@ -26,11 +28,12 @@ created_at: 2026-10-13
 
 ## 1. Summary
 
-Five commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
+Seven commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
 resolve` maps documents, rules and knowledge entries to paths, `devkit docs refs` follows the references of one
 document, rule or knowledge entry in either direction and, with `--supersedes`, lists a decision's supersession pairs with their
 replaced scope. `devkit docs graph` traces paths, lists UX routes, expands evidence, compares snapshots and runs bounded Cypher (3.10).
-`devkit docs list` browses documents with filters. `devkit docs choices` selects declared passages by subject and applicability. They are the exact-match counterpart of
+`devkit docs list` browses documents with filters. `devkit docs knowledge` counts topics and
+`devkit docs terms` finds senses by spelling. `devkit docs choices` selects declared passages by subject and applicability. They are the exact-match counterpart of
 `devkit docs search` (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The area rollup
 (3.8, `ADR-area-rollup`) is a library use case, `AreaRollupUseCase` with `AreaListUseCase`, that the repository
 viewer calls (`CAP-VIEW-repository-viewer`); no command prints it (`ADR-cli-leaf-pruning`). The active-work overlay
@@ -50,7 +53,7 @@ Applies: global/intent/spec-history
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: `resolve`, `refs` (`--supersedes` included), `graph`, `list` and `choices`: arguments, options, filters, ordering, paging, text sentinels, JSON
+- **In-Scope**: `resolve`, `refs` (`--supersedes` included), `graph`, `list`, `knowledge`, `terms` and `choices`: arguments, options, filters, ordering, paging, text sentinels, JSON
   keys, exit codes and error codes; the active-work overlay's extension point `devkit.docs.active_work`, its document
   matching and `list --active-work`; the blockers overlay's extension point `devkit.docs.blockers` and its document
   matching; the area rollup use cases (`AreaRollupUseCase`, `AreaListUseCase`) with their evidence, active-work,
@@ -207,7 +210,7 @@ supersession pairs instead; without it `refs` output is unchanged.
 
 1. **Former request lookup**: WHEN asked for a retired request, the Host MUST follow unique pickup origins and original aliases, translated aliases, formal handoff provenance and reciprocal return links. Show each attempt separately and use the original ID in disposition history. This joined view leaves exact `resolve`, `refs` and overlay semantics unchanged. Broken or competing links fall under `INV-request-ownership#conflicting-evidence`.
 
-### 3.5 Paging (`refs`, `list`, `choices`)
+### 3.5 Paging (`refs`, `list`, `choices`, `knowledge`, `terms`)
 
 1. `--limit/-n` (default `20`, `0` for all) and `--offset` (default `0`). A negative value MUST fail with devkit's
    `ARGUMENT_INVALID`.
@@ -567,9 +570,31 @@ to a common purpose, regardless of parent mode. These links select no passages.
    Retain partial resolve success. Show the glossary for input errors and all declaration lines for collisions.
 4. **Entry paging**: WHEN refs targets an entry, it MUST apply §3.3 grouping and paging to
    `CAP-DOCS-document-model#entry-references`, retaining the canonical full address in JSON and continuations.
-5. **Knowledge reads**: WHEN list explicitly includes knowledge or resolve, refs or show includes a knowledge
-   address, devkit-docs MUST write no index, catalog or parse memo, including in overlays and on failure.
+5. **Knowledge reads**: WHEN an agent runs knowledge or terms, includes knowledge explicitly in list
+   or search, or names a knowledge address in resolve, refs or show, devkit-docs MUST write no
+   index, catalog, vectors or parse memo, including in overlays and on failure.
    Matching exact-text memo reads remain eligible. Generic loads retain `CAP-DOCS-document-model#memo-writes`.
+
+6. **Knowledge browsing**: WHEN an agent runs knowledge or terms, the command MUST read current sources
+   with the namespace selection and defaults of list (`CAP-DOCS-namespaces` §3.3).
+7. **Topic overview**: WHEN an agent runs knowledge, the command MUST count standalone pages and glossary
+   entries separately for each namespace and topic before paging in namespace then topic order.
+8. **Sense lookup**: WHEN an agent runs terms, the command MUST return one row per matching standalone
+   page or glossary entry in namespace, topic and canonical address order. Apply an exact topic filter
+   before matching a spelling by whole token sequence (`CAP-SRCH-document-search` §3).
+9. **Invalid browse selectors**: IF the spelling has no tokens or the supplied topic violates
+   `CAP-DOCS-document-model#knowledge-names`, THEN terms MUST exit 2 with `ARGUMENT_INVALID`.
+10. **Ambiguous source identity**: IF a selected document ID is duplicated anywhere in the repository or a
+    selected key repeats inside its parent, THEN browsing and Knowledge-only search MUST fail before
+    emitting rows. Check document IDs first. Report locations and `DOCS_ID_DUPLICATE` or
+    `DOCS_ENTRY_DUPLICATE` respectively and exit 2.
+
+A page supplies its title, `terms` and body `Equivalent:` spellings and its summary as meaning.
+Each glossary entry supplies the heading name, `Terms:` and `Equivalent:` spellings and its
+`Definition:` as meaning, within `CAP-DOCS-document-model#entry-extent`. Ignore comments and fences.
+A glossary container and project YAML supply no extra senses. Skip invalid entry headings and
+entries missing a definition with `DOCS_DOCUMENT_INVALID`, as for unreadable sources.
+Warnings yield exit 1 only under `--strict`. An empty selection succeeds.
 
 Use `devkit docs list knowledge --topic <topic>`. Document rows retain their shape.
 For `devkit docs resolve KN-<slug>#<key>` the `KNOWLEDGE_ENTRY` line and JSON record give `id`,
@@ -597,6 +622,8 @@ devkit docs refs 'CAP-CORE-search#ranking' --direction in  # who cites that rule
 devkit docs refs CAP-CORE-search                      # what it references
 devkit docs refs CAP-CORE-search --direction in       # what references it
 devkit docs list usecase --status active --area core  # browse
+devkit docs knowledge --all-namespaces
+devkit docs terms pivot --topic animation
 devkit docs list knowledge --topic animation
 devkit docs resolve KN-animation-glossary#pivot
 devkit docs list capability --file src/engine/        # documents owning a code path
@@ -611,6 +638,13 @@ For `choices` without paths, supply one of `--owner`, `--subject` and `--area` o
 explicitly. Add one `--mode KEY` for an explanation. With `--path FILE` (repeatable), supply a mode
 and at most one feature owner. Namespace selection follows `list`. Use `--text` to
 include exact passage text. Section 3.5 covers `--offset` and `--limit`.
+
+`devkit docs knowledge` and `devkit docs terms [SPELLING] [--topic TOPIC]` accept
+`--namespace NAME` or `--all-namespaces` and §3.5 paging. Text prints one `[TOPIC]`
+or `[TERM]` row per item. JSON includes `topics` or `terms`, `total`, `offset`, `limit`,
+`namespace` and `notices`. Each row includes `namespace` (omitted in text without
+registered namespaces) and `topic`. Topic rows add `pages` and `entries`.
+Term rows add `address`, `name`, `meaning`, `path` and `line` (ID declaration or entry heading).
 
 ### 4.2 Text Output
 
@@ -759,7 +793,7 @@ Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 | `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`, `graph paths`: several rules of the document share the slug; `[TARGET]` lists their lines. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | Outside `choices`, the index reports a directory or entry it cannot inspect under `docs/` or `specs/`. It also reports and omits unreadable files and files with malformed frontmatter. A missing optional root produces no warning. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
 | `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `AreaRollupUseCase` raises it: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); its fix lists the areas those documents carry. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | An invalid topic or one used outside a knowledge-only list, invalid or competing choice seeds, an invalid mode, path or selector combination, a choice query without a seed, path or explicit namespace selection, an invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | A tokenless spelling, invalid topic or topic used with other list kinds, invalid or competing choice seeds, an invalid mode, path or selector combination, a choice query without a seed, path or explicit namespace selection, an invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list` or graph data commands: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
 | `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
 | `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work`, `show` and the area rollup's `active_work` option: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#provider-failure-isolation`); the area rollup's `blockers` option: a `devkit.docs.blockers` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#blocker-provider-failure-isolation`). Its result is left out and the detail names it (`extension: <name>`). A command's exit code is that of any other warning (4.4); the rollup returns it under `notices`. |

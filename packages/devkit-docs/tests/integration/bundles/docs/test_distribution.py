@@ -4,13 +4,19 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import subprocess
 import sys
 from importlib.metadata import entry_points
 from pathlib import Path
+from textwrap import dedent
+from typing import Any
 
 import pytest
+from click.testing import CliRunner
+from devkit_dist.cli import cli
 from devkit_dist.features.distribution.services.bundles import load_bundle
+from distsupport.guidance import assert_rule
 
 BUNDLE = Path(__file__).resolve().parents[4] / "src/devkit_docs/bundles/docs/bundle"
 RULES = {
@@ -47,7 +53,7 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
     bundle = load_bundle(BUNDLE)
     assert bundle.auto_select and bundle.name == "docs" and bundle.default_preset == "core"
     assert {a.id for a in bundle.assets if a.kind == "rule"} == RULES
-    assert len([a for a in bundle.assets if a.kind == "instruction"]) == 14
+    assert len([a for a in bundle.assets if a.kind == "instruction"]) == 16
     assert not {"docs-skeleton"} & set(bundle.select(["core"]))
     assert {p.stem for p in (BUNDLE / "templates").glob("*.md")} == {
         "adaptive-spec",
@@ -144,3 +150,220 @@ def test_formal_document_templates_end_with_their_closing_sections(template: str
     if "Authority boundary" in headings:
         assert headings.index("Authority boundary") == len(headings) - 2
     assert not [heading for heading in headings if "question" in heading.lower()]
+
+
+def _git(root: Path, *args: str) -> str:
+    return subprocess.check_output(["git", "-C", str(root), *args], text=True)
+
+
+def _docs(root: Path, *args: str, code: int = 0) -> dict[str, Any]:
+    result = CliRunner().invoke(cli, ["docs", *args, "--format", "json", "-w", str(root)])
+    assert result.exit_code == code, result.output
+    return json.loads(result.stdout)
+
+
+@pytest.fixture
+def atlas(tmp_path: Path) -> Path:
+    _git(tmp_path, "init", "-q")
+    invoke(tmp_path, "sync")
+    assert not (tmp_path / ".devkit/managed/development").exists()
+    docs = tmp_path / "docs/reference"
+    materials = docs / "materials"
+    materials.mkdir(parents=True)
+    (materials / "atlas.md").write_text("""---
+id: MAT-atlas
+title: Atlas measurements
+summary: Two placement trials on unrotated frames.
+---
+# [MAT-atlas] Atlas measurements
+
+## Placement
+Top-left origin, unrotated only. See [measurements](samples.txt) for both versions.
+## Timing
+Both versions express frame duration in milliseconds.
+""")
+    (materials / "samples.txt").write_text("v1 offset in pixels: 4. v2 offset in frame widths: 0.25 for width 16.\n")
+    for topic, meaning in (("animation", "Character placement origin"), ("equipment", "Machine rotation center")):
+        destination = docs / "knowledge" / topic
+        destination.mkdir(parents=True)
+        (destination / "glossary.md").write_text(f"""---
+id: KN-{topic}
+type: glossary
+title: {topic.capitalize()}
+summary: {meaning}.
+when: [Describe {topic}]
+---
+# [KN-{topic}] {topic.capitalize()}
+## Pivot {{#pivot}}
+Definition: {meaning}.
+When: Describe {topic}.
+Evidence: https://example.org/{topic} | Pivot | 1 | 2026-12-28 | {topic} only
+""")
+    (docs / "knowledge/animation/KN-trim.md").write_text("""---
+id: KN-trim
+type: method
+title: Trim offset
+summary: Restore the original position.
+when: [Feet shift after trimming transparent sprite margins, Character jumps between cropped frames]
+---
+# [KN-trim] Trim offset
+
+Apply the stored offset to `KN-animation#pivot` in pixels.
+Evidence: `MAT-atlas` | Placement | 1 | 2026-12-28 | Top-left, unrotated only
+
+Duration uses milliseconds.
+Evidence: `MAT-atlas` | Timing | 1 and 2 | 2026-12-28 | Both versions
+""")
+    _git(tmp_path, "add", "docs")
+    _git(tmp_path, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "Atlas v1")
+    return tmp_path
+
+
+@pytest.mark.contract("CAP-DOCS-docs-bundle#knowledge-cue")
+@pytest.mark.contract("CAP-DOCS-docs-bundle#knowledge-lookup-guidance")
+@pytest.mark.contract("CAP-DOCS-docs-bundle#sense-selection")
+def test_installed_symptom_and_both_senses_before_topic(atlas: Path) -> None:
+    context = json.loads(invoke(atlas, "get-context", "docs").stdout)
+    instructions = {Path(item["path"]).stem: Path(item["path"]) for item in context["instructions"]}
+    for name in ("knowledge-usage", "knowledge-writing"):
+        assert name in context["constitution"] and instructions[name].is_file()
+    usage = instructions["knowledge-usage"].read_text()
+    example = dedent(usage.split("```sh\n")[1].split("```")[0]).replace("\\\n", " ")
+    search, both = (shlex.split(line)[4:] for line in example.strip().splitlines())
+    assert search == [
+        "search",
+        "여백을 자르면 발이 흔들린다",
+        "--query",
+        "character feet shift after trimming transparent sprite margins",
+        "--kind",
+        "knowledge",
+        "--limit",
+        "5",
+        "--explain",
+    ]
+    assert both == ["terms", "pivot"]
+    pages = [[row["address"] for row in _docs(atlas, *search)["hits"]] for _ in range(2)]
+    assert pages[0] == pages[1] and len(pages[0]) == len(set(pages[0])) <= 5
+    assert "KN-trim" in pages[0]
+    meanings = {
+        item["address"]: invoke(atlas, "docs", "show", item["address"]).stdout for item in _docs(atlas, *both)["terms"]
+    }
+    assert set(meanings) == {"KN-animation#pivot", "KN-equipment#pivot"}
+    assert "Character placement origin" in meanings["KN-animation#pivot"]
+    assert "Machine rotation center" in meanings["KN-equipment#pivot"]
+    narrow = "uv run devkit docs terms pivot --topic animation"
+    assert usage.index("open each accessible meaning") < usage.index(narrow)
+    (selected,) = _docs(atlas, *shlex.split(narrow)[4:])["terms"]
+    assert selected["address"] == "KN-animation#pivot"
+    assert "Top-left, unrotated only" in invoke(atlas, "docs", "show", "KN-trim").stdout
+
+
+@pytest.mark.contract("CAP-DOCS-docs-bundle#claim-refresh")
+@pytest.mark.contract("CAP-DOCS-docs-bundle#reuse-check")
+def test_corrected_claim_from_fresh_consumer_commit(atlas: Path) -> None:
+    root = atlas / "docs/reference/knowledge/animation"
+    page = root / "KN-trim.md"
+    glossary = root / "glossary.md"
+    original = page.read_text()
+    previous = _git(atlas, "rev-parse", "HEAD").strip()
+    glossary.write_text(
+        glossary.read_text()
+        .replace("## Pivot", "## Placement pivot")
+        .replace("When: Describe animation.", "Terms: pivot\nWhen: Describe animation.")
+    )
+    assert {item["address"] for item in _docs(atlas, "terms", "pivot")["terms"]} == {
+        "KN-animation#pivot",
+        "KN-equipment#pivot",
+    }
+    page.write_text(
+        original.replace("in pixels.", "in pixels for v1.").replace(
+            "Duration uses",
+            "For v2 multiply the offset by the frame width.\n"
+            "Evidence: `MAT-atlas` | Placement | 2 | 2026-12-28 | Top-left, unrotated only\n\nDuration uses",
+        )
+    )
+    _git(
+        atlas, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qam", "Separate atlas versions"
+    )
+    assert set(_git(atlas, "diff", "--name-only", previous).splitlines()) == {
+        path.relative_to(atlas).as_posix() for path in (page, glossary)
+    }
+    assert page.read_text().split("Duration uses")[1] == original.split("Duration uses")[1]
+    hits = _docs(atlas, "search", "Character jumps between cropped frames", "--kind", "knowledge")["hits"]
+    assert "KN-trim" in {item["address"] for item in hits}
+    shown = invoke(atlas, "docs", "show", "KN-trim").stdout
+    assert "in pixels for v1" in shown and "For v2 multiply" in shown
+    (report,) = _docs(atlas, "resolve", "MAT-atlas")["documents"]
+    assert "samples.txt" in _git(atlas, "show", "HEAD:" + report["path"])
+    samples = _git(atlas, "show", "HEAD:docs/reference/materials/samples.txt")
+    assert "v1 offset in pixels: 4" in samples and "v2 offset in frame widths: 0.25 for width 16" in samples
+    (incoming,) = _docs(atlas, "refs", "KN-animation#pivot", "--direction", "in")["items"]
+    assert incoming["id"] == "KN-trim"
+    assert _git(atlas, "diff", "HEAD", "--", "docs") == ""
+
+
+def test_distinguish_empty_missing_and_duplicate_senses(atlas: Path) -> None:
+    assert _docs(atlas, "terms", "unrelated")["terms"] == []
+    missing = _docs(atlas, "resolve", "KN-animation#unknown", code=2)
+    assert missing["errors"][0]["code"] == "DOCS_ENTRY_UNRESOLVED"
+    path = atlas / "docs/reference/knowledge/animation/glossary.md"
+    path.write_text(path.read_text() + "## Another {#pivot}\n")
+    repeated = _docs(atlas, "resolve", "KN-animation#pivot", code=2)
+    assert repeated["errors"][0]["code"] == "DOCS_ENTRY_DUPLICATE"
+
+
+@pytest.mark.contract("CAP-DOCS-docs-bundle#source-applicability")
+@pytest.mark.contract("CAP-DOCS-docs-bundle#evidence-gaps")
+@pytest.mark.contract("CAP-DOCS-docs-bundle#knowledge-placement")
+def test_installed_citation_and_repair_limits(atlas: Path) -> None:
+    folder = atlas / ".devkit/managed/docs/instructions"
+    usage = (folder / "knowledge-usage.md").read_text()
+    writing = (folder / "knowledge-writing.md").read_text()
+    assert_rule(usage, "linked tooltips", "same link appears twice", "separate project question")
+    assert_rule(usage, "passage", "supporting file", "exists only locally", "without citing or committing")
+    assert_rule(usage, "revision", "assumptions and exceptions", "rotated frames unverified")
+    assert_rule(usage, "missing, stale or conflicting", "disputed claim", "gap", "public terms")
+    assert writing.index("topic and sense") < writing.index("matching sense in place")
+    assert_rule(writing, "matching sense in place", "short definition", "knowledge-glossary.md", "earlier spellings")
+    assert_rule(writing, "concept, method, pattern, standard or case", "knowledge.md")
+    assert_rule(writing, "leave the tree unchanged", "source passage, version limits and gaps")
+    assert_rule(writing, "promotion", "repair all current citations", "historical citations intact")
+    assert_rule(writing, "only the verified claim", "preserve unrelated claims", "each applicable version")
+    assert_rule(writing, "different wording", "revised passage", "without creating an index")
+    assert "deep-research" not in usage + writing
+
+
+def test_promotion_moves_evidence_and_repairs_current_references(atlas: Path) -> None:
+    root = atlas / "docs/reference/knowledge/animation"
+    page = root / "KN-trim.md"
+    glossary = root / "glossary.md"
+    old = "KN-animation#pivot"
+    (incoming,) = _docs(atlas, "refs", old, "--direction", "in")["items"]
+    assert incoming["id"] == "KN-trim"
+    body, explanation = glossary.read_text().split("## Pivot {#pivot}")
+    glossary.write_text(
+        body
+        + """## Frame {#frame}
+Definition: One image in the sequence.
+When: Timing a frame.
+Evidence: `MAT-atlas` | Timing | 1 | 2026-12-28 | Frame duration
+"""
+    )
+    (root / "KN-origin.md").write_text(
+        """---
+id: KN-origin
+title: Pivot
+type: concept
+summary: Character placement origin.
+when: [Describe animation]
+---
+# [KN-origin] Pivot
+"""
+        + explanation
+    )
+    page.write_text(page.read_text().replace(old, "KN-origin"))
+    (current,) = _docs(atlas, "refs", "KN-origin", "--direction", "in")["items"]
+    assert current["id"] == incoming["id"]
+    assert _docs(atlas, "resolve", old, code=2)["errors"][0]["code"] == "DOCS_ENTRY_UNRESOLVED"
+    assert explanation in invoke(atlas, "docs", "show", "KN-origin").stdout
+    assert old in _git(atlas, "show", "HEAD:" + page.relative_to(atlas).as_posix())

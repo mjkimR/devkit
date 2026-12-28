@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-search
 title: Document Search
-summary: "Ranks selected documents for one or more queries, expands glossary terms, pins exact matches and explains the evidence for each returned hit."
+summary: "Ranks documents or individual Knowledge senses for one or more queries, expands glossary terms, pins exact matches and explains the evidence for each returned hit."
 area: documents
 status: active
 usecases:
@@ -30,11 +30,11 @@ Applies: global/intent/documents-in-development
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: candidate selection, field policy, pinning, glossary expansion, mode selection, the command's
+- **In-Scope**: candidate and topic selection, Knowledge address evidence, field policy, pinning, glossary expansion, mode selection, the command's
   options, text and JSON output, and error codes.
 - **Out-of-Scope** (Non-Goals):
   - The ranking algorithms themselves (tokenizer, BM25, embedding model, fusion): devkit's `devkit_dist.features.search`.
-  - Embedding titles, areas or bodies. Scope Excluded: only the ID and the `summary` go to the dense ranking.
+  - Embedding titles, areas or bodies for ordinary whole-document search. Scope Excluded: only the ID and the `summary` go to the dense ranking.
     Rationale: on benchmark documents (Korean titles and bodies, English paraphrase queries) hybrid MRR was 0.54 with
     ID, title and area embedded, 0.70 with the ID alone and 0.81 with ID and summary; embedding whole bodies ranked
     below the ID alone. When to Reconsider: a multilingual embedding model in devkit's search extra.
@@ -47,13 +47,23 @@ Applies: global/intent/documents-in-development
    done or dropped milestones, terminal statuses) unless `--history`, narrowed by `--kind` (repeatable) and by the
    namespace selection (`--namespace NAME`, `--all-namespaces`, default: the current directory's namespace plus the
    global documents; `CAP-DOCS-namespaces`).
-2. **Fields**: a document's ID and its English `summary` are its metadata, ranked lexically and densely (the ID alone
+2. **Fields**: Search MUST rank whole documents unless the explicit set of kinds is knowledge alone.
+   For whole documents, a document's ID and its English `summary` are its metadata, ranked lexically and densely (the ID alone
    for a document without a summary). The title, the area and the body after the frontmatter are ranked lexically
    only, in any language. A valid Adaptive workspace without a summary uses the ID-only metadata fallback under `CAP-DOCS-document-model#summary`.
+   In Knowledge-only search, each page contributes its English summary and all `when` situations
+   together as metadata. Its title, terms and body add lexical text. Each glossary entry contributes
+   its name and definition as metadata. Its alternate terms, translations, situations and remaining
+   entry prose add lexical text. Rank metadata both densely and lexically. Use one vector per page
+   or entry when embedding.
 3. **Pinning**: WHEN a trimmed original query matches a candidate's ID, alias, workspace-relative path
    or file name case-insensitively, search MUST pin that document once ahead of ranked results by
    earliest matching member then path, with `pinned=yes` and `score=-` (JSON `null`).
    Shared layout anchor names such as `design.md` are excluded from file-name matches.
+   In Knowledge-only search, resolve the parent ID or alias globally and return it only within scope.
+   A full address pins just the entry with that exact case-sensitive key. A missing key pins nothing.
+   A matching glossary document pins the parent alone as a separate direct result without a rank
+   or vector. Break remaining path ties by canonical address.
 4. **Glossary expansion**: search MUST read optional project-owned `docs/reference/background/glossary.yaml` followed by the
    selected registered namespaces' `docs/packages/<name>/reference/background/glossary.yaml` files in namespace-name order,
    through the shared `devkit_core.core.yaml` LibYAML safe parser (`ADR-namespace-steering-registers`). Explicit or
@@ -65,7 +75,7 @@ Applies: global/intent/documents-in-development
    contains every word of a term of a cluster, consecutively and in order, the whole cluster (`primary` plus
    `synonyms`) is appended, minus terms whose words the query already contains. Useful for terms in another language.
    Terms of different clusters that tokenize to the same words (`C++` and `C#` are both `c`) expand to the union of
-   their clusters, in file and term order, so no cluster is lost. Without any selected file there is no expansion. If the PyYAML LibYAML binding is unavailable while reading the file, search MUST fail with `YAML_BINDING_UNAVAILABLE` and exit `2`; it MUST NOT report `DOCS_GLOSSARY_INVALID` or fall back to Python parsing.
+   their clusters, in file and term order, so no cluster is lost. Without a selected file there is no project expansion. If the PyYAML LibYAML binding is unavailable while reading the file, search MUST fail with `YAML_BINDING_UNAVAILABLE` and exit `2`; it MUST NOT report `DOCS_GLOSSARY_INVALID` or fall back to Python parsing.
 5. **Modes**: `--mode auto` (default) is `hybrid` when devkit's search extra is installed
    (`uv add 'devkit-docs[search]'`, which adds `devkit-agt[search]`; `devkit-development[search]` includes it), else
    `lexical`. `lexical`, `dense` and `hybrid`
@@ -85,20 +95,32 @@ Applies: global/intent/documents-in-development
     input independently once with the same selected glossaries and rank each distinct expansion once.
     Both comparisons use case-sensitive string equality. Pins use originals only.
 11. **Combined results**: Search MUST apply the limit once to the pins followed by the remaining
-    ranked paths in order, retaining all candidates including pins when computing ranks.
+    ranked results in order, retaining every rankable candidate including pins when computing ranks.
+    Use full canonical addresses as unique ranking keys for Knowledge-only search and paths otherwise.
 12. **Match evidence**: WHERE `--explain` is supplied, search MUST report the contributing ranks and
     matching original members of each returned hit as specified in §4.
 
 13. **Explicit knowledge selection**: WHEN search includes `--kind knowledge`, it MUST use the non-writing
-    read of `CAP-DOCS-document-lookup#knowledge-reads`. Rank entire documents with the same fields and
-    combination policy as other kinds.
+    read of `CAP-DOCS-document-lookup#knowledge-reads` throughout, including mixed selections.
+14. **Search topic**: IF `--topic` violates `CAP-DOCS-document-model#knowledge-names` or accompanies
+    any selection other than Knowledge alone, THEN search MUST exit 2 with `ARGUMENT_INVALID` before ranking.
+15. **Address candidates**: WHERE selection is Knowledge-only, search MUST select the same senses
+    as `CAP-DOCS-document-lookup#sense-lookup` within the namespace and optional exact topic
+    before expansion and ranking. Apply `CAP-DOCS-document-lookup#ambiguous-source-identity`.
+16. **Independent vocabularies**: WHERE selection is Knowledge-only, search MUST match each contiguous
+    token sequence in the original input against selected spellings. A project trigger takes priority.
+    A trigger shared by multiple selected addresses adds no external terms. For each unique match,
+    append missing spellings after project additions in address then source order, once per token
+    sequence. Never match additions again. Preserve the votes of **Separate expansion**.
+17. **Knowledge hit context**: WHERE selection is Knowledge-only, search MUST identify each hit by
+    canonical address, topic, source section, path, line and reason as described in §4.2.
 
 ## 4. Interfaces & Data Contracts
 
 ### 4.1 Command
 
 ```text
-devkit docs search QUERY... [--query TEXT]... [--explain] [--kind KIND]... [--history] [--namespace NAME | --all-namespaces]
+devkit docs search QUERY... [--query TEXT]... [--explain] [--kind KIND]... [--topic TOPIC] [--history] [--namespace NAME | --all-namespaces]
     [--mode auto|lexical|dense|hybrid] [--limit/-n N] [--min-similarity F] [-w ROOT] [--format text|json]
 ```
 
@@ -106,7 +128,7 @@ The words of `QUERY...` are joined with single spaces, and the joined query must
 document kinds of `CAP-DOCS-document-model`. Each `--query` adds one independent member after
 the positional query. The agent supplies the rewrites. Without extras the original positional
 string goes through glossary expansion without trimming. `CAP-SRCH-document-search` §2 defines
-the combined ranking over document paths.
+the combined ranking over the keys in §3.
 
 ```bash
 devkit docs search "link integrity between documents"
@@ -123,13 +145,26 @@ devkit docs search "cache policy" --kind decision --kind capability --history
 ```
 
 `[SEARCH: query= mode= count=]` comes first, then one `[HIT: <id> score= pinned= kind= status= path= title=]` per
-document, best first. `score` has four decimals; a hit also carries `namespace=` (before `title`) in a workspace that
+canonical address for Knowledge-only search or per path otherwise, best first.
+`score` has four decimals; a hit also carries `namespace=` (before `title`) in a workspace that
 registers namespaces.
 
 With extras, the header adds `queries=N` for the total supplied member count unless explained.
 An explained batch prints `[QUERY: ordinal= query= expanded= vote=]` for each member immediately
 after the header instead. With `--explain`, each hit is followed by its matching
 `[CONTRIBUTION: ordinal= rank=]` and `[PIN: ordinal= reason=]` rows, if any.
+
+For Knowledge-only search the hit retains the parent ID and adds `address`, `topic`, `section`,
+`line` and `reason`. Direct pins use section `address`, the declaration line and the first pin
+reason, including `id` or `alias` for a fragment. Dense hits and hybrid hits without lexical
+overlap use `metadata` and `dense`, pointing to the summary or entry heading.
+
+For lexical evidence, prefer a passage containing a complete token sequence of a contributing
+original (`phrase`). Otherwise maximize distinct overlapping words from one contributing
+expansion (`words`). Break ties by original ordinal, then section in order of `situation`,
+`spelling`, `summary` or `definition`, `body`, then earliest line within that address.
+With `--explain` print the query row even for one input. Each added spelling produces
+`[ADDITION: ordinal= term= origin=]` with origin `project` or the contributing canonical address.
 
 ### 4.3 JSON Keys
 
@@ -142,10 +177,14 @@ lists every supplied member in order as `{query, expanded, vote}`. The query pre
 original spelling and whitespace. The vote is the first original ordinal with this expansion.
 
 With `--explain`, each returned hit adds two arrays, empty when there is no corresponding evidence.
-`contributions` holds `{ordinal, rank}` for each voting expansion that ranked this path, including
-a pinned path. `pins` holds `{ordinal, reason}` for every matching original, taking the first
+`contributions` holds `{ordinal, rank}` for each voting expansion that ranked the hit, including a rankable pin.
+The key is the canonical address for Knowledge-only search and the path otherwise. `pins` holds `{ordinal, reason}` for every matching original, taking the first
 reason in `id`, `alias`, `path`, `filename` order. Both use input order. Ordinals and ranks
 start at one, including when the positional query stands alone.
+
+Knowledge-only hits add the same source fields as text. With `--explain`, `queries` is present
+even for one input and each member adds `additions`, an array of `{term, origin}` in append order.
+A direct glossary parent pin has empty contributions.
 
 ### 4.4 Glossary File
 
@@ -168,7 +207,7 @@ The same optional file shape applies at `docs/packages/<name>/reference/backgrou
 
 devkit's `SEARCH_EXTRA_MISSING` and `SEARCH_MODEL_NOT_FOUND` pass through for explicit dense or hybrid searches
 (`auto` falls back to lexical); `SEARCH_MODEL_INVALID` passes through for every mode that loads the model (`auto`,
-`dense`, `hybrid`), never for `lexical`; `ARGUMENT_INVALID` for a blank query, a negative `--limit` or an invalid namespace
+`dense`, `hybrid`), never for `lexical`; `ARGUMENT_INVALID` for a blank query, a negative `--limit`, an invalid topic selection or an invalid namespace
 selection; `DOCS_CONFIG_INVALID` for a malformed `[tool.docs]` table. Unreadable documents are
 `DOCS_DOCUMENT_INVALID` warnings. Exit codes: `0` success (also with no hit for a non-blank query), `2` an error,
 warnings `1` only under `--strict`.
@@ -176,8 +215,8 @@ warnings `1` only under `--strict`.
 ### 4.6 Library
 
 `devkit_docs.features.documents.usecases.search.search_documents(index, query, kinds=..., history=..., mode=..., limit=..., min_similarity=...,
-accept=..., glossary_paths=..., extra_queries=())` returns `SpecSearchResult` (`query`, `expanded`, `mode`, `queries`, `hits` of `SpecHit`: `document`, `score`,
-`pinned`, `contributions`, `pins`). A bare string for `extra_queries` or a blank member raises `ValueError`
+accept=..., glossary_paths=..., extra_queries=(), topic=None)` returns `SpecSearchResult` (`query`, `expanded`, `mode`, `queries`, `hits` of `SpecHit`: `document`, `score`,
+`pinned`, `contributions`, `pins` and optional `source` with the Knowledge hit fields). The result also carries projection `warnings` and query members expose `additions`. A bare string for `extra_queries` or a blank member raises `ValueError`
 before ranking. The helper exposes all members and hit evidence regardless of CLI rendering.
 `accept` narrows candidates further (a namespace selection). `load_glossary`, `expand_query` and
 `metadata` (the embedded text) expose the policy steps. `load_glossary(root)` defaults to the global file;

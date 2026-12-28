@@ -16,6 +16,8 @@ INSTRUCTIONS = {
     "shared-backlog",
     "contract-authoring",
     "living-spec-writing",
+    "knowledge-usage",
+    "knowledge-writing",
     "document-writing",
     "decision-writing",
     "intent-writing",

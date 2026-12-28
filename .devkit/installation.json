@@ -923,6 +923,22 @@
     },
     {
       "bundle": "docs",
+      "id": "knowledge-usage",
+      "kind": "instruction",
+      "paths": [
+        ".devkit/managed/docs/instructions/knowledge-usage.md"
+      ]
+    },
+    {
+      "bundle": "docs",
+      "id": "knowledge-writing",
+      "kind": "instruction",
+      "paths": [
+        ".devkit/managed/docs/instructions/knowledge-writing.md"
+      ]
+    },
+    {
+      "bundle": "docs",
       "id": "living-spec-writing",
       "kind": "instruction",
       "paths": [
@@ -2544,7 +2560,7 @@
     },
     ".devkit/managed/development/AGENTS.md": {
       "mode": 420,
-      "sha256": "da5f980f00ee05d0acc439f941121430dec21ed6e8d9e91b10fda3eaf25ee241"
+      "sha256": "23ec8624e26dfe62c86e8916f45753f8f353081582c6ac8acb28c48181f5c09d"
     },
     ".devkit/managed/development/adaptive/roles/clarifier.md": {
       "mode": 420,
@@ -2588,7 +2604,7 @@
     },
     ".devkit/managed/development/context/reference-first.md": {
       "mode": 420,
-      "sha256": "b54aa3186e03750c5eff606a5a6a5a90259455adfa42d1bc1c6267b085c6cb49"
+      "sha256": "bab4cb188e65d616238ddb25fd59744e96f866072dc9104c9c2b27e8c0325809"
     },
     ".devkit/managed/development/context/sdd.md": {
       "mode": 420,
@@ -2656,7 +2672,7 @@
     },
     ".devkit/managed/development/roles/scout.md": {
       "mode": 420,
-      "sha256": "b56b25c108227a928569bc6f43e021deb2f07578eef778b07d578566ad5cc6f8"
+      "sha256": "f3d672bd41f05252cee04d138e62c75db50d2ad90a20440364968df7ac6cda41"
     },
     ".devkit/managed/development/roles/ux-reviewer.md": {
       "mode": 420,
@@ -3140,11 +3156,11 @@
     },
     ".devkit/managed/docs/AGENTS.md": {
       "mode": 420,
-      "sha256": "3bc45afc80a4250d100f63c47f80c6402b75a2c14d468f5e84292f8629e751ff"
+      "sha256": "039e182ae447087751caedb2197413d28c9f891bc0736be3a862098a13b99ff2"
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
-      "sha256": "cb7c180363b43ed0026274db4fb8548dc3b964a98f7f4ff32f19491d95fc5ded"
+      "sha256": "7855f018c5bd247a0b774cd395b56bc19ac279a160c0b0b5d489ebcb95669e6e"
     },
     ".devkit/managed/docs/guidance/docs-pointer.md": {
       "mode": 420,
@@ -3185,6 +3201,14 @@
     ".devkit/managed/docs/instructions/invariant-writing.md": {
       "mode": 420,
       "sha256": "af5979c447fdbf28116a196ef5de3dc936ceb6072d7d80c7f6734f87f1275d74"
+    },
+    ".devkit/managed/docs/instructions/knowledge-usage.md": {
+      "mode": 420,
+      "sha256": "a657fa682e40ed448e543e649ac987765f5fd4f67cd041eacab15e51af15d488"
+    },
+    ".devkit/managed/docs/instructions/knowledge-writing.md": {
+      "mode": 420,
+      "sha256": "3ec8790b7155443703f2d48107826be82d1a6469d4105229d0e62c54c708bb0f"
     },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,

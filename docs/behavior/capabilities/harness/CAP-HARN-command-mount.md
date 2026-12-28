@@ -87,7 +87,7 @@ without a subcommand.
 
 | Command | Capability |
 | --- | --- |
-| `devkit docs resolve`, `refs`, `list`, `graph schema\|paths\|detail\|changes\|query` | `CAP-DOCS-document-lookup` |
+| `devkit docs resolve`, `refs`, `list`, `knowledge`, `terms`, `graph schema\|paths\|detail\|changes\|query` | `CAP-DOCS-document-lookup` |
 | `devkit docs search` | `CAP-DOCS-document-search` |
 | `devkit docs evidence`, `show` | `CAP-DOCS-contract-evidence` |
 | `devkit docs remarks add\|list\|renew` | `CAP-DOCS-volatile-remarks` |
@@ -121,7 +121,7 @@ are encoded as `ARCH-08-1-agent-output` section 3 states (`-` when empty, `yes`/
 
 ### 4.5 Paging
 
-The listing commands `list` and `refs` take `--limit/-n` (default `20`, `0` for all) and `--offset` (default `0`)
+The listing commands `list`, `knowledge`, `terms` and `refs` take `--limit/-n` (default `20`, `0` for all) and `--offset` (default `0`)
 and end their items with the shared `[PAGE: ...]` and `[NEXT_CMD: ...]` lines of `ARCH-08-1-agent-output` section 3:
 
 ```text

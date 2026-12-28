@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-knowledge-curation
+by: user
+at: '2026-12-28T15:51:12.346024Z'
