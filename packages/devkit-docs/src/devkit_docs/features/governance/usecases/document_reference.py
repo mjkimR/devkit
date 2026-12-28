@@ -149,12 +149,14 @@ class DocumentReferenceRule(BaseRule):
     @staticmethod
     def relocated_markdown_target(ctx: RuleContext, source: str, target: str) -> str | None:
         """Preserve original dated evidence links in completed or returned work outside feedback."""
+        if target.startswith("docs/decisions/materials/"):
+            target = "docs/" + target.removeprefix("docs/decisions/")
         if (
             source.startswith("specs/")
-            and target.startswith(("docs/materials/", "docs/decisions/materials/"))
+            and target.startswith("docs/materials/")
             and document_index(ctx).is_historical_path(source)
         ):
-            return grouped_path(target.replace("docs/decisions/materials/", "docs/materials/", 1))
+            return grouped_path(target)
         return None
 
     def validate_settings(self, settings: DocumentReferenceSettings) -> None:

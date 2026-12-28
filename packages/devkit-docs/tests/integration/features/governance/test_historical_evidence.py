@@ -24,9 +24,12 @@ def _files(status: str = "completed") -> dict[str, str]:
 
 
 @pytest.mark.parametrize("prefix", ["docs/materials", "docs/decisions/materials"])
-def test_only_the_exact_historical_destination_resolves(tmp_path: Path, prefix: str) -> None:
-    link = LINK.replace("docs/materials", prefix)
-    write_files(tmp_path, {**_files(), SOURCE: link})
+@pytest.mark.parametrize("filename", ["example.md", "docs/decisions/materials/example.md"])
+def test_only_the_exact_historical_destination_resolves(tmp_path: Path, prefix: str, filename: str) -> None:
+    link = LINK.replace("docs/materials", prefix).replace("example.md", filename)
+    files = _files()
+    files[EVIDENCE.replace("example.md", filename)] = files.pop(EVIDENCE)
+    write_files(tmp_path, {**files, SOURCE: link})
     assert len(MarkdownLinkRule().check(RuleContext(tmp_path))) == 1
     result = evaluate_rules(RuleContext(tmp_path, fix=True), [MarkdownLinkRule(), DocumentReferenceRule()])
     assert result.ok
