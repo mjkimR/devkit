@@ -1,0 +1,21 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:52:10.024492Z'
+status: completed
+summary: Round 1 found an Adaptive path that can skip reuse eligibility when the method is clear.
+findings:
+- issue: A clear Adaptive change can miss third-party reuse eligibility checks.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/evidence-and-iteration.md:7 and context/reference-first.md:19-20
+  failure_condition: The agent adds a known dependency or copies third-party code without an open method choice or optional trial.
+  suggested_action: Route third-party reuse from required Adaptive implementation guidance to the shared eligibility checks even for a clear method and assert this route.
+  resolution: open
+  severity: P1
+assumptions:
+- Independent reviewer on Codex with emulated boundaries and unchanged tree, HEAD and index.
+checks:
+  tests: SKIP reviewer inspected source without rerunning the Host checks
+diff_scope:
+  base: 005f2de3b71adccb5e3c2956a5dcd8f1a6681807
+  head: 783a638695ea6399786351ded90a9f017665025e
