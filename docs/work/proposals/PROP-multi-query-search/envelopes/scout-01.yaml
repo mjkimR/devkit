@@ -1,0 +1,32 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T09:50:14.646274Z'
+status: completed
+summary: Source inspection confirmed positional joining, scoped candidates and raw pins, conditional memo writes and in-memory vector reuse.
+findings:
+- issue: CLI joins positional words and reports the original and expanded query in JSON.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py:35-36,85-129
+  failure_condition: Positional rewrites become one string.
+  resolution: open
+- issue: Each execution loads the index, filters, expands, pins on raw text and removes pinned paths from ranked results.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py:64-130,143-203,221-241
+  failure_condition: Repeating execution repeats loading and expansion. Distinct paths may share an ID.
+  resolution: open
+- issue: Default loads can save the transient parse memo.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:293-325 and packages/devkit-docs/src/devkit_docs/features/documents/repositories/memo.py:59,493-506,519-542
+  failure_condition: A cold or changed memo can trigger a write unless memo access is refused.
+  resolution: open
+- issue: SearchIndex requires unique keys (paths in docs), caches vectors and fuses ranks. Auto falls back on missing extras or model.
+  evidence: packages/devkit-dist/src/devkit_dist/features/search/services/index.py:43-75,92-126 and packages/devkit-dist/src/devkit_dist/features/search/services/fusion.py:7-19
+  failure_condition: Duplicate keys raise ValueError and malformed models propagate errors.
+  resolution: open
+assumptions:
+- Emulated scope. Explicit cwd, absolute paths and query-only shell. Both context queries passed with normal runtime dependencies after checking existing lock. Matching working tree, HEAD and real index snapshots.
+unverified_areas:
+- Scout ran no runtime tests or benchmarks.
+checks: {}
+diff_scope:
+  base: 26cdd023f4c0c420719ef855d5d3d96923e15c4d
+  head: 26cdd023f4c0c420719ef855d5d3d96923e15c4d
