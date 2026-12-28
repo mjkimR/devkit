@@ -2,7 +2,7 @@
 id: PROP-multi-query-search
 title: Combine multiple document queries into one ranked result
 summary: "Search independent formulations together and return a bounded set of distinct hits."
-status: draft
+status: accepted
 created_at: 2026-12-28
 target_area: behavior/capabilities/search/
 priority: high
@@ -13,6 +13,7 @@ boundaries:
   owns:
     - docs/behavior/capabilities/search/
     - docs/behavior/capabilities/documents/
+    - docs/behavior/usecases/documents/UC-find-the-right-documents.md
     - docs/reference/development/reference/
     - packages/devkit-dist/src/devkit_dist/features/search/
     - packages/devkit-dist/tests/
@@ -33,75 +34,127 @@ the requested limit. Returning separate lists would leave the agent to reconcile
 
 ## 1. Background & Hypothesis
 
-`devkit docs search` joins positional words into one string
-(`packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py:85-94`).
-Hybrid search fuses the lexical and dense rankings for that string
-(`packages/devkit-dist/src/devkit_dist/features/search/services/index.py:77-105`).
-Independent rankings could recover a document that uses only one formulation.
-A common but weak match across several queries could also displace a strong match from one.
+The CLI joins positional words into one string. Its search use case loads and filters documents, expands
+that string and checks exact matches. A fresh search repeats that work. The ranker already caches vectors
+for an index and combines lexical and dense ranks for one query. See [the measured comparison](materials/ranking.md)
+and the source locations in [the Scout report](envelopes/scout-01.yaml).
+
+For the sprite example the symptom alone missed the trim guide. Both a joined query and independent
+queries found it first. Independent rankings also let the agent see which rewrite contributed, preserve
+exact lookups and give a shared second choice a chance to beat unrelated first choices.
 
 ## 2. Technical Spike Questions
 
-- On labeled symptom, synonym and exact lookup examples, how does fusion compare with a single joined query
-  and the original symptom alone? Measure relevant results in the first five and the rank of the first useful hit.
-- How much time and peak memory do complete rankings require as the number of rewrites grows?
-  Compare one invocation with separate calls over the same candidates.
+- Which matches deserve more weight? The [comparison](materials/ranking.md) tests agreement near the top
+  and incidental overlap further down. The choice below favors the former. Correlated bad rewrites can still win.
+- What does sharing save? The spike measured warm hybrid ranking over fixed synthetic candidates.
+  Development should replay those inputs with explanation on and off, record time and peak memory,
+  and verify corpus encoding counts. Timing excludes process launch and document I/O.
+- Could a passage scorer avoid misleading rewrites? See [the independent design and counterexample](materials/20261228-multi-query-search-moonshot.md).
 
 ## 3. Proposed Design & Impact
 
 ```sh
-uv run devkit docs search "feet shift between frames" --query "sprite trim offset" --query "frame alignment" --mode hybrid --limit 5
+uv run devkit docs search "feet shift between frames" --query "sprite trim offset" --query "frame alignment" --mode hybrid --limit 5 --explain
 ```
 
-1. Keep the joined positional query. The agent supplies each rewrite through a separate `--query`.
-   Reject a blank member before searching. Keep the first copy of each trimmed query.
-2. In `devkit-docs`, apply the same kind, history and namespace filters to every query.
-   Whenever `--query` is present, supply a reader to every document load, even if queries collapse to one.
-   This keeps the parse memo at `.devkit/transient/docs/document-index.json` read-only
-   (`CAP-DOCS-document-model#built-per-load`, rules 1–4). Ordinary positional search keeps its default loader.
-   Check pins against each original query. Expand each query independently with the selected glossaries.
-   Collapse identical expanded strings before ranking. Preserve the original queries for explaining pins.
-3. In `devkit-dist`, reuse one in-memory `SearchIndex`, resolved mode and set of document vectors.
-   Compute each complete ranking with the selected similarity floor. In hybrid mode, fuse lexical and dense
-   ranks within each query first. Give each hit key at most one rank per formulation.
-4. For multiple rankings, sum `1 / (60 + rank)` per key across lists using reciprocal rank fusion
-   (`packages/devkit-dist/src/devkit_dist/features/search/services/fusion.py:7-19`).
-   Ranks start at one. A missing hit adds zero. Break ties by key. A single ranking keeps its original scores.
-   The caller supplies keys so two independently searchable glossary entries can share a file.
-5. Return distinct pins first in query order, breaking ties by key. Skip those keys in the fused list.
-   Apply `--limit` once, including pins. Report resolved mode in text and JSON.
-   Offer `--explain` for the contributing query ordinals, ranks and pin reasons of returned hits.
+The agent keeps the reported symptom intact and supplies each English rewrite separately.
+The blueprint `PROP-multi-query-search-target` defines the result, errors, limits and evidence.
+
+### Planning decisions
+
+1. Extend the current docs command. Repeating calls multiplies corpus work, can observe different source
+   revisions and makes agents implement their own ranking. Joining words loses the individual pin targets.
+   The user's one-list requirement and the purpose of reducing repeated calls decide this choice.
+2. Keep selection and pinning in docs. Apply the same scope to all queries and read the selected glossaries
+   once. Use the supplied-reader path for every load when any `--query` is present, before deduplication.
+   Safe memo reads are optional acceleration. Missing or stale entries cannot change results or trigger writes.
+3. Extend the shared ranker with a batch operation. It knows only unique caller keys and strings.
+   Candidate keys in docs stay workspace-relative paths. A separate caller can provide several keys
+   from a single file. No file layout, schema or address syntax follows from this.
+4. Use reciprocal rank fusion with **k = 1 between queries**. Keep **k = 60 inside hybrid**.
+   Two second places beat one first place, while two eighth places lose. The higher constant fails the
+   latter check. Best rank alone fails the former. Exact matches remain stronger than either score.
+   Expose evidence on demand so an agent can identify misleading rewrites without paying for extra output
+   on every call. These are local choices that can be revisited with labeled examples.
+
+### Reuse at delivery
+
+- Extend `packages/devkit-dist/src/devkit_dist/features/search/services/index.py#SearchIndex` first.
+  Reuse its `search` and `resolve_mode` and
+  `packages/devkit-dist/src/devkit_dist/features/search/services/fusion.py#reciprocal_rank_fusion`
+  with an explicit outer constant. Keep the default for current callers.
+- Extend `packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py#search_documents`
+  through its existing use case. Reuse that module's `load_glossary`, `expand_query`, `metadata` and
+  `_matches_exactly` policy, and the existing CLI sentinel and JSON adapters. No new feature edge.
 
 ## Non-Goals
 
-- Changing playbook discovery or defining the Knowledge schema.
-- Calling a language model or remote service for rewrites, or maintaining a persistent search index.
+- Changing playbook search or SDD decision discovery. Keep entry and owner traversal for decisions
+  under `ADR-direct-scout-discovery` §4, including retries.
+- Defining Knowledge records, ingestion, retrieval integration or automatic rewriting.
+- Introducing another model, external calls, persistent search data or a migration.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Carry the ranking policy into `CAP-SRCH-document-search` §2 and the CLI behavior into
-`CAP-DOCS-document-search` §§3–4 at delivery. Retire the draft through handoff or rejection.
-If the evaluation exposes a relevance regression, keep the examples and revisit fusion before adoption.
+Carry the draft rules and examples in `PROP-multi-query-search-target` into their owners at delivery.
+Retire this draft through handoff or rejection. If the labeled examples regress, keep the failing ranks
+and revisit the outer score before shipping. The small trial establishes no general recall guarantee.
 
 ## Acceptance Criteria
 
 ### [AC-01] Preserve one-query behavior
 
-Compare a positional query with the same words passed separately under `CAP-DOCS-document-search` §4.1.
-Keep scores, order, pins and output identical. Repeating that query adds no voting weight.
-A blank extra query fails with `ARGUMENT_INVALID` and produces no result list.
+For an agent using `devkit docs search`, compare one quoted phrase and separate positional words.
+Without new options preserve scores, hit order, pins, notices and output in both formats
+(`CAP-DOCS-document-search` §4, `global/intent/release-compatibility` Priority).
+A whitespace-only positional query or extra member fails before loading with `ARGUMENT_INVALID`,
+exit 2 and the offending target, without results. A negative limit still fails. No migration is required.
+
+For the Python batch method compare `["sprite"]` with the single search for `"sprite"`.
+A bare string where a sequence is expected, including the docs helper’s extra queries, raises
+`ValueError` before ranking. Test the empty batch and a blank element too.
 
 ### [AC-02] Rank before limiting
 
-Given complete rankings `[A, B]` and `[C, B]`, a limit of one returns B.
-A limit of zero returns B, A, C once each. An exact match for C takes precedence within the same limit.
-Verify that a filtered document cannot reappear through a rewrite or pin.
-Two distinct entry keys in one file remain separate. Explain their contributions in text and JSON.
+For independent rankings [A, B] and [C, B], return B at limit one and B, A, C at zero.
+One first place beats two eighth places. Verify rank contributions in text and JSON.
+Repeat a trimmed query and expand two distinct inputs to the same string. Each case adds zero votes.
+Changing a duplicate into a genuinely different expansion can change the order.
+For the library, use two opaque keys for entries sharing one source and keep both.
+
+For docs, let A, B and C denote valid candidate paths. Pin C from the first input and A from the second, also matching C again by alias.
+Expect C at limit one and C, A, B without a limit. Test two paths sharing a file name,
+a shared bundle anchor, a pin with no ranked match, and a glossary synonym equal to an ID.
+Apply kind, namespace and history filters before pins and ranks. Compare default and explicit history
+with a completed spec and ensure unselected glossaries cannot affect either results or errors.
+Read `CAP-DOCS-document-search#candidates`, `CAP-DOCS-document-search#pinning`,
+`CAP-DOCS-document-search#glossary-expansion` and `global/intent/spec-history` Priority first.
+The agent can request history explicitly at the cost of considering older results.
 
 ### [AC-03] Share work only inside the invocation
 
-Observe one corpus encoding for multiple hybrid queries and none for lexical search.
-Check that the multi-query path writes no index files and sees a changed source on the next call.
-Run with a missing parse memo and with a stale one. Verify the first stays absent and the second stays untouched.
-With the search extra absent, `auto` reports lexical mode and explicit hybrid fails as in
-`CAP-SRCH-document-search` §2. An empty ranking contributes no votes.
+For multiple queries observe one index and one corpus encoding in hybrid, none in lexical.
+Include duplicate-only extras, no hits and errors. With a writable transient directory and absent,
+stale or invalid memo, check no index creation, replacement or modification, even temporarily.
+Edit a source between calls and compare with a fresh build. Keep ordinary positional loads unchanged.
+Read `CAP-DOCS-document-model#built-per-load`, `CAP-DOCS-document-model#memo-writes`,
+`ADR-document-system` §4 and `global/intent/documents-in-development` Priority.
+Freshness can cost a repeated parse. The user in this task requires no generated indexes.
+
+Under `CAP-SRCH-document-search` §2 verify missing extras and missing models select lexical in auto
+and fail explicit dense and hybrid. A malformed model fails every loading mode. No partial list.
+One empty ranking contributes nothing. All empty with no pins yields a successful empty list
+and the resolved mode. Preserve warnings and strict exit behavior.
+
+### [AC-04] Find the technical name
+
+At the ranker boundary replay the labeled hybrid cases in [the comparison](materials/ranking.md) at limit five. The agent
+should recover the trim guide first for the symptom plus both rewrites, see which queries found it,
+and compare with symptom alone and joined text. Separately run the exact ID fixture from the
+comparison through docs search. Require the trim document alone at limit one, a null JSON score,
+text score `-`, and member 2 with reason `id` in both formats.
+Keep the model and candidates fixed. The user in this task chose agent rewriting and independent
+hybrid searches. Rewrites and labels can evolve separately from the command. Check that playbook
+search still uses the single-query ranking and that decision lookup still follows
+`global/intent/direct-scout-discovery` Priority and `ADR-direct-scout-discovery` §4.

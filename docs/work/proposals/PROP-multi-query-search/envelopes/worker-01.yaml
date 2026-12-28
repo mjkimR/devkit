@@ -1,0 +1,22 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T09:57:26.769949Z'
+status: completed
+summary: Proposed independent query rankings over one in-memory index with outer k=1, exact pins, one final limit and no batch memo writes. Compared alternatives and resolved both independent review findings. No open questions.
+findings: []
+assumptions:
+- Safe existing memo reads remain available with fresh-build equivalence. Distinct expanded strings vote separately. The outer constant is a local planning choice.
+- Emulated boundaries checked by absolute worktree paths, per-operation approvals, independent briefs, matching support snapshots and restricted Git scope.
+unverified_areas:
+- Synthetic warm library measurements exclude CLI startup, document I/O, native memory and future explanation cost. No implementation or broad relevance evaluation.
+checks:
+  rules: PASS 27 rules on proposal, blueprint and materials
+  trials: PASS hybrid rankings, warm batch comparison and exact ID fixture
+  review: PASS 2 P2 findings resolved
+  swept: PASS recorded=0 duplicates=0
+diff_scope:
+  base: 26cdd023f4c0c420719ef855d5d3d96923e15c4d
+  head: a4ffe7585827314f055c27dad1fb5cc8daab32d6
+activity_effort: medium
