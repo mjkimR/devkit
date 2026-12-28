@@ -108,6 +108,8 @@ targets:
     resolution: modified
   - file: docs/system/domain/delivery/DOMAIN-delivery-relationships.md
     resolution: modified
+  - file: docs/work/proposals/README.md
+    resolution: modified
   - file: docs/work/roadmap/README.md
     resolution: modified
 related_designs: [DESIGN-proposal-handoff]
@@ -118,7 +120,7 @@ formal_docs:
 
 # Milestone membership reconciliation
 
-Compared all 54 changed Living Spec files from `5c047e502` through `e1c1fce18`. No target was deleted or waived.
+Compared 55 changed Living Spec files against `5c047e502`, including the 54 through `e1c1fce18` and the proposal guide repair for `reconcile-check-01`. The guide now directs authors to list the exact proposal ID in one milestone after creation. No target was deleted or waived.
 
 ## Membership and isolation
 
