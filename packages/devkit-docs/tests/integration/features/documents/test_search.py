@@ -137,6 +137,69 @@ def _search(root: Path, *args: str) -> Result:
     return CliRunner().invoke(devkit_cli, ["docs", "search", *args, "-w", str(root)])
 
 
+@pytest.mark.parametrize("words", [("search documents.md",), ("search", "documents.md")])
+@pytest.mark.contract("CAP-DOCS-document-search#query")
+def test_positional_search_joins_words_and_preserves_output(docs: Path, write: Write, words: tuple[str, ...]) -> None:
+    # AC-01: the file name pins a document with no lexical match ahead of two ranked hits.
+    write("docs/search documents.md", _doc("ADR-pin", "Pinned"))
+    write("docs/bad.md", "---\nid: [x]\n---\n")
+    text = _search(docs, *words, "--mode", "lexical")
+    assert text.exit_code == 0
+    assert "(DOCS_DOCUMENT_INVALID)" in text.stderr
+    assert "[TARGET] docs/bad.md" in text.stderr
+    assert text.stdout == (
+        '[SEARCH: query="search documents.md" mode=lexical count=3]\n'
+        '[HIT: ADR-pin score=- pinned=yes kind=decision status=active path="docs/search documents.md" title=Pinned]\n'
+        "[HIT: CAP-CORE-search score=2.4722 pinned=no kind=capability status=active"
+        ' path=docs/behavior/capabilities/core/CAP-CORE-search.md title="Document search"]\n'
+        "[HIT: UC-find-docs score=0.5458 pinned=no kind=usecase status=active"
+        ' path=docs/behavior/usecases/core/UC-find-docs.md title="Find documents"]\n'
+    )
+
+    result = _search(docs, *words, "--mode", "lexical", "--format", "json")
+    assert result.exit_code == 0 and not result.stderr
+    payload = json.loads(result.stdout)
+    (notice,) = payload.pop("notices")
+    assert notice["code"] == "DOCS_DOCUMENT_INVALID"
+    assert notice["advisory"]["target_files"] == ["docs/bad.md"]
+    common = {"status": "active", "area": "", "summary": "", "namespace": "global"}
+    assert payload == {
+        "query": "search documents.md",
+        "expanded": "search documents.md",
+        "mode": "lexical",
+        "namespace": None,
+        "hits": [
+            {
+                **common,
+                "id": "ADR-pin",
+                "kind": "decision",
+                "path": "docs/search documents.md",
+                "title": "Pinned",
+                "score": None,
+                "pinned": True,
+            },
+            {
+                **common,
+                "id": "CAP-CORE-search",
+                "kind": "capability",
+                "path": "docs/behavior/capabilities/core/CAP-CORE-search.md",
+                "title": "Document search",
+                "score": pytest.approx(2.472209254089428),
+                "pinned": False,
+            },
+            {
+                **common,
+                "id": "UC-find-docs",
+                "kind": "usecase",
+                "path": "docs/behavior/usecases/core/UC-find-docs.md",
+                "title": "Find documents",
+                "score": pytest.approx(0.545785181543264),
+                "pinned": False,
+            },
+        ],
+    }
+
+
 def test_cli_text(docs: Path) -> None:
     result = _search(docs, "ADR-cache", "--mode", "lexical")
     lines = result.stdout.splitlines()
