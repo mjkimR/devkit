@@ -105,3 +105,17 @@ Starting HEAD `e683a7e948783121d7f3ff8156b690e1d3fe676f`. Observed base `724d92e
 3. Both task exits, lint, type, affected unit and integration tests and repository rules passed. No E2E file changed.
 4. T-03 and T-04 will check CLI errors, T-04 evidence line alignment, T-05 ports and T-06 enclosing syntax. No expected failures carried.
 5. Recheck the second wave against the revised splitter.
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD `14e1b460d6941d446db3bf020641e463cbd59bae`. Observed base `724d92e9d4f0717cf7d89873628978c4d8d9db47`. Tasks T-03, T-04, T-05, T-06 and T-07.
+
+1. T-03 and T-04 added CLI argument cases. T-04 aligned show.py with Markdown line boundaries.
+   T-05 validated deferred port errors in knowledge.py. T-06 used enclosing declaration spans in
+   knowledge_reference_change.py. Extended both rule suites. `.devkit/installation.json` (sync output).
+2. Structural changes can remove an address without touching the scalar or heading.
+   Include the field, header or visibility context in the before-side span when needed.
+3. Rechecked every task exit, affected tests, selective E2E, docs E2E, lint, type, wheel, sync,
+   both source and managed rules, full rules and the populated pivot exercise. All passed.
+4. The four review findings have regression coverage. No deferred work or remaining failures.
+5. Close the review and reflect the contracts. No scope change needed.

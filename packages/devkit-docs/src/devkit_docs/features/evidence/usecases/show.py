@@ -429,6 +429,8 @@ class ShowRulesUseCase(BaseUseCase):
 def _read(path: Path) -> list[str]:
     """The lines of the document at ``path`` without line endings; none when it cannot be read any more."""
     try:
-        return path.read_text(encoding="utf-8").splitlines()
+        # Keep Unicode separators inside the same Markdown line as the parser.
+        with path.open(encoding="utf-8") as source:
+            return [line.removesuffix("\n") for line in source]
     except (OSError, UnicodeDecodeError):
         return []

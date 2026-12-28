@@ -47,6 +47,38 @@ def _staged(root: Path, destination: Path) -> RuleContext:
     ("declaration", "old", "new", "line", "source", "citation", "source_line", "address"),
     [
         (GLOSSARY, TERMS, TERMS.replace("pivot", "origin"), 8, QUICK, "See `KN-sprites#pivot`.", 1, "KN-sprites#pivot"),
+        (GLOSSARY, TERMS, TERMS.replace("aliases:", "terms:"), 4, QUICK, "`KN-art`", 1, "KN-art"),
+        (GLOSSARY, TERMS, TERMS.replace("aliases:", "terms:"), 4, QUICK, "`KN-art#pivot`", 1, "KN-art#pivot"),
+        (
+            MATERIAL,
+            RAW,
+            RAW.removeprefix("---\n"),
+            (1, 4),
+            PAGE,
+            HEADER + "Evidence: `MAT-original` | p1 | v1 | 2026-12-28 | sprites",
+            5,
+            "MAT-original",
+        ),
+        (
+            GLOSSARY,
+            TERMS,
+            TERMS.replace("Definition: Origin.", "~~~") + "~~~\n",
+            (9, 11),
+            QUICK,
+            "`KN-sprites#scale`",
+            1,
+            "KN-sprites#scale",
+        ),
+        (
+            GLOSSARY,
+            TERMS,
+            TERMS.replace("Definition: Origin.", "<!--") + "-->\n",
+            (9, 11),
+            QUICK,
+            "`KN-sprites#scale`",
+            1,
+            "KN-sprites#scale",
+        ),
         (GLOSSARY, TERMS, None, 2, PAGE, HEADER + "`KN-sprites`", 5, "KN-sprites"),
         (GLOSSARY, TERMS, None, 8, BACKGROUND, "\n`KN-sprites#pivot`", 2, "KN-sprites#pivot"),
         (GLOSSARY, TERMS, TERMS.replace("  - KN-art\n", ""), 6, BACKGROUND, "`KN-art#pivot`", 1, "KN-art#pivot"),
@@ -77,7 +109,7 @@ def test_staged_loss_points_to_declaration_and_untouched_source(
     declaration: str,
     old: str,
     new: str | None,
-    line: int,
+    line: int | tuple[int, int],
     source: str,
     citation: str,
     source_line: int,
@@ -104,8 +136,9 @@ def test_staged_loss_points_to_declaration_and_untouched_source(
     result = evaluate_rules(ctx, [DOCUMENTS, RULE])
     assert not result.errors and not result.omissions
     [issue] = result.blocking_violations
-    assert (issue.rule_id, issue.file, issue.line) == (RULE.id, declaration, line)
-    assert issue.change_span == ctx.changes[declaration].span("before", line, line + 1)
+    start, end = (line, line + 1) if isinstance(line, int) else line
+    assert (issue.rule_id, issue.file, issue.line) == (RULE.id, declaration, start)
+    assert issue.change_span == ctx.changes[declaration].span("before", start, end)
     assert address in issue.message and f"{source}:{source_line}" in issue.message
     assert not issue.fixable
     full = check(DOCUMENTS, ctx.workspace_root, settings=SETTINGS[DOCUMENTS.id].values)

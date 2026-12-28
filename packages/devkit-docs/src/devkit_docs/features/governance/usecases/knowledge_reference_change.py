@@ -23,7 +23,10 @@ def _header_spans(change: FileChange, document: Document) -> dict[str, ChangeSpa
         return {}
     first = change.before.count("\n", 0, block.header_start) + 1
     fields = field_nodes(block.header)
-    spans = {}
+    spans = {"header": change.span("before", 1, block.body_line)}
+    if "aliases" in fields:
+        line = first + fields["aliases"][0].start_mark.line
+        spans["aliases"] = change.span("before", line, line + 1)
     for name in (*IDENTITY_FIELDS, "type"):
         if name in fields:
             key, value = fields[name]
@@ -47,8 +50,10 @@ def _lost_addresses(
             continue
         resolved = current.canonical(name)
         identity = spans.get(name)
+        aliases = spans.get("aliases") if name != document.id else None
+        declaration = (identity, aliases, spans.get(document.id))
         if resolved is None:
-            for span in (identity, spans.get(document.id)):
+            for span in (*declaration, spans.get("header")):
                 if span is not None and change.affects(span):
                     yield name, span
                     break
@@ -60,7 +65,11 @@ def _lost_addresses(
                 continue
             # A key can disappear with its heading, the written ID or alias, or the glossary type.
             heading = change.span("before", entry.line, entry.line + 1)
-            for span in (heading, identity, spans.get(document.id), spans.get("type")):
+            # A changed fence or comment can hide an unchanged heading. Include the
+            # nearest changed context preceding the declaration in that case.
+            start = max((h.before.start for h in change.hunks if h.before.start < entry.line), default=entry.line)
+            context = change.span("before", start, entry.line + 1)
+            for span in (heading, *declaration, spans.get("type"), context, spans.get("header")):
                 if span is not None and change.affects(span):
                     yield f"{name}#{key}", span
                     break

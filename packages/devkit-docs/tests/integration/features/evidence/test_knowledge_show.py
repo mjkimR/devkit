@@ -228,3 +228,21 @@ def test_nested_load_and_failed_provider_restore_the_default(project: Path, monk
     assert not (project / ".devkit/transient/docs").exists()
     DocumentIndex.load(project)
     assert project.joinpath(*memo.MEMO_PARTS).is_file()
+
+
+def test_unicode_separator_keeps_evidence_with_its_entry(project: Path, write: Write) -> None:
+    pivot = PIVOT.replace("피벗", "피벗\u2028중심점")
+    write(GLOSSARY, SPRITES.replace(PIVOT, pivot))
+    for key, body in (("pivot", pivot), ("origin", ORIGIN)):
+        address = f"KN-sprites#{key}"
+        text = _show(project, address)
+        assert text.exit_code == 0, text.output
+        assert text.stdout.partition("\n")[2] == body + "[RULE_SHOW: rules=0 documents=1 collected=- head=-]\n"
+        [entry] = json.loads(_show(project, address, "--format", "json").stdout)["documents"]
+        assert entry["text"] == body.removesuffix("\n")
+
+
+def test_malformed_cli_suffixes_resolve_the_document_first(project: Path) -> None:
+    result = _show(project, "KN-old#[pivot]", "KN-none#pivot]", "--format", "json")
+    assert result.exit_code == 2
+    assert [e["code"] for e in json.loads(result.stdout)["errors"]] == ["DOCS_ENTRY_UNRESOLVED", "DOCS_ID_UNRESOLVED"]

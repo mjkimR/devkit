@@ -3320,7 +3320,7 @@
     },
     ".devkit/managed/docs/rules/knowledge_reference_change/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "b74bf833a660b2372630c2ed9d110b297f97ada758a0a5c4bfc84d63feeb7069"
+      "sha256": "5069b30378c8687478c94708f8456a26c7a9a2d0ce25246fe59790fa529f50ad"
     },
     ".devkit/managed/docs/rules/spec_format/guide.md": {
       "mode": 420,
@@ -3332,7 +3332,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/tests/test_knowledge_spec_format.py": {
       "mode": 420,
-      "sha256": "3c5ef1dd8adb220849c91555f0caec22294250bcd45f3cf0761c161c93fd41f5"
+      "sha256": "6e32120170f594b149ee895b6856c83061e8978f902dc727af579afb5ebf778f"
     },
     ".devkit/managed/docs/rules/spec_format/tests/test_rule.py": {
       "mode": 420,

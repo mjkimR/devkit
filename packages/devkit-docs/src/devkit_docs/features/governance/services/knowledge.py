@@ -52,6 +52,7 @@ def _http_source(source: str) -> bool:
         return False
     try:
         url = urlsplit(source)
+        _ = url.port  # urlsplit defers numeric and range validation until access.
         return url.scheme in ("http", "https") and bool(url.hostname)
     except ValueError:
         return False

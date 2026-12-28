@@ -71,6 +71,8 @@ def test_header_and_entry_errors_are_not_fixed(tmp_path: Path, old: str, new: st
         "`KN-guide` | p | v | 2024-01-01 | limit",
         "http:///path | p | v | 2024-01-01 | limit",
         "http://[invalid | p | v | 2024-01-01 | limit",
+        "https://example.org:abc/a | p | v | 2024-01-01 | limit",
+        "https://example.org:100000/a | p | v | 2024-01-01 | limit",
         "ftp://example.org | p | v | 2024-01-01 | limit",
         "https://example.org | p | v | 2023-02-29 | limit",
         "https://example.org | p | v | 20240229 | limit",
@@ -102,3 +104,8 @@ def test_entry_evidence_stays_with_its_own_key(tmp_path: Path) -> None:
     assert finding.line == len(text.splitlines()) + 1 and "Evidence" in finding.message
     [finding] = check(RULE, tmp_path, {GLOSSARY: HEADER + "~~~\n" + ENTRY + ROW + "~~~\n"})
     assert "at least one entry" in finding.message
+
+
+def test_evidence_accepts_a_valid_explicit_port(tmp_path: Path) -> None:
+    text = HEADER + ENTRY + ROW.replace("`MAT-guide`", "https://example.org:8443/a")
+    assert check(RULE, tmp_path, {GLOSSARY: text}) == []

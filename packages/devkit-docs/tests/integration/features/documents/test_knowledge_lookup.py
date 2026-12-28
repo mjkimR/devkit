@@ -156,7 +156,9 @@ def test_resolve_preserves_order_alias_and_location_across_a_heading_edit(pivots
         assert [rule["id"] for rule in resolved["rules"]] == ["CAP-A-test#load"]
 
 
-@pytest.mark.parametrize("key", ["origin", "Pivot", "", "bad key", "pivot#extra"])
+@pytest.mark.parametrize(
+    "key", ["origin", "Pivot", "", "bad key", "pivot#extra", "[pivot]", "pivot]", "pi`vot", "pi\nvot"]
+)
 def test_absent_or_malformed_key_preserves_other_results(pivots: Path, key: str) -> None:
     bad = f"KN-equipment-glossary#{key}"
     args = ("resolve", PIVOT, bad, "UC-first", PIN)
