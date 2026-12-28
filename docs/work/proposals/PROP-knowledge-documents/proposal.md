@@ -2,7 +2,7 @@
 id: PROP-knowledge-documents
 title: Organize external knowledge and terminology by topic
 summary: "Give reusable external concepts and glossary entries stable references, evidence and limits alongside raw materials."
-status: draft
+status: accepted
 created_at: 2026-12-28
 target_area: behavior/capabilities/documents/
 priority: high
@@ -13,6 +13,8 @@ boundaries:
   owns:
     - docs/behavior/capabilities/documents/
     - docs/behavior/capabilities/governance/
+    - docs/reference/development/reference/docs.md
+    - docs/system/designs/documents/DESIGN-document-graph-refresh/design.md
     - packages/devkit-docs/
   excludes:
     - packages/devkit-dist/src/devkit_dist/features/search/
@@ -29,109 +31,123 @@ Assumed: Readers need to trace each claim to its source and tell where the evide
 
 ## 1. Background & Hypothesis
 
-Materials preserve free-form evidence (`CAP-GOV-spec-rules`, lines 88–90).
-Background topics have no IDs and appear by summary in the agent context
-(`CAP-DOCS-document-model`, lines 124–133). An author explaining *pivot* in character placement
-and equipment rotation needs independently citable meanings. A topic glossary can hold the short
-definitions while a longer explanation can carry diagrams, examples and competing sources.
+An agent investigating a character's sliding feet can encounter *pivot* in a sprite export
+or a machine manual. A short definition needs a citable context and a route back to the
+passage that supports it. Longer methods need room for assumptions and counterexamples.
 
-## 2. Technical Spike Questions
+`CAP-GOV-spec-rules#materials` protects free-form research. `CAP-DOCS-document-model#steering-documents`
+keeps project background ID-free and listed by summary. Neither supplies a checked address for
+each external meaning. Keep both intact. Under `CAP-DOCS-documentation-ownership#unique-authority`,
+project rules, glossary terms and adoption decisions stay at their existing owners.
 
-- How can an entry keep its fragment when an author edits its display heading?
-  Compare explicit entry anchors with stable heading keys and exercise a promotion to a full page.
-- Which lookup path preserves global reference checks without writing a parse memo?
-  Check the supplied-reader option in `CAP-DOCS-document-model`, lines 563–584, against
-  `ADR-document-system` before changing the default loader contract.
+## 2. Technical Spike Results
+
+The [template exercise](materials/entry-trial.md) traces two meanings, a heading edit, a promotion
+and a topic move. The examples are fixtures. Development checks the actual commands.
+
+### Planning decisions
+
+- **Minimal change considered here.** Use heading text as the key. Editing *Pivot* to *Sprite pivot*
+  breaks an incoming reference. A heading that must never change binds authors to their first wording.
+- **Selected structure.** Require a separate key written once per entry, as in `## Pivot {#pivot}`.
+  This costs one short suffix and preserves the agent's address across edits and translations.
+  The need for separately citable meanings decides this tradeoff. `PADR-knowledge-entry-references`
+  extends the prose grammar. Promotion or a key change requires reference repairs.
+- **One resolution path.** Reuse global resolution and the supplied-reader route of
+  `CAP-DOCS-document-model#memo-writes`. Existing matching memo entries can accelerate a load.
+  An independent topic scanner would duplicate alias handling and miss cross-package collisions.
+  `ADR-document-system` keeps default loads and snapshot inputs intact. The [loader trace](materials/entry-trial.md)
+  covers nested loads and the mixed-command exception.
+- **Checks follow evidence.** Validate structure, local target identity and disallowed scripts.
+  Leave language and source meaning to review under `ADR-devkit-deterministic-checks`.
+  A Latin-script sentence can still be in the wrong language.
 
 ## 3. Proposed Design & Impact
 
 ### Give each meaning one home
 
-Introduce the supporting document kind `knowledge` in `docs/reference/knowledge/<topic>/` and
-`docs/packages/<name>/reference/knowledge/<topic>/`. Use repository-wide `KN-<slug>` IDs.
-Follow `CAP-DOCS-namespaces`, lines 81–90, for scoped listing and global identity.
-Keep collected files in materials. Cite a project definition or adoption decision at its owner
-under `CAP-DOCS-documentation-ownership#unique-authority`.
+Add the supporting kind `knowledge` under `reference/knowledge/<topic>/` at the project or
+a registered package docs root. Scope browsing under `CAP-DOCS-namespaces`. Give every page and
+each optional topic `glossary.md` a repository-wide `KN-<slug>` ID. Derive the topic from the path.
+The blueprint `PROP-knowledge-documents-target` specifies the two templates, authoring checks and outputs.
 
-Provide a common template with English-only frontmatter. Use `title` for the primary name,
-`terms` for other expressions, `summary` for meaning, `when` for situations, and `related` for
-links to other knowledge. Reserve `aliases` for document identity. For example, a sample page
-in a fixture containing both linked concepts could start with this metadata.
+Use English frontmatter. Describe the meaning in `summary` and situations in `when`.
+Keep alternate English spellings in `terms` and translated equivalents in the body.
+Use `related` for knowledge document IDs and prose for specific entries. Reserve `aliases`
+for document identity. A glossary's summary describes its scope without repeating its entries.
 
-```yaml
----
-id: KN-sprite-trim-offset
-type: concept
-title: Sprite Trim Offset
-summary: "The displacement from the original canvas origin to the trimmed frame origin."
-terms: [Trim Offset]
-when: ["Character feet shift after trimming transparent margins."]
-related: [KN-sprite-pivot]
----
-```
-
-Tailor the body to the question a reader needs to answer.
-
-| Type | Detail to supply |
+| Type | Detail the reader needs |
 | --- | --- |
 | `concept` | Definition and distinctions from similar terms |
-| `method` | Inputs, steps, outputs and a way to check the result |
+| `method` | Inputs, steps, outputs and a check |
 | `pattern` | Problem, conditions, solution, tradeoffs and failure cases |
-| `standard` | Issuing body, version, applicable clauses and scope |
-| `case` | Observations from an implementation and limits on generalization |
+| `standard` | Issuer, version, applicable clauses and scope |
+| `case` | Observations and limits on generalization |
+| `glossary` | A short definition, situations and evidence for each sense |
 
-For each claim, identify the source passage by material ID and section or by original URL
-and locator. Include the checked date and applicable version or revision. Explain the scope
-of the evidence. For example, a placement calculation assuming unrotated frames and a
-top-left origin leaves other coordinate conventions open. Preserve conflicting observations.
+Tie each claim to an identified passage with its checked date, version and limits.
+Preserve conflicting observations with their separate conditions. Keep collected evidence in
+materials. Link the project owner's definition when a decision adopts or narrows a sense.
 
-### Keep short definitions addressable
+### Keep references usable
 
-Allow one optional `glossary.md` of type `glossary` per topic. Each entry has a stable
-fragment, a heading, alternate expressions, a short definition and a source with its limits.
-Keep multilingual equivalents in the body. A glossary entry and a full page can share a term
-when they describe different senses. Promote a growing entry by moving its explanation to
-one page and repairing incoming references in the same change. Avoid a second definition
-or a manually maintained list of pages.
-
-### Read and check the source directly
-
-Extend `CAP-DOCS-document-lookup` with `devkit docs list knowledge --topic animation`.
-Let `show`, `resolve` and `refs` address pages and individual entries such as
-`devkit docs show KN-animation-glossary#pivot`. Build lookup data in memory from current
-sources. Knowledge reads leave no generated catalog, search index or persistent parse memo.
-Check identity collisions, missing local targets, malformed entries and required evidence
-at authoring time. Keep semantic review of a claim with the reader.
+Use `devkit docs list knowledge --topic animation` to find pages. Use
+`devkit docs show KN-animation-glossary#pivot` to read one meaning. Resolve its exact location and inspect
+incoming citations with `refs --direction in` before promotion. Move the explanation, equivalents
+and evidence to a page. Repair current citations, including unindexed quick references, in the
+same change. Remove the entry and any empty glossary after repairing its document links too.
+A historical pointer may retain its old spelling. Never reuse a retired key for another sense.
 
 ## Non-Goals
 
-- Ranking, term browsing, query expansion and agent collection workflows.
-- Bulk migration of materials or changes to project terminology and decision authority.
+- **Scope Excluded** — Ranking, term browsing, query expansion and collection workflows.
+  `PROP-knowledge-retrieval` and `PROP-knowledge-curation` cover those questions.
+- **Scope Excluded** — Bulk migration, changes to project authority, new project glossary entries,
+  generated catalogs, external fetches during validation and agreement between independent sources.
 
 ## Acceptance Criteria
 
 ### [AC-01] Distinguish two senses of a term
 
-Given separate animation and equipment glossaries, resolve each *pivot* fragment to its
-own definition and evidence. Listing by topic selects the expected glossary. A duplicate
-document ID across namespaces or duplicate fragment in one document reports both locations.
+Read `CAP-DOCS-namespaces` and `PADR-knowledge-entry-references` first. Given the two pivot
+fixtures in different namespaces, an agent lists the selected topic plus applicable global results.
+An unknown valid topic returns an empty page. At both roots, reject the topic `materials`
+in paths and arguments before exemptions apply. A registered package of that name
+still accepts an ordinary topic. Reject page names ending in `-template.md`.
+Both full addresses resolve globally. Rename a heading
+and confirm the same entry, path, line and evidence in text and JSON. A fenced example contributes
+no entry. Duplicate IDs across roots and duplicate keys within one glossary report both locations.
+A missing entry fails explicitly even if another glossary has that key.
 
 ### [AC-02] Separate English metadata from local vocabulary
 
-Check both templates with a translated term in the body. Moving that term into frontmatter
-violates the English-only contract. During Planning, distinguish detectable structural errors
-from language judgments that require review. Verify a source passage and its limit for each
-sample claim without modifying the raw source or project glossary.
+Apply the user's English frontmatter and raw evidence requirements and `ADR-devkit-deterministic-checks`
+Decision Outcome. Parse both templates, then check missing situations, malformed dates, an absent
+material, an empty limit, and a translated spelling moved from the body into metadata. Each
+deterministic violation blocks the affected change. Review a Latin-script non-English title and
+an unsupported generalization manually. Trace both versions to their passages without altering
+the evidence or the project glossary. A project choice still needs its own authority under
+`CAP-DOCS-documentation-ownership#unique-authority`.
 
 ### [AC-03] Promote a definition without losing references
 
-Move a short definition into its own page. Verify the repaired incoming links with `refs`
-and open the page by ID after a topic move. Repeat lookup with and without a pre-existing
-parse memo. The results reflect the edit and the filesystem shows no index or memo writes.
+Follow `global/intent/documents-in-development` Priority and `ADR-document-system` Parse memo.
+Promote one sense in the fixture, updating current incoming citations. Check `refs` both ways,
+the broken former key, the surviving sibling, and the page after a topic move. Verify one
+maintained explanation. Leave history untouched. In staged fixtures remove the cited key, delete the last glossary and
+remove a cited material ID separately. Leave an indexed citation or configured quick
+reference unchanged. Verify each broken link is reported on the selected change with
+the untouched location in the diagnostic. Keep the untouched file byte-identical.
+Restoring resolution clears the finding. A full check reports dangling citations at source.
+
+Check cold, warm, stale and malformed memo inputs after an edit. Monitor creation, replacement
+and writes through each direct lookup, built-in overlays and generic `search --kind knowledge`.
+Expect current results, no generated index or memo writes and unchanged default loader behavior.
+Verify mixed requests and their recovery as specified in the blueprint.
 
 ## 4. Lifecycle & Retirement Criteria
 
-During Planning, test the templates against a brief definition and a longer sourced example.
-Resolve the anchor and memo questions before handoff. On delivery, carry the document model,
-lookup and validation contracts into the owning capabilities. If the proposal is dropped,
-leave the original materials and project definitions in place.
+Development takes the contracts and fixtures into their owners. Recheck both templates and
+citation round trips on grammar changes. A rollback after authoring must preserve collected
+and authored files and identify affected references before disabling lookup. Dropping the
+proposal leaves materials and project definitions in place.
