@@ -2,7 +2,7 @@
 id: PROP-knowledge-documents
 title: Organize external knowledge and terminology by topic
 summary: "Give reusable external concepts and glossary entries stable references, evidence and limits alongside raw materials."
-status: reviewing
+status: accepted
 created_at: 2026-12-28
 target_area: behavior/capabilities/documents/
 priority: high
