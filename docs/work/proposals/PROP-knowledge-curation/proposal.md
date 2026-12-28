@@ -9,7 +9,6 @@ priority: high
 size: M
 planning_effort: medium
 dev_effort: medium
-milestone: MS-external-knowledge
 depends_on: [PROP-knowledge-retrieval]
 boundaries:
   owns:

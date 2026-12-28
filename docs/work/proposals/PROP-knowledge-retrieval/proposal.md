@@ -9,7 +9,6 @@ priority: high
 size: L
 planning_effort: medium
 dev_effort: medium
-milestone: MS-external-knowledge
 depends_on: [PROP-multi-query-search, PROP-knowledge-documents]
 boundaries:
   owns:

@@ -9,7 +9,6 @@ priority: high
 size: L
 planning_effort: medium
 dev_effort: medium
-milestone: MS-external-knowledge
 boundaries:
   owns:
     - docs/behavior/capabilities/documents/
