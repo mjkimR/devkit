@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T12:13:39.384316Z'
+status: completed
+summary: Verified a single bounded list for repeated docs search queries, with independent expansion, exact-match precedence, optional evidence and no batch memo writes. Labeled rankings matched 9/9. Independent code and document reviews found no issues.
+findings: []
+assumptions:
+- Warm ranker comparisons use fixed synthetic data and exclude document I/O and startup. They do not establish a general recall or latency guarantee.
+checks:
+  tests: PASS just test-affected --base main 7483 passed 3 skipped, --tier e2e 130 passed at d26fabcf49da6daf7f21a16a18920ad77a35a43a. Subsequent documentation delta 20 passed. No package changes since.
+  build: PASS uv build --offline --wheel for devkit-dist and devkit-docs
+  lint: PASS just lint-check, just check, devkit sync --check, rules check and rules check --ci --base main
+  examples: PASS CLI help, text and JSON, Python example, 200 seeded lexical comparisons
+diff_scope:
+  base: a503639f672ce11c46ccd3812d37b302bb62c1c8
+  head: 3ae0a5191a35ac4541ce69a9e1cfc9c4be68acac

@@ -1,9 +1,11 @@
 ---
 id: CAP-SRCH-document-search
 title: "Document Search"
-summary: "Lexical BM25, dense embedding, and hybrid retrieval ranking over project documents."
+summary: "Ranks caller-supplied documents with BM25, embeddings or both and combines independent queries with per-hit rank evidence."
 area: search
 status: active
+entrypoints:
+  - packages/devkit-dist/src/devkit_dist/features/search/services/index.py
 created_at: 2026-10-17
 ---
 
@@ -35,6 +37,28 @@ The lexical ranking keeps documents whose BM25 score is positive and at least `m
 `auto` lets callers search without caring what is installed: `SearchIndex.resolve_mode` loads the model on the first `auto` search and resolves to `hybrid`, or to `lexical` when numpy, tokenizers or the model package is not installed (`SEARCH_EXTRA_MISSING`, `SEARCH_MODEL_NOT_FOUND`). Only `auto` falls back: an explicit `dense` or `hybrid` without the extra MUST raise. A broken model package MUST raise `SEARCH_MODEL_INVALID` in every mode that loads the model (`auto`, `dense`, `hybrid`); `lexical` never loads it. A caller MUST report the resolved mode with its results, so the kind of ranking is never hidden.
 
 Dense ranking does not replace BM25: alone it ranked slightly below BM25, while hybrid raised recall, leaving the first hit unchanged. It finds documents whose wording differs from the query's.
+
+### Multiple queries
+
+`SearchIndex.search_many` accepts a nonempty sequence of prepared nonblank strings.
+A bare string, empty sequence or blank member raises `ValueError` before ranking.
+The result contains the resolved mode and the complete ranking. The caller chooses any limit.
+
+1. **Independent rankings**: WHEN given several queries, the index MUST rank each distinct string
+   once against the same documents with one resolved mode and the single search's floors.
+2. **Shared encoding**: WHEN dense or hybrid ranking runs, the index MUST reuse one encoding
+   of the corpus metadata for the whole batch.
+3. **Single formulation**: WHEN only one distinct string remains, the index MUST preserve the
+   single search's order and scores.
+4. **Cross-query score**: WHEN more than one distinct string remains, the index MUST sum
+   `1 / (1 + rank)` for each hit over the complete rankings that contain it, in first occurrence
+   order, with ranks starting at one.
+5. **Batch ordering**: The index MUST return each matching caller ID once by decreasing unrounded
+   score then ascending ID, with contributions in input order. Each contribution gives the
+   one-based ordinal of the string's first occurrence and its hit's one-based rank.
+
+The outer score measures agreement between queries. Within a hybrid search the offset stays 60.
+See `packages/devkit-dist/tests/integration/features/search/test_search_many.py`.
 
 ## 3. Lexical Ranking
 

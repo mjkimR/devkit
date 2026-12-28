@@ -22,3 +22,22 @@ class SearchDocument:
 class SearchHit:
     id: str
     score: float
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class SearchContribution:
+    """First input position and position in its ranking, both one-based."""
+
+    ordinal: int
+    rank: int
+
+
+@dataclasses.dataclass(frozen=True)
+class BatchSearchHit(SearchHit):
+    contributions: tuple[SearchContribution, ...]
+
+
+@dataclasses.dataclass(frozen=True)
+class BatchSearchResult:
+    mode: SearchMode
+    hits: tuple[BatchSearchHit, ...]

@@ -8,7 +8,14 @@ package); those imports happen on the first dense search, never on import.
 Semantics: ``docs/behavior/capabilities/search/CAP-SRCH-document-search.md``.
 """
 
-from devkit_dist.features.search.models.contracts import SearchDocument, SearchHit, SearchMode
+from devkit_dist.features.search.models.contracts import (
+    BatchSearchHit,
+    BatchSearchResult,
+    SearchContribution,
+    SearchDocument,
+    SearchHit,
+    SearchMode,
+)
 from devkit_dist.features.search.models.errors import (
     ModelInvalidError,
     ModelNotFoundError,
@@ -23,10 +30,13 @@ from devkit_dist.features.search.services.lexical import Bm25, tokenize
 __all__ = [
     "DEFAULT_MODEL",
     "MODEL_GROUP",
+    "BatchSearchHit",
+    "BatchSearchResult",
     "Bm25",
     "Embedder",
     "ModelInvalidError",
     "ModelNotFoundError",
+    "SearchContribution",
     "SearchDocument",
     "SearchError",
     "SearchExtraMissingError",

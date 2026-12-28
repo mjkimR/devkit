@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-multi-query-search
+by: user
+at: '2026-12-28T11:43:31.314218Z'

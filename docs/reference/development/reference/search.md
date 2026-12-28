@@ -28,6 +28,9 @@ index = SearchIndex([
 index.resolve_mode(SearchMode.AUTO)  # SearchMode.HYBRID with the search extra, else SearchMode.LEXICAL
 index.search("standby database is broken", min_similarity=0.35)
 # [SearchHit(id="restore-replica", score=0.0328), ...]
+batch = index.search_many(["standby", "standby", "replica"], mode=SearchMode.LEXICAL)
+print(batch.mode, batch.hits[0].id, batch.hits[0].contributions)
+# lexical restore-replica (SearchContribution(ordinal=3, rank=1),)
 ```
 
 | Name | Purpose |
@@ -35,6 +38,9 @@ index.search("standby database is broken", min_similarity=0.35)
 | `SearchDocument(id, metadata, body="")` | `metadata` is ranked lexically and densely, `body` only lexically. |
 | `SearchIndex(documents, *, embedder=None, model="potion-base-8m")` | Ids must be unique (`ValueError`). The model loads, and the documents are embedded, on the first dense or hybrid search; pass `embedder` to share a loaded model. |
 | `SearchIndex.search(query, *, mode=SearchMode.AUTO, min_score=0.0, min_similarity=0.0)` | Every matching hit best first, ties by id (a caller truncates the list itself); `min_score` bounds the BM25 ranking, `min_similarity` the cosine ranking, each before a hybrid fusion. |
+| `SearchIndex.search_many(queries, *, mode=SearchMode.AUTO, min_score=0.0, min_similarity=0.0)` | Pass a nonempty sequence of prepared nonblank strings. A bare string, empty sequence or blank member raises `ValueError`. Each distinct string votes once. |
+| `BatchSearchResult(mode, hits)` | Resolved mode and all `BatchSearchHit(id, score, contributions)` results. IDs are unique caller keys, even for several entries from one file. |
+| `SearchContribution(ordinal, rank)` | First input position of the matching query and position of this key in its ranking, both one-based. |
 | `SearchIndex.resolve_mode(mode)` | The mode a search runs in: `AUTO` resolves to `HYBRID` when the model loads, else `LEXICAL`; other modes are returned unchanged. |
 | `SearchMode` | `AUTO`, `LEXICAL`, `DENSE`, `HYBRID`. |
 | `load_embedder(name="potion-base-8m")`, `Embedder.from_directory(path)` | Load a model package; `Embedder.encode(texts)` returns unit-length `float32` rows. |

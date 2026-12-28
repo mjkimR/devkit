@@ -12,10 +12,17 @@ ranked.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import TYPE_CHECKING
 
-from devkit_dist.features.search.models.contracts import SearchDocument, SearchHit, SearchMode
+from devkit_dist.features.search.models.contracts import (
+    BatchSearchHit,
+    BatchSearchResult,
+    SearchContribution,
+    SearchDocument,
+    SearchHit,
+    SearchMode,
+)
 from devkit_dist.features.search.models.errors import ModelNotFoundError, SearchExtraMissingError
 from devkit_dist.features.search.services.dense import DEFAULT_MODEL, Embedder, load_embedder
 from devkit_dist.features.search.services.fusion import reciprocal_rank_fusion
@@ -89,7 +96,56 @@ class SearchIndex:
         positive and at least ``min_similarity``. A hybrid hit is in at least one
         of the two and scores its fused value.
         """
+        return self._search(query, self.resolve_mode(mode), min_score, min_similarity)
+
+    def search_many(
+        self,
+        queries: Sequence[str],
+        *,
+        mode: SearchMode = SearchMode.AUTO,
+        min_score: float = 0.0,
+        min_similarity: float = 0.0,
+    ) -> BatchSearchResult:
+        """Rank each distinct prepared string once and retain every contributing rank.
+
+        One distinct query keeps its original scores. Multiple queries vote by
+        reciprocal rank with k=1, after any within-query hybrid fusion.
+        """
+        if isinstance(queries, str) or not queries:
+            raise ValueError("search_many requires a nonempty sequence of queries")
+        ordinals: dict[str, int] = {}
+        for ordinal, query in enumerate(queries, start=1):
+            if not isinstance(query, str) or not query.strip():
+                raise ValueError(f"query {ordinal} must be a nonblank string")
+            ordinals.setdefault(query, ordinal)
+
         mode = self.resolve_mode(mode)
+        if len(ordinals) == 1:
+            ranking = self._search(queries[0], mode, min_score, min_similarity)
+            return BatchSearchResult(
+                mode,
+                tuple(
+                    BatchSearchHit(hit.id, hit.score, (SearchContribution(1, rank),))
+                    for rank, hit in enumerate(ranking, start=1)
+                ),
+            )
+
+        rankings: list[list[str]] = []
+        contributions: dict[str, list[SearchContribution]] = {}
+        for query, ordinal in ordinals.items():
+            ranking = self._search(query, mode, min_score, min_similarity)
+            rankings.append([hit.id for hit in ranking])
+            for rank, hit in enumerate(ranking, start=1):
+                contributions.setdefault(hit.id, []).append(SearchContribution(ordinal, rank))
+        scores = reciprocal_rank_fusion(rankings, k=1)
+        return BatchSearchResult(
+            mode,
+            tuple(
+                BatchSearchHit(hit.id, hit.score, tuple(contributions[hit.id])) for hit in _ranked(scores.items(), 0.0)
+            ),
+        )
+
+    def _search(self, query: str, mode: SearchMode, min_score: float, min_similarity: float) -> list[SearchHit]:
         if mode is SearchMode.LEXICAL:
             hits = self._lexical(query, min_score)
         elif mode is SearchMode.DENSE:

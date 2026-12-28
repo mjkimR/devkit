@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T12:11:59.574310Z'
+status: completed
+summary: Independent reconcile review confirmed both search capabilities, UC-find-the-right-documents, command and library references and their five reconcile targets against AC-01 through AC-04, source and tests. No contradictions, missing changes, unsupported exclusions or stale markers.
+findings: []
+assumptions:
+- Emulated reviewer used scoped reads only. HEAD, index digest and working tree snapshots matched. Pending status intentional until this check.
+unverified_areas:
+- Reviewer did not repeat native checks, measurements or examples.
+checks:
+  diff: PASS HEAD, git diff --check, five targets and link destinations
+  tests: SKIP reviewer confirmed unchanged code since d26fabcf49da6daf7f21a16a18920ad77a35a43a and used the results reported in review-01.yaml
+  lint: SKIP reviewer reused worker checks in review-01.yaml and document checks at eb4534811757be2dee3b9442a027a4826ddeb9a3
+diff_scope:
+  base: a503639f672ce11c46ccd3812d37b302bb62c1c8
+  head: eb4534811757be2dee3b9442a027a4826ddeb9a3

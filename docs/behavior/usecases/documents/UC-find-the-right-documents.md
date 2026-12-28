@@ -1,7 +1,7 @@
 ---
 id: UC-find-the-right-documents
 title: Find the Right Documents
-summary: "An AI coding agent finds the Living Spec documents relevant to a task, by ID, declared choice, purpose, reference, code path or meaning, within the right monorepo package, before it changes anything."
+summary: "An AI coding agent finds the Living Spec documents relevant to a task, by ID, declared choice, purpose, reference, code path or independent search queries, within the right monorepo package, before it changes anything."
 area: documents
 primary_actor: AI coding agent
 supporting_actors: []
@@ -13,6 +13,7 @@ capabilities:
   - CAP-DOCS-namespaces
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/choices.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py
 created_at: 2026-10-13
 ---
 
@@ -49,10 +50,11 @@ created_at: 2026-10-13
 
 ## 3. Extensions
 
-- **1a.** The agent knows only the intent: it searches by meaning; the system ranks the current documents by ID and
-  English summary, and by title, area and body lexically, optionally filtering design/domain/operations for an
-  implementation/conceptual/operational question, and pins a document whose ID, alias, path or file name
-  equals the query first; resumes at step 3 with the chosen hit (`CAP-DOCS-document-search`).
+- **1a.** The agent knows a symptom or intent. It can search by meaning and add technical rewrites.
+  The system ranks current documents by ID and English summary, using title, area and body for
+  lexical matches. The agent can narrow the search to designs, domain models or operations guides.
+  Exact ID, alias, path and file-name matches come first. The agent can trace a chosen hit to
+  the matching input and resumes at step 3 (`CAP-DOCS-document-search`).
 - **1b.** The agent holds a code path it is about to change: it lists the documents whose `entrypoints` equal the
   path, lie under it or contain it, which works for a deleted file too; resumes at step 3 with the listed document
   (`CAP-DOCS-document-lookup`).
@@ -134,6 +136,15 @@ created_at: 2026-10-13
 - **When**: it runs `devkit docs search "<intent>"`
 - **Then**: the documents whose ID and summary match the intent rank among the top hits as `[HIT: ...]` lines, and an
   exact ID, path or file name in the query is pinned first with `score=-`
+
+### Scenario 2a. Trace a result to an independent query
+
+- **Covers**: 1a
+- **Given**: a symptom describes feet shifting between frames and a possible cause is sprite trimming
+- **When**: the agent searches for the symptom and the trim guide's ID as separate inputs,
+  requesting one explained hit
+- **Then**: the guide appears once, pinned by the second input's ID match, and the agent can follow
+  its references
 
 ### Scenario 3: Finds the documents that own a code path
 - **Covers**: 1b

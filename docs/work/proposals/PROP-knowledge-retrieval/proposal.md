@@ -9,7 +9,7 @@ priority: high
 size: L
 planning_effort: medium
 dev_effort: medium
-depends_on: [PROP-multi-query-search, PROP-knowledge-documents]
+depends_on: [SPEC-multi-query-search, PROP-knowledge-documents]
 boundaries:
   owns:
     - docs/behavior/capabilities/documents/
@@ -51,7 +51,7 @@ That would collapse distinct definitions in one topic glossary. We expect sympto
 ## 3. Proposed Design & Impact
 
 Use the identities from `PROP-knowledge-documents` and the independent queries, fusion and final limit
-from `PROP-multi-query-search`. Keep the Knowledge field and vocabulary policy in devkit-docs.
+from `SPEC-multi-query-search`. Keep the Knowledge field and vocabulary policy in devkit-docs.
 
 ```bash
 devkit docs knowledge
