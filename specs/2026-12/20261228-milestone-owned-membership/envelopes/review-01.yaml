@@ -1,0 +1,27 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:19:45.076289Z'
+status: completed
+summary: Round 1 found two reachable failures in proposal discovery and milestone handoff. Retiring proposal-side authoring tests follows the contract change.
+findings:
+- issue: Roadmap and formal links lose valid namespace and single-file members
+  evidence: extensions/devkit-viewer/frontend/src/api/roadmap.ts:109-118
+  failure_condition: A member uses a namespace proposal bundle or global single-file anchor.
+  suggested_action: Discover both forms and test roadmap and reference lookup.
+  resolution: open
+  severity: P1
+- issue: Membership removal breaks multiline YAML and drops comments
+  evidence: packages/devkit-development/src/devkit_spec/features/proposals/usecases/handoff.py:948
+  failure_condition: Closing bracket at column zero or a comment on another member.
+  suggested_action: Remove only the consumed item using source spans and test both forms.
+  resolution: open
+  severity: P1
+unverified_areas:
+- Browser and full tests were not rerun by the reviewer.
+checks:
+  lint: PASS git diff --check
+diff_scope:
+  base: 5c047e502ea2999997fa7e82a90dc8c50751a551
+  head: b47ce88aedbf40d3c4fada92be15347cdd4ff6b2
