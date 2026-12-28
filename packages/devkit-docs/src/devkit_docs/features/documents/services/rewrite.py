@@ -14,7 +14,7 @@ def rewrite(text: str, references: Iterable[Reference], mapping: Mapping[str, st
     """``text`` with each reference whose target ``mapping`` names replaced by the mapped ID.
 
     A quoted frontmatter value keeps its quote style. A ``[ID]`` body reference becomes `` `ID` `` (mapping an ID to
-    itself converts the notation only); a rule citation keeps its fragment, ``[ID#slug]`` becoming `` `ID#slug` ``.
+    itself converts the notation only). Rule and knowledge citations keep their fragments.
     The references must have been read from ``text``.
     """
     rewritten: set[tuple[int, int]] = set()
@@ -39,7 +39,7 @@ def rewrite(text: str, references: Iterable[Reference], mapping: Mapping[str, st
             elif original.startswith("'"):
                 replacement = f"'{replacement}'"
         elif ref.bracket:
-            close = ref.rule_end if ref.rule_end is not None else end
+            close = ref.rule_end or ref.entry_end or end
             if text[start - 1 : start] == "[" and text[close : close + 1] == "]":
                 start, end, replacement = start - 1, close + 1, f"`{replacement}{text[end:close]}`"
         text = text[:start] + replacement + text[end:]

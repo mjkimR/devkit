@@ -72,9 +72,10 @@ class Change:
             return "removed"
         if self.before == self.after:
             return "moved"
-        if self.before.reason is None and self.after.reason is not None:
+        # A glossary can disappear even when its entry was already missing.
+        if self.before.target_path is not None and self.after.target_path is None:
             return "lost"
-        if self.before.reason is None and self.before.rule_error is None and self.after.rule_error is not None:
+        if not (self.before.reason or self.before.rule_error) and (self.after.reason or self.after.rule_error):
             return "lost"
         return "changed"
 

@@ -1,6 +1,9 @@
 """``RULE-spec-format``: Living Spec documents, proposals and milestones carry a frontmatter block with ``id``,
 ``title`` and ``status``.
 
+Knowledge files under ``reference/knowledge/`` use their own header, entry and evidence grammar without a status
+or automatic fixes. A registered package named ``materials`` follows that grammar too.
+
 Checks every document file (``documents.is_document_path``) under the directory of each kind whose ``format_scope``
 is not ``none`` (``docs/behavior/capabilities/``, ``docs/behavior/usecases/``, ``docs/behavior/ux/``, ``docs/system/architecture/``, ``docs/system/designs/``,
 ``docs/system/domain/``, ``docs/reference/operations/``, ``docs/direction/invariants/``, ``docs/work/proposals/`` and ``docs/work/roadmap/``), and under the same Living Spec and
@@ -44,7 +47,6 @@ On a proposal anchor (``docs/work/proposals/PROP-<slug>/proposal.md`` or ``docs/
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -96,7 +98,14 @@ from devkit_docs.features.governance import (
     reportable,
     workspace_problems,
 )
-from devkit_docs.features.governance.services.documents import require_layout
+from devkit_docs.features.governance.services.documents import FormatProblem as _Problem
+from devkit_docs.features.governance.services.documents import (
+    is_knowledge_path,
+    is_material_path,
+    misplaced_knowledge,
+    require_layout,
+)
+from devkit_docs.features.governance.services.knowledge import knowledge_problems
 from devkit_docs.features.governance.services.role_artifacts import ROLE_KINDS, role_row, support_of
 
 RULE_ID = "RULE-spec-format"
@@ -126,14 +135,6 @@ _STATUS_LINE = re.compile(
     r"""^(?P<key>status[ \t]*:[ \t]*)(?P<value>"[^"\r\n]*"|'[^'\r\n]*'|[^#\r\n]*?)(?P<rest>[ \t]*(?:#[^\r\n]*)?)(?=\r?$)""",
     re.M,
 )
-
-
-@dataclass(frozen=True, slots=True)
-class _Problem:
-    message: str
-    remediation: str
-    fixable: bool = False
-    line: int = 1
 
 
 def _blank(value: Any) -> bool:
@@ -189,6 +190,8 @@ def _problems(ctx: RuleContext, path: str, registered: tuple[Namespace, ...]) ->
         data = ctx.cache.get_frontmatter(path)
     except FrontmatterError as exc:
         return [_Problem(f"frontmatter is malformed: {exc.message}", "Close the block with --- and fix its YAML")]
+    if is_knowledge_path(path):
+        return list(knowledge_problems(ctx, path, data))
     if data is None:
         return [
             _Problem(
@@ -359,7 +362,8 @@ def _scope(ctx: RuleContext, registered: tuple[Namespace, ...]) -> list[str]:
     """Workspace-relative paths of the targeted files the rule checks, by directory (``_directories``), then path."""
     root = ctx.workspace_root
     paths: list[str] = []
-    historical = document_index(ctx).historical
+    index = document_index(ctx)
+    misplaced = misplaced_knowledge(index)
     for directory in _directories(registered):
         if not (root / directory).is_dir():
             continue
@@ -368,15 +372,17 @@ def _scope(ctx: RuleContext, registered: tuple[Namespace, ...]) -> list[str]:
             if (
                 is_document_path(relative)
                 and support_of(relative, registered) is None
-                and "/materials/" not in relative
+                and not is_material_path(relative)
+                and relative not in misplaced
                 and ctx.is_file_targeted(relative)
-                and (relative not in historical or explicitly_targeted(ctx, relative))
+                and (relative not in index.historical or explicitly_targeted(ctx, relative))
             ):
                 paths.append(relative)
-    for document in document_index(ctx).documents:
+    for document in index.documents:
         if (
             document.kind in ROLE_KINDS
             and document.path not in paths
+            and not is_knowledge_path(document.path)
             and ctx.is_file_targeted(document.path)
             and support_of(document.path, registered) is None
         ):
@@ -408,7 +414,7 @@ class SpecFormatRule(BaseRule):
         super().__init__(
             id=RULE_ID,
             name="spec-markdown-frontmatter-check",
-            description="Living Spec documents, proposals and milestones carry YAML frontmatter with id, title and status.",
+            description="Check document frontmatter and knowledge entries and evidence.",
             phase=Phase.LINTER,
             severity=Severity.ERROR,
             guide="guide.md",
@@ -486,7 +492,9 @@ class SpecFormatRule(BaseRule):
         index = document_index(ctx)
         invalid = workspace_problems(ctx)
         for path in _scope(ctx, registered):
-            if path in invalid or (path.startswith("specs/") and index.is_historical_path(path)):
+            if is_knowledge_path(path) or path in invalid:
+                continue
+            if path.startswith("specs/") and index.is_historical_path(path):
                 continue
             if not any(problem.fixable for problem in _problems(ctx, path, registered)):
                 continue

@@ -22,20 +22,20 @@ plan: PLAN-knowledge-documents
 
 ## Wave 2
 
-- [ ] [T-03] List by topic, resolve and page entry references, keep search reads non-writing
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py`, `packages/devkit-docs/tests/integration/features/documents/test_rule_lookup.py`, `packages/devkit-docs/tests/integration/features/documents/test_search_memo.py`, `packages/devkit-docs/tests/integration/features/documents/test_knowledge_lookup.py`, `packages/devkit-docs/README.md`
+- [x] [T-03] List by topic, resolve and page entry references, keep search reads non-writing
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/supersession.py`, `packages/devkit-docs/tests/integration/features/documents/test_rule_lookup.py`, `packages/devkit-docs/tests/integration/features/documents/test_search_memo.py`, `packages/devkit-docs/tests/integration/features/documents/test_knowledge_lookup.py`, `packages/devkit-docs/README.md`
   - _Requirements: AC-01, AC-03_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/tests/integration/features/documents/test_knowledge_lookup.py_
 
-- [ ] [T-04] Show knowledge and isolate test collection
+- [x] [T-04] Show knowledge and isolate test collection
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/evidence/`, `packages/devkit-docs/tests/integration/features/evidence/test_show.py`, `packages/devkit-docs/tests/integration/features/evidence/test_knowledge_show.py`
   - _Requirements: AC-01, AC-03_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/tests/integration/features/evidence/test_knowledge_show.py_
 
-- [ ] [T-05] Check knowledge placement, header, entry grammar, summaries and evidence
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance/services/`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_summary.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_summary/`, `packages/devkit-docs/tests/integration/features/governance/test_knowledge_format.py`
+- [x] [T-05] Check knowledge placement, header, entry grammar, summaries and evidence
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance/services/`, `packages/devkit-docs/src/devkit_docs/features/documents/__init__.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_summary.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_summary/`, `packages/devkit-docs/tests/integration/features/governance/test_knowledge_format.py`
   - _Requirements: AC-01, AC-02_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/tests/integration/features/governance/test_knowledge_format.py_
@@ -43,14 +43,14 @@ plan: PLAN-knowledge-documents
   - _Exit-Check: uv run pytest -q packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests_
 
-- [ ] [T-06] Check source references, preserve fragments on repair and guard lost targets
+- [x] [T-06] Check source references, preserve fragments on repair and guard lost targets
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/knowledge_reference_change.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/rewrite.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_reference/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/knowledge_reference_change/`, `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/knowledge_reference_change/tests`
   - _Requirements: AC-01, AC-02, AC-03_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/knowledge_reference_change/tests_
   - _Exit-Check: uv run pytest -q packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_reference/tests_
 
-- [ ] [T-07] Project entry targets and changes through graph detail
+- [x] [T-07] Project entry targets and changes through graph detail
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/models/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/graph_changes.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/graph_page.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_changes.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph_detail.py`, `packages/devkit-docs/src/devkit_docs/features/documents/services/cypher.py`, `packages/devkit-docs/src/devkit_docs/features/documents/repositories/cypher.py`, `packages/devkit-docs/tests/integration/features/documents/test_graph_changes.py`, `packages/devkit-docs/tests/integration/features/documents/test_knowledge_graph.py`
   - _Requirements: AC-01, AC-03_
   - _Depends-On: T-01, T-02_
@@ -78,3 +78,20 @@ Starting HEAD `190311298c65bd90fdccf28e3066b904e41370b1`. Observed base `724d92e
    Corrected the nullable recovery field assertion, class remedy and documented codes after the initial checks. No E2E file changed.
 4. No remaining failures. T-03 owns the README command sample.
 5. Release T-03 through T-07 against the shared index and memo context. No decision needed.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD `8814b08babcfa5884c25a07f71b2ac3d58357a61`. Observed base `724d92e9d4f0717cf7d89873628978c4d8d9db47`. Tasks T-03, T-04, T-05, T-06 and T-07.
+
+1. T-03 changed commands, browse, search, supersession, README and lookup tests.
+   T-04 changed both show modules and tests. T-05 changed governance services, ID, summary and format rules with their tests.
+   T-06 changed reference checks, rewrite, the companion rule, manifest and tests. T-07 changed graph projection,
+   models, comparison, presentation and tests. `.devkit/installation.json` (sync output).
+   HEAD and index were unchanged during parallel edits. Union checks cannot attribute sibling-path edits.
+2. T-03 includes supersession for read isolation on an invalid knowledge argument to `refs --supersedes`.
+   The orchestrator exposed parser functions in the documents feature API for T-05 and T-06 to avoid private imports.
+   Graph comparisons use the existing side reason for entry failures. No Cypher field change.
+3. All declared exits passed, including lint, type checks, affected tests (5,979 passed, one skipped), selective E2E (127 passed), docs E2E, source and deployed rule tests,
+   repository rules and sync. The paired pivot CLI exercise verified display edits, promotion and a topic move.
+4. T-03 restored the README example. No deferred deliverables or expected failures remain.
+5. Submit the combined range for independent review. No scope or decision change requested.

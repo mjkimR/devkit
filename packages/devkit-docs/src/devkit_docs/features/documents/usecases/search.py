@@ -36,6 +36,7 @@ from devkit_dist.features.search import SearchContribution, SearchDocument, Sear
 
 from devkit_docs.base.errors import GlossaryInvalidError
 from devkit_docs.features.documents import Document, DocumentIndex, Kind, definition
+from devkit_docs.features.documents.repositories.index import read_only_index
 from devkit_docs.features.documents.usecases.browse import NamespaceScope
 
 GLOSSARY_PATH = f"docs/{GROUPED['steering']}/glossary.yaml"
@@ -280,10 +281,11 @@ class SearchDocumentsUseCase(BaseUseCase):
         extra_queries: Sequence[str] = (),
     ) -> tuple[SpecSearchResult, Sequence[AdvisoryError], NamespaceScope]:
         _validate_queries(query, extra_queries)
-        if extra_queries:
-            index = DocumentIndex.load(root, read=lambda path: path.read_text(encoding="utf-8"))
-        else:
-            index = DocumentIndex.load(root)
+        with read_only_index(Kind.KNOWLEDGE in kinds):
+            if extra_queries:
+                index = DocumentIndex.load(root, read=lambda path: path.read_text(encoding="utf-8"))
+            else:
+                index = DocumentIndex.load(root)
         scope = NamespaceScope.of(index, namespace, all_namespaces)
         result = search_documents(
             index,

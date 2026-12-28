@@ -25,6 +25,7 @@ typed role relation fields on indexed materials:
 - in the quick references (the ID-free Markdown files the ``quick_references`` setting matches, by default
   ``docs/reference/development/``, ``guides/`` and the package and tool READMEs), every backtick-quoted ID must resolve, and one
   written with an alias is fixable; they are not added to the reference graph either;
+- a knowledge citation whose key does not resolve uniquely on its own glossary;
 - a rule citation (``<document ID>#<fragment>``, ``ADR-rule-references``) whose fragment is not a valid slug or whose
   slug the resolved capability declares no rule for, in current documents, steering files and quick references; in
   historical files a stale rule citation is not reported (``ADR-capability-rule-ids`` rule 8).
@@ -52,19 +53,21 @@ from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate
 from devkit_dist.base.docs_layout import grouped_path
 
+from devkit_docs.base.errors import DuplicateEntryError, UnresolvedEntryError
 from devkit_docs.base.layout import unnamespaced
 from devkit_docs.features.documents import (
     Document,
     DocumentIndex,
     Reference,
+    body_references,
     field_node,
     is_id,
     milestone_path_valid,
     relation_prefixes,
 )
-from devkit_docs.features.documents.models.ids import CITATION_SOURCE, ID_SOURCE, Kind, is_rule_slug
+from devkit_docs.features.documents.models.ids import ID_SOURCE, Kind, is_rule_slug
 from devkit_docs.features.documents.models.markdown import visible_lines
-from devkit_docs.features.documents.models.model import is_unit_anchor
+from devkit_docs.features.documents.models.model import BODY, is_unit_anchor
 from devkit_docs.features.documents.services.dependencies import cycle_members, on_cycles, target_problem
 from devkit_docs.features.documents.services.handoff import handed_off
 from devkit_docs.features.documents.services.namespaces import docs_roots
@@ -77,13 +80,16 @@ from devkit_docs.features.governance import (
     reportable,
     workspace_problems,
 )
-from devkit_docs.features.governance.services.documents import require_layout
+from devkit_docs.features.governance.services.documents import (
+    is_material_path,
+    is_reserved_knowledge_path,
+    require_layout,
+)
+from devkit_docs.features.governance.services.knowledge import material_source
 
 RULE_ID = "RULE-document-reference"
 _MILESTONE_ID = re.compile(rf"(?<![A-Za-z0-9-])(?=MS-){ID_SOURCE}")
 _MEMBERSHIP_FIELDS = {"milestone", "proposals"}
-_CITED = re.compile(rf"(?<!`)`({ID_SOURCE})`(?!`)")
-_CITED_RULE = re.compile(rf"(?<!`)`{CITATION_SOURCE}`(?!`)")
 # The repository's ID-free quick references: developer references, installation guides and package READMEs.
 QUICK_REFERENCES = (
     "docs/reference/development/**/*.md",
@@ -113,18 +119,30 @@ def _resolve_problem(index: DocumentIndex, target: str) -> str | None:
     return f"no document has the ID {target}"
 
 
-def _written(target: str, rule: str | None) -> str:
-    """The reference as written: the ID, with ``#<fragment>`` for a rule citation."""
-    return target if rule is None else f"{target}#{rule}"
+def _written(target: str, fragment: str | None) -> str:
+    """The reference as written, including an empty fragment."""
+    return target if fragment is None else f"{target}#{fragment}"
+
+
+def _evidence_source(ref: Reference, line: str) -> bool:
+    """Only the first code span after the label can supply the material identity."""
+    return not ref.bracket and line[: ref.column - 2].rstrip() == "Evidence:"
 
 
 def _fragment_problem(index: DocumentIndex, target: str, rule: str | None) -> tuple[str, str] | None:
-    """The message and remediation for the fragment of a rule citation whose document part resolves; ``None`` for a
-    document reference or a fragment naming a rule the document declares."""
+    """Check the fragment after resolving its parent document."""
     if rule is None:
         return None
     found = index.canonical(target)
     if found is None:
+        return None
+    if found[0].kind is Kind.KNOWLEDGE:
+        address = _written(target, rule)
+        try:
+            index.lookup_entry(address)
+        except (DuplicateEntryError, UnresolvedEntryError) as exc:
+            reason = ", ".join((exc.message, *exc.details))
+            return (f"{address} does not resolve: {reason}", exc.fix or "Correct the glossary key")
         return None
     if not is_rule_slug(rule):
         return (
@@ -208,6 +226,57 @@ class DocumentReferenceRule(BaseRule):
         for pattern in settings.quick_references:
             validate_pattern(pattern)
 
+    def knowledge_citations(
+        self, ctx: RuleContext, index: DocumentIndex, lost: set[str]
+    ) -> Iterator[tuple[str, int, str]]:
+        """Current sources of lost addresses, including references outside the document graph."""
+
+        def untouched(path: str) -> bool:
+            change = ctx.changes.get(path)
+            return (change is None or (change.available and not change.hunks)) and not any(
+                match_path(pattern, path) for pattern in ctx.exclude
+            )
+
+        for document in index.documents:
+            if is_material(document) or index.is_historical(document) or not untouched(document.path):
+                continue
+            lines: list[str] | None = None
+            for ref in document.references:
+                if ref.field not in (BODY, "related"):
+                    continue
+                address = _written(ref.target, ref.entry)
+                if address not in lost:
+                    continue
+                if ref.target.startswith("MAT-"):
+                    if document.kind is not Kind.KNOWLEDGE or ref.field != BODY:
+                        continue
+                    if lines is None:
+                        lines = ctx.cache.read_text(document.path).split("\n")
+                    line = lines[ref.line - 1]
+                    if not _evidence_source(ref, line) or material_source(line) != ref.target:
+                        continue
+                yield document.path, ref.line, address
+
+        if not any(address.startswith("KN-") for address in lost):
+            return
+        steering = set(_steering_files(ctx))
+        for path in sorted(steering.union(self._quick_references(ctx, index, targeted=False))):
+            if not untouched(path) or index.is_historical_path(path):
+                continue
+            text = ctx.cache.read_text_strict(path)
+            if not text:
+                continue
+            owners = set()
+            if path in steering and path.endswith("/glossary.md"):
+                for number, _, target in _owners(text):
+                    if target in lost:
+                        owners.add((number, target))
+                        yield path, number, target
+            for number, _, target, key in _citations(text):
+                address = _written(target, key)
+                if address in lost and (number, address) not in owners:
+                    yield path, number, address
+
     def check(self, ctx: RuleContext) -> list[Violation]:
         index = document_index(ctx)
         found: list[Violation] = []
@@ -215,6 +284,8 @@ class DocumentReferenceRule(BaseRule):
         def add(
             document: Document, line: int, message: str, remediation: str, *, column: int = 0, fixable: bool = False
         ) -> None:
+            if is_reserved_knowledge_path(document.path):
+                return
             if fixable and document.path in workspace_problems(ctx):
                 fixable = False
                 remediation = "Resolve the workspace ownership conflict before correcting references"
@@ -258,7 +329,7 @@ class DocumentReferenceRule(BaseRule):
         quick = self._quick_references(ctx, index)
         found.extend(self._external_milestones(ctx, index, quick))
         for document in index.documents:
-            if not reportable(ctx, index, document):
+            if not reportable(ctx, index, document) or is_reserved_knowledge_path(document.path):
                 continue
             historical = index.is_historical(document)
             material = is_material(document)
@@ -268,10 +339,25 @@ class DocumentReferenceRule(BaseRule):
                     continue
                 add(document, issue.line, issue.message, "Use the documented relation field type")
             seen_role_relations: set[tuple[str, str]] = set()
+            lines = ctx.cache.read_text(document.path).split("\n") if document.kind is Kind.KNOWLEDGE else []
             for ref in document.references:
                 if ref.field == "proposals" or (document.kind is not Kind.MILESTONE and ref.target.startswith("MS-")):
                     continue
                 if material and ref.field not in _ROLE_FIELDS:
+                    continue
+                if (
+                    lines
+                    and ref.field == BODY
+                    and not ref.target.startswith("MAT-")
+                    and _evidence_source(ref, lines[ref.line - 1])
+                ):
+                    add(
+                        document,
+                        ref.line,
+                        f"Evidence requires a material ID, got {ref.target}",
+                        "Use the MAT- ID of the raw material",
+                        column=ref.column,
+                    )
                     continue
                 if ref.field in _ROLE_FIELDS:
                     key = (ref.field, index.canonical_id(ref.target))
@@ -377,7 +463,7 @@ class DocumentReferenceRule(BaseRule):
         for directory in ("docs", "specs"):
             for file in ctx.cache.find_files(ctx.workspace_root / directory, extensions=(".md",)):
                 path = ctx.cache.relative_name(file)
-                if ctx.is_file_targeted(path):
+                if ctx.is_file_targeted(path) and not is_reserved_knowledge_path(path):
                     paths.add(path)
         for path in sorted(paths - milestones):
             text = ctx.cache.read_text_strict(path)
@@ -468,8 +554,9 @@ class DocumentReferenceRule(BaseRule):
                 column=ref.column,
             )
             return
+        fragment_key = ref.entry if ref.entry is not None else ref.rule
         if ref.bracket and not historical:
-            written = _written(ref.target, ref.rule)
+            written = _written(ref.target, fragment_key)
             add(
                 document,
                 ref.line,
@@ -481,7 +568,7 @@ class DocumentReferenceRule(BaseRule):
         problem = _resolve_problem(index, ref.target)
         if problem is None:
             self._alias(index, document, ref, historical, add)
-            fragment = None if historical else _fragment_problem(index, ref.target, ref.rule)
+            fragment = None if historical else _fragment_problem(index, ref.target, fragment_key)
             if fragment is not None:
                 add(document, ref.line, fragment[0], fragment[1], column=ref.column)
             return
@@ -623,7 +710,7 @@ class DocumentReferenceRule(BaseRule):
                     )
         return found
 
-    def _quick_references(self, ctx: RuleContext, index: DocumentIndex) -> list[str]:
+    def _quick_references(self, ctx: RuleContext, index: DocumentIndex, *, targeted: bool = True) -> list[str]:
         """The targeted quick references: Markdown files matching ``quick_references`` that are neither indexed
         documents (checked as documents) nor steering files (checked by ``_steering``)."""
         indexed = {document.path for document in index.documents}
@@ -636,7 +723,8 @@ class DocumentReferenceRule(BaseRule):
                 or grouped_path(path) != path
                 or path in indexed
                 or _is_steering(path, steering)
-                or not ctx.is_file_targeted(path)
+                or is_material_path(path)
+                or (targeted and not ctx.is_file_targeted(path))
             ):
                 continue
             settings: DocumentReferenceSettings = ctx.settings(self, path)
@@ -699,7 +787,12 @@ class DocumentReferenceRule(BaseRule):
         invalid = workspace_problems(ctx)
         changed: list[str] = []
         for document in index.documents:
-            if document.path in invalid or index.is_historical(document) or not ctx.is_file_targeted(document.path):
+            if (
+                document.path in invalid
+                or index.is_historical(document)
+                or not ctx.is_file_targeted(document.path)
+                or is_reserved_knowledge_path(document.path)
+            ):
                 continue
             references = [
                 ref
@@ -807,37 +900,24 @@ def _steering_files(ctx: RuleContext) -> Iterator[str]:
                 yield path
 
 
-def _cited(text: str) -> Iterator[tuple[int, int, re.Match[str]]]:
-    """``(line number, line offset, match)`` of each backtick-quoted ID or rule citation in the visible text, in
-    reading order; group 1 is the ID and, for a citation, group 2 the fragment."""
-    for line in visible_lines(text):
-        matches = [*_CITED.finditer(line.text), *_CITED_RULE.finditer(line.text)]
-        for match in sorted(matches, key=lambda match: match.start()):
-            if not match.group(1).startswith("MS-"):
-                yield line.number, line.offset, match
+def _cited(text: str) -> Iterator[Reference]:
+    """ID-free sources use the same prose grammar but accept only code spans outside Owner cells."""
+    for ref in body_references(text, path=""):
+        if not ref.bracket and not ref.target.startswith("MS-"):
+            yield ref
 
 
 def _citations(text: str) -> Iterator[tuple[int, int, str, str | None]]:
-    """``(line, column, ID, fragment)`` of each backtick-quoted ID or rule citation in the visible text, the column
-    0-based on its line and the fragment ``None`` for a document citation."""
-    for number, _, match in _cited(text):
-        yield number, match.start(), match.group(1), match.group(2) if match.lastindex == 2 else None
+    """Line, zero-based column of the opening backtick, ID and optional rule or entry fragment."""
+    for ref in _cited(text):
+        yield ref.line, ref.column - 2, ref.target, ref.entry if ref.entry is not None else ref.rule
 
 
 def _rewrite_citations(text: str, index: DocumentIndex) -> str:
-    """``text`` with each backtick-quoted alias that resolves to one document replaced by its canonical ID; masking
-    keeps offsets, so a visible line's ``offset`` plus the match position locates the span in ``text``."""
-    edits: list[tuple[int, int, str]] = []
-    for _, offset, match in _cited(text):
-        target = match.group(1)
-        if _resolve_problem(index, target) is not None or (canonical := index.canonical_id(target)) == target:
-            continue
-        start = offset + match.start(1)
-        if text[start : start + len(target)] == target:
-            edits.append((start, start + len(target), canonical))
-    for start, end, replacement in sorted(edits, reverse=True):
-        text = text[:start] + replacement + text[end:]
-    return text
+    """Replace only the parsed alias, leaving its fragment and delimiters in place."""
+    refs = list(_cited(text))
+    mapping = {ref.target: index.canonical_id(ref.target) for ref in refs}
+    return rewrite(text, refs, {key: value for key, value in mapping.items() if key != value})
 
 
 def _normalize(path: str) -> str | None:

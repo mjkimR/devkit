@@ -7,8 +7,8 @@ of an ID, and neither are sequence numbers: they collide across parallel branche
 
 - **Phase and severity**: `linter`, `error`.
 - **What is checked**: the identifier targets below (path, frontmatter ID, `area`, heading token, uniqueness), and
-  every Markdown file under `docs/` and `specs/` for date- or number-based references. `README.md` files are not
-  identifier targets, but their references are checked.
+  every Markdown file under `docs/` and `specs/` for date- or number-based references. Outside knowledge,
+  `README.md` files get reference checks only. Under knowledge, use a page or glossary filename.
 - **What is not**: files and directories whose name starts with `.`; references in `docs/reference/materials/` and a namespace's `docs/packages/<name>/reference/materials/`; references
   in the remark stores `docs/remarks/` and `docs/packages/<name>/remarks/`; references
   inside code blocks, indented code, inline code, HTML comments and escapes. Markdown link labels and targets are
@@ -55,6 +55,17 @@ Architecture Decisions, 10 Quality Requirements, 11 Risks and Technical Debts, 1
 In a monorepo, a package registered in `[[tool.docs.namespaces]]` of `.devkit/config.toml` keeps its Living Spec
 under `docs/packages/<name>/` with the same layout (`behavior/capabilities/`, `behavior/usecases/`, `system/architecture/`). IDs are
 repository-wide, so a slug is unique across `docs/` and every package.
+
+### Knowledge
+
+- In a global or registered package docs root, use `reference/knowledge/<topic>/KN-<slug>.md` for a page.
+- Match the page ID to its file stem.
+- For a glossary, use `reference/knowledge/<topic>/glossary.md` and give it a unique `KN-<slug>` ID.
+- Use lowercase ASCII letters and digits in topics, slugs and entry keys.
+- Separate words with single hyphens and include a letter in the first word.
+- Choose another topic for `materials` and another filename for a page ending in `-template.md`.
+- Give each glossary entry a unique local key in `## <English name> {#<key>}`.
+- Repair knowledge IDs and keys by hand and update current citations.
 
 ### Archive placement
 

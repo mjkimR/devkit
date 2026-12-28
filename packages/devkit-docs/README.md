@@ -51,6 +51,17 @@ For short definitions use the topic's single [glossary.md](src/devkit_docs/bundl
 Both templates ship without seeding documents. Keep project terms in the background glossary and cite the project
 decision for adoption. Preserve raw evidence in materials.
 
+List a topic before selecting a glossary. For example, if the animation glossary defines a sprite pivot,
+use its explicit key to open the definition and find citations even after the heading changes.
+
+```bash
+uv run devkit docs list knowledge --topic animation
+uv run devkit docs search "sliding feet" --query "sprite pivot" --kind knowledge
+uv run devkit docs resolve 'KN-animation-glossary#pivot'
+uv run devkit docs show 'KN-animation-glossary#pivot'
+uv run devkit docs refs 'KN-animation-glossary#pivot' --direction in
+```
+
 Run `uv run devkit docs refs ID --direction in` to see which documents cite one. Use
 `uv run devkit docs graph paths ID --direction in` for further hops, citation counts and the cited rules. Run
 `uv run devkit docs graph changes --staged` to review the commit index against HEAD. Omit `--staged` for working changes.

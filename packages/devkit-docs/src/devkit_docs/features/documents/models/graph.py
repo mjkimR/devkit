@@ -97,8 +97,9 @@ class Unresolved:
 class Edge:
     """One directed occurrence with its original spelling and position in the source.
 
-    Line and column are one-based. The character span is half-open. A rule error preserves
-    the resolved document endpoint and the fragment as written.
+    Line and column are one-based. The character span is half-open. A fragment failure
+    preserves the resolved document and the written fragment. An entry failure
+    contributes to the endpoint reason. Only a rule failure sets ``rule_error``.
     """
 
     source: Node
@@ -118,18 +119,22 @@ class Edge:
     statement: str | None = None
     statement_line: int | None = None
     proposed: bool = False
+    entry_error: str | None = None
 
     @property
     def endpoint(self) -> tuple[str, str | None, str | None]:
-        """The target's ID or written name, its path and the reason it has none."""
+        """The canonical ID and path with any entry failure, or the spelling and document failure."""
         if isinstance(self.target, Node):
-            return self.target.id, self.target.path, None
+            return self.target.id, self.target.path, self.entry_error
         return self.target.written, None, self.target.reason
 
 
 DOCUMENT_PROPERTIES = tuple(field.name for field in fields(Node))
 UNRESOLVED_PROPERTIES = tuple(field.name for field in fields(Unresolved))
-EDGE_PROPERTIES = tuple(field.name for field in fields(Edge) if field.name not in {"source", "target", "relation"})
+# Endpoint metadata belongs to the hop key, outside the public Cypher relationship properties.
+EDGE_PROPERTIES = tuple(
+    field.name for field in fields(Edge) if field.name not in {"source", "target", "relation", "entry_error"}
+)
 
 
 @dataclass(frozen=True, slots=True)

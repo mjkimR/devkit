@@ -8,9 +8,10 @@ from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 
-from devkit_docs.features.documents import Document, DocumentIndex
-from devkit_docs.features.documents.models.ids import split_citation
+from devkit_docs.features.documents import Document
+from devkit_docs.features.documents.models.ids import split_citation, split_entry
 from devkit_docs.features.documents.models.supersession import replacement_texts, supersedes_ids
+from devkit_docs.features.documents.usecases.browse import load_for_lookup
 from devkit_docs.utils.paging import check_page, page
 
 _NOT_A_DECISION = "--supersedes requires an ADR or PADR ID"
@@ -26,9 +27,9 @@ class SupersessionDocumentsUseCase(BaseUseCase):
         self, root: Path, written: str, direction: str, limit: int, offset: int
     ) -> tuple[str, int, list[dict[str, object]], Sequence[AdvisoryError]]:
         check_page(limit, offset)
-        if split_citation(written) is not None:
+        if split_citation(written) is not None or split_entry(written) is not None:
             raise ArgumentError(_NOT_A_DECISION, target_files=[written], fix=_DECISION_FIX)
-        index = DocumentIndex.load(root)
+        index = load_for_lookup(root, (written,))
         with index.problems_on_refusal():
             document = index.resolve(written)
             if not document.id.startswith(("ADR-", "PADR-")):

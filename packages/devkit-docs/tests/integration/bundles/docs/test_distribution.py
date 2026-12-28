@@ -15,6 +15,7 @@ from devkit_dist.features.distribution.services.bundles import load_bundle
 BUNDLE = Path(__file__).resolve().parents[4] / "src/devkit_docs/bundles/docs/bundle"
 RULES = {
     "document-reference",
+    "knowledge-reference-change",
     "capability-rule-ids",
     "invariant-model",
     "decision-supersession",

@@ -2,6 +2,8 @@
 
 Checks the identifier targets:
 
+- knowledge pages and topic glossaries under ``reference/knowledge/`` at each docs root. Check the declared
+  identity, page name and local glossary keys without fixing them. A reserved materials topic gets a path error only;
 - ADRs at ``docs/direction/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`` (``ADR-<slug>``);
 - spec bundle files at ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>/{spec,plan,tasks,reconcile}.md`` (``SPEC-``, ``PLAN-``,
   ``TASKS-``, ``REC-<slug>``; a reconcile file declares ``reconcile_id``);
@@ -68,6 +70,7 @@ run names it.
 from __future__ import annotations
 
 import re
+from collections import Counter
 from collections.abc import Callable, Iterator
 from contextlib import suppress
 from dataclasses import dataclass, replace
@@ -99,7 +102,7 @@ from devkit_docs.features.documents import (
     milestone_path_valid,
     visible_lines,
 )
-from devkit_docs.features.documents.models.ids import is_word_led_slug, legacy_references, word_led
+from devkit_docs.features.documents.models.ids import is_knowledge_topic, is_word_led_slug, legacy_references, word_led
 from devkit_docs.features.documents.models.markdown import body_start
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.index import is_document_file
@@ -111,7 +114,14 @@ from devkit_docs.features.governance import (
     namespaces,
     workspace_problems,
 )
-from devkit_docs.features.governance.services.documents import require_layout
+from devkit_docs.features.governance.services.documents import (
+    field_line,
+    is_knowledge_path,
+    is_reserved_knowledge_path,
+    misplaced_knowledge,
+    require_layout,
+)
+from devkit_docs.features.governance.services.knowledge import glossary_entries
 from devkit_docs.features.governance.services.role_artifacts import (
     BUNDLE_STRAY,
     ROLE_KINDS,
@@ -563,6 +573,8 @@ def _targets(ctx: RuleContext) -> list[_Target]:
     covered = {target.path for target in targets}
     archives = [f"{docs_root}/{ARCHIVE}" for docs_root in docs_roots(registered)]
     for document in document_index(ctx).documents:
+        if is_knowledge_path(document.path):
+            continue
         archive = next((a for a in archives if document.path.startswith(f"{a}/")), None)
         if archive is not None and archive_root(document.path) is None and document.path not in covered:
             issue = _ARCHIVE_DIRECTORY_ISSUE.format(
@@ -579,7 +591,78 @@ def _targets(ctx: RuleContext) -> list[_Target]:
             targets.append(
                 _Target(document.path, document.kind, path_issue="formal role ID is outside its canonical docs root")
             )
-    return targets
+    misplaced = misplaced_knowledge(document_index(ctx))
+    return [target for target in targets if target.path not in misplaced]
+
+
+def _knowledge(ctx: RuleContext, files: list[str], reportable: Callable[[str], bool], add: Add) -> None:
+    """Check paths before exclusions. Neither a glossary nor a misplaced file derives an identity."""
+    row = definition(Kind.KNOWLEDGE)
+    roots = docs_roots(namespaces(ctx))
+    index = document_index(ctx)
+    paths = {path for path in files if is_knowledge_path(path)}
+    paths.update(misplaced_knowledge(index))
+    form = f"<docs-root>/{row.grouped_directory}/<topic>/"
+    remedy = (
+        f"Use {form}{row.prefix}-<slug>.md or {form}glossary.md under a registered or global docs root. "
+        "Use word-led lowercase slugs, reserve the materials topic and avoid -template.md"
+    )
+
+    def valid_id(value: object) -> bool:
+        return (
+            isinstance(value, str) and value.startswith(f"{row.prefix}-") and is_word_led_slug(value.split("-", 1)[1])
+        )
+
+    for path in sorted(paths):
+        if not reportable(path):
+            continue
+        root, _, topic_file = path.partition(f"/{row.grouped_directory}/")
+        topic, _, name = topic_file.partition("/")
+        glossary = name == "glossary.md"
+        if (
+            root not in roots
+            or not is_knowledge_topic(topic)
+            or not is_document_file(name)
+            or (not glossary and not valid_id(name.removesuffix(".md")))
+        ):
+            add(path, 1, f"Invalid knowledge path. Expected {form}{row.prefix}-<slug>.md or glossary.md", remedy)
+            continue
+        text = ctx.cache.read_text(path)
+        try:
+            data = ctx.cache.get_frontmatter(path) or {}
+        except FrontmatterError:
+            data = {}
+        declared = data.get("id")
+        if not valid_id(declared) or (not glossary and declared != _stem(path)):
+            expected = f"{row.prefix}-<slug>" if glossary else _stem(path)
+            add(path, field_line(text, "id"), f"Knowledge id must be {expected}", remedy)
+        elif isinstance(declared, str):
+            owners = [d.path for d in index.by_id.get(declared, ()) if not is_reserved_knowledge_path(d.path)]
+            if len(owners) > 1:
+                add(
+                    path,
+                    field_line(text, "id"),
+                    f"Identifier {declared} is duplicated across {', '.join(owners)}",
+                    "Choose a repository-wide unique knowledge ID and update its citations",
+                )
+        if glossary:
+            entries = glossary_entries(ctx, path, text, declared)
+            counts = Counter(entry.key for entry in entries if entry.key)
+            for entry in entries:
+                if not entry.key or not is_word_led_slug(entry.key):
+                    add(
+                        path,
+                        entry.line,
+                        "Invalid or missing glossary key",
+                        "Write ## <English name> {#<word-led-slug>}",
+                    )
+                elif counts[entry.key] > 1:
+                    add(
+                        path,
+                        entry.line,
+                        f"Duplicate glossary key {entry.key}",
+                        "Choose a unique key within the glossary",
+                    )
 
 
 def _reference_files(ctx: RuleContext) -> list[str]:
@@ -741,8 +824,10 @@ class IdConventionRule(BaseRule):
                 self._target(ctx, target, owners, add)
             elif target.kind is Kind.MILESTONE:  # ``CAP-GOV-spec-rules#milestone-placement-errors``
                 self._target(ctx, target, owners, add, history=True)
-        for path in _reference_files(ctx):
-            if not reportable(path):
+        files = _reference_files(ctx)
+        _knowledge(ctx, files, reportable, add)
+        for path in files:
+            if is_reserved_knowledge_path(path) or not reportable(path):
                 continue
             for line in _convention_lines(ctx.cache.read_text(path)):
                 for match in legacy_references(line.text):

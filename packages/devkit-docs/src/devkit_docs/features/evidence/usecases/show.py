@@ -1,4 +1,4 @@
-"""``devkit docs show``: one lookup per rule after one collection, and one per Living Spec document
+"""``devkit docs show``: rule evidence, knowledge text and Living Spec documents
 (``ADR-rule-show``, ``ADR-active-work-overlay``).
 
 Each rule lookup holds the rule's computed status and marker (no work, ``ADR-bare-planned-markers``), the decisions
@@ -21,11 +21,13 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from shlex import quote
 
 from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import devkit_command
 
 from devkit_docs.features.documents import (
     Document,
@@ -35,9 +37,11 @@ from devkit_docs.features.documents import (
     WorkItem,
     collect_active_work,
     definition,
+    kind_of,
 )
-from devkit_docs.features.documents.models.ids import split_citation
-from devkit_docs.features.documents.models.model import INVARIANTS
+from devkit_docs.features.documents.models.ids import split_citation, split_entry
+from devkit_docs.features.documents.models.model import INVARIANTS, KnowledgeEntry
+from devkit_docs.features.documents.repositories.index import read_only_index
 from devkit_docs.features.evidence.models.errors import UNCOLLECTED_CAUSES, RuleEvidenceUncollectedWarning
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import git_head
@@ -56,8 +60,9 @@ DOCUMENT_KINDS = (
     Kind.DESIGN,
     Kind.DOMAIN,
     Kind.OPERATIONS,
+    Kind.KNOWLEDGE,
 )
-"""The kinds of Living Spec document ``show`` takes beside rule IDs."""
+"""The kinds of document ``show`` takes beside rule IDs."""
 RULE, DOCUMENT = "rule", "document"
 """The sources of an entrypoint: the rule's own ``Entrypoints:`` line, or its document's frontmatter."""
 UNRESOLVED = "unresolved"
@@ -189,6 +194,30 @@ class DocumentLookup:
 
 
 @dataclass(frozen=True)
+class KnowledgeLookup(DocumentLookup):
+    """A whole knowledge document or one entry, with the source lines for that address."""
+
+    id: str
+    line: int
+    title: str
+    text: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "id": self.id,
+            "document": self.document.id,
+            "kind": str(self.document.kind),
+            "topic": self.document.topic,
+            "type": self.document.knowledge_type,
+            "path": self.document.path,
+            "line": self.line,
+            "title": self.title,
+            "alias": self.alias,
+            "text": "\n".join(self.text),
+        }
+
+
+@dataclass(frozen=True)
 class RuleShow:
     """The lookups in first-argument order with the collection's ``collected`` count (``None`` without one) and the
     workspace ``head``; ``active_work`` maps every named document and every named rule's document, in first-argument
@@ -216,18 +245,31 @@ class _Arguments:
     error."""
 
     rules: dict[str, Named] = field(default_factory=dict)
-    documents: dict[str, DocumentLookup] = field(default_factory=dict)
+    documents: dict[str, tuple[Document, str | None, KnowledgeEntry | None]] = field(default_factory=dict)
     subjects: dict[str, Document] = field(default_factory=dict)
     errors: list[AdvisoryError] = field(default_factory=list)
 
 
-def _resolve(index: DocumentIndex, ids: Sequence[str]) -> _Arguments:
-    """Resolve every argument: a rule ID through the shared rule resolution, anything else as a document ID or alias
-    of a kind in ``DOCUMENT_KINDS`` (``ARGUMENT_INVALID`` for another kind)."""
+def _example(address: str) -> str:
+    """Keep a malformed fragment in one shell argument in the recovery command."""
+    parent, separator, key = address.partition("#")
+    return devkit_command(f"docs show {parent}{separator}{quote(key) if separator else ''}")
+
+
+def _resolve(index: DocumentIndex, ids: Sequence[str], knowledge: str | None) -> _Arguments:
+    """Resolve every address before any collection, deduplicating by canonical address."""
     found = _Arguments()
+    first_rule = None
     for written in ids:
         try:
-            if split_citation(written) is None:
+            if split_citation(written) is not None:
+                first_rule = first_rule or written
+                document, rule, alias = index.lookup_rule(written)
+                found.rules.setdefault(DocumentIndex.rule_id(document, rule), (document, rule, alias))
+            elif split_entry(written) is not None:
+                document, entry, alias = index.lookup_entry(written)
+                found.documents.setdefault(DocumentIndex.entry_id(document, entry), (document, alias, entry))
+            else:
                 document, alias = index.lookup(written)
                 if document.kind not in DOCUMENT_KINDS:
                     kinds = ", ".join(str(kind) for kind in DOCUMENT_KINDS)
@@ -238,16 +280,39 @@ def _resolve(index: DocumentIndex, ids: Sequence[str]) -> _Arguments:
                         fix=f"Pass a rule ID or a Living Spec document ID; {DEVKIT} docs resolve {written} "
                         "prints its path",
                     )
-                found.documents.setdefault(document.id, DocumentLookup(document, alias))
-                found.subjects.setdefault(document.id, document)
-                continue
-            document, rule, alias = index.lookup_rule(written)
+                found.documents.setdefault(document.id, (document, alias, None))
         except AdvisoryError as error:
             found.errors.append(error)
             continue
-        found.rules.setdefault(DocumentIndex.rule_id(document, rule), (document, rule, alias))
         found.subjects.setdefault(document.id, document)
+    if knowledge is not None and first_rule is not None:
+        found.errors.append(
+            ArgumentError(
+                "Knowledge and rule IDs require separate show calls because rules collect test evidence",
+                target_files=[knowledge, first_rule],
+                fix=f"Run {_example(knowledge)} and {_example(first_rule)} separately",
+            )
+        )
     return found
+
+
+def _documents(root: Path, arguments: _Arguments) -> list[DocumentLookup]:
+    """Read each knowledge source once even when several arguments select different entries."""
+    texts: dict[str, list[str]] = {}
+    shown: list[DocumentLookup] = []
+    for address, (document, alias, entry) in arguments.documents.items():
+        if document.kind is not Kind.KNOWLEDGE:
+            shown.append(DocumentLookup(document, alias))
+            continue
+        if document.path not in texts:
+            texts[document.path] = _read(root / document.path)
+        lines = texts[document.path]
+        if entry is None:
+            shown.append(KnowledgeLookup(document, alias, address, 1, document.title, tuple(lines)))
+        else:
+            text = tuple(lines[entry.line - 1 : entry.end_line])
+            shown.append(KnowledgeLookup(document, alias, address, entry.line, entry.name, text))
+    return shown
 
 
 def _followed(index: DocumentIndex, document: Document) -> list[FollowedInvariant]:
@@ -296,8 +361,13 @@ class ShowRulesUseCase(BaseUseCase):
         self._collect = collect or CollectEvidenceUseCase()
 
     def execute(self, root: Path, ids: Sequence[str]) -> RuleShow:
+        knowledge = next((arg for arg in ids if kind_of(arg.partition("#")[0]) is Kind.KNOWLEDGE), None)
+        with read_only_index(enabled=knowledge is not None):
+            return self._show(root, ids, knowledge)
+
+    def _show(self, root: Path, ids: Sequence[str], knowledge: str | None) -> RuleShow:
         index = DocumentIndex.load(root)
-        arguments = _resolve(index, ids)
+        arguments = _resolve(index, ids, knowledge)
         named = list(arguments.rules.values())
         notices: list[AdvisoryError] = list(index.problems)
         if arguments.errors:
@@ -340,6 +410,7 @@ class ShowRulesUseCase(BaseUseCase):
                     uncollected_scope=evidence is not None and evidence.uncollected(document.id),
                 )
             )
+        documents = _documents(index.root, arguments)
         work = collect_active_work(index)
         notices.extend(work.notices)
         collected = evidence.collected if evidence is not None else None
@@ -349,7 +420,7 @@ class ShowRulesUseCase(BaseUseCase):
             lookups,
             [],
             notices,
-            list(arguments.documents.values()),
+            documents,
             {document_id: work.of(document_id) for document_id in arguments.subjects},
             [item for document in arguments.subjects.values() for item in _followed(index, document)],
         )

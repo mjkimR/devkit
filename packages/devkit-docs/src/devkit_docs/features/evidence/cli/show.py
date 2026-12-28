@@ -11,6 +11,7 @@ documents, then the active work, then the summary, then the rule texts:
 - ``[RULE_ENTRYPOINT: <rule ID> path= source=rule|document]`` per entrypoint;
 - ``[EVIDENCE_TEST: <node ID> rule= counted= reason= conditional= source=]`` per collected test;
 - ``[DOCUMENT_SHOW: <document ID> kind= status= path= title=]`` per document argument, with ``alias=<alias>``;
+- ``[KNOWLEDGE: <address> document= topic= type= path= line= title= lines=]`` followed by the selected Markdown;
 - ``[INVARIANT_SHOW: <capability ID> document= status= rules= path=]`` per invariant document that a named capability,
   or the capability of a named rule, follows, once per capability (``status=unresolved rules=- path=-`` for an ID that
   resolves to none); the text of a followed rule is never printed;
@@ -42,7 +43,7 @@ from devkit_dist.adapters.cli import (
     workspace_option,
 )
 
-from devkit_docs.features.evidence.usecases.show import RuleLookup, ShowRulesUseCase
+from devkit_docs.features.evidence.usecases.show import KnowledgeLookup, RuleLookup, ShowRulesUseCase
 
 
 def _echo_rule(lookup: RuleLookup) -> None:
@@ -93,6 +94,9 @@ def show_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: st
     or a rule of one, also names each invariant document (INV-x) the capability follows, with its path and rule count
     but not its rules; pass the INV rule ID to show one.
 
+    A knowledge ID (KN-x) shows the full Markdown. KN-x#key shows one glossary entry with its evidence.
+    Pass knowledge and rule IDs in separate calls.
+
     Status is planned or partial by the rule's marker, else linked when a collected contract test counts, else
     unlinked. One pytest --collect-only run serves every rule ID and none runs for documents alone; when it cannot
     run, the lookup is printed without tests and with only the marker's status. Pass several IDs in one call.
@@ -127,6 +131,24 @@ def show_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: st
             _echo_rule(lookup)
         for found in shown.documents:
             document = found.document
+            if isinstance(found, KnowledgeLookup):
+                click.echo(
+                    sentinel(
+                        "KNOWLEDGE",
+                        found.id,
+                        document=document.id,
+                        topic=document.topic,
+                        type=document.knowledge_type,
+                        path=document.path,
+                        line=found.line,
+                        title=found.title,
+                        lines=len(found.text),
+                        **({"alias": found.alias} if found.alias else {}),
+                    )
+                )
+                for line in found.text:
+                    click.echo(line)
+                continue
             click.echo(
                 sentinel(
                     "DOCUMENT_SHOW",
