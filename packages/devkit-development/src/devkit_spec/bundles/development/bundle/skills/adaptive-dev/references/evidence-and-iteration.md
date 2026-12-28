@@ -8,6 +8,7 @@
 3. For research, verify time-sensitive facts against current primary sources and record links, limits and the recommendation.
 4. Separate observed evidence from inference; an unavailable check or inconclusive experiment stays a gap.
 5. Implement a representative flow end to end with commands to set up, run and verify it; add structure and tooling only as the implementation needs them.
+   Before copying third-party code or adding a dependency, apply the reuse checks in `.devkit/managed/development/context/reference-first.md` even when the method is clear.
 6. Inside the agreed goal, replace features, technologies, data models, tests and documents when the retained result warrants it.
    Before keeping an experiment's result, compare its actual behavior with existing paths to the same outcome.
    If the experiment independently makes a decision that an existing path already makes,

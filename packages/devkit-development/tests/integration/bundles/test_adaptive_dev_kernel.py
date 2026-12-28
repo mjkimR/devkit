@@ -387,12 +387,22 @@ def test_outcome_work_continues_within_actual_limits_and_reports_the_gap() -> No
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#upstream-investigation")
 @pytest.mark.contract("CAP-DLV-adaptive-development#trial-selection")
+@pytest.mark.contract("CAP-DLV-adaptive-development#reuse-eligibility")
 def test_adaptive_revisits_open_choices_with_the_shared_method_guidance() -> None:
     shared = ".devkit/managed/development/context/reference-first.md"
     entry = (SKILL / "SKILL.md").read_text()
     assert_rule(entry, "before starting or delegating", "optional trial", shared)
     evidence = (REFERENCES / "evidence-and-iteration.md").read_text()
-    assert_rule(evidence, "method is uncertain", "#investigate-an-uncertain-method", "during implementation")
+    implementation = evidence.split("\n## ", 1)[0]
+    assert_rule(implementation, "method is uncertain", "#investigate-an-uncertain-method", "during implementation")
+    assert_rule(
+        implementation,
+        "before copying third-party code",
+        "adding a dependency",
+        "reuse checks",
+        shared,
+        "even when the method is clear",
+    )
     assert_rule(evidence, "contradicts an assumption", "falls short", "revisit the method", shared)
 
 
