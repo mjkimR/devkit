@@ -52,8 +52,8 @@ and a topic move. The examples are fixtures. Development checks the actual comma
 - **Selected structure.** Require a separate key written once per entry, as in `## Pivot {#pivot}`.
   This costs one short suffix and preserves the agent's address across edits and translations.
   The need for separately citable meanings decides this tradeoff. `PADR-knowledge-entry-references`
-  extends the prose grammar. Only moving or changing the identity needs reference repairs.
-- **One index per lookup.** Reuse global resolution and the supplied-reader route of
+  extends the prose grammar. Promotion or a key change requires reference repairs.
+- **One resolution path.** Reuse global resolution and the supplied-reader route of
   `CAP-DOCS-document-model#memo-writes`. Existing matching memo entries can accelerate a load.
   An independent topic scanner would duplicate alias handling and miss cross-package collisions.
   `ADR-document-system` keeps default loads and snapshot inputs intact. The [loader trace](materials/entry-trial.md)
@@ -91,8 +91,8 @@ materials. Link the project owner's definition when a decision adopts or narrows
 
 ### Keep references usable
 
-Use `devkit docs list knowledge --topic animation` to find pages. Use `devkit docs show
-KN-animation-glossary#pivot` to read one meaning. Resolve its exact location and inspect
+Use `devkit docs list knowledge --topic animation` to find pages. Use
+`devkit docs show KN-animation-glossary#pivot` to read one meaning. Resolve its exact location and inspect
 incoming citations with `refs --direction in` before promotion. Move the explanation, equivalents
 and evidence to a page. Repair current citations, including unindexed quick references, in the
 same change. Remove the entry and any empty glossary after repairing its document links too.
@@ -111,7 +111,10 @@ A historical pointer may retain its old spelling. Never reuse a retired key for 
 
 Read `CAP-DOCS-namespaces` and `PADR-knowledge-entry-references` first. Given the two pivot
 fixtures in different namespaces, an agent lists the selected topic plus applicable global results.
-An unknown topic returns an empty page. Both full addresses resolve globally. Rename a heading
+An unknown valid topic returns an empty page. At both roots, reject the topic `materials`
+in paths and arguments before exemptions apply. A registered package of that name
+still accepts an ordinary topic. Reject page names ending in `-template.md`.
+Both full addresses resolve globally. Rename a heading
 and confirm the same entry, path, line and evidence in text and JSON. A fenced example contributes
 no entry. Duplicate IDs across roots and duplicate keys within one glossary report both locations.
 A missing entry fails explicitly even if another glossary has that key.
@@ -131,9 +134,14 @@ the evidence or the project glossary. A project choice still needs its own autho
 Follow `global/intent/documents-in-development` Priority and `ADR-document-system` Parse memo.
 Promote one sense in the fixture, updating current incoming citations. Check `refs` both ways,
 the broken former key, the surviving sibling, and the page after a topic move. Verify one
-maintained explanation. Leave history untouched. A stale reference in unchanged current prose
-must fail validation on the target change. Check cold, warm, stale and malformed memo inputs after
-an edit, monitoring file creation, replacement and writes through each direct lookup and overlays.
+maintained explanation. Leave history untouched. In staged fixtures remove the cited key, delete the last glossary and
+remove a cited material ID separately. Leave an indexed citation or configured quick
+reference unchanged. Verify each broken link is reported on the selected change with
+the untouched location in the diagnostic. Keep the untouched file byte-identical.
+Restoring resolution clears the finding. A full check reports dangling citations at source.
+
+Check cold, warm, stale and malformed memo inputs after an edit. Monitor creation, replacement
+and writes through each direct lookup, built-in overlays and generic `search --kind knowledge`.
 Expect current results, no generated index or memo writes and unchanged default loader behavior.
 Verify mixed requests and their recovery as specified in the blueprint.
 

@@ -8,6 +8,8 @@ targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md
+  - file: docs/behavior/capabilities/documents/CAP-DOCS-namespaces.md
+  - file: docs/behavior/capabilities/documents/CAP-DOCS-document-search.md
   - file: docs/behavior/capabilities/documents/CAP-DOCS-contract-evidence.md
   - file: docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md
   - file: docs/behavior/capabilities/governance/CAP-GOV-spec-rules.md
@@ -41,6 +43,7 @@ IDs only on knowledge sources. Keep all other relation and provenance contracts.
 
 1. **Knowledge addresses**: Authors MUST place a knowledge file in `<docs-root>/reference/knowledge/<topic>/` as `KN-<slug>.md` matching its ID or as the topic's single `glossary.md` with its own ID. `RULE-id-convention`
 2. **Knowledge names**: Authors MUST use lowercase ASCII letters and digits separated into words by single hyphens for topics, knowledge slugs and entry keys, with a letter in the first word. `RULE-id-convention`
+   Reserve the exact topic `materials` and page names excluded by `CAP-DOCS-document-model#index-exclusions` such as `KN-frame-template.md`.
 3. **Summary and language**: Replaces **Summary**. Authors MUST supply a one- or two-sentence English `summary` for every kind already requiring one and for knowledge. `RULE-document-summary`
    Retain the existing list, Adaptive omission, English requirement on supplied summaries and search role.
    Keep titles and bodies unrestricted by language except for the knowledge fields below.
@@ -85,6 +88,12 @@ HTTP(S) URL with a host. Use a revision or `unversioned` when no version exists.
 the calendar day checked. The passage locates the section, page or sample. Each set of
 conditions has its own limits. Keep conflicting results separately attributable.
 
+### `CAP-DOCS-namespaces`
+
+Update the directory inventory in the Rules section to include `reference/knowledge/` at
+both roots and point to the applicable checks in `CAP-GOV-spec-rules`. The membership,
+selection, project background register and global identity rules are unchanged.
+
 ### `CAP-GOV-spec-rules`
 
 Extend the corresponding rule scopes and finding tables to include knowledge at both roots.
@@ -97,7 +106,23 @@ materials exemptions. Keep each condition with the named check.
 4. **Knowledge script**: IF any other knowledge frontmatter string contains non-Latin letters, THEN `RULE-spec-format` MUST identify its field and direct authors to put translations in the body.
 5. **Knowledge anchors**: IF a glossary heading has a missing, invalid or repeated key, THEN `RULE-id-convention` MUST report the offending lines including all duplicate declarations.
 6. **Knowledge targets**: IF a current local citation, related ID or material source is missing, ambiguous or of the wrong kind, THEN `RULE-document-reference` MUST report the source location and unresolved target.
-7. **Changed entry targets**: WHEN a targeted edit changes or removes a knowledge identity, `RULE-document-reference` MUST recheck affected incoming current citations including those in untouched sources.
+7. **Material boundaries**: Replaces **Materials**. The checks MUST retain the free-form exemption with its identity, typed relation and milestone exceptions, except for reserved knowledge placement and the knowledge subtree of a package named `materials`.
+   Within knowledge, check a forbidden `materials` topic at the path boundary only.
+   Leave unrelated material directories and their contents alone. A registered package
+   named `materials` keeps ordinary knowledge checks under its `reference/knowledge/`.
+8. **Selected identity loss**: WHEN an exact selected change removes a knowledge ID, alias or entry, or a material identity used as knowledge evidence, and leaves a current citation unresolved, the docs bundle MUST report the lost identity at the changed declaration with the citing location. `RULE-knowledge-reference-change`
+
+Add `RULE-knowledge-reference-change` as a change-scoped linter error with no fixer.
+Ordinary reference checks still report only on selected present sources under
+`CAP-GOV-spec-rules#targeting`. For an untouched current source, including configured quick
+references and background citations, the companion check uses the same citation resolver.
+It reports on the selected change, including a deletion's old path and line. Attach the
+intersecting before-side declaration span under `CAP-GOV-rule-authoring#exact-construct-evidence`.
+Use the captured pair and run index under `CAP-GOV-evaluation-lifecycle#exact-source-pair`.
+Respect exclusions and history. Skip unavailable pairs under
+`CAP-GOV-evaluation-lifecycle#unavailable-evidence`. A move preserving resolution passes.
+A full `devkit rules check` still finds dangling references at their sources independently.
+Neither check edits an untouched file or the original material.
 
 Reject malformed evidence lines even when another line is valid. Do not fetch URLs.
 Review language, duplicate meaning, applicability, passage accuracy and coverage of each
@@ -105,22 +130,32 @@ claim manually. A script check alone cannot certify English.
 
 ### `CAP-DOCS-document-lookup`
 
-Extend scope and interface tables for topic selection and entry results. The topic is derived
-from the parent directory at either registered root. Resolve globally before filtering a view.
+Extend scope and interface tables for topic selection and entry results. Add this filter to the scope and retain the exclusions for use case, capability and sort flags.
+Derive the topic from the parent directory at either docs root. Resolve globally before filtering a view.
 
 1. **Kinds including knowledge**: Replaces **Kinds**. `list` MUST accept the current kind set plus `knowledge`, retaining the all-kinds default.
-2. **Topic filter**: WHEN given `--topic <topic>`, `list knowledge` MUST intersect the exact topic with the selected namespace and other filters before ordinary ordering and paging.
-3. **Topic arguments**: IF `--topic` has an invalid name or the kind selection differs from knowledge alone, THEN `list` MUST exit 2 with `ARGUMENT_INVALID`.
+2. **Topic filter**: Replaces **Filters**. `list` MUST combine all existing filters as before and, when given `--topic <topic>` with `knowledge`, intersect the exact topic with that result before ordering and paging.
+3. **Topic arguments**: IF `--topic` is `materials` or has an invalid name or the kind selection differs from knowledge alone, THEN `list` MUST exit 2 with `ARGUMENT_INVALID`.
 4. **Entry locations**: WHEN resolving a glossary entry, `resolve` MUST return its canonical address, document ID, path, heading line, display name and any alias in argument order.
 5. **Entry lookup errors**: IF a resolved document lacks the requested entry, the key is malformed or the key repeats, THEN lookup MUST report `DOCS_ENTRY_UNRESOLVED` for absent or malformed keys or `DOCS_ENTRY_DUPLICATE` with all declaration lines for collisions and exit 2.
 6. **Entry paging**: WHEN `refs` targets an entry, it MUST apply the existing reference grouping and paging to the entry references, retaining the canonical full address in JSON and continuation commands.
 7. **Knowledge reads**: WHEN a list explicitly includes knowledge or a resolve, refs or show request includes a knowledge address, devkit-docs MUST write no index, catalog or parse memo, including during built-in overlay calls and failures.
 
 Retain document errors first, `resolve` partial success, `refs` direction and alias semantics.
-Unknown valid topics give an empty page. A list row adds `topic` and `type` for knowledge.
+Unknown valid topics give an empty page. Keep the existing document row shape and use the
+reported path for the topic. The `show` result carries the type and topic.
+Classify a missing entry as `INPUT_ERROR` and direct the caller to show its glossary.
+Classify duplicate keys as `MAINTENANCE` and point to each declaration.
 Use `[KNOWLEDGE_ENTRY: ...]` for entry resolution with matching JSON fields
 `id`, `document`, `path`, `line`, `name` and optional `alias`.
 Generic loads without a knowledge selector keep `CAP-DOCS-document-model#memo-writes`.
+
+### `CAP-DOCS-document-search`
+
+The existing kind filter gains knowledge through the shared kind table. Keep its document-level
+candidate and field rules until the separate retrieval work. No ranking change here.
+
+1. **Explicit knowledge selection**: WHEN `search` includes `--kind knowledge`, the command MUST use the same non-writing index read as explicit knowledge lookup.
 
 ### `CAP-DOCS-contract-evidence`
 
@@ -141,7 +176,7 @@ For mixed test requests offer `devkit docs show <knowledge-address>` and
 
 1. **Knowledge templates**: The docs bundle MUST ship unseeded `knowledge.md` and `knowledge-glossary.md` templates with the shared fields, per-type prompts and evidence rows.
 
-Update template inventory and point the writing guidance to the ownership distinction.
+List the companion rule in the bundle and CLI reference inventories. Update template inventory and point the writing guidance to the ownership distinction.
 Keep knowledge out of automatic background lists.
 
 ## 2. Use cases

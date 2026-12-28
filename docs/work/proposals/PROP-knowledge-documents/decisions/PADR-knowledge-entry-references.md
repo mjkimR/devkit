@@ -1,7 +1,7 @@
 ---
 id: PADR-knowledge-entry-references
 title: Address a glossary entry independently of its display text
-summary: For short external definitions, we resolve an explicit entry key within a knowledge document, to keep citations stable across wording changes, accepting reference repairs on promotion.
+summary: "For short external definitions, we resolve an explicit entry key within a knowledge document to keep citations stable across wording changes, accepting reference repairs on promotion."
 proposal: PROP-knowledge-documents
 supersedes: [ADR-rule-references]
 status: draft

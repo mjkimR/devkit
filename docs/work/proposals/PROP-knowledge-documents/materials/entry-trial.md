@@ -103,6 +103,31 @@ Evidence: `MAT-export-demo` | Placement | 2 | 2026-12-28 | Already in frame coor
    path change. Changing a display-derived identity instead would have needed link repairs
    in step 1. A parallel catalog would have needed edits in steps 2 and 3.
 
+## Planning check
+
+Using the shared `devkit_core.core.frontmatter.parse` on the three fenced examples yielded
+three complete headers. In-memory heading and evidence checks found three distinct addresses
+and five evidence rows. The heading edit preserved its key. Replacing the sibling key with
+`pivot` produced two matches in one file. Replacing the one incoming method citation with
+the promoted ID left no occurrence of the old address there. These checks model the proposed
+syntax. The production parser does not implement entry lookup yet.
+
+## Boundary cases from review
+
+The materials path check in `governance/services/documents.py:147-149` matches any
+`/materials/`. Reserve that topic before checking the exemption. A package whose name is
+`materials` is distinguishable by its registered docs root. Test it separately.
+
+For a staged promotion, first leave the method link unchanged. The removed key is the
+changed construct. Report its old location with the method citation as evidence.
+For a deleted glossary use the deleted declaration, even when the only remaining pointer
+is in an ID-free quick reference. For deletion of a cited material report the removed
+material identity with the remaining knowledge source row. Repair each live reference and
+expect no residual finding. A topic move preserves resolution throughout.
+`governance/services/documents.py:140-144` explains why an ordinary targeted check alone
+cannot detect the untouched source. `ADR-change-scoped-rule-notices` provides deletion spans
+independently of severity.
+
 ## Read path checked against source
 
 Paths below are relative to `packages/devkit-docs/src/devkit_docs/features/` except where noted.
@@ -112,7 +137,8 @@ Paths below are relative to `packages/devkit-docs/src/devkit_docs/features/` exc
   `evidence/usecases/area.py:214-221` already uses this distinction. Preserve the default
   UTF-8 newline handling to keep offsets exact.
 - `documents/usecases/browse.py:316,338,399,428` and `evidence/usecases/show.py:299,343`
-  reach the default loader or call extensions. `documents/services/active_work.py:42-57`
+  reach the default loader or call extensions. `documents/usecases/search.py:221`
+  uses the same default loader for the generic kind filter. `documents/services/active_work.py:42-57`
   passes documents to the provider. In `packages/devkit-development/src/devkit_spec/features/scope/services/active_work.py:120,142`
   the checkout loads again. A supplied reader on the first call alone therefore fails the
   no-write guarantee. Bind the same reader for nested default loads during this invocation,
