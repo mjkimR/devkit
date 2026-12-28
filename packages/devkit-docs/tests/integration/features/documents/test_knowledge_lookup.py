@@ -273,8 +273,14 @@ def test_explicit_reads_do_not_write_even_on_failure(
         assert listed["documents"][0]["title"] == title
         _json(pivots, "list", "spec", "knowledge", "--active-work")
         _json(pivots, "list", "knowledge", "--namespace", "missing", code=2)
+        for command in ("knowledge", "terms"):
+            assert _json(pivots, command) == _json(pivots, command)
+            _json(pivots, command, "--limit", "-1", code=2)
         search = ("search", "KN-old", "--mode", "lexical", "--kind", "knowledge")
         assert _json(pivots, *search)["hits"][0]["title"] == title
+        assert _json(pivots, *search) == _json(pivots, *search)
+        _json(pivots, *search, "--topic", "INVALID", code=2)
+        _json(pivots, *search, "--kind", "spec")
         results = _json(pivots, *search, "--query", "KN-equipment-glossary")
         assert [hit["path"] for hit in results["hits"][:2]] == [ANIMATION, EQUIPMENT]
         _json(pivots, *search, "--kind", "spec", "--namespace", "missing", code=2)
@@ -304,3 +310,51 @@ def test_nested_loader_stays_read_only_and_provider_failure_releases_scope(
     assert _snapshot(pivots) == before
     DocumentIndex.load(pivots)
     assert (pivots / MEMO).is_file()
+
+
+def test_browse_counts_and_scope_match_term_pages(pivots: Path, write: Write) -> None:
+    write(
+        ANIMATION,
+        SPRITES.replace(
+            "Definition: The reference", "Terms: placement anchor\nEquivalent: 기준점\nDefinition: The reference"
+        )
+        + "<!--\n## Hidden {#hidden}\nDefinition: draft\n-->\n",
+    )
+    first = _json(pivots, "knowledge", "--all-namespaces", "-n", "1")
+    assert first["total"] == 3
+    assert first["topics"] == [{"namespace": "global", "topic": "animation", "pages": 1, "entries": 2}]
+    assert _json(pivots, "knowledge", "--namespace", "global", "--offset", "1", "-n", "0")["topics"] == [
+        {"namespace": "global", "topic": "equipment", "pages": 1, "entries": 0}
+    ]
+    args = ("terms", "pivot", "--namespace", "materials", "--limit", "1")
+    assert _json(pivots, *args)["total"] == 2
+    assert _json(pivots, *args, "--offset", "1")["terms"][0]["address"] == PIN
+    assert "docs terms pivot --namespace materials" in _run(pivots, *args).stdout
+    for spelling in ("Pivot", "placement_Anchor", "기준점"):
+        (term,) = _json(pivots, "terms", spelling, "--all-namespaces", "--topic", "animation")["terms"]
+        assert term == {
+            "namespace": "global",
+            "topic": "animation",
+            "address": PIVOT,
+            "name": "Pivot",
+            "meaning": "The reference point used to position a character.",
+            "path": ANIMATION,
+            "line": 11,
+        }
+    assert _json(pivots, "terms", "anchor")["total"] == 0
+    assert _json(pivots, "terms", "--topic", "animation")["total"] == 3
+    for args in (("terms", "!!!"), ("terms", "--topic", "materials"), ("knowledge", "--offset", "-1")):
+        assert _json(pivots, *args, code=2)["error"]["code"] == "ARGUMENT_INVALID"
+
+
+@pytest.mark.parametrize("args", [("terms",), ("knowledge",)])
+def test_browse_duplicate_identity_and_invalid_entries(pivots: Path, write: Write, args: tuple[str, ...]) -> None:
+    write(ANIMATION, SPRITES + "## Broken\nDefinition: no key\n## Missing {#none}\n<!-- Definition: hidden -->\n")
+    before = _snapshot(pivots)
+    assert [n["code"] for n in _json(pivots, *args)["notices"]] == ["DOCS_DOCUMENT_INVALID"] * 2
+    assert _run(pivots, *args, "--strict", code=1).stderr
+    assert _snapshot(pivots) == before
+    write(ANIMATION, SPRITES + "## More {#pivot}\n")
+    assert _json(pivots, *args, code=2)["error"]["code"] == "DOCS_ENTRY_DUPLICATE"
+    write(EQUIPMENT, SPRITES)
+    assert _json(pivots, *args, code=2)["error"]["code"] == "DOCS_ID_DUPLICATE"
