@@ -2,7 +2,7 @@
 id: PROP-development-context-routing-target
 title: Verify development context routing
 status: draft
-proposal: PROP-development-context-routing
+proposal: SPEC-development-context-routing
 created_at: 2026-12-28
 targets:
   - file: docs/direction/invariants/delivery/INV-development-context-verification.md
@@ -28,7 +28,7 @@ targets:
   - file: docs/direction/invariants/delivery/INV-development-context-verification/model/WitnessRepair.cfg
 ---
 
-# Verification blueprint for `PROP-development-context-routing`
+# Verification blueprint for `SPEC-development-context-routing`
 
 ## 1. Invariant draft
 

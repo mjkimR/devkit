@@ -1,34 +1,28 @@
 ---
-id: PROP-development-context-routing
+id: SPEC-development-context-routing
 title: Verify development context routing with TLA+
 summary: Check whether SDD and Adaptive workflows supply the right guidance before each action. Detect missing, stale or unnecessarily mandatory reads and drift from shipped instructions.
-status: accepted                         # draft | reviewing | accepted
-created_at: 2026-12-28
-target_area: delivery/
-priority: high                        # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: high                      # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - docs/direction/invariants/delivery/
-    - packages/devkit-development/tests/integration/bundles/
-    - packages/devkit-development/tests/support/
-    - packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py
-  excludes:
-    - docs/direction/decisions/
-    - packages/devkit-development/src/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-28
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-development-context-routing] Verify development context routing with TLA+
+# [SPEC-development-context-routing] Verify development context routing with TLA+
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-development-context-routing on 2026-12-28.
+- **Preserved Materials**: `docs/reference/materials/2026-12/20261228-development-context-routing`
+- Target Docs Blueprint: `PROP-development-context-routing-target` (Living Spec targets for this plan and reconcile.md)
 
 **Purpose.** Verify that each development path gives agents the context they need when they need it.
 Checking only the initial choice between SDD and Adaptive would miss failures later in the work.
 Assumed: Maintainers also need to catch unnecessary mandatory reads before shipping guidance changes.
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
 A repair can reopen a design. An agent that loaded the right approach guide can still frame options
 too early or reuse outdated Steering. The same read can also carry different weight across approaches.
@@ -44,68 +38,17 @@ Examples under `packages/devkit-development/src/devkit_spec/bundles/development/
 Hypothesis: comparing independently specified obligations with reachable workflow steps will expose
 timing and scope errors even when every referenced document exists.
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-**How much can a test establish?** Tests can compare the shipped inventory, resolved links, order and
-strength of explicitly mapped clauses, and the behavior of a bounded model against a separate table.
-A reviewer must still decide what a changed passage means and whether a task reopens a design.
+- **US-1**: As a developer/agent, I want to implement Verify development context routing with TLA+ so that system capabilities are extended.
 
-**Which bounds preserve the interaction?** A Host and one successor, two actions, one loss and one
-revision change suffice for a transfer across a repair. In the [trial](materials/20261228-development-context-routing-trial.md)
-TLC exhausted 464 states and found a failure in four states when the successor could borrow the Host's read.
-Keep this combined case even when checking cheaper cases separately.
-
-## 3. Proposed Design & Impact
-
-### Planning decisions
-
-Use the existing invariant checker for a new result, whether a simulated development action has
-adequate guidance. Keep the obligations with their current owners. The checker compares a workflow
-with those obligations without changing the workflow. The [comparison](materials/20261228-development-context-routing-trial.md)
-explains why the independent check and the installed consumer both matter.
-
-1. Derive expected reads from contracts and decisions. Enumerate a finite domain of approach, role,
-   entry, phase, action, task facts and document. Declare impossible combinations with reasons.
-   Require one effective classification per applicable tuple, with a source and any exception.
-   Distinguish required, recommended, optional and explicitly prohibited reads. Missing classifications
-   and incompatible overlaps fail. Never infer prohibition from silence. Hold ambiguous cases for review.
-2. Separately trace the actual steps from the development constitution, pointer, contexts, skills and
-   references, playbooks, workflows, role files, subagents and Adaptive overlays. Include the docs and
-   essential handoffs they invoke. Use stable case keys to join these steps to the expected table.
-   Only identifiers and input domains are shared. Never derive step guards or reachability from expectations.
-   Keep covered transitions, static checks and judgments visible for every entry, with reasons for exclusions.
-3. In TLA+, track selected task and approach separately from the changing default. Index evidence by
-   agent and context. Preserve reads only across valid reuse. Record the pre-action evidence, actual
-   dependencies and any forbidden read when they occur. Compare those observations with the expected
-   table. Check for excess dependencies even when a voluntary read happens to satisfy one.
-4. In bundle tests, connect each modeled delivery step to the reviewed source and its rendered counterpart.
-   Reuse the bundle reader and real wheel consumer. A source inventory independent of the case list
-   detects added, removed and renamed assets. Cover entire guidance files with reviewed spans, including
-   previously unrelated text, so a new trigger outside a known span cannot disappear.
-   Test source identity, projection, relative links and availability independently of TLC.
-   A changed span invalidates that mapping and reports the file, affected cases and comparison to repeat.
-   It establishes stale evidence only. Review meaning before refreshing a fingerprint or changing a model.
-
-## Non-Goals
+## 3. Non-Goals
 
 Changing development policy, adding runtime gates, interpreting arbitrary prose automatically or
 proving that an agent understood and followed the instructions. No workflow, CLI, dependency,
 permission, public schema or agent-facing guidance change.
 
-## 4. Lifecycle & Retirement Criteria
-
-Deliver the model, manifest, complete run record, source coverage inventory and installed checks together.
-Publish counts, bounds, assumptions, missing evidence, unmodeled judgments and counterexample paths.
-Use the existing model command and project checks. A model pass covers only its declared inputs.
-
-At Development start and after any base refresh, compare the current shipped inventory and governing
-passages again. Include later Knowledge guidance wherever it changes discovery, handoff or an instruction
-body. Recheck affected classifications, transitions and examples, then rerun installed and model checks
-on the combined tree. If that guidance lands later, the same checks identify mappings for its author
-to refresh. Never pre-adopt draft wording. A removed obligation needs a cited reason to retire its cases
-or the location of equivalent coverage.
-
-## Acceptance Criteria
+## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Find gaps in the expected reads
 
@@ -197,3 +140,63 @@ Pay for a real installation. Keep fixture organization local and reuse existing 
 In a separate fixture change only a cited governing clause. Keep the expected table and delivered
 guidance fixed. The same reviewed-span comparison must identify the affected expectations for review.
 Leave the meaning of the change to the reviewer.
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
+
+**How much can a test establish?** Tests can compare the shipped inventory, resolved links, order and
+strength of explicitly mapped clauses, and the behavior of a bounded model against a separate table.
+A reviewer must still decide what a changed passage means and whether a task reopens a design.
+
+**Which bounds preserve the interaction?** A Host and one successor, two actions, one loss and one
+revision change suffice for a transfer across a repair. In the [trial](../../../docs/reference/materials/2026-12/20261228-development-context-routing/20261228-development-context-routing-trial.md)
+TLC exhausted 464 states and found a failure in four states when the successor could borrow the Host's read.
+Keep this combined case even when checking cheaper cases separately.
+
+### 3. Proposed Design & Impact
+
+#### Planning decisions
+
+Use the existing invariant checker for a new result, whether a simulated development action has
+adequate guidance. Keep the obligations with their current owners. The checker compares a workflow
+with those obligations without changing the workflow. The [comparison](../../../docs/reference/materials/2026-12/20261228-development-context-routing/20261228-development-context-routing-trial.md)
+explains why the independent check and the installed consumer both matter.
+
+1. Derive expected reads from contracts and decisions. Enumerate a finite domain of approach, role,
+   entry, phase, action, task facts and document. Declare impossible combinations with reasons.
+   Require one effective classification per applicable tuple, with a source and any exception.
+   Distinguish required, recommended, optional and explicitly prohibited reads. Missing classifications
+   and incompatible overlaps fail. Never infer prohibition from silence. Hold ambiguous cases for review.
+2. Separately trace the actual steps from the development constitution, pointer, contexts, skills and
+   references, playbooks, workflows, role files, subagents and Adaptive overlays. Include the docs and
+   essential handoffs they invoke. Use stable case keys to join these steps to the expected table.
+   Only identifiers and input domains are shared. Never derive step guards or reachability from expectations.
+   Keep covered transitions, static checks and judgments visible for every entry, with reasons for exclusions.
+3. In TLA+, track selected task and approach separately from the changing default. Index evidence by
+   agent and context. Preserve reads only across valid reuse. Record the pre-action evidence, actual
+   dependencies and any forbidden read when they occur. Compare those observations with the expected
+   table. Check for excess dependencies even when a voluntary read happens to satisfy one.
+4. In bundle tests, connect each modeled delivery step to the reviewed source and its rendered counterpart.
+   Reuse the bundle reader and real wheel consumer. A source inventory independent of the case list
+   detects added, removed and renamed assets. Cover entire guidance files with reviewed spans, including
+   previously unrelated text, so a new trigger outside a known span cannot disappear.
+   Test source identity, projection, relative links and availability independently of TLC.
+   A changed span invalidates that mapping and reports the file, affected cases and comparison to repeat.
+   It establishes stale evidence only. Review meaning before refreshing a fingerprint or changing a model.
+
+### 4. Lifecycle & Retirement Criteria
+
+Deliver the model, manifest, complete run record, source coverage inventory and installed checks together.
+Publish counts, bounds, assumptions, missing evidence, unmodeled judgments and counterexample paths.
+Use the existing model command and project checks. A model pass covers only its declared inputs.
+
+At Development start and after any base refresh, compare the current shipped inventory and governing
+passages again. Include later Knowledge guidance wherever it changes discovery, handoff or an instruction
+body. Recheck affected classifications, transitions and examples, then rerun installed and model checks
+on the combined tree. If that guidance lands later, the same checks identify mappings for its author
+to refresh. Never pre-adopt draft wording. A removed obligation needs a cited reason to retire its cases
+or the location of equivalent coverage.
+
