@@ -1,0 +1,26 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:56:51.356655Z'
+status: completed
+summary: Independent comparison found two gaps in the shared capability inventory and conditions.
+findings:
+- issue: The shared context inventory omits reference-first.md.
+  evidence: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md:326
+  failure_condition: The context inventory omits the deployed document for uncertain methods.
+  suggested_action: List reference-first.md in the document row.
+  resolution: open
+  severity: P2
+- issue: The common rule omits prediction and reuse conditions.
+  evidence: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md:287-299 and context/reference-first.md:13-20
+  failure_condition: A reader applying the shared rule in SDD can miss the local prediction and eligibility checks.
+  suggested_action: State both conditions in the shared rule while retaining the Adaptive route for clear methods.
+  resolution: open
+  severity: P2
+assumptions:
+- Fresh reviewer with emulated Codex boundaries and matching snapshots.
+checks: {}
+diff_scope:
+  base: 005f2de3b71adccb5e3c2956a5dcd8f1a6681807
+  head: 3941731c67da55096e9df49fe6937c877faeb07e
