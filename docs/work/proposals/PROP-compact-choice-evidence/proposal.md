@@ -64,6 +64,9 @@ scopes, statuses and every reason for each match. Preserve row order, pagination
 Test empty pages, partial results, quoted values and text that resembles a reference. Keep the default
 output and JSON contracts intact.
 
+Keep the initial queries and process count the same when comparing formats. Measure any extra reads
+that each format prompts. Evaluate process startup savings separately in `PROP-batch-document-lookups`.
+
 Use the same design questions with both formats. Ask each reader which choice applies, where it came from and
 which exceptions still need checking. Compare answers against the originals. Count all resulting CLI calls and
 bytes the reader receives, including retries after filtering. A lookup supplies evidence. The caller still
