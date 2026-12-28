@@ -2,7 +2,7 @@
 id: PROP-knowledge-retrieval
 title: Find knowledge by symptom, term and topic
 summary: "Expand terms within their context and rank individual glossary entries and knowledge pages against the task."
-status: draft
+status: reviewing
 created_at: 2026-12-28
 target_area: behavior/capabilities/documents/
 priority: high
