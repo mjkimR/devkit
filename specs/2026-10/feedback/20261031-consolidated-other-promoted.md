@@ -1,7 +1,7 @@
 ---
 id: FB-consolidated-other-promoted
 title: Other feedback, promoted
-summary: General operational feedback, development ergonomics, and shared helpers missing from devkit-core.
+summary: General operations, shared helpers and Git and release tool prerequisites for local tests.
 target: other
 status: promoted
 created_at: 2026-10-31
@@ -17,6 +17,8 @@ aliases:
   - FB-smoke-response-style-instruction-path
   - FB-spec-status-stays-planned-during-build
   - FB-spec-summary-missing-from-new-guides
+  - FB-setup-git-no-lazy-fetch
+  - FB-test-affected-release-recipe-preflight
 ---
 
 # [FB-consolidated-other-promoted] Other feedback, promoted
@@ -80,3 +82,15 @@ aliases:
 - **Symptom**: The spec router and the feature output standard omit the summary
 - **Response**: src/devkit_spec/bundle/skills/spec/SKILL.md, src/devkit_spec/bundle/skills/spec-specify/references/feature.md
 - **Reason**: S-Lane; the router shows `--summary` and the output standard a `summary` line
+
+## FB-setup-git-no-lazy-fetch
+
+- **Symptom**: Document the Git option required by history readers
+- **Response**: `SPEC-verification-environment` documented a feature probe for the Git binary used by tests.
+- **Reason**: Older installations can reject the history reader's `--no-lazy-fetch` option.
+
+## FB-test-affected-release-recipe-preflight
+
+- **Symptom**: A full affected run can reach release tests with incompatible local tools
+- **Response**: `SPEC-verification-environment` explained when to match the release recipe's tools.
+- **Reason**: Only selections that include release tests need that preflight.

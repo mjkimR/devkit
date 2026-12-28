@@ -1,8 +1,8 @@
 ---
 id: FB-consolidated-delivery-promoted
 title: Delivery feedback, promoted
-summary: Delivery workflow stages, envelopes, proposal scaffolding, and proposal handoff with its partial-supersession pointers.
-target: docs/capabilities/delivery/
+summary: Delivery workflow stages, envelopes, backlog evidence, design ownership, proposal scaffolding and handoff.
+target: docs/behavior/capabilities/delivery/
 status: promoted
 created_at: 2026-10-31
 aliases:
@@ -25,6 +25,9 @@ aliases:
   - FB-worker-stage-choice-ambiguous
   - FB-workflow-hash-excludes-body
   - FB-workflow-skill-records-every-gate
+  - FB-backlog-draft-premises-unverified
+  - FB-decomposed-children-share-design-items
+  - FB-nested-non-goals-miss-the-spec-section
 ---
 
 # [FB-consolidated-delivery-promoted] Delivery feedback, promoted
@@ -136,3 +139,21 @@ aliases:
 - **Symptom**: The generated devkit-workflow skill tells agents to record the G3 answer
 - **Response**: devkit `gates.<gate>.answer` (`docs/capabilities/delivery/CAP-DLV-workflow-definitions.md`), with `answer=given` on the gate's `[REQUEST]` and the generated `devkit-workflow` skill following it; `direct-delivery`, `bugfix` and `s-lane` declare `gates
 - **Reason**: {integration: {answer: given}}`.
+
+## FB-backlog-draft-premises-unverified
+
+- **Symptom**: Backlog drafts and milestone exit items can rest on head-pinned claims nobody measured
+- **Response**: `SPEC-execution-size-xl-screening` required sources or explicit uncertainty for counts and claims in drafts, exit items and proposed children.
+- **Reason**: Unverified premises can distort scope. Planning still checks them at its starting revision.
+
+## FB-decomposed-children-share-design-items
+
+- **Symptom**: Decomposed sibling proposals name the same design items, which concurrent Planning cannot reconcile
+- **Response**: `SPEC-execution-size-xl-screening` assigned each design item to one child and required other children to identify that owner in their exclusions.
+- **Reason**: Concurrent Planning cannot reconcile competing claims to the same design item.
+
+## FB-nested-non-goals-miss-the-spec-section
+
+- **Symptom**: Non-goals written as an H3 land in the carried notes at handoff
+- **Response**: `SPEC-author-guidance-clarity` showed the optional level-two heading for exclusions.
+- **Reason**: The handoff parser treats a deeper heading as part of the previous section.
