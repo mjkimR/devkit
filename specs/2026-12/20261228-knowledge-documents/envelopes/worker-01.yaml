@@ -1,0 +1,23 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T13:30:56.994427Z'
+status: completed
+summary: Delivered T-01 through T-07 in two green waves. Preserved multi-query behavior. Only tracked generated file was .devkit/installation.json (sync output). The Host added three ADR reference repairs and one Knowledge project term to the 12 declared reconciliation targets. The four code findings and two document findings are closed. Integration remains with the Host.
+findings: []
+assumptions:
+- Emulated boundaries used absolute worktree paths, per-operation approvals, disjoint assignments, union checks and paired tree, HEAD and index inspection. Union checks cannot attribute a sibling-path edit.
+- The handoff rejected --topic (exit 2) and a pivot address (DOCS_ID_UNRESOLVED). With the populated two-sense example, selection returned both relevant glossaries and zero unknown-topic hits. A heading edit retained the citation, promotion left one maintained page and no direct lookup wrote a memo.
+unverified_areas:
+- No populated before fixture was measured. Meaning and English language still need review. Scope collection flagged excluded-tree for the model and ownership documents in task boundaries. Compared both in the actual diff and reconciliation. One suite skip.
+checks:
+  sync_start: PASS exit=0
+  waves: PASS valid wave graph and green attempts for both waves, replayed against committed history.
+  tests: PASS 963c685c90e33938bb065d723b8b069b9cf90f63 just test-affected --base main (5997 passed, 1 skipped), --tier e2e (127 passed), docs E2E (18), 437 task tests, 5 managed rule suites and populated pivot check. 101 layout and kind tests plus 18 affected tests on the subsequent docs and records.
+  lint: PASS just lint-check, just check, devkit sync --check, devkit rules check, --staged and --ci --base main (28 clean).
+  build: PASS uv build --offline --package devkit-docs --wheel at 963c685c90e33938bb065d723b8b069b9cf90f63. No package or sync output changed since.
+diff_scope:
+  base: 465ed2689c29fec068c4f8ecad09c2078bbd55c3
+  head: 76ca106218f1fa4c55ef482c1c01b587d65614b0
+activity_effort: medium
