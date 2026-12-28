@@ -2,7 +2,7 @@
 id: PROP-knowledge-retrieval-target
 title: Knowledge retrieval contracts and verification
 status: draft
-proposal: PROP-knowledge-retrieval
+proposal: SPEC-knowledge-retrieval
 created_at: 2026-12-28
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md

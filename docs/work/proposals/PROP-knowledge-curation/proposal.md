@@ -9,7 +9,7 @@ priority: high
 size: M
 planning_effort: medium
 dev_effort: medium
-depends_on: [PROP-knowledge-retrieval]
+depends_on: [SPEC-knowledge-retrieval]
 boundaries:
   owns:
     - docs/behavior/capabilities/delivery/
@@ -63,7 +63,7 @@ a catalog into every conversation.
 
 ## 3. Proposed Design & Impact
 
-Use the retrieval interfaces proposed by `PROP-knowledge-retrieval`. Put a short discovery cue in docs context.
+Use the retrieval interfaces proposed by `SPEC-knowledge-retrieval`. Put a short discovery cue in docs context.
 Keep the detailed procedure available on demand to both SDD and Adaptive agents.
 
 1. **Identify the question.** Look for external knowledge when interpreting unfamiliar vocabulary, investigating
