@@ -86,7 +86,8 @@ ranges and `repositories/index.py#read_only_index` in the documents feature. Der
 evidence from the same input text as the ranges. Reuse `usecases/search.py#load_glossary` and
 `usecases/search.py#expand_query` for selected project clusters. Keep external clusters by address
 because the project union rule loses sense boundaries. Use `SearchIndex.search_many` with opaque
-keys and its existing mode, floor, ties and contribution ranks. No new feature dependency.
+keys and its existing mode, floor, ties and contribution ranks. Use the existing
+`devkit_docs/utils/paging.py#check_page` and `#page` listing semantics. No new feature dependency.
 
 ### Discover and inspect
 
@@ -122,7 +123,10 @@ A rollback removes the two commands and restores whole-document ranking without 
 Given the trim page, an evidence row limiting the calculation to unrotated frames with a top-left
 origin, and at least six other animation candidates, run the example in lexical and installed hybrid
 modes. Expect the page once within five hits. Check the matching situation, path and line in both
-formats. Follow the address with `docs show` to read the passage and both limits.
+formats. Put “Noise after rotation” before the exact English symptom and require the latter's
+line despite the shared word “after”. Search lexically for “coordinates” when it appears only
+in the summary and assert that summary line. Repeat with a definition-only word in an entry.
+Follow the address with `docs show` to read the passage and both limits.
 Check `CAP-SRCH-document-search` §2 with absent and invalid models, including automatic fallback
 only for missing dependencies or model, explicit-mode failure and truthful mode reporting.
 The supplied rewrite costs another ranking. No guarantee covers an untranslated symptom alone.
@@ -131,7 +135,11 @@ The supplied rewrite costs another ranking. No guarantee covers an untranslated 
 
 Given two pivot senses and two entries in one animation glossary, verify unscoped term lookup
 shows both pivots with their topics. Limit to animation and check that no equipment spelling is
-added or returned. Match a translation, a page alternate and two same-file entries. Repeat a query,
+added or returned. With no project YAML, inspect `--explain` in both formats for the trial cases.
+The original “이동량” adds “Offset” and “translation” with the animation offset entry as its
+canonical origin. Unscoped “pivot” adds neither “placement anchor” nor “hinge”.
+Scoping to animation adds “placement anchor” with the placement entry as origin.
+Match a translation, a page alternate and two same-file entries. Repeat a query,
 then pin a fragment and its parent by original inputs. Expect one hit per address, accurate original
 ordinals, one final limit and independent resolve/show results after a heading edit.
 Read `ADR-knowledge-entry-references` §4 and `CAP-DOCS-document-model#entry-extent`.

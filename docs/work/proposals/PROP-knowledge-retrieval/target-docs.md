@@ -48,7 +48,9 @@ Compare whole token sequences using `CAP-SRCH-document-search` §3. A glossary c
 no extra sense. Project YAML contributes no definitions. Retain `DOCS_DOCUMENT_INVALID`
 warnings for unreadable sources and the usual strict-mode exit. Omit malformed entries with
 a source warning when a heading lacks a key or the definition is missing.
-Use `DOCS_ID_DUPLICATE` and `DOCS_ENTRY_DUPLICATE` for ambiguous addresses.
+Use `DOCS_ID_DUPLICATE` and `DOCS_ENTRY_DUPLICATE` for ambiguous addresses, exit 2.
+Check selected addresses against repository-wide document identity before emitting any rows.
+Only keys within the same parent can collide. Unselected spellings never expand a query.
 
 ### `CAP-DOCS-document-search`
 
@@ -59,8 +61,8 @@ search retain whole-file matching, ties, pinning and project glossary behavior.
 1. **Scoped Knowledge reads**: Replaces **Explicit knowledge selection**. WHEN search includes
    `--kind knowledge`, it MUST use `CAP-DOCS-document-lookup#knowledge-reads` throughout, including
    mixed selections, errors and overlays.
-2. **Search topic**: IF `--topic` is invalid under `CAP-DOCS-document-model#knowledge-names` or
-   the selection is not Knowledge-only, THEN a search supplied with that option MUST exit 2 with
+2. **Search topic**: IF a supplied `--topic` violates `CAP-DOCS-document-model#knowledge-names` or
+   accompanies any selection other than Knowledge alone, THEN search MUST exit 2 with
    `ARGUMENT_INVALID` before ranking.
 3. **Address candidates**: WHERE selection is Knowledge-only, search MUST use the same selected
    sense rows as the **Sense lookup** draft of `CAP-DOCS-document-lookup` before expansion and
@@ -72,7 +74,7 @@ search retain whole-file matching, ties, pinning and project glossary behavior.
 6. **Address pins**: Replaces **Pinning**. WHEN an original matches a candidate, search MUST pin
    each matching address once under the original matching and ordering policy below.
 7. **Combined addresses**: Replaces **Combined results**. Search MUST apply the limit once after
-   pins and all remaining ranked results, keeping pins in the rankings and deduplicating by full
+   pins and all remaining ranked results, keeping all rankable pins in the rankings and deduplicating by full
    canonical address for Knowledge-only searches and by path otherwise.
 8. **Knowledge hit context**: WHERE selection is Knowledge-only, search MUST return topic,
    canonical address, source section, path, line and short match reason for each hit.
@@ -107,10 +109,17 @@ Use `address` as the opaque rank key. A direct parent pin has empty contribution
 Keep the existing `id` as document ID and add `address` for agents following individual hits.
 
 Add `--topic` and the corresponding optional library argument. Extend `[HIT]` and JSON rows
-with `address`, `topic`, `section`, `line` and `reason`. Use the first matching situation when
-its words overlap a voting input, otherwise the first matching spelling or body section in source order.
-For a dense-only match identify the metadata and its source line without attributing similarity
-to an individual situation. Direct pins identify the matched address. With `--explain`, include
+with `address`, `topic`, `section`, `line` and `reason`. For a lexical match, inspect situations,
+spellings, summary or definition and body lines of this address only. Prefer a whole token-sequence
+match to an original contributing member. Otherwise prefer the most distinct matching words
+from one contributing expansion. Break ties by original ordinal, then situation before spelling,
+summary or definition and body, then source line. Identify the winning field and line.
+A summary-only or definition-only match points to that source, including a frontmatter summary.
+For dense mode or a hybrid match without lexical overlap, identify the metadata and its source line without attributing similarity
+to an individual situation. Direct pins identify the matched address.
+For an entry pin report `id` or `alias` by its matched parent spelling and show the canonical
+fragment. Resolve a direct address against the global identity table, returning a result only
+inside the selected scope. A missing fragment never pins its parent. With `--explain`, include
 the original and expanded strings even for one member, expansion origin (project or address),
 ranks and pin reasons. Preserve the existing score format, strict handling and model errors.
 
@@ -135,8 +144,8 @@ and reversible. No ADR changes, new invariant or separate PADR are needed.
 
 ## 4. Documentation and development boundaries
 
-Update the command reference with counts, term and topic arguments, output cases, explicit
-address keys and troubleshooting. Include migration guidance for callers grouping Knowledge-only
+Update `docs/reference/development/reference/docs.md` with counts, term and topic arguments, output cases, explicit
+address keys and troubleshooting. Include `guides/MIGRATION.md` guidance for callers grouping Knowledge-only
 hits by path. Group by `address` to preserve separate entries, or use `docs list knowledge`
 for a document inventory. Verify two fragments in one file. Keep existing command syntax.
 No author edits, agent instruction changes or new feature edge are needed.
