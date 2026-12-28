@@ -43,7 +43,8 @@ rule ID `CAP-DOCS-document-model#positions`. No decision changed.
 
 - AC-01. The documents models, index and memo codec own the kind, line ranges, stable keys and
   citation offsets in `CAP-DOCS-document-model`. The two pivot fixtures exercise global lookup and
-  namespace filtering under `CAP-DOCS-namespaces`. The browse and show use cases implement
+  namespace filtering under `CAP-DOCS-namespaces`. The kind table ends with knowledge as in
+  `models/kinds.py` and the list order of `usecases/owners.py`. The browse and show use cases implement
   `CAP-DOCS-document-lookup` and `CAP-DOCS-contract-evidence`. The CLI reference gives examples and recovery.
 - AC-02. The docs bundle templates and governance use cases implement the English metadata,
   evidence and placement checks in `CAP-DOCS-docs-bundle` and `CAP-GOV-spec-rules`.
@@ -54,7 +55,8 @@ rule ID `CAP-DOCS-document-model#positions`. No decision changed.
   needs language review. A script check cannot establish English or source accuracy.
 - AC-03. Promotion and selected deletions exercise the reference checker and its companion.
   `DESIGN-document-graph-refresh` explains the surviving document endpoint, key and loss reason from
-  graph projection and the comparisons used by changes and detail. The search use case follows
+  graph projection and the comparisons used by changes and detail. Its memo datasheet follows
+  `repositories/memo.py` and the encoded round-trip example in `test_knowledge.py`. The search use case follows
   `CAP-DOCS-document-search` without altering multi-query ranking or the existing model routing in
   `OPS-search-mode-and-model-routing`. Only a non-writing memo scope changes explicit reads.
   The delivery and distribution domains keep their entities and transitions.
@@ -65,6 +67,7 @@ No project glossary term from an external sample was adopted. `UC-find-the-right
 keeps the same goal and actors. No screen or feature edge changed. The accepted blueprint
 replacements keep the existing rule IDs. No applicable planned rule remains to promote.
 Entrypoint review retains the existing command, graph, evidence, search, governance and bundle paths.
-The new helpers, schema, tests and templates need no additional entrypoints.
+Add the memo codec to the design as the source of its layout. Other helpers, tests and templates
+need no additional entrypoints.
 The existing requests `PROP-knowledge-retrieval` and `PROP-knowledge-curation` own any later ranking,
 browsing and collection work.

@@ -395,12 +395,12 @@ live; the index itself does not check it.
 | `SPEC`, `PLAN`, `TASKS`, `REC` | `spec`, `plan`, `tasks`, `reconcile` | `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/{spec,plan,tasks,reconcile}.md` |
 | `FB` | `feedback` | `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/feedback/<slug>.md`, `specs/<YYYY-MM>/feedback/<YYYYMMDD>-<slug>.md`, `docs/work/proposals/PROP-<slug>/feedback/<slug>.md` |
 | `MAT` | `material` | `docs/reference/materials/...` |
-| `KN` | `knowledge` | `docs/reference/knowledge/<topic>/KN-<slug>.md` or `glossary.md` |
 | `MS` | `milestone` | `<docs-root>/work/roadmap/MS-<slug>.md` (planned/active) or `<docs-root>/_archive/work/roadmap/MS-<slug>.md` (done/dropped) |
 | `DESIGN` | `design` | `<docs-root>/system/designs/<area>/DESIGN-<word-led-slug>/design.md` |
 | `DOMAIN` | `domain` | `<docs-root>/system/domain/<area>/DOMAIN-<word-led-slug>.md` |
 | `OPS` | `operations` | `<docs-root>/reference/operations/OPS-<word-led-slug>.md` |
 | `INV` | `invariant` | `<docs-root>/direction/invariants/<area>/INV-<word-led-slug>.md` |
+| `KN` | `knowledge` | `<docs-root>/reference/knowledge/<topic>/KN-<slug>.md` or `glossary.md` |
 
 The *Living Spec kinds* are `capability`, `usecase`, `ux`, `architecture`, `design`, `domain`, `operations` and
 `invariant`. An `INV` token is an ID only if the first segment of its slug contains a letter, so a code span such as
@@ -616,7 +616,8 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
    entries, rules, markers, citation fragments and offsets as a fresh one. Format version `6` stores each rule's `marker`,
    `malformed` and `declared` explicit ID without a work ID and no reference `marker` (`ADR-bare-planned-markers`,
    `ADR-explicit-rule-ids`), so an older memo is discarded.
-   Deleting the file is always safe: the next load rebuilds it.
+   `DESIGN-document-graph-refresh` describes the stored entries and citation offsets for snapshot readers.
+   Deleting the file is always safe. The next writing load rebuilds it.
 4. **Memo writes**: only a load that walks the workspace with the default reader outside a non-writing scope MUST write the memo, and only when
    its entries differ from those it read (a new, changed or removed file, or a discarded memo), by atomic replace
    without a lock; a load with a supplied file list or reader reads the memo and never writes it

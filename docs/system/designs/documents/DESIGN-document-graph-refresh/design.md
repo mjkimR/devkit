@@ -8,6 +8,7 @@ related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-document-lookup]
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/repositories/graph_inputs.py
   - packages/devkit-docs/src/devkit_docs/features/documents/services/graph_changes.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/repositories/memo.py
 ---
 
 # [DESIGN-document-graph-refresh] Comparing citations across Git snapshots
@@ -60,6 +61,41 @@ For example, delete a target rule while leaving the document in place. Its node 
 by ID and by alias from untouched files gain a rule error on the candidate side, because their rules resolve against the
 candidate index. A fourth source that cites only a referring document stays equal and cancels in pairing.
 
+## Parse memo datasheet
+
+Both projections can reuse an exact parse through `DocumentIndex.load` with a supplied reader.
+The ordinary workspace loader writes compact ASCII JSON to
+`<root>/.devkit/transient/docs/document-index.json`. Its object has `version` (6),
+`fingerprint` and `entries`. Look up a workspace-relative path, then compare the lowercase
+BLAKE2b-128 hex digest of the parsed text encoded as UTF-8 with surrogate pass-through.
+The parser fingerprint covers the version, runtime and ordered source inputs of
+`CAP-DOCS-document-model#parse-memo`. Map order does not determine identity.
+
+A document record is `[digest, "d", payload]`. The payload is an array in this order:
+
+```text
+[id, kind, encoded_frontmatter, references, provenance, issues, aliases, alias_spans, alias_issues, rules, entries]
+```
+
+The last array preserves heading order, including invalid headings. Each item is
+`[key, name, line, end_line]` with a nullable key and inclusive one-based lines.
+Outside a knowledge glossary the array is empty. Each reference or provenance item stores
+the following fields in parser order, with source ID and path recovered from the containing record:
+
+```text
+[target, field, line, column, start, end, bracket, rule, rule_end, entry, entry_end]
+```
+
+An entry citation has null rule fields. Its written key can be empty. The exclusive character
+offset `entry_end` equals `end + 1 + len(entry)` for the ID, hash separator and key. For
+other references both entry fields are null. An inconsistent pair invalidates the stored document.
+
+For example, the memo round-trip fixture in `test_knowledge.py` stores
+`[["pivot", "Pivot", 7, 8], [null, "Invalid", 9, 9]]` as its last array.
+The bracketed citation on line 8 with a malformed key is
+`["KN-tools", "body", 8, 15, 111, 119, true, null, null, "Bad Key", 127]`.
+Keeping the written key lets the comparison record the same invalid fragment on a memo hit.
+
 ## Removing a glossary entry
 
 A method cites the key `pivot` in a knowledge glossary. If the author changes only the display
@@ -98,6 +134,9 @@ staged history view of namespace `api` looks like `c-sh-0123456789abcdef-api`.
 
 ## Authority boundary
 
+`CAP-DOCS-document-model#parse-memo`, `CAP-DOCS-document-model#memo-writes` and
+`CAP-DOCS-document-model#memo-silence` own reuse, writing and fallback behavior.
+
 `CAP-DOCS-document-model#entry-resolution` and `CAP-DOCS-document-model#graph-target-resolution`
 own local key matching and the level of failure.
 
@@ -107,6 +146,9 @@ own local key matching and the level of failure.
 handles.
 
 ## Update triggers
+
+For a change in `DocumentIndex.load`, the memo version, entry fields or reference offsets, recheck
+the datasheet with `uv run pytest packages/devkit-docs/tests/unit/features/documents/test_knowledge.py packages/devkit-docs/tests/unit/features/documents/test_memo.py`.
 
 When reserved paths or ownership markers change, check `CAP-DOCS-document-model` and run `uv run pytest packages/devkit-docs/tests/unit/features/documents`.
 
