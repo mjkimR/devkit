@@ -17,9 +17,9 @@ const files: Record<string, string> = {
 	'docs/packages/web/work/roadmap/MS-web.md': header(
 		'MS-web',
 		'planned',
-		'depends_on: [MS-base, MS-api]\n'
+		'depends_on: [MS-base, MS-api]\nproposals: [PROP-api]\n'
 	),
-	'docs/work/proposals/PROP-api/proposal.md': header('PROP-api', 'draft', 'milestone: MS-web\n'),
+	'docs/work/proposals/PROP-api/proposal.md': header('PROP-api', 'draft'),
 	'docs/packages/api/_archive/work/roadmap/deep/MS-ignore.md': '# ignored',
 	'docs/packages/api/_archive/behavior/ux/MS-ignore.md': '# ignored',
 	'docs/_archive/packages/api/roadmap/MS-ignore.md': '# ignored',
@@ -217,12 +217,13 @@ describe('namespace milestone discovery', () => {
 				'planned',
 				'depends_on: [MS-web, MS-missing]\n'
 			),
-			'docs/work/proposals/PROP-reject/proposal.md': header(
-				'PROP-reject',
-				'rejected',
-				'milestone: MS-web\n'
+			'docs/packages/web/work/roadmap/MS-web.md': header(
+				'MS-web',
+				'planned',
+				'depends_on: [MS-base, MS-api]\nproposals:\n  - PROP-api\n  - PROP-reject\n'
 			),
-			'specs/month/unit/spec.md': header('SPEC-unit', 'in-progress', 'milestone: MS-web\n')
+			'docs/work/proposals/PROP-reject/proposal.md': header('PROP-reject', 'rejected'),
+			'specs/month/unit/spec.md': header('SPEC-unit', 'in-progress')
 		});
 		const result = await loadRoadmapDocuments(source, 'main', signal());
 		const graph = buildRoadmap(result.documents, { history: false });

@@ -35,33 +35,32 @@ const rank = (status: string) => {
 	return index < 0 ? ORDER.length : index;
 };
 
-function memberOf(doc: RepositoryDocument) {
+function memberOf(doc: RepositoryDocument): Member | null {
 	if (!isProposalPath(doc.path)) return null;
 	const id = text(doc.meta.id);
 	if (!id.startsWith('PROP-')) return null;
 	const status = text(doc.meta.status) || 'unknown';
-	const member: Member = {
+	return {
 		id,
 		title: doc.title,
 		kind: 'proposal',
 		status,
 		path: doc.path
 	};
-	return { member, milestone: text(doc.meta.milestone), slug: id.replace(/^PROP-/, '') };
 }
 
 /**
  * Milestones of the registered checkout with their readiness and members. Direct PROP members only. One member per
- * slug, the first in `documents` order; rejected proposals are not members.
+ * proposal ID, the first in `documents` order; rejected proposals are not members.
  */
 export function buildRoadmap(
 	documents: RepositoryDocument[],
 	options: { history: boolean }
 ): Milestone[] {
-	const winners = new Map<string, { member: Member; milestone: string }>();
+	const proposals = new Map<string, Member>();
 	for (const doc of documents) {
 		const candidate = memberOf(doc);
-		if (candidate && !winners.has(candidate.slug)) winners.set(candidate.slug, candidate);
+		if (candidate && !proposals.has(candidate.id)) proposals.set(candidate.id, candidate);
 	}
 	const milestones = documents
 		.filter((doc) => isMilestonePath(doc.path) && text(doc.meta.id))
@@ -70,6 +69,10 @@ export function buildRoadmap(
 			title: doc.title,
 			status: text(doc.meta.status) || 'unknown',
 			path: doc.path,
+			members: [...new Set<string>(Array.isArray(doc.meta.proposals) ? doc.meta.proposals : [])]
+				.map((id) => proposals.get(id))
+				.filter((member): member is Member => !!member && member.status !== 'rejected')
+				.sort((a, b) => a.id.localeCompare(b.id)),
 			dependsOn: Array.isArray(doc.meta.depends_on)
 				? doc.meta.depends_on.filter((d: unknown) => typeof d === 'string')
 				: []
@@ -82,11 +85,7 @@ export function buildRoadmap(
 			const waitingFor = m.dependsOn.filter(
 				(d: string) => statusOf.has(d) && !FINISHED.has(statusOf.get(d)!)
 			);
-			const members = [...winners.values()]
-				.filter((w) => w.milestone === m.id && w.member.status !== 'rejected')
-				.map((w) => w.member)
-				.sort((a, b) => a.id.localeCompare(b.id));
-			return { ...m, ready: !unknown.length && !waitingFor.length, waitingFor, unknown, members };
+			return { ...m, ready: !unknown.length && !waitingFor.length, waitingFor, unknown };
 		})
 		.sort((a, b) => rank(a.status) - rank(b.status) || a.id.localeCompare(b.id));
 }

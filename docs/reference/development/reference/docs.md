@@ -333,6 +333,10 @@ under `documents_elsewhere`. It also provides the `devkit.hygiene` extensions `d
   planned/active in its `work/roadmap/`, done/dropped in its `_archive/work/roadmap/`. IDs and aliases resolve in both
   locations. History visibility remains status-derived. Document rules report invalid placement without moving files
   or changing lifecycle status.
+- A milestone's optional `proposals` list accepts exact proposal anchor IDs. Each proposal belongs to
+  at most one milestone across all namespaces. An empty or omitted list declares no members.
+  Use `depends_on` for milestone prerequisites. `RULE-document-reference` rejects concrete milestone
+  IDs in other documents, including frontmatter, plain text, links and code. Use `MS-<slug>` for syntax.
 - The formal role kinds `design` (DESIGN), `domain` (DOMAIN) and `operations` (OPS) append to the public `Kind`
   values: a `system/designs/<AREA>/DESIGN-<slug>/design.md` bundle, `system/domain/<AREA>/DOMAIN-<slug>.md` or flat
   `reference/operations/OPS-<slug>.md` with `id`, `title`, `status` and a double-quoted English `summary` (plus `area` matching

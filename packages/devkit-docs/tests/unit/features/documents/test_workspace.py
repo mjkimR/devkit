@@ -41,6 +41,7 @@ def test_four_field_empty_workspace(status: str) -> None:
         "summary: 잘못",
         "aliases: [PROP-old]",
         "namespace: []",
+        "milestone: MS-first",
         "milestone: PROP-not-a-milestone",
         "depends_on: [MS-bad]",
     ],

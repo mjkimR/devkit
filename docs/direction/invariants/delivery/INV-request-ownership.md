@@ -162,10 +162,11 @@ Other documents own these neighbours:
 6. **Open feedback**: WHEN moving, returning or deleting a request, the Host MUST move its open feedback exactly once
    with IDs, observations and status intact, to the month-level backlog if there is no successor. Feedback that
    arrives after the record is gone goes there too.
-7. **Milestone membership**: The Host MUST count only proposals as milestone members. A workspace keeps its former
-   placement as evidence.
-8. **Placement on return**: WHEN returning a request with a successor, the Host MUST carry its priority and its
-   milestone placement if still valid.
+7. **Milestone membership**: The Host MUST count a proposal as a member only when one milestone lists its exact
+   anchor ID in `proposals`. Removing a proposal removes its entry in the same change. In-place adoption keeps the
+   anchor and its membership. Git records former placement (`ADR-milestone-owned-membership`).
+8. **Placement on return**: WHEN returning a request with a successor, the Host MUST carry its priority and restore
+   still-valid placement by adding the successor ID to the milestone. Read the roadmap at the pickup source commit.
 9. **Origin is history**: The origin fields of pickup evidence and the return links MUST NOT act as an alias, a live
    reference, a prerequisite, a replacement for one or proof of completion. Lookup of a former request follows them.
    The outcome and verification in the same file are completion evidence under

@@ -15,9 +15,9 @@ On older clients, keep mixed trees read-only until readers and fixers support bo
    Include historical work's open feedback via `devkit docs list feedback --status open --all-namespaces -n 0`.
 2. Report anchors only, including unassigned requests and active and paused Adaptive work without targets.
    Show ID, title, state, priority, milestone or unassigned, namespace, source path and revision, and known approach or workflow.
-   Read transferred priority and historical placement from pickup evidence.
-   Filter after joining by state and milestone, e.g. paused work formerly in `MS-<slug>`.
-   Count only direct proposal members.
+   Join exact proposal IDs to each milestone's `proposals` list using `devkit docs list milestone --history --all-namespaces -n 0`.
+   Read transferred priority from pickup evidence and historical placement from the roadmap at its Git source revision.
+   Filter after joining by state and milestone. Count only direct proposal members.
 3. Keep the recorded draft status. Report `planning_branch` separately as a source.
    Include branch-only work with its ref and revision. Read the actual proposal or spec before offering continuation.
    Prefer specs over same-slug proposals. A branch name alone never changes eligibility or ranking.
@@ -47,6 +47,7 @@ On older clients, keep mixed trees read-only until readers and fixers support bo
    (`ordering_exception` in pickup evidence for an empty body). Keep the edges and blockers. Repair invalid references and cycles first.
 4. When idle, filter queued requests and formal drafts by prerequisites, even critical items.
    Hold unmet reconsideration conditions and route `needs_decompose` to backlog review.
+   Match each proposal to its milestone by exact ID in `proposals` at that commit.
    Rank critical first by milestone state (active, ready planned, none, unready planned, done, dropped).
    For others use the first three groups and send the rest to review.
    A planned milestone is ready when every milestone prerequisite is done or dropped.
@@ -142,7 +143,9 @@ For every transition below, including queue edits, follow these steps.
 1. For an explicit deferral use `.devkit/managed/docs/templates/queued-proposal.md` at
    `docs/work/proposals/PROP-<slug>/proposal.md`. Leave incidental ideas as notes until the user decides to queue them.
    Use a fresh slug, matching ID, title, English summary, creation date and nonblank Request and Rationale sections.
-   Preserve relevant links, placement, priority and any condition for reconsideration.
+   Preserve relevant links, priority and any condition for reconsideration.
+   For placement, add the exact proposal ID to one milestone's optional `proposals` list in the same change.
+   Keep milestone IDs out of proposal fields and prose.
    Save the request without selecting its future task, adopting a workflow or requiring an estimate.
 2. To revise, defer again or reprioritize, edit the same unclaimed anchor in place.
    Review stale items with the user. Age and milestone closure confer no deletion authority.
@@ -153,10 +156,11 @@ For every transition below, including queue edits, follow these steps.
    Reuse prior intake. For retries and continuations verify original evidence.
 2. For SDD use its guarded `--from-queue` adoption with matching continuation evidence.
    Verify the same proposal gained the formal draft binding in place and retained its supporting files and
-   `materials/pickup.yaml`. If unavailable, leave the neutral source alone.
+   `materials/pickup.yaml`. Keep the proposal in its milestone. If unavailable, leave the neutral source alone.
 3. For Adaptive use `.devkit/managed/docs/templates/adaptive-spec.md` at `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md`.
    Keep slug and title. Translate `PROP-` to `SPEC-` in ID and aliases. Copy namespace and outgoing
-   `depends_on` exactly where present. Leave milestone membership off the spec.
+   `depends_on` exactly where present. Remove the proposal from its milestone's `proposals` list in the same commit.
+   Leave milestone IDs out of the spec and `pickup.yaml`.
    Keep progress and choices in the workspace and add the task to the project checkpoint.
    Allow an empty body. Standalone workspaces need only the four template fields.
 4. For queued Adaptive work write `pickup.yaml` beside the anchor.
@@ -169,7 +173,7 @@ For every transition below, including queue edits, follow these steps.
 | `source`, `namespace` | Full observed Git commit and source namespace (default `global`) |
 | `task`, `project` | Unchanged object with `task_id`, `approach`, `origin` and a separate stable project identifier |
 | `goal`, `rationale`, `links` | Exact Request and Rationale section texts and a list of references (default `[]`) |
-| `priority`, `milestone` | Source values or `null` when absent |
+| `priority` | Source value or `null` when absent |
 | `paths` | Map files relative to source bundle to destination-relative files, including `proposal.md: spec.md` |
 
 ### Preserve references on every transfer or retirement
@@ -182,6 +186,7 @@ For every transition below, including queue edits, follow these steps.
    `specs/<YYYY-MM>/feedback/<YYYYMMDD>-<slug>.md`.
    Compare the sets of open IDs. Keep earlier evidence accessible by ID or source revision.
 3. Run `devkit docs refs <ID> --direction in` and scan live anchors across namespaces for IDs and aliases.
+   When retiring a proposal, remove its entry from the owning milestone in this change.
    For each live incoming `depends_on` obtain the user's disposition and retarget to the required successor set
    in this change. Remove an edge only on explicit waiver, also in a plain edit; correcting a malformed reference is
    no removal. Keep the owner if any edit exceeds authority.
@@ -200,7 +205,8 @@ For every transition below, including queue edits, follow these steps.
    the remaining scope. Record `returned_to` with its full proposal ID in pickup evidence (or standalone notes)
    and `returned_from` with the attempt's full spec ID on the new proposal.
    Keep that backlink on pickup. Link choices, evidence and ordering exception.
-   Carry namespace, outgoing prerequisites, priority and still-valid milestone placement.
+   Carry namespace, outgoing prerequisites and priority. Recover still-valid milestone placement from the roadmap
+   at the pickup source commit and add the successor ID to the milestone's `proposals` list in the same change.
    Redirect live edges and feedback. Keep the attempt as history. Later pickup starts a new task.
 3. Retain the verified result and evidence in the workspace and set `status: completed`.
    For transferred work add nonblank `outcome` and `verification` to `pickup.yaml`.

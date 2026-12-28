@@ -35,6 +35,7 @@ SCENARIOS = [
         PROCEDURE,
         (
             ("only direct proposals", "neutral requests", "no workspace as a member"),
+            ("`proposals` list", "devkit docs list proposal --history --all-namespaces"),
             ("former IDs", "return links", "shared-backlog", "completed outcome", "reachable verification file"),
             ("returned attempt's successor", "authorized disposition", "age or milestone closure"),
         ),
@@ -102,7 +103,8 @@ def test_plain_assertions_and_entrypoints() -> None:
     assert "milestone-completion.md" in text("skills/spec-next/references/next-work.md")
     procedure = raw(PROCEDURE)
     assert_rule(procedure, "existing `done` records stay as they are", "unless merged")
-    assert_rule(procedure, "--direction in -n 0", "--all-namespaces -n 0", "not prose references")
+    assert_rule(procedure, "`proposals` list", "--all-namespaces -n 0", "rejected members included")
+    assert "refs MS-<slug> --direction in" not in procedure
     assert_rule(
         procedure,
         "`plan-`/`dev-` activity",

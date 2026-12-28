@@ -37,7 +37,7 @@ duplicated logic into shared modules, folds repeated technical helpers into util
 guidance, options and commands, while preserving agreed behavior or routing a contract change separately. It is the
 third playbook of the opt-in `maintenance` bundle in `devkit-catalog`, beside `drift-reconciliation` and
 `weekly-report`, invoked manually or by an external runner, with no scheduler. It delivers the review and refactoring
-outcome of `MS-maintenance-operations`.
+outcome of the maintenance operations milestone.
 
 ## 2. User Stories
 

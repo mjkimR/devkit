@@ -61,5 +61,5 @@ package, and the README, guide and tests are hubs or tests, not doorways.
 - `FB-classification-maintenance-playbook-case`: the `spec` bundle classification criteria name no
   maintenance-playbook case (outside the write scope, `packages/devkit-spec/`).
 - `FB-workspace-root-help-resolution-order`: finding RR-1 of the read-only sweep, pending a real decision round.
-- `MS-maintenance-operations` (roadmap, outside the write scope) names the review and refactoring outcome; its status
+- The maintenance operations milestone (roadmap, outside the write scope) names the review and refactoring outcome; its status
   update belongs to the Host at integration.

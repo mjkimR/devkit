@@ -49,6 +49,9 @@ def test_transfer_preserves_live_targets_and_distinguishes_verified_delivery() -
     assert_rule(guide, "queued-proposal.md", "Request and Rationale")
     assert_rule(guide, "adaptive-spec.md", "depends_on", "namespace")
     assert_rule(guide, "pickup.yaml", "beside the anchor")
+    assert_rule(guide, "remove the proposal", "`proposals` list", "same commit", "spec and `pickup.yaml`")
+    assert_rule(guide, "pickup source commit", "successor id", "`proposals` list")
+    assert "| `priority`, `milestone` |" not in guide
     assert_rule(guide, "relative to source bundle", "proposal.md: spec.md")
     assert_rule(guide, "open feedback exactly once", "compare the sets")
     assert_rule(guide, "live incoming", "resolved outgoing targets", "explicit waiver")

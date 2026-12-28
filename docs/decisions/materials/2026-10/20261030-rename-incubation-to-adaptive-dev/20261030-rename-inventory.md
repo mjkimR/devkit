@@ -11,7 +11,7 @@ created_at: 2026-10-30
 
 Measured on `plan-rename-incubation-to-adaptive-dev` at base `fb9b549a` with
 `rg -l -i incubat`, excluding `specs/`, `docs/materials/` and `handbook/`.
-111 files match; 14 of them are ADRs, 3 are proposals and 1 is the archived milestone `MS-idea-incubation`.
+111 files match; 14 of them are ADRs, 3 are proposals and 1 is the archived idea incubation milestone.
 A rerun over tracked files including hidden paths (`git ls-files | xargs rg -l -i incubat`) adds one file,
 `.devkit/architecture.toml`. 15 feedback files in 10 `specs/**/feedback/` directories cite a renamed document ID.
 
@@ -82,5 +82,5 @@ No consumer uses the incubation approach or bundle, so no row carries a legacy r
 - ADR IDs and titles that contain incubation (`ADR-keep-incubation-guidance-opt-in-and-current-state-based`,
   `ADR-extend-incubation-with-optional-discovery-teams` and others) stay: they record decisions taken under the old
   name.
-- `MS-idea-incubation` is `done` in `docs/roadmap/_archive/`.
+- The idea incubation milestone is `done` in `docs/roadmap/_archive/`.
 - `specs/` outside its `feedback/` directories, `docs/materials/` and `handbook/` stay as written.

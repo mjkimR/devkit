@@ -64,8 +64,8 @@ The dashboard loads each section independently: `dashboard-list` supplies the fr
 Dashboard and roadmap milestone discovery covers global `docs/work/roadmap/` and `docs/_archive/work/roadmap/`, the same two
 directories under each direct `docs/packages/<name>/`. Both routes use structural paths without
 reading namespace registration, so unregistered directories can appear and namespace config errors do not change
-visibility. Cross-root archived prerequisites and direct proposal membership resolve over the complete set before
-history is filtered. The local filesystem reader applies the symlink exclusions. Missing optional roots are empty; listed-root failures remain visible without erasing successful roots.
+visibility. Before filtering history, the roadmap resolves cross-root archived prerequisites and matches
+each milestone's `proposals` list to direct proposal anchors. The local filesystem reader applies the symlink exclusions. Missing optional roots are empty; listed-root failures remain visible without erasing successful roots.
 
 The **Read** tab (view id `read`, titled "Release handbook") shows the release handbook alone: it opens
 `handbook/<lang>/README.md` where `handbook/manifest.json` exists, through the ordinary `blob` read: the manifest,

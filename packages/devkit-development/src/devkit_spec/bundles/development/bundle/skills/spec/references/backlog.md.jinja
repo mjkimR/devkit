@@ -27,7 +27,9 @@ Apply the draft procedures below only to formal proposals.
   - Confirm a handoff from a `SPEC-<slug>` record, including its branch and revision for branch-only work. If handed off, rewrite the premise.
   - If it is still `accepted` with no handoff evidence, take the order from a declared prerequisite or a user decision in force. Without either, ask the user to sequence them before committing. State the decision and source in the draft's body.
 - Promote open feedback into drafts only through the `feedback-hygiene` playbook.
-- Decompose with `devkit spec proposal new <child> --decomposed-from PROP-<parent>`: keep the parent's `--milestone MS-<slug>`, choose each child's effort hints afresh, and delete the parent in the same commit after [feedback retirement](feedback-retirement.md).
+- Decompose with `devkit spec proposal new <child> --decomposed-from PROP-<parent>`. Choose each child's effort hints afresh.
+  For a split, replace the parent with the children in the milestone's `proposals`.
+  Delete the parent in the same commit after [feedback retirement](feedback-retirement.md).
 - Delegate the split to the `decomposer` only from Backlog, never on your own initiative: for a `needs_decompose` draft once its Planning return is merged, on the user's request to split a draft, and for a draft whose screen found separate goals.
 - When a draft, milestone exit item or decomposer child states a count or a claim about existing code or guidance, cite its source (`path:line` or the count method) or mark it unverified; carry the parent's evidence pointer to each child of a decomposition. Planning's first-turn recheck remains the verification.
 - Commit Backlog edits in the current checkout with only their agreed files, outside the worktree and PR policies. Commit a direct acceptance or a reclassification deletion only on the base checkout, once you know you can push to the base. Undo a stranded commit with `git revert`.
@@ -57,7 +59,7 @@ Before Planning, a direct acceptance or a session reclassification of a draft, s
 1. Before: the checkout is clean (`git status --porcelain` empty); otherwise delegate from a clean task worktree or stay inline. For the `decomposer`, `devkit spec proposal check <slug>` passes on the base after any Planning return is merged; pass the base HEAD as `diff_scope.head`.
 2. After: `git status --porcelain` is still empty (`spec-delegate` step 4). Before applying a split, `git diff <head> -- docs/work/proposals/PROP-<slug>` is empty and `devkit docs refs PROP-<slug> --direction in -n 0` is unchanged; otherwise send the draft back to the role or work inline.
 3. IDs: every existing ID the return cites resolves with `devkit docs resolve`, or drop and report it; a proposed child or milestone slug must not resolve. Write edges to children after the children exist, in the same commit.
-4. Apply with the existing procedures: `feedback-hygiene` Steps 2 and 3; `proposal new --decomposed-from` (with `--milestone`), `devkit spec proposal padr` and a materials copy for each inherited item the user keeps, the prerequisite disposition and the feedback retirement. Never assign the parent's open feedback to a child.
+4. Apply with the existing procedures: `feedback-hygiene` Steps 2 and 3; `proposal new --decomposed-from`, `devkit spec proposal padr` and a materials copy for each inherited item the user keeps, the prerequisite disposition and the feedback retirement. Never assign the parent's open feedback to a child.
 5. Record: the Backlog commit body names the role used. Gates and milestone status changes stay with the user.
 
 ## Return from Planning for decomposition
@@ -90,16 +92,19 @@ Before splitting, superseding, rejecting, deleting or reclassifying a proposal:
 
 1. Run `devkit docs refs PROP-<slug> --direction in -n 0` and inspect `depends_on` on each live incoming unit across namespaces. Leave completed ones unchanged and exclude returned attempts. Preserve live feedback in either history.
 2. With the user, replace each edge with the required child/successor set, or remove it only when the prerequisite is explicitly waived. Never infer successors from `decomposed_from` or `supersedes`; rejection or deletion fulfills nothing.
-3. Commit the disposition in the same authorized change. If a dependent lies outside your write scope, stop and ask the Host to coordinate.
+3. When removing a proposal, remove its ID from any milestone's `proposals` list too.
+   Commit the disposition in the same authorized change. If a dependent lies outside your write scope, stop and ask the Host to coordinate.
 
 ## Milestones
 
-- Planned/active milestones live at a roadmap root: the global `docs/work/roadmap/MS-<slug>.md` or a registered namespace's `docs/packages/<name>/work/roadmap/MS-<slug>.md`; done/dropped ones in the same docs root's archive (`docs/_archive/work/roadmap/MS-<slug>.md` or `docs/packages/<name>/_archive/work/roadmap/MS-<slug>.md`). A lifecycle move is one `git mv` inside the milestone's docs root and keeps filenames, IDs and aliases.
-- A namespace milestone belongs to its namespace by path; IDs, aliases and the `MS-` prefix stay repository-wide. `devkit docs list milestone` follows the current directory; `--all-namespaces` shows every root.
-- Create `MS-<slug>.md` at its roadmap root from `.devkit/managed/docs/templates/milestone.md` and follow its section guidance; membership lives only in a direct proposal's `milestone` field.
-- A milestone in any status frames a theme and binds nothing: proposal Planning settles scope and requirements, and design discussions and Planning judge options on their merits, never against the milestone's goal, exit condition or non-goals. A proposal's author and `challenger` read the goal only to notice a purpose that points another way. The author corrects the proposal when the request settles the conflict and asks the user otherwise.
+- Planned/active milestones live at `docs/work/roadmap/MS-<slug>.md` or `docs/packages/<name>/work/roadmap/MS-<slug>.md`; done/dropped in the same archive root (`docs/_archive/work/roadmap/MS-<slug>.md` or `docs/packages/<name>/_archive/work/roadmap/MS-<slug>.md`). A lifecycle move is one `git mv` inside the milestone's docs root and keeps filenames, IDs and aliases.
+- A namespace milestone belongs to its namespace by path; IDs, aliases and the `MS-` prefix stay repository-wide. Use `devkit docs list milestone --all-namespaces` for all roots.
+- Create `MS-<slug>.md` from `.devkit/managed/docs/templates/milestone.md`.
+- Add exact proposal IDs to one milestone's `proposals` list. Find it via incoming references.
+  Keep milestone IDs inside milestones.
+- A milestone binds nothing at any status. Planning settles scope and requirements. Judge designs on merit, never against the milestone's goal, exit condition or non-goals. A proposal's author and `challenger` read the goal only to notice a purpose that points another way. The author corrects the proposal when the request settles the conflict and asks the user otherwise.
 - Every status change is the user's decision on a concrete candidate. Activate: show each dependency not `done` or `dropped`. Close and drop: follow [milestone completion](milestone-completion.md), which also governs the file move. Reopen: move back from `<docs-root>/_archive/work/roadmap/` to `<docs-root>/work/roadmap/` by the same move steps (destination check, parent directory, `git mv`, link repair), set active and reset both assertions to pending in one approved commit.
-- Merge: on the user's decision, small milestones of any status may merge into a broader theme milestone, from `work/roadmap/` or `_archive/work/roadmap/`. In one commit, list the merged IDs in the theme's `aliases`, restate its goal and exit condition with both Completion review assertions pending, delete the merged files, run `devkit rules fix` and remove `depends_on` edges between the merged milestones; completed specs and Git keep the delivery record. The theme's status selects its location.
+- Merge: on the user's decision, small milestones of any status may merge into a broader theme milestone, from `work/roadmap/` or `_archive/work/roadmap/`. In one commit, combine `proposals`, list the merged IDs in the theme's `aliases`, restate its goal and exit condition with both Completion review assertions pending, delete the merged files, run `devkit rules fix` and remove `depends_on` edges between the merged milestones. The theme's status selects its location.
 - After a merge, move remaining scope to draft proposals in the theme, keep the theme `planned` or `active` while scope remains, and close it only through [milestone completion](milestone-completion.md).
 
 Catalogs: [proposals](proposals-catalog.md), [roadmap](roadmap-catalog.md).

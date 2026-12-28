@@ -36,7 +36,7 @@ written, not whether a missing purpose caused a wrong result.
 - `living-spec-guidance-cleanup`: the hypothesis says a cleanup pass "aligns every surface" with the model. It restates
   the solution and has no uncertain outcome.
 - `proposal-scaffold-and-handoff-pointers`: the hypothesis restates the two fixes.
-- `exact-playbook-get`: the opening says `MS-scheduled-jobs` requires the entrypoint. A reader needs the milestone to
+- `exact-playbook-get`: the opening says the scheduled jobs milestone requires the entrypoint. A reader needs the milestone to
   learn why.
 - `envelope-record-gaps`: the first section lists feedback IDs. The reason follows later.
 - No opening needed a separate statement of why the change matters now. Where urgency appears, it is part of the problem.

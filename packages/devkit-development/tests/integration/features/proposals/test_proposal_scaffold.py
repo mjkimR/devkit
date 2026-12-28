@@ -75,15 +75,11 @@ def test_package_must_be_moved_manually_before_scaffolding(workspace: Path, writ
 
 
 def test_create_proposal_bundle(workspace: Path) -> None:
-    roadmap = workspace / "docs/work/roadmap/MS-foundation.md"
-    roadmap.parent.mkdir(parents=True)
-    roadmap.write_text("---\nid: MS-foundation\nstatus: planned\n---\n")
     created = CreateProposalUseCase().execute(
         workspace,
         "Fast Engine",
         title="Fast: Rule Engine",
         target_area="capabilities/governance",
-        milestone="MS-foundation",
         with_target_docs=True,
         today=TODAY,
     )
@@ -112,7 +108,7 @@ def test_create_proposal_bundle(workspace: Path) -> None:
     assert meta["title"] == "Fast: Rule Engine"
     assert meta["status"] == "draft"
     assert meta["target_area"] == "capabilities/governance/"
-    assert meta["milestone"] == "MS-foundation"
+    assert "milestone" not in meta
     assert meta["boundaries"] == {"owns": ["capabilities/governance/"], "excludes": ["docs/decisions/records/"]}
     assert "workflow" not in meta and meta["task_kind"] == "feature"
     assert meta["planning_effort"] == "medium" and meta["dev_effort"] == "medium"
@@ -486,7 +482,6 @@ def test_with_target_docs_refuses_an_existing_blueprint(workspace: Path) -> None
     [
         ({"title": "Other"}, ("--title",)),
         ({"target_area": "capabilities/x"}, ("--target-area",)),
-        ({"milestone": "MS-none"}, ("--milestone",)),
         ({"task_kind": "bugfix"}, ("--task-kind",)),
         ({"planning_effort": "low"}, ("--planning-effort",)),
         ({"dev_effort": "high"}, ("--dev-effort",)),

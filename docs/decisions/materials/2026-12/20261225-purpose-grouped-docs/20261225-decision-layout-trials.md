@@ -9,7 +9,7 @@ created_at: 2026-12-25
 
 ## Inputs
 
-At `68dcde875140bc309de72988cfdc38b6372ea3b5`, `MS-human-decisions` distinguishes Adaptive
+At `68dcde875140bc309de72988cfdc38b6372ea3b5`, the human decisions plan distinguishes Adaptive
 and explicit orchestration. The two source files contain 5,792 and 3,570 whitespace-separated
 words. I counted these inclusive lines, retaining list numbers, Markdown and test references.
 

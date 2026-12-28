@@ -12,7 +12,7 @@ workflow: sdd-spec-feature
 # [SPEC-decision-system-adoption] Apply the decision system to devkit's own documents
 
 **Purpose.** The user decides something once and agents act on it everywhere in devkit. Documents and guidance written before
-`MS-human-decisions` still state one rule twice, overlook rules that moved to an invariant document or ask the user without a
+the human decisions milestone still state one rule twice, overlook rules that moved to an invariant document or ask the user without a
 look at earlier decisions. A result that adds documents or questions misses the point.
 
 ## 1. Problem Statement & Motivation

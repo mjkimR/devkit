@@ -18,7 +18,7 @@ created_at: 2026-12-22
 
 - **Context**. A rules check over all of `docs/` during the Living Spec reflection.
 - **Expectation**. The check reports only violations of the current change.
-- **Actual**. `RULE-document-reference` fails on line 85, which cites the milestone MS-catalog-and-context-scaling. Commit
+- **Actual**. `RULE-document-reference` fails on line 85, which cites the catalog and context scaling milestone. Commit
   fa4f73a2f removed that milestone.
 - **Workaround**. Checked the base for the same error and limited the check to the changed documents.
 - **Suggestion**. Replace the citation with the live owner of that non-goal, or state the reason without a reference. The

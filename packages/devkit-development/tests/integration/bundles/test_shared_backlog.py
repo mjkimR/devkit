@@ -31,6 +31,7 @@ from devkit_adaptive.features.context.usecases.check import CheckContextUseCase
 
 CONFIG = ".devkit/config.toml"
 PROPOSALS = Path("docs/work/proposals")
+ROADMAP = Path("docs/work/roadmap/MS-import.md")
 SPECS = Path("specs/2026-12")
 QUEUE = PROPOSALS / "PROP-cancel"
 FIRST = SPECS / "20261222-cancel"
@@ -58,7 +59,6 @@ approach: unassigned
 namespace: api
 aliases: [PROP-abort]
 priority: low
-milestone: MS-import
 depends_on: [SPEC-storage]
 ---
 # [PROP-cancel] Cancel import
@@ -147,9 +147,9 @@ def upstream(tmp_path: Path) -> Path:
     flights = f"## In flight\n{IMMEDIATE} Source {source}\n{PAUSED} Source {source}\n"
     _write(root / DEFAULT_PATH, context.replace("## In flight\n", flights) + EXTENSION)
     _write(
-        root / "docs/work/roadmap/MS-import.md",
+        root / ROADMAP,
         "---\nid: MS-import\ntitle: Import\nstatus: active\ncreated_at: 2026-01-01\n"
-        "summary: Ship interruptible imports.\n---\n# [MS-import] Import\n## Exit condition\nImports stop safely.\n",
+        "proposals: [PROP-cancel]\nsummary: Ship interruptible imports.\n---\n# [MS-import] Import\n## Exit condition\nImports stop safely.\n",
     )
     _write(root / QUEUE / "proposal.md", REQUEST)
     _write(root / QUEUE / FEEDBACK, OBSERVATION)
@@ -177,7 +177,10 @@ def _pickup(root: Path, task_id: str, queue: Path = QUEUE, bundle: Path = FIRST)
     index = DocumentIndex.load(root)
     proposal = index.resolve(queue.name)
     assert workspace_of(index, proposal).kind == "neutral"
-    assert [row["id"] for row in _docs(root, "refs", proposal.id, "--direction", "in")["items"]] == ["PROP-release"]
+    assert {row["id"] for row in _docs(root, "refs", proposal.id, "--direction", "in")["items"]} == {
+        "MS-import",
+        "PROP-release",
+    }
     task = ResolveTaskApproach().execute(root, {"mode": "new", "task_id": task_id}).task
     assert task.approach == "adaptive-dev"
     anchor = root / queue / "proposal.md"
@@ -205,7 +208,6 @@ def _pickup(root: Path, task_id: str, queue: Path = QUEUE, bundle: Path = FIRST)
         "rationale": sections["Rationale"],
         "links": ["trace.txt"],
         "priority": proposal.frontmatter["priority"],
-        "milestone": proposal.frontmatter["milestone"],
         "paths": {"proposal.md": "spec.md", FEEDBACK: FEEDBACK, "trace.txt": "trace.txt"},
         "ordering_exception": EXCEPTION,
     }
@@ -216,6 +218,7 @@ def _pickup(root: Path, task_id: str, queue: Path = QUEUE, bundle: Path = FIRST)
     for relative in ("trace.txt", "feedback"):
         (anchor.parent / relative).rename(destination / relative)
     _edit(root / INCOMING, proposal.id, spec_id)
+    _edit(root / ROADMAP, f"proposals: [{proposal.id}]", "proposals: []")
     flight = f"Active: api, {record['goal']} {task_id}, adaptive-dev, {task.origin}, assignment c1, source {source}."
     _edit(root / DEFAULT_PATH, "## In flight\n", f"## In flight\n{flight}\n")
     anchor.unlink()
@@ -241,6 +244,7 @@ def test_review_keeps_stale_request_until_explicit_drop(upstream: Path) -> None:
     destination = (review / INCOMING).parent
     (review / QUEUE / "feedback").rename(destination / "feedback")
     (review / QUEUE / "trace.txt").rename(destination / "trace.txt")
+    _edit(review / ROADMAP, "proposals: [PROP-cancel]", "proposals: []")
     (review / QUEUE / "proposal.md").unlink()
     reason = "Drop PROP-cancel because batch imports replace the long job. Waive the edge and keep FB-timeout."
     _commit(review, reason)
@@ -390,8 +394,9 @@ def _pause_and_resume(upstream: Path) -> Path:
     assert resumed.project.approach == "sdd" and asdict(resumed.task) == first["task"]
     assert resolver.execute(fresh, {"mode": "new", "task_id": "other"}).task.approach == "sdd"
     assert _view(fresh)["SPEC-cancel"] == "paused"
-    assert (evidence["priority"], evidence["milestone"]) == ("high", "MS-import")
-    assert not _docs(fresh, "list", "proposal", "--all-namespaces", "--where", "milestone=MS-import")["documents"]
+    assert evidence["priority"] == "high" and "milestone" not in evidence
+    assert "proposals: [PROP-cancel]" in git(fresh, "show", f"{evidence['source']}:{ROADMAP}")
+    assert DocumentIndex.load(fresh).resolve("MS-import").frontmatter["proposals"] == []
     _check_edges(fresh, "SPEC-cancel")
     (decisions,) = _linked(fresh / DEFAULT_PATH)
     first_basis, second_basis = _linked(decisions)
@@ -419,6 +424,7 @@ def test_return_recovery_and_verified_delivery(upstream: Path) -> None:
     _write(fresh / RETURN / "trace.txt", (fresh / FIRST / "trace.txt").read_text())
     (fresh / FIRST / "feedback").rename(fresh / RETURN / "feedback")
     _edit(fresh / INCOMING, "SPEC-cancel", RETURN.name)
+    _edit(fresh / ROADMAP, "proposals: []", f"proposals: [{RETURN.name}]")
     flight = next(line for line in previous.splitlines() if "assignment c1" in line)
     _edit(fresh / DEFAULT_PATH, flight + "\n", "")
     _check_edges(fresh, RETURN.name)
@@ -430,7 +436,8 @@ def test_return_recovery_and_verified_delivery(upstream: Path) -> None:
     index = DocumentIndex.load(next_worker)
     successor = index.resolve(_origin(next_worker, "PROP-cancel")["returned_to"])
     assert successor.frontmatter["returned_from"] == "SPEC-cancel"
-    assert successor.frontmatter["milestone"] == "MS-import"
+    assert "milestone" not in successor.frontmatter
+    assert index.resolve("MS-import").frontmatter["proposals"] == [successor.id]
     assert not dependency_ready(index, "SPEC-cancel")
     assert "SPEC-cancel" not in _view(next_worker)
     assert _view(next_worker, history=True)["SPEC-cancel"] == "returned"
@@ -453,7 +460,8 @@ def test_return_recovery_and_verified_delivery(upstream: Path) -> None:
     second = _pickup(next_worker, "finish", RETURN, SECOND)
     _push(next_worker)
     assert second["task"] != first["task"]
-    assert second["milestone"] == first["milestone"]
+    assert "milestone" not in second
+    assert DocumentIndex.load(next_worker).resolve("MS-import").frontmatter["proposals"] == []
     assert "milestone" not in DocumentIndex.load(next_worker).resolve("SPEC-stop").frontmatter
     _edit(next_worker / SECOND / "spec.md", "status: active", "status: completed")
     second.update(outcome="Import stops after batch one.", verification="checks/import.md")

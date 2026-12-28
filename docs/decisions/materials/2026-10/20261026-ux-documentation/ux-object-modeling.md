@@ -7,7 +7,7 @@ created_at: 2026-10-26
 
 # [MAT-ux-object-modeling] Object modeling and text layout for UX specifications
 
-Research input for `MS-ux-documentation`, complementing `MAT-ux-documentation-practice`. It condenses the user's own
+Research input for UX documentation, complementing `MAT-ux-documentation-practice`. It condenses the user's own
 exploratory research (LLM-assisted conversations and a generated survey) after a source check: claims are kept when a
 source supports them, marked as opinion when only practitioners assert them, and dropped otherwise (section 8). Little
 of this area has controlled evidence; most of it is method literature and practitioner experience.

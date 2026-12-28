@@ -5,13 +5,14 @@ summary: "<The goal and exit condition this milestone owns.>"
 status: planned
 created_at: <YYYY-MM-DD>
 depends_on: []
+proposals: []
 ---
 
 # [MS-<slug>] <Milestone title>
 
 ## Goal
 
-Cite the goal in ARCH-01-introduction-and-goals. Use a word-led slug, for example MS-release-1-0.
+Cite the goal in ARCH-01-introduction-and-goals. Use a word-led slug such as `release-1-0`.
 State the broad outcome and its purpose.
 
 ## Exit condition
@@ -26,6 +27,9 @@ State observable phase-level outcomes and capability boundaries. Keep implementa
 
 Decomposition: pending
 Direct proposal work: pending
+
+List direct members in the optional `proposals` field using exact proposal IDs.
+Keep each proposal in at most one milestone across all roots. Reserve `depends_on` for milestone prerequisites.
 
 A milestone belongs to one docs root: `docs/` or `docs/packages/<name>/` of a registered namespace. Keep
 planned/active milestones at `<docs-root>/work/roadmap/MS-<slug>.md` and done/dropped at

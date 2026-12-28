@@ -23,11 +23,6 @@
 				{frontmatter.priority}
 			</span>
 		{/if}
-		{#if frontmatter.milestone}
-			<span class="fm-badge milestone">
-				Milestone: {frontmatter.milestone}
-			</span>
-		{/if}
 		{#if frontmatter.target_area}
 			<span class="fm-badge area">
 				Area: {frontmatter.target_area}

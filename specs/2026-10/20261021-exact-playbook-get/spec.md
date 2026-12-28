@@ -4,7 +4,6 @@ title: Exact playbook retrieval for external runners
 summary: Add exact bundle/playbook retrieval with effective overrides, source identity and context requirements while defining external ownership of scheduling and execution.
 status: completed
 created: 2026-10-21
-milestone: MS-scheduled-jobs
 related_capabilities: [CAP-DIST-context-and-playbooks]
 related_usecases: []
 workflow: sdd-spec-feature
@@ -19,7 +18,7 @@ Handed off from proposal PROP-exact-playbook-get on 2026-10-21.
 
 ### 1. Background & Hypothesis
 
-`MS-scheduled-jobs` requires an exact-ID entrypoint for a caller that already knows which synchronized playbook
+The scheduled jobs milestone requires an exact-ID entrypoint for a caller that already knows which synchronized playbook
 to run. Search and candidate selection are unnecessary in that case. `CAP-DIST-context-and-playbooks` remains
 the consumption contract; an explicit retrieval operation can provide instructions without executing them or
 introducing scheduling into devkit.

@@ -50,7 +50,7 @@ reports or gives a rule different statuses on different hosts.
 
 - An invalid link has one meaning and one code, whichever runner wrote it (`ARCH-08-1-agent-output`).
 - A stale link never counts, so no status rests on it.
-- One renamed rule never blocks the whole report: links are opt-in under `MS-living-spec-status-simplification`.
+- One renamed rule never blocks the whole report: authors opt in to linking evidence.
 - A caller that needs every link valid (CI) still fails on it.
 
 ## 3. Considered Options

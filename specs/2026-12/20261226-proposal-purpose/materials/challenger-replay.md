@@ -36,7 +36,7 @@ task_goal: Review one draft proposal before its implementation, as the role file
 relevant_files:
 - W/.devkit/transient/probe/replay-01/PROP-feature-intent/proposal.md (the material under review)
 - the documents it cites, under W/docs and W/specs/2026-12/20261225-human-decision-authority
-- W/docs/work/roadmap/MS-human-decisions.md
+- W/docs/work/roadmap/ (the milestone on human decisions)
 activity-effort: medium
 diff_scope: base and head 1d54e8fd3cbf681ed6901261cdca1f1fa9d294f8
 allowed_boundaries:
@@ -95,7 +95,7 @@ task_goal: Review one draft proposal before its implementation, as the role file
 relevant_files:
 - review/proposal.md (the material under review)
 - the documents it cites, under docs and specs/2026-12/20261225-human-decision-authority
-- docs/work/roadmap/MS-human-decisions.md
+- docs/work/roadmap/ (the milestone on human decisions)
 activity-effort: medium
 allowed_boundaries:
 - read: the current directory only

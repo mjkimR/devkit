@@ -86,7 +86,7 @@ The proposal was planned before `SPEC-deep-research-bundle` landed (b2711684). C
    `SELECTION_INVALID` keep their names.
 3. **Scope Excluded**: no rewording of history: decision text in `docs/decisions/` (only canonical-ID rewrites and
    the one-line pointers), `specs/` outside the listed `feedback/` directories, `docs/materials/`, `handbook/` and
-   the done milestone `MS-idea-incubation` keep their wording.
+   the completed idea incubation milestone keep their wording.
 4. **Scope Excluded**: no change to the split's legacy-location mentions or to the deep-research bundle text.
 5. **Scope Excluded**: no rename of the playbook ID `sdd-baseline` or of the ADR IDs and titles that contain
    incubation.

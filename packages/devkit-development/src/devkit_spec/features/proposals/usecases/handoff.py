@@ -15,7 +15,7 @@ path it would create), then:
    each ADR its ``supersedes`` names that is not ``superseded`` and does not carry the pointer yet
    (``_plan_pointers``), so the partial replacement passes ``RULE-decision-supersession`` at the handoff commit;
    The pointer repeats the partial-supersession statement verbatim. A target that does not resolve to one ADR is left
-   to ``RULE-document-reference``;
+   to ``RULE-document-reference``. Remove the consumed proposal from milestone membership before ID rewrites;
 4. moves open proposal ``feedback/*.md`` into the spec feedback directory; settled feedback follows generic extras.
    Moves ``materials/`` to ``docs/decisions/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`` when it holds a file other than
    operating-system junk (``JUNK_FILES``), together with every other file of the bundle that steps 1 to 3 do not
@@ -37,7 +37,7 @@ carries it), not on ``status: accepted`` alone (``ProposalAcceptanceUnrecordedEr
 proposal, which can carry no gate record, and one bound to another workflow keep the status-only rule.
 
 A legacy proposal or PADR whose slug starts with a number (``PROP-2024-budget``) is refused: the ID it would become
-breaks ``RULE-id-convention``. A failure of any kind in steps 1 to 4 removes what they wrote, restores the ADRs step 3 edited, moves what they moved
+breaks ``RULE-id-convention``. A failure of any kind in steps 1 to 4 removes what they wrote, restores documents step 3 edited, moves what they moved
 back and keeps the proposal; a directory still holding something that could not be moved back is kept and reported.
 Across file systems step 4 copies and removes the sources only after every write succeeded. A single-file proposal
 ``docs/work/proposals/PROP-<slug>.md`` gets the plain skeleton (its body is not carried) and has no PADRs, materials or
@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import filecmp
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -67,12 +68,12 @@ from devkit_agt.features.workflow import (
     write_decision,
 )
 from devkit_core.core import FrontmatterError
-from devkit_core.core.frontmatter import locate, parse
+from devkit_core.core.frontmatter import locate, parse, set_field
 from devkit_core.core.logs import get_logger
 from devkit_dist.base.docs_layout import GROUPED, check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT
-from devkit_docs.features.documents import DocumentIndex, parse_document
+from devkit_docs.features.documents import DocumentIndex, Kind, parse_document
 from devkit_docs.features.documents.models.ids import is_legacy_id
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import Document
@@ -541,6 +542,7 @@ def handoff_proposal(
                 targets.append(materials_target)  # an existing one is merged into (_plan_materials)
     _check_targets(index, targets, [name for decision in decisions for name in (decision.adr_id, *decision.aliases)])
     pointers = _plan_pointers(root, index, decisions)
+    memberships = _plan_membership_removal(index, source)
     # Merge conflicts first: a symbolic link inside an existing materials directory is a conflict, not a path outside.
     materials = (
         _plan_materials(root, materials_dir, materials_target, move_materials, extras)
@@ -590,7 +592,7 @@ def handoff_proposal(
     _require_unchanged(retiring, original_files)
     written: Written = {}
     moved: list[tuple[Path, Path]] = []
-    edited: list[tuple[Path, str, str]] = []  # pre-existing ADRs given a pointer, with their original text
+    edited: list[tuple[Path, str, str]] = []  # pre-existing ADRs and milestones
     leftovers: list[Path] = []  # sources copied across file systems, removed once every write succeeded
     promoted: dict[str, str] = {}
     try:
@@ -601,7 +603,7 @@ def handoff_proposal(
             make_dirs(decision.target.parent, written)
             write_output(decision.target, decision.text, written)
             promoted[str(decision.padr)] = str(decision.target)
-        for target, (original, final) in _pointer_texts(pointers).items():
+        for target, (original, final) in (_pointer_texts(pointers) | memberships).items():
             if target.is_symlink() or _read(target, root) != original:
                 raise ProposalHandoffError(f"{target} changed during handoff. Reread it before retrying")
             edited.append((target, original, final))
@@ -665,6 +667,7 @@ def handoff_proposal(
     index = DocumentIndex.load(root)
     sources = markdown_files(root, plan, historical_bundles(index))
     report = RewriteReport()
+    report.files.extend(path.relative_to(root).as_posix() for path in memberships)
     rewrite_history(root, sources, plan, records, report)
     rewrite_links(root, sources, plan, report)
     rewrite_ids(root, sources, plan, index, report)
@@ -930,6 +933,31 @@ def _plan_pointers(root: Path, index: DocumentIndex, decisions: list[_Decision])
             planned.append(_Pointer(target, adr_id, by, original, text, number))
             number += pointer.count("\n") + 2
     return planned
+
+
+def _plan_membership_removal(index: DocumentIndex, source: Document) -> dict[Path, tuple[str, str]]:
+    """Retire membership in the rollback-protected edits before general references become spec IDs."""
+    changes = {}
+    for milestone in index.documents:
+        if milestone.kind is not Kind.MILESTONE or source.id not in milestone.proposals:
+            continue
+        target = index.root / milestone.path
+        _require_inside(index.root, target)
+        original = _read(target, index.root)
+        members = [member for member in milestone.proposals if member != source.id]
+        final = set_field(original, "proposals", json.dumps(members))
+        if (
+            milestone.frontmatter["proposals"] != list(milestone.proposals)
+            or parse(original).data != milestone.frontmatter
+            or parse(final).data != {**milestone.frontmatter, "proposals": members}
+        ):
+            raise ProposalInvalidError(
+                f"{milestone.path} has changed or its proposals list cannot be updated safely",
+                target_files=[milestone.path],
+                fix="Check the milestone's proposals list and retry handoff",
+            )
+        changes[target] = (original, final)
+    return changes
 
 
 def _pointer_texts(pointers: list[_Pointer]) -> dict[Path, tuple[str, str]]:

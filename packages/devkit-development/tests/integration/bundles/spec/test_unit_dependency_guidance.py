@@ -43,11 +43,13 @@ def test_pickup_order_and_lifecycle_guards() -> None:
 def test_templates_separate_membership_and_prerequisites() -> None:
     proposal = text("templates/proposal.md")
     assert "# depends_on: [PROP-foundation, SPEC-parser]" in proposal
-    assert "never carried to spec.md" in proposal
+    assert "milestone:" not in proposal
     milestone = raw("skills/spec/references/roadmap-catalog.md")
     assert_rule(milestone, "user and agent jointly review", "direct prop members", "initially have one proposal")
     assert_rule(milestone, "prefer observable phase-level outcomes", "cli flags, branch names, file layouts")
-    assert_rule(milestone, "handoff does not carry milestone metadata to spec", "pickup.yaml", "delivery evidence only")
+    assert_rule(milestone, "exact prop anchor ids", "`proposals`", "at most one milestone", "archived milestones")
+    assert_rule(milestone, "handoff removes the proposal", "git for historical placement", "verify delivery separately")
+    assert "--milestone" not in raw("skills/spec/references/backlog.md")
 
 
 def git(root: Path, *args: str) -> str:

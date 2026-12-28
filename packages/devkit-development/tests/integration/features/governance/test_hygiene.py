@@ -53,44 +53,43 @@ def test_the_hygiene_run_shows_them_through_the_installed_entry_point(tmp_path: 
 def test_finished_milestones_report_only_unsettled_anchor_members(tmp_path: Path) -> None:
     (tmp_path / ".devkit/managed/development").mkdir(parents=True)
     for status in ("done", "dropped"):
-        write(tmp_path, f"docs/work/roadmap/MS-{status}.md", f"---\nid: MS-{status}\nstatus: {status}\n---\n")
+        _proposal(tmp_path, status, "draft")
+        members = "PROP-done, PROP-rejected" if status == "done" else "PROP-dropped"
         write(
             tmp_path,
-            f"docs/work/proposals/PROP-{status}/proposal.md",
-            f"---\nid: PROP-{status}\nstatus: draft\nmilestone: MS-{status}\n---\n",
+            f"docs/_archive/work/roadmap/MS-{status}.md",
+            f"---\nid: MS-{status}\nstatus: {status}\nproposals: [{members}]\n---\n",
         )
-    write(
-        tmp_path,
-        "docs/work/proposals/PROP-rejected/proposal.md",
-        "---\nid: PROP-rejected\nstatus: rejected\nmilestone: MS-done\n---\n",
-    )
-    write(
-        tmp_path,
-        "specs/2026-10/20261018-finished/spec.md",
-        "---\nid: SPEC-finished\nstatus: completed\nmilestone: MS-done\n---\n",
-    )
+    _proposal(tmp_path, "rejected", "rejected")
+    _proposal(tmp_path, "unassigned", "draft")
     found = rejected_proposals(tmp_path)
     assert found is not None
     warnings = [w for w in found if w.code.startswith("SPEC_MILESTONE_")]
     assert [w.code for w in warnings] == ["SPEC_MILESTONE_DONE_UNSETTLED", "SPEC_MILESTONE_DROPPED_UNSETTLED"]
-    assert all("PROP-rejected" not in w.message and "SPEC-finished" not in w.message for w in warnings)
+    assert [w.message for w in warnings] == [
+        "MS-done is done with unsettled members: PROP-done",
+        "MS-dropped is dropped with unsettled members: PROP-dropped",
+    ]
     assert all(w.fix and "Backlog" in w.fix for w in warnings)
     _proposal(tmp_path, "done", "rejected")
     _proposal(tmp_path, "dropped", "rejected")
     assert not [w for w in rejected_proposals(tmp_path) or [] if w.code.startswith("SPEC_MILESTONE_")]
 
 
-def test_milestone_membership_counts_a_member_written_with_an_alias(tmp_path: Path) -> None:
+def test_milestone_membership_ignores_nonmembers_and_aliases(tmp_path: Path) -> None:
     (tmp_path / ".devkit/managed/development").mkdir(parents=True)
-    write(tmp_path, "docs/work/roadmap/MS-done.md", "---\nid: MS-done\nstatus: done\naliases: [MS-old]\n---\n")
+    write(
+        tmp_path,
+        "docs/_archive/work/roadmap/MS-done.md",
+        "---\nid: MS-done\nstatus: done\nproposals: [PROP-old, PROP-absent, SPEC-unfinished]\n---\n",
+    )
     write(
         tmp_path,
         "docs/work/proposals/PROP-member/proposal.md",
-        "---\nid: PROP-member\nstatus: draft\nmilestone: MS-old\n---\n",
+        "---\nid: PROP-member\nstatus: draft\naliases: [PROP-old]\nmilestone: MS-done\n---\n",
     )
-    found = rejected_proposals(tmp_path) or []
-    warnings = [w for w in found if w.code == "SPEC_MILESTONE_DONE_UNSETTLED"]
-    assert len(warnings) == 1 and "PROP-member" in warnings[0].message
+    write(tmp_path, "specs/2026-10/20261018-unfinished/spec.md", "---\nid: SPEC-unfinished\nstatus: planned\n---\n")
+    assert rejected_proposals(tmp_path) is None
 
 
 PATH = "docs/behavior/capabilities/a/CAP-A-x.md"

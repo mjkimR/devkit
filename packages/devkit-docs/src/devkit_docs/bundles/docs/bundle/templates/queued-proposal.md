@@ -8,7 +8,6 @@ created_at: <YYYY-MM-DD>
 # namespace: <registered-name>
 # aliases: [PROP-<other-slug>]
 # priority: high
-# milestone: MS-<slug>
 # depends_on: [SPEC-<prerequisite>]
 ---
 

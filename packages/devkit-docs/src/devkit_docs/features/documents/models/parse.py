@@ -87,10 +87,16 @@ def parse_document(path: str, text: str, *, pinned: bool = False) -> Document | 
     document_type = _PinnedDocument if pinned else Document
     document = document_type(id=document_id, path=path, kind=kind, frontmatter=data)
     fields = [name for name in (*LIST_FIELDS, *SCALAR_FIELDS, *PROVENANCE_FIELDS) if name in data]
-    nodes = field_nodes(block.header) if fields or ALIASES in data else {}
+    nodes = field_nodes(block.header) if fields or ALIASES in data or "milestone" in data else {}
     line_starts = _line_starts(text) if fields or ALIASES in data else []
     if ALIASES in data:
         _aliases(document, data[ALIASES], _value(nodes.get(ALIASES)), line_starts, header_line)
+    if "milestone" in data and not pinned:
+        # A retained proposal may still carry placement evidence from before the field was retired.
+        line = header_line + (nodes["milestone"][0].start_mark.line if "milestone" in nodes else 0)
+        document.issues.append(
+            Issue(line, "milestone is obsolete. List proposal IDs in the milestone's proposals field")
+        )
     for name in fields:
         if name in {"decomposed_from", "supersedes"} and not is_unit_anchor(document):
             continue
@@ -102,12 +108,17 @@ def parse_document(path: str, text: str, *, pinned: bool = False) -> Document | 
         if name == INVARIANTS and document.kind is not Kind.CAPABILITY:
             document.issues.append(Issue(header_line, "invariants is valid only on capabilities"))
             continue
-        if name == "milestone" and document.kind is Kind.SPEC and is_unit_anchor(document):
-            continue  # Historical SPEC metadata is not milestone membership.
-        if name == "milestone" and not is_unit_anchor(document):
-            document.issues.append(Issue(header_line, "milestone is valid only on proposal/spec anchors"))
+        if name == "proposals" and document.kind is not Kind.MILESTONE:
+            line = header_line + (nodes[name][0].start_mark.line if name in nodes else 0)
+            document.issues.append(Issue(line, "proposals is valid only on milestones"))
             continue
         refs = _field_references(document, name, data[name], _value(nodes.get(name)), line_starts, header_line)
+        if name == "proposals":
+            seen: set[str] = set()
+            for ref in refs:
+                if ref.target in seen:
+                    document.issues.append(Issue(ref.line, f"proposals repeats target {ref.target}"))
+                seen.add(ref.target)
         (document.provenance if name in PROVENANCE_FIELDS else document.references).extend(refs)
     body = body_references(text, path=document.path, source_id=document.id, start=block.end, first_line=block.body_line)
     if definition(kind).rules:

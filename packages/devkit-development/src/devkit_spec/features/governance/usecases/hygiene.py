@@ -94,16 +94,20 @@ def milestone_members(root: Path) -> list[AdvisoryError]:
         return found
     adaptive = read_development_approach(root).approach == "adaptive-dev"
     for milestone in closed:
-        members = [
-            d
-            for d in index.documents
-            if (not adaptive or is_sdd_owned(workflow_ids(d.frontmatter)))
-            and is_unit_anchor(d)
-            and d.kind is Kind.PROPOSAL
-            and isinstance(d.frontmatter.get("milestone"), str)
-            and index.canonical_id(d.frontmatter["milestone"].strip()) == milestone.id
-            and d.status.lower() != "rejected"
-        ]
+        members: list[Document] = []
+        for proposal_id in milestone.proposals:
+            resolved = index.canonical(proposal_id)
+            if resolved is None or resolved[1] is not None:
+                continue
+            proposal = resolved[0]
+            if (
+                proposal.kind is not Kind.PROPOSAL
+                or not is_unit_anchor(proposal)
+                or proposal.status.lower() == "rejected"
+            ):
+                continue
+            if not adaptive or is_sdd_owned(workflow_ids(proposal.frontmatter)):
+                members.append(proposal)
         if not members:
             continue
         warning = MilestoneDoneUnsettledWarning if milestone.status == "done" else MilestoneDroppedUnsettledWarning
@@ -111,7 +115,7 @@ def milestone_members(root: Path) -> list[AdvisoryError]:
             warning(
                 f"{milestone.id} is {milestone.status} with unsettled members: {', '.join(d.id for d in members)}",
                 target_files=[milestone.path, *(d.path for d in members)],
-                fix="Review each listed member in Backlog; reassign or clear its milestone, reject a proposal, or complete the outstanding work before closing the milestone",
+                fix="Review each listed member in Backlog. Move or remove its entry in the roadmap, reject the proposal or complete the outstanding work before closing the milestone",
             )
         )
     return found

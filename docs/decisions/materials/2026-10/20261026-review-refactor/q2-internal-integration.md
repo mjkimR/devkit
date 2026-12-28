@@ -48,7 +48,7 @@ The two existing maintenance playbooks bound a run the same way:
 - Edited: bundle.toml, test_bundles.py, packages/devkit-catalog/README.md (:10, :53-61),
   guides/install/bundle-recommendations.md:33, and CAP-DIST-content-packages.md:190-202.
 - Optional: CAP-DIST-context-and-playbooks.md:13 (its `usecases:` list).
-- Not touched: pyproject.toml, smoke.sh, VERSION, MS-maintenance-operations.
+- Not touched: pyproject.toml, smoke.sh, VERSION, the maintenance operations milestone.
 
 The current `boundaries.owns` misses tests, README, guides, use cases and CAP-DIST.
 PROP-maintenance-history declares identical owns and edits the same files, so the two need sequencing.

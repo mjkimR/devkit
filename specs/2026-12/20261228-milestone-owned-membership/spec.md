@@ -40,9 +40,11 @@ workflow: sdd-spec-feature
 
 ### [AC-03] Reject references anywhere in external documents
 
-- **Given** the owner's instruction to keep concrete milestone IDs entirely inside milestones
+- **Given** the owner's instruction to keep concrete milestone IDs out of other documents and the scratchpad exception in the follow-up
 - **When** a checked non-milestone document contains a milestone ID in frontmatter, plain prose, a code span or a link, or uses the former `milestone` field
 - **Then** the rule reports the offending source and fails even for a resolvable ID. Milestone documents may cite one another. Syntax placeholders without a concrete ID stay valid. Apply the same check to historical Markdown. Replace its concrete IDs with descriptions and remove old placement fields while retaining the meaning and existing non-Markdown evidence.
+
+The owner's exception allows a milestone ID in the `.devkit/adaptive-dev.md` scratchpad without creating membership. A milestone file path in `targets[].file` in `reconcile.md` or `target-docs.md` records a filesystem change and remains valid. The check still rejects an ID in the prose of either record.
 
 ### [AC-04] Keep work independent through creation and transfer
 

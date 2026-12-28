@@ -17,7 +17,7 @@ Superseded in part by `ADR-prune-dist-cli-surface`: every decision (history publ
 ## 1. Context & Problem Statement
 
 Maintenance playbook runs end in a local report and a local companion record; nothing durable survives the
-conversation (`MS-maintenance-run-history`). The shared artifact store expires content after seven days and forbids
+conversation. The shared artifact store expires content after seven days and forbids
 overwrite and deletion (`CAP-COLL-shared-artifacts`), `CAP-DLV-weekly-report` excludes a history backend from its own
 scope, and `ADR-mcp-runtime-and-shared-artifacts` keeps that backend independent and defers a production remote
 artifact adapter. A history store therefore needs its own destination, its own write path and its own decision. The
@@ -31,7 +31,7 @@ safely after a lost response and leave the local checkout untouched.
 - Driver 1: one run's files become visible together or not at all.
 - Driver 2: concurrent writers lose no successful record and never overwrite unrelated history.
 - Driver 3: a retry after a lost response neither duplicates a run nor replaces different content.
-- Driver 4: the local working tree, index, HEAD and refs stay unchanged (`MS-maintenance-run-history` exit condition).
+- Driver 4: the local working tree, index, HEAD and refs stay unchanged.
 - Driver 5: verification without network through an injectable runner (`ADR-local-and-pull-request-integration`).
 
 ---

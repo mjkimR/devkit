@@ -9,7 +9,7 @@ plan: PLAN-feedback-followups
 ## Wave 1
 
 - [x] [T-01] Wording fixes: devkit-dist test docstring, milestone `sweep` mentions and the spec-sync waiver example
-  - **_Boundary**: `packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py`, `docs/roadmap/MS-living-spec-status-simplification.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md`, `specs/2026-12/20261211-essential-package/feedback/dist-test-docstring-names-docs-bundle.md`, `specs/2026-12/20261211-essential-package/feedback/roadmap-names-retired-sweep-playbook.md`, `specs/2026-12/20261211-essential-package/feedback/reconcile-waiver-key-unnamed.md`
+  - **_Boundary**: `packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py`, `docs/roadmap/` (only the Living Spec status simplification milestone), `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md`, `specs/2026-12/20261211-essential-package/feedback/dist-test-docstring-names-docs-bundle.md`, `specs/2026-12/20261211-essential-package/feedback/roadmap-names-retired-sweep-playbook.md`, `specs/2026-12/20261211-essential-package/feedback/reconcile-waiver-key-unnamed.md`
   - _Requirements: AC-01, AC-02, AC-03_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py -q_

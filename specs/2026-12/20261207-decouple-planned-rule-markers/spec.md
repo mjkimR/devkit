@@ -64,7 +64,7 @@ This changes the goal of `UC-plan-and-hand-off-a-proposal` (step 3: where Planni
 4. **Scope Excluded**: Planned entries in interface sections or a `RULE-cli-contract` exemption (decision q4).
 5. **Scope Excluded**: Migrating legacy markers that name open work (`PROP-living-spec-guidance-cleanup`), adaptive
    development (`ADR-planned-direction-placement` clause 9), deleting ADRs, rewriting historical `specs/`, the
-   roadmap and `MS-capability-contract-status`.
+   roadmap and the capability contract status milestone.
 6. **Scope Excluded**: Git-age signals for planned rules; they stay a navigation aid of the drift playbook.
 
 ## 4. Acceptance Criteria & Behavioral Contracts

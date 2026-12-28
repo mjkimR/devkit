@@ -9,7 +9,6 @@ priority: high                        # critical | high | medium | low (estimate
 size: M                               # advisory estimate, gates nothing; anyone may revise it: S | M | L | XL
 # S: one wave with one leaf. M: one wave. L: two or three dependent waves. XL: four or more dependent waves,
 #    including a single serial migration. Count dependent waves only; the orchestrator chooses the leaf count.
-# milestone: MS-<slug>                # direct PROP membership only; never carried to spec.md
 # depends_on: [PROP-foundation, SPEC-parser] # exact prerequisite anchors; omit when empty
 boundaries:                           # declared scope impact (owns) and excluded scope (excludes), carried to the spec
   owns:                               # existing paths (RULE-proposal-boundaries); a path to create: its nearest existing parent

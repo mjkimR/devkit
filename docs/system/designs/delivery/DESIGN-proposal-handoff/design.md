@@ -103,12 +103,14 @@ One `try` block performs every write, recording what it wrote (`written`), moved
 1. `write_spec_bundle` writes the skeletons and binds `spec.md`; `target-docs.md` is copied.
 2. Each PADR is written as its ADR with `ADR-` IDs and the accepted status, then each planned
    "Superseded in part by" pointer is written into its target ADR, keeping the original text for restoration.
+   Before general ID rewrites, handoff removes the consumed proposal from the owning milestone's `proposals`
+   list across all namespaces, including archived milestones. It keeps other members and the completion assertions.
 3. `materials/` moves (whole, or per absent subtree and leaf in a merge), then open feedback into the spec's
    `feedback/` and the carried extras into the materials directory, through `move_path`. Across file systems
    `move_path` copies and leaves the source for later removal. It records a rename before running it, and `roll_back`
    skips a recorded move whose source never left.
 
-Any exception or interrupt there restores the edited ADRs from their original text and runs `roll_back` in
+Any exception or interrupt there restores the edited ADRs and milestones from their original text and runs `roll_back` in
 [specs.py](../../../../../packages/devkit-development/src/devkit_spec/features/proposals/usecases/specs.py) on the rest: moves
 go back newest first, then written paths are removed newest first. A directory created inside a moved `materials/`
 travels with that move back, so `roll_back` follows it to where it went and removes it there only when it holds no
@@ -168,7 +170,7 @@ names the repair in `dev-<slug>` (`ADR-proposal-handoff`).
 Commit `93e72152c` (`spec: hand off formal-document-templates to Development`) created
 `SPEC-formal-document-templates` from the bundle `docs/proposals/PROP-formal-document-templates/` at its single
 parent `5664442947e`. The bundle held `proposal.md` (bound to `sdd-proposal`, `task_kind: feature`,
-`milestone: MS-documentation-system-evolution`, `depends_on: [SPEC-design-bundle-layout]`), one PADR, one open
+the former proposal field for the documentation system evolution milestone, `depends_on: [SPEC-design-bundle-layout]`), one PADR, one open
 feedback file, `materials/template-survey.md`, one decision record and eleven envelopes. Each phase left these traces:
 
 | Phase | What the commit shows |
@@ -196,7 +198,10 @@ aliases. Adaptive anchor IDs replace the proposal prefix with the spec prefix. `
 observed commit. `namespace` defaults to `global`. `project` identifies the project across clones
 (the first-parent root commit for SDD). `task` preserves the resolved task unchanged.
 `goal` and `rationale` come from Request and Rationale. `links` preserves references, with adoption
-deduplicating declared links then body links in first-seen order. Missing priority and placement are null.
+deduplicating declared links then body links in first-seen order. Missing priority is null.
+New records omit `milestone`. Older evidence retains its value or null. The roadmap at `source` shows the
+former placement. Adopting a queued proposal in place leaves its entry intact. Adaptive pickup removes it
+when retiring the proposal, and a return restores eligible membership under the successor's ID.
 `paths` maps source-relative files to destination-relative files, unchanged for in-place adoption.
 
 This example shows a transferred completion with illustrative identities.
@@ -212,7 +217,6 @@ goal: Support cancellation.
 rationale: Long imports tie up the worker.
 links: []
 priority: high
-milestone: null
 paths: {proposal.md: spec.md}
 outcome: Cancelled imports release the worker.
 verification: checks/import.md

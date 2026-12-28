@@ -15,7 +15,7 @@ created_at: 2026-11-04
 # [FB-namespace-ux-objects-copy] A registered namespace has no UX object register beside its steering directory
 
 Deferred work of `SPEC-namespace-steering` (`ADR-namespace-steering-directories`, Follow-ups), outside the completed
-scope of `MS-monorepo-namespace-support`. This feedback remains open; reconsider the namespace-local register when
+scope of the monorepo namespace support milestone. This feedback remains open; reconsider the namespace-local register when
 a real namespace UX document demonstrates the need. The root register continues to serve namespaces meanwhile.
 
 ## 2. Suggestion / Change Request (suggestion, change-request)
@@ -38,13 +38,13 @@ a real namespace UX document demonstrates the need. The root register continues 
 - **Versions**: devkit workspace at the Development branch of `SPEC-namespace-steering`.
 - **Conditions**: a workspace with `[[tool.docs.namespaces]]` and UX documents under `docs/packages/<name>/ux/`.
 - **Workarounds Attempted**: not attempted; the root register serves every namespace today.
-- **Related Assets**: `ux-writing`, `RULE-ux-links`, `docs/steering/ux-objects.md`, `MS-monorepo-namespace-support`.
+- **Related Assets**: `ux-writing`, `RULE-ux-links`, `docs/steering/ux-objects.md`, the monorepo namespace support milestone.
 
 ## Evidence
 
 ```text
-ADR-namespace-steering-directories, section 5 Follow-ups: "A namespace copy of docs/steering/ux-objects.md for the
-UX rules work of MS-monorepo-namespace-support." SPEC-namespace-steering Non-Goals exclude it.
+Section 5 (Follow-ups) of ADR-namespace-steering-directories covers a namespace copy of docs/steering/ux-objects.md for the
+UX rules work of the monorepo namespace support milestone. SPEC-namespace-steering Non-Goals exclude it.
 ```
 
 ## Disposition

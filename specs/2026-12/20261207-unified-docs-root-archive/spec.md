@@ -47,7 +47,7 @@ A retired document therefore moves to `<docs-root>/_archive/<kind-directory>/<re
 The *archivable directories* are `capabilities`, `usecases`, `ux`, `architecture`, `designs`, `domain`, `operations` and `roadmap`. The *archive* of a docs root is `<docs-root>/_archive/`.
 
 ### [AC-01] Logical path at both docs roots
-- **Given** the paths `docs/_archive/capabilities/a/CAP-A-x.md`, `docs/packages/pkg/_archive/designs/a/DESIGN-x/design.md`, `docs/_archive/packages/pkg/capabilities/a/CAP-A-x.md`, `docs/_archive/decisions/ADR-x.md`, `docs/roadmap/_archive/MS-x.md` and `docs/capabilities/a/CAP-A-x.md`
+- **Given** the paths `docs/_archive/capabilities/a/CAP-A-x.md`, `docs/packages/pkg/_archive/designs/a/DESIGN-x/design.md`, `docs/_archive/packages/pkg/capabilities/a/CAP-A-x.md`, `docs/_archive/decisions/ADR-x.md`, `docs/roadmap/_archive/MS-<x>.md` and `docs/capabilities/a/CAP-A-x.md`
 - **When** the logical-path helper maps each path, and the counterpart helper maps each one
 - **Then** the first two lose exactly their `_archive/` segment and the other four are returned unchanged; the counterpart of the first, second and sixth adds or removes the docs-root `_archive/` segment, and the third, fourth and fifth have no counterpart
 

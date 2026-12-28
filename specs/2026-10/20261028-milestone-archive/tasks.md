@@ -19,6 +19,6 @@ plan: PLAN-milestone-archive
   - _Requirements: AC-06_
   - **Verification**: rendered guidance scenarios and real synthetic close/drop/reopen/merge file-state exercises.
 - [x] **Task 4**: Move the approved four-file batch only after reader verification and deliver complete checks.
-  - **_Boundary**: `docs/roadmap/MS-backlog-subagent-roles.md`, `docs/roadmap/MS-idea-incubation.md`, `docs/roadmap/MS-maintenance-operations.md`, `docs/roadmap/MS-ux-documentation.md`, `docs/roadmap/_archive/MS-backlog-subagent-roles.md`, `docs/roadmap/_archive/MS-idea-incubation.md`, `docs/roadmap/_archive/MS-maintenance-operations.md`, `docs/roadmap/_archive/MS-ux-documentation.md`, `docs/materials/2026-10/20261028-milestone-archive/`, `specs/2026-10/20261028-milestone-archive/`, `tests/e2e/smoke.sh` (Host-approved baseline fixture repair: discover existing incubation catalog and retain opt-in absence guard)
+  - **_Boundary**: `docs/roadmap/` and `docs/roadmap/_archive/` (only the four files listed in the spec), `docs/materials/2026-10/20261028-milestone-archive/`, `specs/2026-10/20261028-milestone-archive/`, `tests/e2e/smoke.sh` (Host-approved baseline fixture repair: discover existing incubation catalog and retain opt-in absence guard)
   - _Requirements: AC-07, AC-08_
   - **Verification**: exact byte comparison, affected tests, lint/types, consumer smoke, frontend and cumulative rules.

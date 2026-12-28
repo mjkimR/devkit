@@ -36,7 +36,7 @@ are not kept together:
 
 Adding a kind therefore means finding every such place by search. A missed branch does not fail: a fallback such as
 "not a use case, so a capability" silently gives the new kind the wrong directory or rule. The UX document kind of
-`MS-ux-documentation` is the first kind this would affect, and it would not be the last.
+the UX documentation milestone is the first kind this would affect, and it would not be the last.
 
 Hypothesis: one definition row per kind (prefix, kind name, Living Spec directory and membership, the relation
 fields it accepts, summary requirement and the other per-kind facts of `MAT-kind-facts-inventory`) can be read by

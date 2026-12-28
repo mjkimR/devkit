@@ -90,6 +90,7 @@ def _optional_problem(document: Document) -> str | None:
         return "invalid namespace"
     if "priority" in data and data["priority"] not in ("critical", "high", "medium", "low"):
         return "invalid priority"
+    # Only pinned proposals from historical transfers can carry placement without a parser issue.
     if "milestone" in data:
         value = data["milestone"]
         if not isinstance(value, str) or not value.startswith("MS-") or not is_id(value):

@@ -26,7 +26,7 @@ workflow: sdd-spec-feature
 - **Target Docs Blueprint**: `PROP-living-spec-guidance-cleanup-target` (Living Spec targets for the plan and
   `reconcile.md`)
 
-The milestone `MS-living-spec-status-simplification` moves the Living Spec to Doc-first design and contract documents:
+The Living Spec status simplification milestone moves the Living Spec to Doc-first design and contract documents:
 `docs/` holds current behavior plus planned direction (`status: planned` documents and bare `[planned]` capability
 rules), and `active` non-`CAP` bodies stay current state. Its five sibling specs landed the status vocabulary, the
 bare markers, opt-in evidence, source scoping and the active-work overlay. Three gaps remain that no sibling owns:

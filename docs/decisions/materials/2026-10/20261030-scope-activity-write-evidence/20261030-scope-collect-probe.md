@@ -12,7 +12,7 @@ created_at: 2026-10-30
 - Repository: devkit, base `main` at `fdba6646`, probed from the `plan-scope-activity-write-evidence` worktree.
 - Command: `uv run devkit spec scope collect --mode refs --format json` (exit 0). `refs` mode reads pinned trees
   and the registry with shared locking only, so no sibling worktree was opened.
-- Sources: six `plan-*` branches of `MS-git-operator-lifecycle-refinement`, `dev-rename-incubation-to-adaptive-dev`
+- Sources: six `plan-*` branches for the Git operator lifecycle, `dev-rename-incubation-to-adaptive-dev`
   and its creation snapshot. Result: 8 observations, 21 pairs, 0 overlapping, `coverage=partial` with 7 problems.
 
 ## Observations

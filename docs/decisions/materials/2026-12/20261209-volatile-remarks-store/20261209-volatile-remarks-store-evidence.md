@@ -48,7 +48,7 @@ Options marked "(mine)" are Planning's own compared options; moonshot designs ar
 
 | Option | Evidence | Cost | Risk |
 | --- | --- | --- | --- |
-| Draft: `git diff --quiet <verified_at>..HEAD -- <anchors>` with a time budget and partial notice (minimal change, mine) | `devkit_core.core.git.changed_paths` exists (`git.py:398-406`); `is_ancestor` raises on unknown revisions as in shallow clones (`git.py:249-262`); no shallow-clone detector exists | Git subprocess per remark or batched; a budget, a partial sentinel and a shallow fallback to specify and test | shallow CI clones and rebased-away SHAs yield `unknown`; a stored commit SHA must be argued apart from the `MS-living-spec-status-simplification` non-goal |
+| Draft: `git diff --quiet <verified_at>..HEAD -- <anchors>` with a time budget and partial notice (minimal change, mine) | `devkit_core.core.git.changed_paths` exists (`git.py:398-406`); `is_ancestor` raises on unknown revisions as in shallow clones (`git.py:249-262`); no shallow-clone detector exists | Git subprocess per remark or batched; a budget, a partial sentinel and a shallow fallback to specify and test | shallow CI clones and rebased-away SHAs yield `unknown`; a stored commit SHA must be argued apart from the non-goal of the Living Spec status simplification effort |
 | Recorded content digest per anchor file (target structure, mine; moonshot A's content-addressed anchors) | file reads and the standard `hashlib` only; no Git | one SHA-256 per anchor file per evaluation | an uncommitted edit counts as drift (the current tree is what the remark describes); renaming a file reports it missing |
 
 Selected: digests. They meet the shallow-clone success outcome, add no Git read to `devkit docs area`, need no time

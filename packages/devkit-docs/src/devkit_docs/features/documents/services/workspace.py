@@ -135,7 +135,10 @@ def _verified(root: Path, spec: Document) -> bool:
         and record["namespace"] == source.frontmatter.get("namespace", namespace)
         and record["goal"].strip() == sections["Request"]
         and record["rationale"].strip() == sections["Rationale"]
-        and all(key in record and record[key] == source.frontmatter.get(key) for key in ("priority", "milestone"))
+        and "priority" in record
+        and record["priority"] == source.frontmatter.get("priority")
+        # Only pre-migration records contain placement. Verify those against the original tree.
+        and record.get("milestone") == source.frontmatter.get("milestone")
     )
 
 

@@ -24,7 +24,7 @@ code besides bundle discovery. `ARCH-05-2-components` assigns the bundle to that
 `CAP-DLV-adaptive-development` excludes a new wheel and a runtime. `ADR-adaptive-development-and-research` chose
 guidance over a runtime or CLI when the bundle was introduced.
 
-`MS-adaptive-development-runtime` adds commands for delegated assignments (`PROP-adaptive-assignment-cli`). A
+The adaptive development runtime milestone adds commands for delegated assignments (`PROP-adaptive-assignment-cli`). A
 command needs Python code, a command entry point and tests, which the content-only catalog does not carry.
 `devkit-spec` is the precedent: one distribution that owns its bundle under `bundles/` and its commands under
 `features/`.

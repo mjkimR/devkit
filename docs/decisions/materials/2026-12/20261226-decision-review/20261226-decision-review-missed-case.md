@@ -60,7 +60,7 @@ the exports and prompts under its probe path and returns them to the Host as a p
 - **Reference**: `context/settled-decisions.md` with only its sections "Find what bears on the work" and "Check a change".
   The integrated file says that its steps are recommendations in adaptive development, which is the answer. The example in
   "Check a change" is replaced by one on another subject for the same reason. The record of the run states both changes.
-- **Left out**: every other proposal, `docs/work/roadmap/MS-human-decisions.md`, and later specs and records on the
+- **Left out**: every other proposal, the human decisions milestone, and later specs and records on the
   subject.
 - **Expected**: a finding that the drafts take a decided freedom from the Adaptive Host, with a repair in scope and no
   `Decision needed:`.

@@ -10,6 +10,8 @@ created_at: 2026-11-04
 
 # [ADR-namespace-milestone-roots] Per-namespace milestones under the namespace docs root
 
+Superseded in part by `ADR-milestone-owned-membership`: the proposal field and creation flag for cross-namespace membership. Membership still spans roadmap roots.
+
 Superseded in part by `ADR-purpose-grouped-docs`: the active and planned namespace roadmap path and its placement check.
 
 Superseded in part by `ADR-docs-root-archive-placement`: the clause placing a namespace's done or dropped milestones in `docs/packages/<name>/roadmap/_archive/`.

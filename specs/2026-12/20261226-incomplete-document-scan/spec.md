@@ -14,7 +14,7 @@ workflow: sdd-spec-bugfix
 ## 1. Problem Statement & Motivation
 
 **Purpose.** An agent deciding which commitments apply needs to distinguish an incomplete search from a
-completed search with no match (`MS-decision-discovery`, exit condition 1).
+completed search with no match (the decision discovery milestone, exit condition 1).
 
 ## 2. Defect Characterization
 

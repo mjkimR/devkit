@@ -5,8 +5,8 @@ same saved files and `WorkingTreeReader.dashboard_headers("milestones")`. No che
 
 | Measurement | Candidate paths | Errors |
 | --- | --- | --- |
-| Before | `docs/roadmap/MS-global.md` | none |
-| After | `docs/packages/api/roadmap/_archive/MS-package.md`, `docs/roadmap/MS-global.md` | none |
+| Before | global milestone under `docs/roadmap/` | none |
+| After | package milestone under `docs/packages/api/roadmap/_archive/`, global milestone under `docs/roadmap/` | none |
 
 This is an observed candidate-set change, not a timing benchmark. Frontend tests execute the equivalent global/two
 package/config/archive matrix through generic dashboard and roadmap loaders; the optimized dashboard receives the

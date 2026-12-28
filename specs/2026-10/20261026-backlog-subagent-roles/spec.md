@@ -19,7 +19,7 @@ Handed off from proposal PROP-backlog-subagent-roles on 2026-10-26.
 Backlog work runs in the main session today. Feedback triage follows the `feedback-hygiene` playbook, and splitting a
 broad draft (`decomposed_from`, `needs_decompose`) is done by the Host by hand. Both read many files and fill the
 coordinating context, and the Host judges its own grouping without a second view. `ADR-roadmap-and-milestones`
-leaves the `triage` and `decomposer` roles as follow-ups, and `MS-backlog-subagent-roles` names them in its exit
+leaves the `triage` and `decomposer` roles as follow-ups, and the backlog subagent roles milestone names them in its exit
 condition.
 
 Nothing keeps a rough `size: XL` draft from entering Planning as one unit: `XL` reads "major overhaul", which nobody

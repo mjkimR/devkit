@@ -35,7 +35,6 @@ status: queued
 approach: unassigned
 namespace: api
 priority: critical
-milestone: MS-first
 depends_on: [SPEC-import]
 ---
 
@@ -69,7 +68,11 @@ def queued(workspace: Path) -> Path:
         '[development]\napproach="adaptive-dev"\n[[tool.docs.namespaces]]\nname="api"\npath="services/api"\n',
     )
     (workspace / "services/api").mkdir(parents=True)
-    write(workspace, "docs/work/roadmap/MS-first.md", "---\nid: MS-first\nstatus: planned\n---\n")
+    write(
+        workspace,
+        "docs/work/roadmap/MS-first.md",
+        "---\nid: MS-first\nstatus: planned\nproposals: [PROP-cancel]\n---\n",
+    )
     write(workspace, "specs/2026-12/20261201-import/spec.md", "---\nid: SPEC-import\nstatus: completed\n---\n")
     write(workspace, f"{BUNDLE}/materials/import.md", "A test case.\n")
     write(workspace, f"{BUNDLE}/feedback/retry.md", "---\nid: FB-retry\ntitle: Retry\nstatus: open\n---\n")
@@ -100,6 +103,8 @@ def test_queued_owner_and_milestone_survive_a_grouped_move(queued: Path) -> None
     assert yaml.safe_load((bundle / "materials/pickup.yaml").read_text())["source"] == source
     assert "workflow: sdd-proposal" in (bundle / "proposal.md").read_text()
     assert not (queued / "docs/proposals/PROP-cancel").exists()
+    assert "proposals: [PROP-cancel]" in (queued / "docs/work/roadmap/MS-first.md").read_text()
+    assert "milestone" not in (bundle / "proposal.md").read_text()
 
 
 def test_cli_adopts_the_same_bundle_with_recoverable_evidence(queued: Path) -> None:
@@ -141,7 +146,6 @@ def test_cli_adopts_the_same_bundle_with_recoverable_evidence(queued: Path) -> N
         "rationale": "Free the worker sooner.",
         "links": ["materials/import.md"],
         "priority": "critical",
-        "milestone": "MS-first",
         "paths": {name: name for name in before},
     }
     parsed = parse(after.pop("proposal.md").decode())

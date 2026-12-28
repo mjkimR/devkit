@@ -117,9 +117,7 @@
 				><strong>{doc.title}</strong>{#if doc.meta.id}<code>{doc.meta.id}</code>{/if}</span
 			>
 			<span class="properties">
-				{[doc.meta.priority, doc.meta.size, doc.meta.target_area, doc.meta.milestone]
-					.filter(Boolean)
-					.join(' · ')}
+				{[doc.meta.priority, doc.meta.size, doc.meta.target_area].filter(Boolean).join(' · ')}
 			</span>
 			{#if doc.meta.status}<span class="status">{doc.meta.status}</span>{/if}
 		</button>

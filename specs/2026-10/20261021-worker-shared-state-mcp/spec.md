@@ -4,7 +4,6 @@ title: Shared state and workspace across worktrees and cloud agents
 summary: Define immutable expiring shared artifacts with local CLI and MCP access, preserving scope-registry authority and providing a public remote-adapter extension contract while deferring concrete remote backends.
 status: completed
 created: 2026-10-21
-milestone: MS-autonomous-backlog-and-orchestration
 related_capabilities: []
 related_usecases: []
 workflow: sdd-spec-feature
@@ -15,6 +14,7 @@ workflow: sdd-spec-feature
 ## 1. Problem Statement & Motivation
 
 Handed off from proposal PROP-worker-shared-state-mcp on 2026-10-21.
+- **Original theme**: Autonomous backlog and orchestration.
 - **Preserved Materials**: `docs/materials/2026-10/20261021-worker-shared-state-mcp`
 
 ### 1. Problem and Planning Recommendation

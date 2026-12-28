@@ -53,7 +53,7 @@ lifecycle (`CAP-DLV-proposal-planning`), so a request to "incubate" an idea did 
 The approach value and the bundle name are consumer-facing: a consumer writes them in `.devkit/config.toml`. No
 consumer used the incubation approach or bundle.
 
-`MS-idea-incubation` permits voluntary SDD adoption from the implemented product. Brownfield adoption contains legacy
+The incubation plan permits voluntary SDD adoption from the implemented product. Brownfield adoption contains legacy
 rule debt; feature sync requires a completed Unit; drift reconciliation reviews a bounded batch without defining
 adoption readiness. None establishes the transition without inventing delivery history.
 

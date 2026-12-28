@@ -128,7 +128,7 @@ Planning does not add an unsupported dependency field before that work is availa
    without switching another task's checkout. Report the base commit used, without implying remote freshness.
    When work disappeared through handoff or another lifecycle action, inspect the focused code/Git facts needed
    to establish its disposition and the milestone's phase-level exit outcome. Do not enumerate every historic
-   descendant or require a saved MS-to-PROP-to-SPEC mapping.
+   descendant or require a saved milestone-to-proposal-to-spec mapping.
 3. Present one concrete close candidate: decomposition sufficient, directly associated work delivered or explicitly
    excluded/moved, and exit condition met for the resulting agreed scope. Explicit scope reduction updates the goal
    or exit condition where needed. State delivery and exclusion distinctly. Known outstanding work or a missing,

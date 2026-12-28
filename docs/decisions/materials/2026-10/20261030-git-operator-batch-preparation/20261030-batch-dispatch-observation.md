@@ -9,7 +9,7 @@ created_at: 2026-10-30
 
 ## Evidence boundary
 
-Repository: devkit, base `main` at `fdba6646` (the six `MS-git-operator-lifecycle-refinement` children after their
+Repository: devkit, base `main` at `fdba6646` (the six child proposals for the Git operator lifecycle after their
 plan-intent records). The Host reported this observation to the Planning worker of
 `SPEC-git-operator-batch-preparation`. The worker did not see the operator's transcript; it checked the resulting
 worktree it runs in (`plan-git-operator-batch-preparation`, created from `fdba6646`, with its environment and managed

@@ -21,12 +21,13 @@ LIST_FIELDS = (
     "related_usecases",
     "related_capabilities",
     "depends_on",
+    "proposals",
     "related_designs",
     "related_domains",
     "related_operations",
     INVARIANTS,
 )
-SCALAR_FIELDS = ("spec", "plan", "milestone")
+SCALAR_FIELDS = ("spec", "plan")
 # Where a document came from: an edge of its history, not of the current contract.
 PROVENANCE_FIELDS = ("proposal", "decomposed_from", "supersedes")
 # Previous or alternate IDs of the document itself: identity, never a reference (``ADR-document-id-aliases``).
@@ -136,6 +137,11 @@ class Document:
     def layout_path(self) -> str:
         """The path used to recognize an anchor, projected only for pinned historical documents."""
         return self.path
+
+    @property
+    def proposals(self) -> tuple[str, ...]:
+        """Direct milestone members in declaration order, excluding incidental prose references."""
+        return tuple(ref.target for ref in self.references if ref.field == "proposals")
 
     @property
     def status(self) -> str:

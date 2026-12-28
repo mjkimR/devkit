@@ -88,6 +88,49 @@ def test_malformed_reference_fields_are_issues() -> None:
     ]
 
 
+@pytest.mark.parametrize(
+    ("field", "members"),
+    [
+        ("", ()),
+        ("proposals: []\n", ()),
+        ("proposals:\n  - PROP-b\n  - 'PROP-a'\n", ("PROP-b", "PROP-a")),
+    ],
+)
+@pytest.mark.contract("CAP-DOCS-document-model#relation-fields")
+def test_milestone_membership_excludes_prose_and_prerequisites(field: str, members: tuple[str, ...]) -> None:
+    text = _doc("See `PROP-other`.", f"id: MS-main\ndepends_on: [MS-first]\n{field}")
+    milestone = parse_document("docs/work/roadmap/MS-main.md", text)
+    assert milestone is not None and not milestone.issues
+    assert milestone.proposals == members
+
+
+@pytest.mark.parametrize("value", ["PROP-x", "[1]", "null", "[PROP-x, PROP-x]"])
+@pytest.mark.contract("CAP-DOCS-document-model#relation-fields")
+def test_milestone_membership_requires_distinct_ids_in_a_list(value: str) -> None:
+    text = _doc("", f"id: MS-main\nproposals: {value}\n")
+    milestone = parse_document("docs/work/roadmap/MS-main.md", text)
+    assert milestone is not None
+    assert len(milestone.issues) == 1 and milestone.issues[0].line == 3
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#relation-fields")
+def test_only_milestones_declare_proposals_and_pinned_sources_retain_old_evidence() -> None:
+    path = "docs/work/proposals/PROP-x/proposal.md"
+    proposal = parse_document(path, _doc("", "id: PROP-x\nproposals: [PROP-y]\n"))
+    assert proposal is not None and proposal.issues and not proposal.references
+    retained = parse_document(path, _doc("", "id: PROP-x\nmilestone: MS-old\n"), pinned=True)
+    assert retained is not None and not retained.issues and not retained.references
+    assert retained.frontmatter["milestone"] == "MS-old"
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#relation-fields")
+def test_misplaced_merged_membership_fields_are_reported_without_direct_yaml_nodes() -> None:
+    text = _doc("", "id: PROP-x\n<<: {milestone: MS-old, proposals: [PROP-y]}\n")
+    proposal = parse_document("docs/work/proposals/PROP-x/proposal.md", text)
+    assert proposal is not None and not proposal.references
+    assert len(proposal.issues) == 2
+
+
 @pytest.mark.contract("CAP-DOCS-document-model#prose-references")
 def test_body_references() -> None:
     body = "# [CAP-CORE-x] Title\n\nSee `UC-a` and [ADR-b], not `UC-a b` or `x UC-c`.\n"

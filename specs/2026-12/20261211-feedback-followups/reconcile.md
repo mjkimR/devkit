@@ -43,7 +43,7 @@ formal_docs:
   sentences now name the user-global exception; its decision is unchanged.
 - `CAP-DIST-context-and-playbooks` §1 and `docs/development/reference/distribution.md` cite the new ADR beside the
   existing exception; no rule changes. `CAP-DIST-global-scope` already states the rule and is unchanged.
-- `MS-living-spec-status-simplification` (planned): three `sweep` playbook mentions name the `essential` bundle's
+- The Living Spec status simplification milestone (planned): three `sweep` playbook mentions name the `essential` bundle's
   `code-sweep` skill (its docs drift area where the original named the drift area).
 - No capability rule was `[planned]` in a target; no `status: planned` document changes status (the milestone stays
   `planned`). No use case's goal changes.

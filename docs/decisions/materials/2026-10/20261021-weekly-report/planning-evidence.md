@@ -2,9 +2,9 @@
 
 Inspected base: `e82940d0982173411c4e26a5bc223e677d4be9b8`.
 
-- `MS-reporting-and-actionable-insights` requires manual reports, comparable findings, independent publication,
+- The reporting plan calls for manual reports, comparable findings, independent publication,
   and reporting/upkeep/all catalog selections. The proposal maps each requirement to procedure and verification.
-- `MS-maintenance-history` already tracks durable GitHub storage and concurrent publication protocol. No such
+- The maintenance history plan already tracks durable GitHub storage and concurrent publication protocol. No such
   runtime is needed here; generic publication uses a destination-selected existing tool, with explicit authority.
 - `SPEC-periodic-drift-reconciliation` defines incremental opt-in maintenance delivery. On this base the catalog
   README and source contain response-style and host-observer only; Development may initialize maintenance with

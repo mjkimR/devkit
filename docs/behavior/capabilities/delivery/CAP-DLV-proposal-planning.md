@@ -112,8 +112,8 @@ Applies: global/intent/recurring-decisions
    workspace is `SPEC_PROPOSAL_TARGET_EXISTS`; a proposal alias whose `SPEC-` translation has a date-based form
    (`PROP-<YYYYMMDD>-<x>`) is `SPEC_PROPOSAL_INVALID`; a legacy proposal or PADR slug whose first segment has no letter is
    `SPEC_PROPOSAL_SLUG_INVALID`.
-5. **Roll back a failed write**: any failure or interrupt while writing the spec bundle, the blueprint, the ADRs or
-   moving the materials and carried files removes what was written, restores the text of every ADR it gave a pointer
+5. **Roll back a failed write**: any failure or interrupt while writing the spec bundle, the blueprint, the ADRs, the membership list or
+   moving the materials and carried files removes what was written, restores the affected milestone and every ADR it gave a pointer
    (`CAP-DLV-proposal-handoff#padr-promotion`), moves them back and keeps the proposal, so the handoff can be rerun. The roll-back MUST NOT remove a directory that still holds something it could not move back, and MUST
    NOT move, remove or record a path that existed before the handoff: no pre-existing file or directory of a merged
    materials directory is recorded as written or moved, on one file system or across file systems. An advisory
@@ -202,7 +202,7 @@ Applies: global/intent/recurring-decisions
     When a draft shows mixed task kinds or goals that can be verified, shipped and rolled back separately, the Host
     SHOULD propose a split to the user before Planning, a direct acceptance or a session reclassification. `size`
     decides no split and no eligibility (`CAP-DLV-proposal-planning#advisory-execution-estimate`). The exits, applied on the user's decision:
-    split (`new --decomposed-from`, keeping the parent's `milestone`) or promote (a new milestone holding the children,
+    split (`new --decomposed-from`, replacing the parent with the child IDs in its milestone's `proposals` list if assigned) or promote (a new milestone holding the children,
     for three or more children or a long-running theme). Backlog MAY delegate a decomposition to the read-only
     `decomposer` role
     (`CAP-DLV-delivery-roles` §4.1), only for a merged `needs_decompose` return, the user's request or a screen that
@@ -484,7 +484,6 @@ This table describes formal proposals. Adoption takes the request metadata from 
 | `namespace` | Optional (`--namespace`): `global` or a registered namespace (`CAP-DOCS-namespaces`); carried to `spec.md`. Every file of the bundle belongs to it. |
 | `priority` | `critical`, `high` (scaffolded), `medium`, `low`. |
 | `size` | An advisory execution estimate (`CAP-DLV-proposal-planning#advisory-execution-estimate`) counted in dependent waves (waves whose predecessors need verification), ignoring worker count, retries, review waits and capacity-driven serialization and, beyond `S`, leaf count: `S` one wave with one leaf; `M` (scaffolded) one wave; `L` two or three dependent waves; `XL` four or more dependent waves, including a single serial migration. The orchestrator chooses the leaf count. No command reads it; spec-next orders by it. |
-| `milestone` | Optional (`--milestone`): one existing MS ID at the global roadmap root or a registered namespace's roadmap root (`CAP-GOV-spec-rules` Milestone validation contract) for planned/active or in that docs root's `_archive/work/roadmap/` for done/dropped, or one of its aliases (the canonical ID is written); canonical filename/identity and status/location are validated before writing and never carried to `spec.md`. A done or dropped milestone returns `SPEC_PROPOSAL_MILESTONE_INACTIVE` without blocking creation or changing the milestone. |
 | `boundaries` | `owns` (scaffolded: the target area) and `excludes` (scaffolded: `docs/decisions/records/`); carried to `plan.md` and `tasks.md`. |
 | `task_kind` | `feature` (scaffolded default) or `bugfix` (`--task-kind`): the provisional `task-kind`, confirmed at `plan-accept`; the spec follows `sdd-spec-<task_kind>`. |
 | `planning_effort` | `low`, `medium` (scaffolded default) or `high` (`--planning-effort`): non-authoritative Planning `activity-effort` hint, stated at intake; not carried to `spec.md`. |
@@ -530,7 +529,7 @@ and requires no milestone review, reset or reconfirmation. Handoff removes direc
 implementation; unfinished work still in the agreed scope blocks closure. At close, inspect code/Git as needed
 rather than retaining delivery lineage. Actual new work, exclusion or moving scope elsewhere changes semantic
 scope; explicit exclusion/movement is a scope disposition, never delivery. `CAP-DLV-backlog-and-milestones` defines the
-current two-confirmation Backlog review. No lifecycle hook or runtime milestone mutation is introduced.
+current two-confirmation Backlog review. Membership removal leaves the milestone status and both completion assertions unchanged.
 
 ### 4.5 Lifecycle interfaces
 

@@ -44,7 +44,8 @@ def test_anchor_field_shapes(edges: str, issues: bool) -> None:
 def test_dependency_targets_are_exact_anchors(tmp_path: Path, target: str, path: str) -> None:
     files = {"docs/work/proposals/PROP-x/proposal.md": doc("PROP-x", f"depends_on: [{target}]\n"), path: doc(target)}
     found = check(DocumentReferenceRule(), tmp_path, files)
-    assert any("depends_on" in v.message for v in found)
+    expected = "milestone ID" if target.startswith("MS-") else "depends_on"
+    assert any(expected in v.message for v in found)
 
 
 def test_mixed_cycle_and_completed_terminal(tmp_path: Path) -> None:
@@ -73,11 +74,14 @@ def test_missing_ambiguous_self_and_namespaced_edges(tmp_path: Path) -> None:
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#relation-fields")
-def test_spec_milestone_is_not_membership(workspace: Path, write) -> None:
+def test_legacy_milestone_fields_are_invalid_and_create_no_membership(workspace: Path, write) -> None:
     write("docs/work/roadmap/MS-theme.md", doc("MS-theme"))
     write("specs/2026-10/x/spec.md", doc("SPEC-x", "milestone: MS-theme\n"))
     write("docs/work/proposals/PROP-y/proposal.md", doc("PROP-y", "milestone: MS-theme\n"))
-    assert set(DocumentIndex.load(workspace).incoming("MS-theme")) == {"PROP-y"}
+    index = DocumentIndex.load(workspace)
+    assert not index.incoming("MS-theme")
+    for identifier in ("SPEC-x", "PROP-y"):
+        assert "milestone" in index.resolve(identifier).issues[0].message
 
 
 def test_handoff_autofix_requires_an_exact_spec_anchor(tmp_path: Path) -> None:

@@ -68,7 +68,7 @@ and distribution. Evidence below is rechecked at worktree HEAD `535ebecf8` and i
       `reconcile-reviewer` envelopes (`CAP-DLV-delivery-workflows`).
 3. **No global closure exists**: the only release variant that installs a `uv tool` is `tool` (`devkit-dist` with
    `devkit-agt`, `scripts/releases/install.py:19`); `devkit-essential` and `devkit-dispatch` exist only in proposals
-   and `MS-agent-asset-consolidation`.
+   and the agent asset consolidation milestone.
 
 **Hypothesis**: A `packages/devkit-dispatch` plugin carrying the Codex runner as `devkit codex`, an `orchestrate-codex`
 bundle that calls it through the user's global devkit tool, and the existing `tool` release closure extended with it

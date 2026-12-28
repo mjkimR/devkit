@@ -36,7 +36,7 @@ from devkit_core.core.frontmatter import parse, scalar
 from devkit_dist.base.docs_layout import GROUPED, check_docs_root
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import EFFORTS, PROPOSAL_FILE, PROPOSALS, TARGET_DOCS
-from devkit_docs.features.documents import MILESTONE_ARCHIVED_STATUSES, DocumentIndex
+from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.repositories.config import read_docs_config
 from devkit_docs.features.documents.services.namespaces import detect, require
@@ -48,7 +48,6 @@ from devkit_spec.base.errors import (
     ProposalExistsError,
     ProposalInPlanningError,
     ProposalInvalidError,
-    ProposalMilestoneInactiveNotice,
     ProposalNotApprovedError,
     ProposalNotFoundError,
     ProposalSlugConflictError,
@@ -305,7 +304,6 @@ def _proposal(
     slug: str,
     title: str,
     area: str,
-    milestone: str,
     task_kind: str,
     namespace: str,
     summary: str,
@@ -323,7 +321,6 @@ def _proposal(
         else "# summary: <one or two English sentences: what this proposal changes and why>"
     )
     namespace_line = f"namespace: {scalar(namespace)}\n" if namespace else ""
-    milestone_line = f"milestone: {scalar(milestone)}\n" if milestone else ""
     planning_effort_line = f"planning_effort: {planning_effort:<20} # low | medium | high (hint for Planning)"
     dev_effort_line = f"dev_effort: {dev_effort:<25} # low | medium | high (hint for Development)"
     task_kind_line = f"task_kind: {task_kind:<26} # feature | bugfix: the spec follows sdd-spec-<task_kind>"
@@ -343,7 +340,7 @@ target_area: {scalar(area)}
 size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
 {planning_effort_line}
 {dev_effort_line}
-{milestone_line}boundaries:
+boundaries:
   owns:
     - {scalar(area)}
   excludes:
@@ -632,7 +629,6 @@ class CreateProposalUseCase(BaseUseCase):
         *,
         title: str | None = None,
         target_area: str | None = None,
-        milestone: str | None = None,
         task_kind: str | None = None,
         planning_effort: str | None = None,
         dev_effort: str | None = None,
@@ -681,7 +677,6 @@ class CreateProposalUseCase(BaseUseCase):
             creation_options = {
                 "--title": title,
                 "--target-area": target_area,
-                "--milestone": milestone,
                 "--task-kind": task_kind if not from_queue else None,
                 "--planning-effort": planning_effort,
                 "--dev-effort": dev_effort,
@@ -727,7 +722,6 @@ class CreateProposalUseCase(BaseUseCase):
             namespace = meta.get("namespace")
             cwd = None
             summary = meta["summary"]
-            milestone = meta.get("milestone")
             supersedes = meta.get("supersedes")
             decomposed_from = meta.get("decomposed_from")
             for alias in meta.get("aliases", []):
@@ -737,9 +731,8 @@ class CreateProposalUseCase(BaseUseCase):
         kind = require_task_kind(task_kind)
         planning = require_effort(planning_effort, "--planning-effort")
         dev = require_effort(dev_effort, "--dev-effort")
-        from devkit_spec.features.proposals.usecases.roadmap import decomposition_source, milestone_id
+        from devkit_spec.features.proposals.usecases.roadmap import decomposition_source
 
-        milestone = milestone_id(root, milestone)
         decomposed_from = decomposition_source(root, decomposed_from, slug)
         replaced = _supersedes(supersedes, slug)
         _check_superseded(root, replaced)
@@ -783,7 +776,6 @@ class CreateProposalUseCase(BaseUseCase):
                 slug,
                 title,
                 area,
-                (milestone or "").strip(),
                 kind,
                 namespace or "",
                 summary or "",
@@ -828,15 +820,6 @@ class CreateProposalUseCase(BaseUseCase):
             planning_effort=planning,
             dev_effort=dev,
         )
-        milestone_document = index.canonical(milestone) if milestone is not None else None
-        if milestone_document is not None and milestone_document[0].status in MILESTONE_ARCHIVED_STATUSES:
-            document = milestone_document[0]
-            result.notices.append(
-                ProposalMilestoneInactiveNotice(
-                    f"{result.id} was assigned to milestone {document.id}, whose status is {document.status}",
-                    target_files=[result.path, document.path],
-                )
-            )
         if unbound is not None:
             fix, choices = unbound_guidance(root, result.dir, PROPOSAL_WORKFLOW)
             result.notices.append(

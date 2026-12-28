@@ -227,7 +227,7 @@ ROWS: tuple[KindDefinition, ...] = (
         rules=False,
         terminal_statuses=frozenset({"rejected"}),
         default_status="draft",
-        relation_fields=(),
+        relation_fields=("proposals",),
     ),
     KindDefinition(
         Kind.PROPOSAL_DECISION,
@@ -363,7 +363,7 @@ ROWS: tuple[KindDefinition, ...] = (
         rules=False,
         terminal_statuses=_NONE,
         default_status="planned",
-        relation_fields=("milestone", "depends_on"),
+        relation_fields=("depends_on",),
     ),
     KindDefinition(
         Kind.DESIGN,

@@ -290,8 +290,8 @@ never load `devkit-docs`.
 - **Readiness**: a milestone is ready when every milestone in its `depends_on` is `done` or `dropped`. A `depends_on`
   naming no milestone is shown as unknown and never counts as satisfied.
 - **Source**: milestones and members come from the registered working tree. Other branches are not enumerated. Check: `frontend/src/features/roadmap/RoadmapView.test.ts`.
-- **Members**: direct PROP anchors whose `milestone` names the milestone in the registered working tree. Rejected proposals are not members.
-  SPEC milestone metadata is ignored, including historical metadata; SPECs never replace proposals by slug.
+- **Members**: the roadmap joins each milestone's `proposals` list to exact PROP anchors across namespaces.
+  An absent or empty list has no members. Exclude rejected proposals and never substitute a same-slug spec.
   The roadmap loader reads structural milestone and direct proposal anchors only. It resolves the complete global
   and namespace milestone set before filtering history, so hidden done/dropped prerequisites remain satisfied across roots. Direct proposals do not certify completion.
   One member per slug is displayed.

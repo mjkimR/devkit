@@ -140,9 +140,21 @@ def test_missing_approach_does_not_release_a_transfer(repo: Path) -> None:
     assert not dependency_ready(DocumentIndex.load(repo), "SPEC-cancel")
 
 
-@pytest.mark.parametrize("original", [_PROPOSAL, "docs/proposals/PROP-cancel/proposal.md"])
-def test_transferred_completion_requires_original_request_and_reachable_verification(repo: Path, original: str) -> None:
-    proposal = write_file(repo, original, _QUEUED)
+@pytest.mark.parametrize(
+    ("original", "placement"),
+    [
+        (_PROPOSAL, {}),
+        (_PROPOSAL, {"milestone": None}),
+        ("docs/proposals/PROP-cancel/proposal.md", {"milestone": "MS-old"}),
+    ],
+)
+def test_transferred_completion_requires_original_request_and_reachable_verification(
+    repo: Path, original: str, placement: dict[str, str | None]
+) -> None:
+    text = _QUEUED
+    if placement.get("milestone"):
+        text = text.replace("status: queued", f"status: queued\nmilestone: {placement['milestone']}")
+    proposal = write_file(repo, original, text)
     source = _commit(repo)
     proposal.unlink()
     write_file(repo, _PATH, _ADAPTIVE.replace("returned", "completed"))
@@ -159,7 +171,7 @@ def test_transferred_completion_requires_original_request_and_reachable_verifica
         "rationale": "Imports take too long.\n### Constraint\nSmall batches only.",
         "links": [],
         "priority": None,
-        "milestone": None,
+        **placement,
         "paths": {"proposal.md": "spec.md"},
         "outcome": "Cancellation works.",
         "verification": "checks/import.md",
@@ -174,6 +186,7 @@ def test_transferred_completion_requires_original_request_and_reachable_verifica
         {"goal": "Load faster."},
         {"rationale": "Something else."},
         {"priority": "low"},
+        {"milestone": "MS-wrong"},
         {"paths": {"proposal.md": "spec.md", "other.md": 4}},
         {"outcome": ""},
         {"verification": "../spec.md"},

@@ -34,7 +34,7 @@ the 59 capability documents hold 650 column-0 numbered rules with a bold name
 This spec gives each such rule the computed ID `<CAP ID>#<slug>`, makes the document model parse rule citations,
 lets `devkit docs resolve` and `devkit docs refs` address a rule (`UC-find-the-right-documents` keeps its steps: rule
 lookup uses the same commands), and adds the checks that keep slugs unique and citations current. It is the base the
-later proposals of `MS-capability-contract-status` (contract test markers, planned markers, rule status lookup) build
+later proposals of the capability contract status milestone (contract test markers, planned markers, rule status lookup) build
 on.
 
 Examples below use fixture IDs (CAP-A-x, UC-a) as plain text or inside double-backtick spans, because a
@@ -54,7 +54,7 @@ single-backtick span holding a capability ID with a fragment is a rule citation 
 1. **Scope Excluded**: rule aliases or any other mechanism that keeps an old slug resolvable after a rename (user
    decision, `ADR-capability-rule-ids` rule 8); explicit per-rule anchors.
 2. **Scope Excluded**: computed rule status, contract test markers, planned or partial markers and the rule lookup
-   report (sibling proposals of `MS-capability-contract-status`); hand-maintained status documents or fields; stored
+   report (sibling proposals of the capability contract status milestone); hand-maintained status documents or fields; stored
    status reports, test results or per-rule verification SHAs.
 3. **Scope Excluded**: viewer links for rule citations (the viewer keeps rendering them as plain code) and a
    usecase-derived status display.

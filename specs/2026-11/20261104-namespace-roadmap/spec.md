@@ -31,7 +31,7 @@ The namespace layer already supplies what per-namespace milestones need: members
 `living_path` already maps `docs/packages/<name>/roadmap/X` to `docs/roadmap/X` for the rules. This spec allows the
 placement and makes the lifecycle checks namespace-aware. The decision is `ADR-namespace-milestone-roots`, promoted at
 handoff; the Planning spike inventory is retained at `docs/materials/2026-11/20261104-namespace-roadmap/global-roadmap-root-inventory.md`.
-This is the first direct member of `MS-monorepo-namespace-support`.
+This is the first direct member of the monorepo namespace support milestone.
 
 ## 2. User Stories
 
@@ -68,8 +68,8 @@ the command behavior by the integration tests of `devkit-docs` and `devkit-spec`
 `spec` bundle's guidance test. "Registered" means listed in `[[tool.docs.namespaces]]` of `.devkit/config.toml`.
 
 ### [AC-01] A registered namespace milestone at each lifecycle location passes `RULE-id-convention`
-- **Given** a workspace registering namespace `api` and milestone files `docs/packages/api/roadmap/MS-example.md`
-  with `status: planned` or `active`, and `docs/packages/api/roadmap/_archive/MS-example.md` with `status: done` or
+- **Given** a workspace registering namespace `api` and milestone files `docs/packages/api/roadmap/MS-<example>.md`
+  with `status: planned` or `active`, and `docs/packages/api/roadmap/_archive/MS-<example>.md` with `status: done` or
   `dropped`, each with `id` equal to its file stem
 - **When** `RULE-id-convention` checks the file
 - **Then** it reports no violation, the file is not moved and its text is unchanged; the global pairs keep their
@@ -77,9 +77,9 @@ the command behavior by the integration tests of `devkit-docs` and `devkit-spec`
 
 ### [AC-02] Misplaced namespace milestones are reported with both roots in the remediation
 - **Given** the same workspace
-- **When** `RULE-id-convention` checks `docs/packages/api/roadmap/MS-example.md` with `status: done` or `dropped`,
-  `docs/packages/api/roadmap/_archive/MS-example.md` with `status: planned` or `active`,
-  `docs/packages/api/roadmap/2026/MS-example.md`, or `docs/packages/web/roadmap/MS-example.md` where `web` is not
+- **When** `RULE-id-convention` checks `docs/packages/api/roadmap/MS-<example>.md` with `status: done` or `dropped`,
+  `docs/packages/api/roadmap/_archive/MS-<example>.md` with `status: planned` or `active`,
+  `docs/packages/api/roadmap/2026/MS-<example>.md`, or `docs/packages/web/roadmap/MS-<example>.md` where `web` is not
   registered
 - **Then** each is reported as an invalid partition path, is not fixed, and the message and remediation name both
   `docs/roadmap/` and `docs/packages/<name>/roadmap/` with `_archive/` for done/dropped; a milestone document
@@ -87,36 +87,36 @@ the command behavior by the integration tests of `devkit-docs` and `devkit-spec`
 
 ### [AC-03] `RULE-spec-format` checks a namespace milestone as it checks a global one
 - **Given** a workspace registering namespace `api`
-- **When** `RULE-spec-format` runs with no explicit targets, and `docs/packages/api/roadmap/MS-a.md` has
+- **When** `RULE-spec-format` runs with no explicit targets, and `docs/packages/api/roadmap/MS-<a>.md` has
   `status: draft` and no `created_at`
 - **Then** the milestone status is reported as `milestone status must be planned | active | done | dropped` (not
-  fixable) and the missing `created_at` is reported and fixed with `--fix`; `docs/packages/api/roadmap/_archive/MS-done.md`
+  fixable) and the missing `created_at` is reported and fixed with `--fix`; `docs/packages/api/roadmap/_archive/MS-<done>.md`
   with `status: done` is history, checked only as an explicit target, and keeps its status and placement after a fix.
-  An unregistered `docs/packages/web/roadmap/MS-b.md` is not scanned by default.
+  An unregistered `docs/packages/web/roadmap/MS-<b>.md` is not scanned by default.
 
 ### [AC-04] `devkit spec proposal new --milestone` accepts a milestone at either root
-- **Given** a workspace registering namespace `api` with `docs/packages/api/roadmap/MS-api-launch.md` (`status: active`)
-  and `docs/roadmap/MS-foundation.md` (`status: planned`)
-- **When** `devkit spec proposal new member --milestone` MS-api-launch runs from the repository root or from the
-  package's source directory, or with `--milestone` MS-foundation
-- **Then** it exits `0` and writes `milestone: MS-api-launch` (or MS-foundation) into the proposal's frontmatter;
+- **Given** a workspace registering namespace `api` with `docs/packages/api/roadmap/MS-<api-slug>.md` (`status: active`)
+  and `docs/roadmap/MS-<global-slug>.md` (`status: planned`)
+- **When** `devkit spec proposal new member --milestone MS-<api-slug>` runs from the repository root or from the
+  package's source directory, or with `--milestone MS-<global-slug>`
+- **Then** it exits `0` and writes `milestone: MS-<api-slug>` (or `MS-<global-slug>`) into the proposal's frontmatter;
   the milestone file is unchanged. A done or dropped namespace milestone in its `_archive/` still returns
   `SPEC_PROPOSAL_MILESTONE_INACTIVE` without blocking creation.
 
 ### [AC-05] An invalid namespace placement is refused before any write
-- **Given** the same workspace with `docs/packages/api/roadmap/MS-api-launch.md` whose `status` is `done`, or the
+- **Given** the same workspace with `docs/packages/api/roadmap/MS-<api-slug>.md` whose `status` is `done`, or the
   file under `docs/packages/api/roadmap/_archive/` with `status: active`, or at `docs/packages/web/roadmap/` where
   `web` is not registered
-- **When** `devkit spec proposal new member --milestone` MS-api-launch runs
+- **When** `devkit spec proposal new member --milestone MS-<api-slug>` runs
 - **Then** it fails with `ARGUMENT_INVALID` (exit `2`), the message names a milestone at the global or a namespace
   roadmap root, the fix names `devkit docs list milestone --all-namespaces`, and `docs/proposals/` is not created.
 
 ### [AC-06] `devkit docs list milestone` selects namespace milestones by the current directory
 - **Given** a workspace registering namespaces `api` (`services/api`) and `web` (`apps/web`) with milestones
-  `docs/packages/api/roadmap/MS-api-launch.md`, `docs/packages/web/roadmap/MS-web-launch.md` and
-  `docs/roadmap/MS-foundation.md`
+  `docs/packages/api/roadmap/MS-<api-slug>.md`, `docs/packages/web/roadmap/MS-<web-slug>.md` and
+  `docs/roadmap/MS-<global-slug>.md`
 - **When** `devkit docs list milestone --format json` runs from `services/api`
-- **Then** the documents are MS-api-launch and MS-foundation, each with its `namespace`; with `--all-namespaces`
+- **Then** the documents are the API and global milestones, each with its `namespace`; with `--all-namespaces`
   the documents are all three; from the repository root all three are listed.
 
 ### [AC-07] A monorepo passes `devkit rules check` with a cross-namespace milestone edge

@@ -7,7 +7,7 @@ spec: SPEC-milestone-owned-membership
 
 ## 1. Constitution & Invariant Review
 
-- AC-01, AC-02 and AC-03 implement the owner's decision in this task. A new ADR is required before implementation to supersede the membership clauses in `ADR-roadmap-and-milestones-ledger` §4 and revise the roadmap contract in `ARCH-01-introduction-and-goals`. Keep existing namespace roots and milestone prerequisites.
+- AC-01, AC-02 and AC-03 implement the owner's decision in this task. A new ADR is required before implementation to supersede the membership clauses in `ADR-roadmap-and-milestones-ledger` §4 and revise the roadmap contract in `ARCH-01-introduction-and-goals`. Keep existing namespace roots and milestone prerequisites. For AC-03 the owner's follow-up allows the Adaptive scratchpad to mention milestone IDs without creating membership.
 - AC-04 changes `CAP-DLV-proposal-authoring` and requires the same ADR to address historical placement in `ADR-shared-request-ownership` §4 and `INV-request-ownership#placement-on-return`. Preserve request identity, priority and history. Existing non-Markdown evidence stays readable.
 - AC-05 retains `INV-request-ownership#absence-is-no-delivery`, `CAP-DLV-backlog-and-milestones` §3.2 and the presentation in `CAP-VIEW-repository-viewer` §5.
 
@@ -28,7 +28,7 @@ milestone.depends_on -> other milestones -> readiness
 
 ## 4. Storage & State Management
 
-Move each existing proposal's placement to its owning milestone before removing that field. Remove legacy placement from historical Markdown specs and replace concrete milestone IDs throughout Markdown with equivalent descriptions. Omit milestone IDs from new `pickup.yaml` records. Explain the sequence in `guides/MIGRATION.md`. Update `DESIGN-proposal-handoff` with removal of consumed membership during transfer. Keep provenance separate from live membership under `INV-request-ownership`. Revise authoring guidance and templates so future work follows the same direction. Use existing lifecycle operations and review steps with no new background process or operator service.
+Move each existing proposal's placement to its owning milestone before removing that field. Remove legacy placement from historical Markdown specs and replace external citations with equivalent descriptions. Preserve the paths in `targets[].file` in `reconcile.md` and `target-docs.md` as filesystem change evidence. Leave scratchpad mentions in `.devkit/adaptive-dev.md` outside membership lookup. Omit milestone IDs from new `pickup.yaml` records. Explain the sequence in `guides/MIGRATION.md`. Update `DESIGN-proposal-handoff` with removal of consumed membership during transfer. Keep provenance separate from live membership under `INV-request-ownership`. Revise authoring guidance and templates so future work follows the same direction. Use existing lifecycle operations and review steps with no new background process or operator service.
 
 ## 5. Error Handling & Edge Cases
 
@@ -37,7 +37,7 @@ Reject invalid membership at document validation. Do not infer replacement propo
 ## 6. Verification & Test Plan
 
 - AC-01 and AC-02 check graph direction, empty and invalid lists, exact anchor resolution and competing owners in document and rule tests.
-- AC-03 checks plain and formatted IDs, metadata, legal milestone references and syntax placeholders in rule tests.
+- AC-03 checks plain and formatted IDs, metadata, legal milestone references and syntax placeholders in rule tests. Verify that scratchpad IDs create no members and that both change records accept milestone file paths in `targets[].file` while rejecting prose references.
 - AC-04 checks creation options, SDD handoff, Adaptive pickup and retained history in lifecycle tests.
 - AC-05 checks membership, readiness and closed milestone warnings in viewer and hygiene tests. Run `just viewer check`, `just viewer test` and the reported frontend check.
 - Run `uv run devkit rules check`, `just lint-check`, `just check` and `just test-affected` on the combined change.

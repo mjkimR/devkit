@@ -22,8 +22,8 @@ Maintenance playbooks (`weekly-report`, `drift-reconciliation`, `review-refactor
 findings and decisions that later runs and reports need, but nothing keeps them beyond the run. Recording each run
 on a dedicated GitHub orphan branch through `gh api` keeps durable, revision-linked history apart from code history,
 without switching branches, staging files, creating local commits or pushing. Manual playbook delivery does not
-depend on it. This draft is the direct member of `MS-maintenance-run-history`, which took this scope over from
-`MS-maintenance-operations`.
+depend on it. This draft is the direct member of the maintenance run history milestone, which took this scope over from
+the maintenance operations milestone.
 
 ## 2. User Stories
 

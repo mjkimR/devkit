@@ -124,7 +124,7 @@ Codex delegation is emulated: absolute worktree paths, scoped commits and before
    otherwise valid membership simply because the file is archived.
 8. Existing milestone readiness treats both `done` and `dropped` prerequisites as satisfied. Resolve the complete
    milestone set before applying history display filters. Hiding a terminal document must not turn a known edge into
-   an unknown one. Preserve MS-only edges and direct PROP-only membership; SPECs acquire no milestone field.
+   an unknown one. Preserve milestone-only edges and direct PROP-only membership; SPECs acquire no milestone field.
 
 #### Viewer and lifecycle guidance
 
@@ -144,14 +144,13 @@ Codex delegation is emulated: absolute worktree paths, scoped commits and before
 
 #### Existing-history relocation and authority
 
-The captured candidate set is:
+The captured candidate set moved from `docs/roadmap/MS-<slug>.md` to
+`docs/roadmap/_archive/MS-<slug>.md` with these four slugs:
 
-| ID | Source | Destination |
-| --- | --- | --- |
-| MS-backlog-subagent-roles | `docs/roadmap/MS-backlog-subagent-roles.md` | `docs/roadmap/_archive/MS-backlog-subagent-roles.md` |
-| MS-idea-incubation | `docs/roadmap/MS-idea-incubation.md` | `docs/roadmap/_archive/MS-idea-incubation.md` |
-| MS-maintenance-operations | `docs/roadmap/MS-maintenance-operations.md` | `docs/roadmap/_archive/MS-maintenance-operations.md` |
-| MS-ux-documentation | `docs/roadmap/MS-ux-documentation.md` | `docs/roadmap/_archive/MS-ux-documentation.md` |
+- `backlog-subagent-roles`
+- `idea-incubation`
+- `maintenance-operations`
+- `ux-documentation`
 
 All four are done. The manifest records their current bytes and SHA256; synthetic fixtures exercise dropped history.
 No source/destination collision exists in this snapshot. There are no live Markdown file links to these exact paths;

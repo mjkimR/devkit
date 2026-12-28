@@ -25,8 +25,8 @@ although `CAP-DOCS-namespaces` says it does. Only design, domain and operations 
 search and `devkit docs evidence`. No governance rule reads status: a document describing behavior not built yet is
 held to the liveness checks of current behavior (entrypoint existence, cited `devkit` commands, use case and screen
 agreement), so the Living Spec can state unbuilt direction only as planned capability rules
-(`ADR-planned-direction-placement` clause 7). `MS-living-spec-status-simplification` asks for Doc-first design:
-whole documents that describe a planned state.
+(`ADR-planned-direction-placement` clause 7). Doc-first design needs whole documents that describe
+a planned state.
 
 ## 2. Decision Drivers
 
@@ -119,7 +119,7 @@ Adding `retired` of the four remaining Living Spec kinds to the terminal table i
 - Bad: consumer projects with `draft`, `proposed` or other legacy values get reports they resolve by hand, choosing
   `planned` or `active`; only `deprecated` and case variants are rewritten.
 - Bad: a planned document's entrypoints and command citations are unchecked until it becomes `active`; the
-  non-blocking drift notices of `MS-living-spec-status-simplification` cover the opposite drift.
+  planned non-blocking drift notices cover the opposite drift.
 - Follow-up: when a planned document's behavior is delivered, the delivering work sets it `active`, and its lifted
   checks apply again.
 

@@ -104,7 +104,7 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
   (`CAP-DLV-delivery-workflows`); the use case ends and `UC-plan-and-hand-off-a-proposal` continues.
 - **3c.** The Host's screen finds mixed task kinds or goals that can be verified,
   shipped and rolled back separately: the agent keeps it as one or more draft proposals in Backlog, splitting only on
-  the user's decision, optionally assigns an existing milestone at the global or a namespace roadmap root, and
+  the user's decision, optionally lists the drafts in a global or namespace milestone, and
   preserves the origin in `decomposed_from` or `supersedes` through handoff, without an external tracker
   (`CAP-HARN-agent-guidance`); the use case ends. A parser bugfix plus an independent search feature becomes two
   drafts; a four-stage migration with one end state and one rollback boundary stays one proposal estimated `size: XL`
@@ -211,7 +211,7 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **Covers**: 3c
 - **Given**: a formal draft must be decomposed
 - **When**: the agent follows Backlog
-- **Then**: it creates draft proposals, optionally assigns existing milestone IDs at the global or a namespace roadmap root, and preserves
+- **Then**: it creates draft proposals, optionally lists their IDs in a global or namespace milestone, and preserves
   `decomposed_from` and `supersedes` through handoff without requiring an external tracker
 
 ### Scenario 7: A required worktree hosts the task
