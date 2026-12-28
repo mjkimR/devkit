@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:57:43.552025Z'
+status: completed
+summary: Round 2 closes reconcile-check-01. The Host rechecked all three targets, including both corrections to the shared rule and context inventory. Predictions and reuse checks match the shipped guidance. The existing clear-method route remains in Adaptive.
+findings: []
+assumptions:
+- Self-verification of the two requested wording fixes in CAP-HARN-agent-guidance only, included in the working diff. No implemented behavior changed.
+checks: {}
+diff_scope:
+  base: 005f2de3b71adccb5e3c2956a5dcd8f1a6681807
+  head: 4ee3d6fce6350ff74ff2aa7fcd0da41b7df5bc6f

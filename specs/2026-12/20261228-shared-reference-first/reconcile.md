@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-shared-reference-first
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
     resolution: modified

@@ -2,7 +2,7 @@
 id: SPEC-shared-reference-first
 title: Share reference-first guidance across development
 summary: Consult applicable references before optional experiments in SDD and Adaptive. Distinguish experiments from tests and retain Adaptive iteration and stopping guidance.
-status: in-progress
+status: completed
 created: 2026-12-28
 related_capabilities: [CAP-HARN-agent-guidance, CAP-DLV-adaptive-development]
 related_usecases: []
