@@ -2,7 +2,7 @@
 id: PROP-multi-query-search
 title: Combine multiple document queries into one ranked result
 summary: "Search independent formulations together and return a bounded set of distinct hits."
-status: reviewing
+status: accepted
 created_at: 2026-12-28
 target_area: behavior/capabilities/search/
 priority: high
