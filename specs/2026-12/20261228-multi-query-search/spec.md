@@ -2,7 +2,7 @@
 id: SPEC-multi-query-search
 title: Combine multiple document queries into one ranked result
 summary: Search independent formulations together and return a bounded set of distinct hits.
-status: in-progress
+status: completed
 created: 2026-12-28
 related_capabilities: [CAP-SRCH-document-search, CAP-DOCS-document-search]
 related_usecases: [UC-find-the-right-documents]

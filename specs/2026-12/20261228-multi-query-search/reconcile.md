@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-multi-query-search
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/search/CAP-SRCH-document-search.md
     resolution: modified
