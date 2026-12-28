@@ -35,7 +35,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 - **What is not**: reference extraction skips code fences, indented code, inline code other than a single ID, HTML
   comments, escapes, link labels, `~~strikethrough~~` (a historical mention of a removed document stays allowed
   there) and a heading's own ID. External URLs, images, code files, documents without IDs, links with a fragment or
-  query and root-relative links keep Markdown links. Materials (`docs/decisions/materials/`, any `/materials/` directory) are
+  query and root-relative links keep Markdown links. Materials (`docs/reference/materials/`, any `/materials/` directory) are
   free-form; their prose and unrelated fields are not checked, while explicitly declared related_designs,
   related_domains and related_operations retain the typed role-reference contract.
 - **History**: completed spec bundles and valid returned Adaptive attempts, except for live feedback,

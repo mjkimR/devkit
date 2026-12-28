@@ -79,7 +79,7 @@ def test_collection_selects_terminal_feedback_under_specs_and_reports_exclusions
         ("fails `uv run devkit rules check <file>`", "unknown status"),
     ):
         assert_rule(step, *item)
-    assert_rule(step, "`docs/decisions/materials/`", "stays as written")
+    assert_rule(step, "`docs/reference/materials/`", "stays as written")
     assert_rule(step, "existing resolved `fb-consolidated-...` records", "other statuses stay in place")
 
 

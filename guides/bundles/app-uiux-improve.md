@@ -163,7 +163,7 @@ name them, and they change only on your explicit direction.
 
 ### Tracked context across worktrees
 
-To keep one tracked copy, put existing context under `docs/decisions/materials/impeccable/` (or your chosen in-repository
+To keep one tracked copy, put existing context under `docs/reference/materials/impeccable/` (or your chosen in-repository
 source directory) and commit that source through your own process. A typical source contains `PRODUCT.md`, optional
 `DESIGN.md` and optional `.impeccable/`. The helper creates none of this content.
 

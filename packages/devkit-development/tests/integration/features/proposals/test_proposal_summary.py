@@ -59,7 +59,7 @@ def test_handoff_carries_the_summary(workspace: Path) -> None:
     accept(proposal)
     result = handoff_proposal(workspace, "a", today=TODAY)
     assert _meta(spec_dir(workspace, "a") / "spec.md")["summary"] == SUMMARY
-    assert result.decisions[0].path == f"docs/decisions/records/{MONTH}/{STAMP}-use-jwt.md"
+    assert result.decisions[0].path == f"docs/direction/decisions/{MONTH}/{STAMP}-use-jwt.md"
     assert _meta(workspace / result.decisions[0].path)["summary"] == "Sessions are signed JWTs."
 
     plain = workspace / CreateProposalUseCase().execute(workspace, "b", today=TODAY).path

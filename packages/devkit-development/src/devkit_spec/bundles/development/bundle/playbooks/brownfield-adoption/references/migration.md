@@ -1,6 +1,6 @@
 # Legacy migration
 
-Read this when work touches an area with content under `docs/decisions/materials/_legacy/`, or when the user asks to migrate
+Read this when work touches an area with content under `docs/reference/materials/_legacy/`, or when the user asks to migrate
 legacy content up front.
 
 ## Destinations
@@ -10,7 +10,7 @@ legacy content up front.
 | Behavior the system provides, its scope and invariants | Capability `docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md` |
 | An actor's goal with its flow, failure paths or acceptance scenarios | Use case `docs/behavior/usecases/<area>/UC-<slug>.md` |
 | Context, containers, components, runtime, deployment, cross-cutting concepts | arc42 chapter `docs/system/architecture/ARCH-<NN>-<slug>.md` |
-| A decision with its rationale | `docs/decisions/records/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, dated by the original decision |
+| A decision with its rationale | `docs/direction/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, dated by the original decision |
 | Conceptual meanings, identities, relationships and lifecycles | Formal DOMAIN `docs/system/domain/<area>/DOMAIN-<slug>.md` |
 | Implementation mechanisms, independently maintained examples and datasheets | Formal DESIGN bundle `docs/system/designs/<area>/DESIGN-<slug>/design.md` |
 | Operational symptoms, evidence, normal-state observation and existing action-owner routes | Formal OPS `docs/reference/operations/OPS-<slug>.md` |

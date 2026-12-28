@@ -237,9 +237,9 @@ def test_identity_commands_find_a_document_of_another_namespace(
     monorepo: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     write("docs/packages/api/behavior/usecases/core/UC-api-x.md", _doc("UC-api-x") + "Uses `CAP-WEB-search`.\n")
-    write("docs/packages/web/decisions/records/ADR-web-old.md", _doc("ADR-web-old").replace("active", "accepted"))
+    write("docs/packages/web/direction/decisions/ADR-web-old.md", _doc("ADR-web-old").replace("active", "accepted"))
     write(
-        "docs/packages/web/decisions/records/ADR-web-new.md",
+        "docs/packages/web/direction/decisions/ADR-web-new.md",
         _doc("ADR-web-new", "supersedes: ADR-web-old\n").replace("active", "accepted"),
     )
     monkeypatch.chdir(monorepo / "services/api/src")

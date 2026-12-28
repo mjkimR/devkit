@@ -21,7 +21,7 @@ Snapshot = dict[str, tuple[str, bytes, int]]
 
 
 def _dest(slug: str) -> str:
-    return f"docs/decisions/materials/{MONTH}/{STAMP}-{slug}"
+    return f"docs/reference/materials/{MONTH}/{STAMP}-{slug}"
 
 
 def _new(root: Path, slug: str) -> Path:
@@ -82,7 +82,7 @@ def test_merges_disjoint_materials_into_an_existing_directory(workspace: Path, w
     assert (dest / "fresh/deep/d.txt").read_text(encoding="utf-8") == "deep\n"
     assert (dest / "notes.md").read_text(encoding="utf-8") == "# Notes\n"
     assert not bundle.exists()
-    assert (workspace / f"docs/decisions/records/{MONTH}/{STAMP}-pick-disjoint.md").is_file()
+    assert (workspace / f"docs/direction/decisions/{MONTH}/{STAMP}-pick-disjoint.md").is_file()
 
 
 def test_without_an_existing_directory_nothing_is_merged(workspace: Path, write: Write) -> None:
@@ -116,7 +116,7 @@ def test_drops_byte_identical_duplicates_and_keeps_the_destination_copy(workspac
     assert (dest / "other.md").is_file()
     # A link to the dropped copy reaches the kept one.
     use_case = (workspace / "docs/behavior/usecases/UC-a.md").read_text(encoding="utf-8")
-    assert f"[same](../../decisions/materials/{MONTH}/{STAMP}-dups/same.md)" in use_case
+    assert f"[same](../../reference/materials/{MONTH}/{STAMP}-dups/same.md)" in use_case
 
 
 def _different_content(root: Path, write: Write) -> tuple[str, str]:
@@ -162,7 +162,7 @@ def _link_above_a_planned_path(root: Path, write: Write) -> tuple[str, str]:
 
 def _destination_is_a_link(root: Path, write: Write) -> tuple[str, str]:
     write("docs/elsewhere/keep.md", "keep\n")
-    (root / f"docs/decisions/materials/{MONTH}").mkdir(parents=True)
+    (root / f"docs/reference/materials/{MONTH}").mkdir(parents=True)
     (root / _dest("clash")).symlink_to(root / "docs/elsewhere", target_is_directory=True)
     write("docs/work/proposals/PROP-clash/materials/x.md", "# x\n")
     return "materials", ""
@@ -229,7 +229,7 @@ def test_refuses_a_conflict_before_writing_anything(
     bundle = _new(workspace, "clash")
     source, destination = arrange(workspace, write)
     dest = workspace / _dest("clash")
-    trees = [bundle, workspace / f"docs/decisions/materials/{MONTH}", workspace / "docs/elsewhere"]
+    trees = [bundle, workspace / f"docs/reference/materials/{MONTH}", workspace / "docs/elsewhere"]
     before = [_snapshot(tree) for tree in trees]
 
     with pytest.raises(ProposalTargetExistsError) as raised:
@@ -252,7 +252,7 @@ def test_refuses_a_conflict_before_writing_anything(
     else:  # the dated path itself is no directory: the fix renames it aside, keeping its content
         assert error.fix.startswith(f"Rename {destination_rel} aside ({kind}: it is not a real directory)")
     assert [_snapshot(tree) for tree in trees] == before
-    assert not (workspace / "specs").exists() and not (workspace / "docs/decisions/records").exists()
+    assert not (workspace / "specs").exists() and not (workspace / "docs/direction/decisions").exists()
 
 
 def test_an_unreadable_file_is_refused_before_writing(
@@ -416,7 +416,7 @@ def test_links_of_pre_existing_files_resolve_from_where_they_are(workspace: Path
     _new(workspace, "links")
     dest = _dest("links")
     write(f"{dest}/bench.json", "{}\n")
-    write(f"docs/decisions/materials/{MONTH}/month.md", "# Month\n")
+    write(f"docs/reference/materials/{MONTH}/month.md", "# Month\n")
     # From the proposal's materials/ (the same depth), ../month.md would point into the proposal.
     write(
         f"{dest}/index.md",

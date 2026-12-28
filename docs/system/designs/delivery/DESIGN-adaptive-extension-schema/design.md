@@ -71,7 +71,7 @@ dialect of the rule settings override `path` of `devkit rules`; any other entry 
 | Coverage | A pattern covers a path it matches and every path below a directory it matches |
 | Invalid | Empty, a leading `/`, a `\` or `:`, an empty, `.` or `..` segment, `**` inside a segment, an unclosed `[`: `ARGUMENT_INVALID` for `--scope`, `ADAPTIVE_EXTENSION_INVALID` at `boundary.hub_only[<i>]` |
 
-`docs/decisions/materials/*/status.md` covers `docs/decisions/materials/m1/status.md` and not `docs/decisions/materials/m1/notes.md`;
+`docs/reference/materials/*/status.md` covers `docs/reference/materials/m1/status.md` and not `docs/reference/materials/m1/notes.md`;
 `docs/**/status.md` covers `docs/status.md` and `docs/a/b/status.md`.
 
 ### Project table

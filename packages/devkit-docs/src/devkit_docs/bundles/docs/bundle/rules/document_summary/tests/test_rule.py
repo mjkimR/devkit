@@ -28,7 +28,7 @@ def _doc(document_id: str, summary: str | None = None, status: str = "active", b
     [
         "docs/behavior/capabilities/core/CAP-CORE-a.md",
         "docs/behavior/usecases/core/UC-a.md",
-        "docs/decisions/records/2026-10/20261001-a.md",
+        "docs/direction/decisions/2026-10/20261001-a.md",
         "docs/system/architecture/ARCH-03-context.md",
         "docs/work/proposals/PROP-a/proposal.md",
         "specs/2026-10/20261001-a/spec.md",
@@ -60,7 +60,7 @@ def test_optional_kinds_and_skeletons(tmp_path: Path) -> None:
     files = {
         "specs/2026-10/20261001-a/spec.md": _doc("SPEC-a", body="<!-- devkit:skeleton -->\n"),
         "specs/2026-10/20261001-a/plan.md": _doc("PLAN-a"),
-        "docs/decisions/materials/MAT-a.md": _doc("MAT-a", "자료"),
+        "docs/reference/materials/MAT-a.md": _doc("MAT-a", "자료"),
         "docs/work/proposals/PROP-a/decisions/PADR-a.md": _doc("PADR-a"),
     }
     assert check(RULE, tmp_path, files) == []

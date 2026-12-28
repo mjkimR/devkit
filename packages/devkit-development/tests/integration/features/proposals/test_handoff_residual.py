@@ -66,7 +66,7 @@ def test_handoff_reports_reference_definitions_and_examples_without_editing(
 @pytest.mark.parametrize("merge", [False, True])
 def test_materials_use_their_own_origins_even_in_a_merge(workspace: Path, write: Write, merge: bool) -> None:
     _accepted(workspace)
-    dest = f"docs/decisions/materials/{MONTH}/{STAMP}-link-probe"
+    dest = f"docs/reference/materials/{MONTH}/{STAMP}-link-probe"
     text = "[old]: ../proposal.md#heading\n[still valid]: nested/two.md#section\n"
     write("docs/work/proposals/PROP-link-probe/materials/one.md", text)
     write("docs/work/proposals/PROP-link-probe/materials/nested/two.md", "[old]:\n  <../../proposal.md?q#frag>\n")

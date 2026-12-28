@@ -8,7 +8,7 @@ Keep no ADR catalog table in this README; tools discover ADRs from their frontma
 ## Directory Layout & Naming Conventions
 
 ```text
-docs/decisions/records/
+docs/direction/decisions/
 └── {YYYY-MM}/
     └── {YYYYMMDD}-{slug}.md
 ```

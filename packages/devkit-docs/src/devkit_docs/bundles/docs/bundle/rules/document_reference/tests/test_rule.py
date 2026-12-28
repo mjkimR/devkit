@@ -127,7 +127,7 @@ def test_internal_path_links_must_be_ids(tmp_path: Path) -> None:
 def test_history_and_materials_are_skipped_unless_targeted(tmp_path: Path) -> None:
     files = {
         "specs/2026-10/20261001-done/spec.md": _doc("SPEC-done", "`UC-gone` [UC-x]\n", status="completed"),
-        "docs/decisions/materials/m.md": _doc("MAT-m", "`UC-gone`\n"),
+        "docs/reference/materials/m.md": _doc("MAT-m", "`UC-gone`\n"),
     }
     assert check(RULE, tmp_path, files) == []
     targeted = _found(check(RULE, tmp_path, targets=["specs/2026-10/20261001-done/spec.md"]))
@@ -180,10 +180,10 @@ def test_self_cycle_and_wrong_provenance_shape(tmp_path: Path) -> None:
 def test_decision_supersedes_names_an_accepted_adr_without_a_violation(tmp_path: Path) -> None:
     # SPEC-partial-adr-supersession: on a decision, supersedes is metadata; a partly replaced ADR stays accepted.
     files = {
-        "docs/decisions/records/2026-10/20261001-old.md": _doc(
+        "docs/direction/decisions/2026-10/20261001-old.md": _doc(
             "ADR-old", "Superseded in part by `ADR-new`: its storage clause.\n", status="accepted"
         ),
-        "docs/decisions/records/2026-10/20261002-new.md": _doc(
+        "docs/direction/decisions/2026-10/20261002-new.md": _doc(
             "ADR-new", header="supersedes: [ADR-old]\n", status="accepted"
         ),
         "docs/work/proposals/PROP-x/proposal.md": _doc("PROP-x", status="draft"),
@@ -416,16 +416,16 @@ def test_alias_references_in_history_stay(tmp_path: Path) -> None:
 def test_alias_references_in_decision_records_are_fixed(tmp_path: Path) -> None:
     files = {
         "docs/new.md": _aliased("UC-new", "UC-old"),
-        "docs/decisions/records/2026-10/20261001-x.md": _doc("ADR-x", "`UC-old`\n", status="accepted"),
+        "docs/direction/decisions/2026-10/20261001-x.md": _doc("ADR-x", "`UC-old`\n", status="accepted"),
         "docs/work/proposals/PROP-p/decisions/PADR-p.md": _doc("PADR-p", "`UC-old`\n", status="draft"),
         "docs/work/proposals/PROP-p/proposal.md": _doc("PROP-p", status="draft"),
     }
     assert {(v.file, v.fixable) for v in check(RULE, tmp_path, files)} == {
-        ("docs/decisions/records/2026-10/20261001-x.md", True),
+        ("docs/direction/decisions/2026-10/20261001-x.md", True),
         ("docs/work/proposals/PROP-p/decisions/PADR-p.md", True),
     }
     check(RULE, tmp_path, fix=True)
-    assert (tmp_path / "docs/decisions/records/2026-10/20261001-x.md").read_text().endswith("`UC-new`\n")
+    assert (tmp_path / "docs/direction/decisions/2026-10/20261001-x.md").read_text().endswith("`UC-new`\n")
     assert (tmp_path / "docs/work/proposals/PROP-p/decisions/PADR-p.md").read_text().endswith("`UC-new`\n")
     assert check(RULE, tmp_path) == []
 
@@ -441,17 +441,17 @@ def test_relation_field_typing_is_kept_for_aliases(tmp_path: Path) -> None:
 @pytest.mark.contract("CAP-DOCS-document-model#shape", "CAP-DOCS-document-model#canonical-mapping")
 def test_alias_shape_and_collisions_are_identity_checks(tmp_path: Path) -> None:
     files = {
-        "docs/decisions/materials/m.md": _aliased("MAT-m", "MAT-old, CAP-A-x", "`UC-gone` `MAT-old`\n"),
-        "docs/decisions/materials/n.md": _aliased("MAT-n", "MAT-old"),
+        "docs/reference/materials/m.md": _aliased("MAT-m", "MAT-old, CAP-A-x", "`UC-gone` `MAT-old`\n"),
+        "docs/reference/materials/n.md": _aliased("MAT-n", "MAT-old"),
         "docs/a.md": _aliased("CAP-A-a", "CAP-A-b"),
         "docs/b.md": _doc("CAP-A-b"),
         "docs/ref.md": _doc("UC-r", "`MAT-old`\n"),
     }
     found = _found(check(RULE, tmp_path, files))
-    assert ("docs/decisions/materials/m.md", 4, "alias CAP-A-x must have the document's own prefix MAT-") in found
-    collision = "alias MAT-old collides: it is declared by docs/decisions/materials/m.md, docs/decisions/materials/n.md"
-    assert ("docs/decisions/materials/m.md", 1, collision) in found and (
-        "docs/decisions/materials/n.md",
+    assert ("docs/reference/materials/m.md", 4, "alias CAP-A-x must have the document's own prefix MAT-") in found
+    collision = "alias MAT-old collides: it is declared by docs/reference/materials/m.md, docs/reference/materials/n.md"
+    assert ("docs/reference/materials/m.md", 1, collision) in found and (
+        "docs/reference/materials/n.md",
         1,
         collision,
     ) in found
@@ -460,16 +460,16 @@ def test_alias_shape_and_collisions_are_identity_checks(tmp_path: Path) -> None:
     assert (
         "docs/ref.md",
         5,
-        "MAT-old is an alias declared by 2 documents: docs/decisions/materials/m.md, docs/decisions/materials/n.md",
+        "MAT-old is an alias declared by 2 documents: docs/reference/materials/m.md, docs/reference/materials/n.md",
     ) in found
     # References written inside materials are not checked.
-    assert not any(file.startswith("docs/decisions/materials/") and "UC-gone" in message for file, _, message in found)
+    assert not any(file.startswith("docs/reference/materials/") and "UC-gone" in message for file, _, message in found)
     check(RULE, tmp_path, fix=True)
     assert (tmp_path / "docs/ref.md").read_text() == files["docs/ref.md"]
 
 
 def test_reference_to_a_material_alias_is_fixed(tmp_path: Path) -> None:
-    files = {"docs/decisions/materials/m.md": _aliased("MAT-m", "MAT-old"), "docs/ref.md": _doc("UC-r", "`MAT-old`\n")}
+    files = {"docs/reference/materials/m.md": _aliased("MAT-m", "MAT-old"), "docs/ref.md": _doc("UC-r", "`MAT-old`\n")}
     assert [v.message for v in check(RULE, tmp_path, files)] == ["MAT-old is an alias of MAT-m; reference `MAT-m`"]
     check(RULE, tmp_path, fix=True)
     assert (tmp_path / "docs/ref.md").read_text().endswith("`MAT-m`\n")
@@ -910,7 +910,7 @@ def test_invalid_and_undeclared_fragments_are_reported_in_documents(tmp_path: Pa
 def test_stale_rule_citations_in_history_are_not_reported(tmp_path: Path) -> None:
     files = _rule_files("")
     files["specs/2026-10/20261001-done/spec.md"] = _doc("SPEC-done", "`CAP-A-x#missing`\n", status="completed")
-    files["docs/decisions/materials/m.md"] = _doc("MAT-m", "`CAP-A-x#missing`\n")
+    files["docs/reference/materials/m.md"] = _doc("MAT-m", "`CAP-A-x#missing`\n")
     assert check(RULE, tmp_path, files) == []
     assert check(RULE, tmp_path, targets=["specs/2026-10/20261001-done/spec.md"]) == []
 

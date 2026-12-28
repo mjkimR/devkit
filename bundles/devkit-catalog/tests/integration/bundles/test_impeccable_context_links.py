@@ -24,7 +24,7 @@ def git(root: Path, *args: str) -> str:
     return subprocess.check_output(["git", "-C", str(root), *args], text=True, stderr=subprocess.PIPE).strip()
 
 
-def repository(tmp_path: Path, source_name: str = "docs/decisions/materials/impeccable") -> tuple[Path, Path]:
+def repository(tmp_path: Path, source_name: str = "docs/reference/materials/impeccable") -> tuple[Path, Path]:
     root = tmp_path / "repo with spaces"
     root.mkdir()
     git(root, "init", "-q")
@@ -74,7 +74,7 @@ def test_links_are_relative_idempotent_and_checked_without_writes(tmp_path: Path
     assert "code=LINK_CLEAN exit=0" in first.stdout
     for entry in ENTRIES:
         assert (root / entry).is_symlink()
-        assert os.readlink(root / entry) == f"docs/decisions/materials/impeccable/{entry}"
+        assert os.readlink(root / entry) == f"docs/reference/materials/impeccable/{entry}"
         assert (root / entry).resolve() == source / entry
         assert f"[CONTEXT_LINK: {entry} code=LINK_CREATED action=NONE]" in first.stdout
     exclude = root / ".git/info/exclude"
@@ -189,8 +189,8 @@ def test_linked_worktree_links_its_own_source_and_shared_exclude(tmp_path: Path)
     # This fixture's worktree lifecycle is local Git only, without devkit or hooks.
     result = run(linked / "docs")
     assert result.returncode == 0, result
-    assert os.readlink(linked / "PRODUCT.md") == "docs/decisions/materials/impeccable/PRODUCT.md"
-    assert (linked / "PRODUCT.md").resolve() == linked / "docs/decisions/materials/impeccable/PRODUCT.md"
+    assert os.readlink(linked / "PRODUCT.md") == "docs/reference/materials/impeccable/PRODUCT.md"
+    assert (linked / "PRODUCT.md").resolve() == linked / "docs/reference/materials/impeccable/PRODUCT.md"
     assert not (root / "PRODUCT.md").exists()
     assert (root / ".git/info/exclude").read_bytes().endswith(PATTERNS)
 
@@ -364,7 +364,7 @@ def tree_without_unreadable(root: Path, unreadable: Path) -> dict[str, tuple[int
 
 
 def test_grouped_context_and_competing_sources(tmp_path: Path) -> None:
-    root, source = repository(tmp_path, "docs/decisions/materials/impeccable")
+    root, source = repository(tmp_path, "docs/reference/materials/impeccable")
     assert run(root).returncode == 0
     assert (root / "PRODUCT.md").resolve() == source / "PRODUCT.md"
     old = root / "docs/materials/impeccable"
@@ -428,7 +428,7 @@ def test_competing_default_precedes_other_setup_failures(tmp_path: Path, failure
     for args in ((), (str(source),), ("alias",)):
         result = run(root, *args)
         assert result.returncode == 2 and "code=LINK_SOURCE_INVALID exit=2 action=FIX_SOURCE" in result.stdout
-        assert "from docs/materials/impeccable manually to docs/decisions/materials/impeccable" in result.stderr
+        assert "from docs/materials/impeccable manually to docs/reference/materials/impeccable" in result.stderr
         assert tree(tmp_path) == before
 
     previous.rename(root / "saved")
@@ -445,7 +445,7 @@ def test_competing_default_precedes_other_setup_failures(tmp_path: Path, failure
 @pytest.mark.parametrize("location", ["steering/context", "packages/demo/_archive/steering/context"])
 def test_redirect_into_previous_prefix_precedes_disabled_symlinks(tmp_path: Path, location: str) -> None:
     root, source = repository(tmp_path, f"docs/{location}")
-    grouped = root / "docs/decisions/materials/impeccable"
+    grouped = root / "docs/reference/materials/impeccable"
     grouped.parent.mkdir(parents=True)
     grouped.symlink_to(source, target_is_directory=True)
     (root / "alias").symlink_to(grouped, target_is_directory=True)
@@ -455,7 +455,7 @@ def test_redirect_into_previous_prefix_precedes_disabled_symlinks(tmp_path: Path
         for mode in ((), ("--check",)):
             result = run(root, *mode, *args)
             assert result.returncode == 2 and "code=LINK_SOURCE_INVALID exit=2 action=FIX_SOURCE" in result.stdout
-            assert f"from docs/{location} manually to docs/decisions/materials/impeccable" in result.stderr
+            assert f"from docs/{location} manually to docs/reference/materials/impeccable" in result.stderr
             assert tree(root) == before
 
 
@@ -472,7 +472,7 @@ def test_unrelated_custom_source_is_independent_of_previous_default(tmp_path: Pa
 @pytest.mark.parametrize("layout", ["missing", "grouped-link", "previous-link"])
 def test_preflight_identifies_requested_and_physical_context_before_setup(tmp_path: Path, layout: str) -> None:
     root, previous = repository(tmp_path, "docs/materials/impeccable")
-    grouped = root / "docs/decisions/materials/impeccable"
+    grouped = root / "docs/reference/materials/impeccable"
     if layout != "missing":
         grouped.mkdir(parents=True)
         (grouped / "PRODUCT.md").write_text("Grouped context.")
@@ -485,7 +485,7 @@ def test_preflight_identifies_requested_and_physical_context_before_setup(tmp_pa
     arguments = [
         str(grouped.relative_to(root)),
         str(grouped),
-        "./docs//decisions/./materials//impeccable/.",
+        "./docs//reference/./materials//impeccable/.",
         str(previous.relative_to(root)),
         str(previous),
         f"{root}//docs/./materials/impeccable/",
@@ -508,7 +508,7 @@ def test_preflight_identifies_requested_and_physical_context_before_setup(tmp_pa
 def test_inspection_distinguishes_the_direction_of_a_context_redirect(
     tmp_path: Path, real_grouped: bool, ancestor: bool, alias: str
 ) -> None:
-    grouped = "docs/decisions/materials/impeccable"
+    grouped = "docs/reference/materials/impeccable"
     previous = "docs/materials/impeccable"
     root, source = repository(tmp_path, grouped if real_grouped else previous)
     if alias == "docs":
@@ -548,8 +548,8 @@ def test_inspection_distinguishes_the_direction_of_a_context_redirect(
 @pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
 def test_missing_context_with_parent_traversal_reports_manual_move(tmp_path: Path) -> None:
     root, _ = repository(tmp_path, "docs/materials/impeccable")
-    (root / "docs/decisions/materials").mkdir(parents=True)
-    candidate = "docs/decisions/materials/../materials/impeccable"
+    (root / "docs/reference/materials").mkdir(parents=True)
+    candidate = "docs/reference/materials/../materials/impeccable"
     before = tree(root)
     for argument in (candidate, str(root / candidate)):
         blocked = run(root, argument)
@@ -588,7 +588,7 @@ def test_grouped_redirect_refuses_the_same_previous_prefixes_as_docs_root(
         check_docs_root(docs / "packages/example" if location.startswith("packages/") else docs)
     if shared_docs:
         docs.symlink_to(docs.rename(root / "content"), target_is_directory=True)
-    grouped = docs / "decisions/materials/impeccable"
+    grouped = docs / "reference/materials/impeccable"
     grouped.parent.mkdir(parents=True, exist_ok=True)
     previous = docs / "materials/impeccable"
     if chain:
@@ -605,12 +605,12 @@ def test_grouped_redirect_refuses_the_same_previous_prefixes_as_docs_root(
             # Setup sees the competing name first. Only a grouped inspection reaches its destination.
             grouped_check = mode and args in ((), (str(grouped),))
             blocked = "docs/materials/impeccable" if chain and not grouped_check else f"docs/{location}"
-            assert f"from {blocked} manually to docs/decisions/materials/impeccable" in result.stderr
+            assert f"from {blocked} manually to docs/reference/materials/impeccable" in result.stderr
             assert tree(root) == before
     if chain:
         result = run(root, "--check", str(previous))
         assert result.returncode == 2 and "LINK_SOURCE_INVALID" in result.stdout
-        assert "from docs/materials/impeccable manually to docs/decisions/materials/impeccable" in result.stderr
+        assert "from docs/materials/impeccable manually to docs/reference/materials/impeccable" in result.stderr
         assert tree(root) == before
 
 
@@ -618,9 +618,9 @@ def test_grouped_redirect_refuses_the_same_previous_prefixes_as_docs_root(
     "location",
     [
         "materials-copy",
-        "packages/example/decisions/materials",
+        "packages/example/reference/materials",
         "other/materials",
-        "decisions/records",
+        "direction/decisions",
         "decisions/2026-1",
         "decisions/2026-120",
         "work/roadmap/_archive-copy",
@@ -632,7 +632,7 @@ def test_grouped_redirect_outside_previous_prefixes_keeps_working(tmp_path: Path
     root, source = repository(tmp_path, f"docs/{location}/context")
     docs = root / "docs"
     check_docs_root(docs / "packages/example" if location.startswith("packages/") else docs)
-    grouped = docs / "decisions/materials/impeccable"
+    grouped = docs / "reference/materials/impeccable"
     grouped.parent.mkdir(parents=True, exist_ok=True)
     grouped.symlink_to(source, target_is_directory=True)
     assert run(root).returncode == 0

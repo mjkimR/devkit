@@ -66,7 +66,7 @@ def test_lost_choice(workspace: Path, write: Write, monkeypatch: pytest.MonkeyPa
 def test_keep_readable_decisions(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch, interrupt: bool
 ) -> None:
-    parent = "docs/decisions/records"
+    parent = "docs/direction/decisions"
     write(f"{parent}/a/one.md", "---\nid: ADR-one\nstatus: accepted\n---\n")
     write(f"{parent}/b/two.md", "---\nid: ADR-two\nstatus: accepted\n---\n")
     assert _query(workspace, *DECISIONS, "--strict")["total"] == 2

@@ -302,7 +302,7 @@ it.each(
 	roles.flatMap(([prefix, dir]) => [
 		[prefix, dir, 'CAP-A-owner', 'docs/behavior/capabilities/a/CAP-A-owner.md'],
 		[prefix, dir, 'UC-owner', 'docs/behavior/usecases/a/UC-owner.md'],
-		[prefix, dir, 'MAT-owner', 'docs/decisions/materials/MAT-owner.md']
+		[prefix, dir, 'MAT-owner', 'docs/reference/materials/MAT-owner.md']
 	])
 )(
 	'an indexed %s role relation on %s/%s has a usable shared Files route',

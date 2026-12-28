@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:07:14.070586Z'
+status: completed
+summary: Reviewed the move, tooling and test runs. The suffix defect was fixed within the task and tool versions were covered by existing setup guidance.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0

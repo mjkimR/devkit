@@ -64,7 +64,7 @@ def _doc(document_id: str, status: str = "active", header: str = "", body: str =
 def project(workspace: Path, write: Write) -> Path:
     write(X, _doc("CAP-A-x", header="area: a\n", body="\n## 3. Rules\n\n1. **First**: the first rule.\n"))
     write("docs/behavior/usecases/a/UC-a-u.md", _doc("UC-a-u", header="area: a\n"))
-    write("docs/decisions/records/ADR-d.md", _doc("ADR-d", "accepted", body="\nBuilds on `CAP-A-x`.\n"))
+    write("docs/direction/decisions/ADR-d.md", _doc("ADR-d", "accepted", body="\nBuilds on `CAP-A-x`.\n"))
     write("docs/reference/operations/OPS-o.md", _doc("OPS-o", body="\nRuns `CAP-A-x`.\n"))
     return workspace
 

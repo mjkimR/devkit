@@ -95,7 +95,7 @@ def test_the_lookup_reads_a_filled_template_by_subject_and_through_an_adopting_f
     write("docs/direction/intents/exports/export-completeness.md", _record(direct=direct))
     if not direct:
         write(
-            "docs/decisions/records/2026-01/20260101-export-retries.md",
+            "docs/direction/decisions/2026-01/20260101-export-retries.md",
             "---\nid: ADR-export-retries\nstatus: accepted\n---\n## 4. Decision Outcome\nThe owner accepts longer exports.\n",
         )
     guide = raw("instructions/intent-writing.md")
@@ -149,7 +149,7 @@ def test_the_instruction_keeps_inferences_out_and_answers_in() -> None:
 @pytest.mark.parametrize("available", [False, True])
 def test_standalone_intent_lookup_pages_metadata_without_search(workspace: Path, write: Write, available: bool) -> None:
     write(
-        "docs/decisions/records/2026-01/20260101-export-retries.md",
+        "docs/direction/decisions/2026-01/20260101-export-retries.md",
         "---\nid: ADR-export-retries\ntitle: Export retries\nstatus: accepted\n---\nThe owner accepts longer exports.\n",
     )
     guide = raw("instructions/intent-writing.md")

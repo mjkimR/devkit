@@ -49,7 +49,7 @@ def test_archivable_directories_are_the_living_spec_kinds_and_the_roadmap() -> N
         ("docs/_archive/work/roadmap/MS-x.md", "docs/work/roadmap/MS-x.md", "docs/work/roadmap/MS-x.md", "docs"),
         # Never mapped: packages is not archivable, so a path there joins no namespace.
         ("docs/_archive/packages/pkg/capabilities/a/CAP-A-x.md", None, None, None),
-        ("docs/_archive/decisions/records/ADR-x.md", None, None, None),
+        ("docs/_archive/direction/decisions/ADR-x.md", None, None, None),
         ("docs/_archive/README.md", None, None, None),
         # The legacy milestone archive is its own logical path and has no counterpart.
         ("docs/work/roadmap/_archive/MS-x.md", None, None, None),
@@ -63,7 +63,7 @@ def test_archivable_directories_are_the_living_spec_kinds_and_the_roadmap() -> N
             None,
         ),
         ("docs/work/roadmap/MS-x.md", None, "docs/_archive/work/roadmap/MS-x.md", None),
-        ("docs/decisions/records/2026-12/20261207-x.md", None, None, None),
+        ("docs/direction/decisions/2026-12/20261207-x.md", None, None, None),
         ("specs/2026-12/20261207-x/spec.md", None, None, None),
         ("docs/behavior/capabilities", None, None, None),
         ("docs/_archive/behavior/capabilities", None, None, None),

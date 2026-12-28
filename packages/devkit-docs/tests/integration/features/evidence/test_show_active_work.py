@@ -28,7 +28,7 @@ SPEC_B = item("SPEC-b", "spec", "in-progress", "dev-b", (X, "reconcile"))
 def project(workspace: Path, write: Write) -> Path:
     write(X, CAP_X)
     write(Y, "---\nid: CAP-A-y\ntitle: Y\nsummary: S.\nstatus: active\n---\n# [CAP-A-y] Y\n")
-    write("docs/decisions/records/ADR-d.md", "---\nid: ADR-d\ntitle: D\nstatus: accepted\n---\n# [ADR-d] D\n")
+    write("docs/direction/decisions/ADR-d.md", "---\nid: ADR-d\ntitle: D\nstatus: accepted\n---\n# [ADR-d] D\n")
     write("specs/2026-12/20261207-b/spec.md", "---\nid: SPEC-bb\ntitle: B\nstatus: planned\n---\n# [SPEC-bb] B\n")
     return workspace
 
@@ -100,7 +100,7 @@ def test_argument_kinds_and_errors(project: Path, runs: list[Path], monkeypatch:
     decision = _show(project, "ADR-d", "CAP-A-old", "CAP-A-x")
     assert decision.exit_code == 0, decision.output
     assert decision.stdout.splitlines()[:2] == [
-        "[DOCUMENT_SHOW: ADR-d kind=decision status=accepted path=docs/decisions/records/ADR-d.md title=D]",
+        "[DOCUMENT_SHOW: ADR-d kind=decision status=accepted path=docs/direction/decisions/ADR-d.md title=D]",
         f"[DOCUMENT_SHOW: CAP-A-x kind=capability status=active path={X} title=X alias=CAP-A-old]",
     ]
     assert "documents=2" in decision.stdout

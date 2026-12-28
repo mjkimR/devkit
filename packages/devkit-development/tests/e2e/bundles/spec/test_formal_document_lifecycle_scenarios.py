@@ -150,11 +150,11 @@ def test_brownfield_formal_destination_preserves_current_content_and_history(
     current = e.doc(canonical("docs", "domain", "DOMAIN-retained"), "DOMAIN-retained", "Retained conceptual meaning.")
     current_bytes = current.read_bytes()
     legacy = e.write(
-        "docs/decisions/materials/_legacy/mechanism.md",
+        "docs/reference/materials/_legacy/mechanism.md",
         "# Local mechanism\nMODE is the retained implementation constant.\n",
     )
     history = e.write(
-        "docs/decisions/materials/_legacy/experiment.txt", "Historical discarded experiment; not current design.\n"
+        "docs/reference/materials/_legacy/experiment.txt", "Historical discarded experiment; not current design.\n"
     )
     history_bytes = history.read_bytes()
     source = hashlib.sha256((e.root / "src/mechanism.py").read_bytes()).hexdigest()

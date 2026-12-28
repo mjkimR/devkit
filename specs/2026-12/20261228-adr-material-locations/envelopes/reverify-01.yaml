@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:03:49.644823Z'
+status: completed
+review: review-01.yaml
+summary: Host reproduced the nested suffix failure and verified that only the leading historical prefix changes. All eight historical link cases pass.
+findings:
+- issue: A historical link can lose a nested directory.
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py:157 replaces the first occurrence anywhere in the target.
+  failure_condition: A historical docs/materials/ path includes docs/decisions/materials/ inside its suffix.
+  suggested_action: Match only the leading prefix and test the nested path.
+  resolution: resolved
+  severity: P1
+checks: {}

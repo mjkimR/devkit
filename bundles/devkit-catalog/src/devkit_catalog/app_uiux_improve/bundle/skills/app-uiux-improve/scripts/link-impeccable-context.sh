@@ -35,7 +35,7 @@ elif [ "${1#-}" != "${1-}" ]; then
     fail LINK_ARGUMENT_INVALID FIX_INPUT
 fi
 [ "$#" -le 1 ] || fail LINK_ARGUMENT_INVALID FIX_INPUT
-default_source=docs/decisions/materials/impeccable
+default_source=docs/reference/materials/impeccable
 source_arg=${1-"$default_source"}
 [ -n "$source_arg" ] || fail LINK_SOURCE_INVALID FIX_SOURCE
 

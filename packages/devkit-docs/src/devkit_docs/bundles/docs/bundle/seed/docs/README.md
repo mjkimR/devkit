@@ -6,7 +6,7 @@ Use the document formats to describe the implementation and choices the project 
 
 Put shared project values in `direction/steering/` and area values in `direction/steering/<area>/`.
 Keep a feature's intent under `direction/intents/<area>/`. File an adopted rationale under
-`decisions/records/` and an open proposal under `work/proposals/`.
+`direction/decisions/` and an open proposal under `work/proposals/`.
 
 | Statement | Edit here |
 | --- | --- |
@@ -21,7 +21,7 @@ A design or glossary cannot change the interface.
 | Directory | Focus Area |
 | --- | --- |
 | **`system/architecture/`** | System structure with arc42 and C4 |
-| **`decisions/records/`** | Current choices, context and reasons |
+| **`direction/decisions/`** | Current choices, context and reasons |
 | **`behavior/capabilities/`** | Purpose, scope and interface of each feature, and behavior rules of subjects without an invariant document |
 | **`direction/invariants/`** | Every behavior rule of one subject, at `<area>/INV-<slug>.md` |
 | **`behavior/usecases/`** | Actor goals, steps and acceptance scenarios |
@@ -29,7 +29,7 @@ A design or glossary cannot change the interface.
 | **`system/designs/`** | Implementation design: formal DESIGN IDs for mechanisms, worked examples and datasheets, one `<area>/DESIGN-<slug>/design.md` bundle each; independent details are peer bundles, parent-owned support lives in the bundle |
 | **`system/domain/`** | Domain models: formal DOMAIN IDs for concepts, identities, relationships and the meaning of lifecycle states, at `<area>/DOMAIN-<slug>.md` |
 | **`reference/operations/`** | Operations: formal OPS IDs for symptom/evidence → existing action owner → normal-state observation |
-| **`decisions/materials/`** | Research evidence and experiments |
+| **`reference/materials/`** | Research evidence and experiments |
 | **`reference/development/`** | Setup, verification and collaboration |
 | **`reference/background/`** | Background: `glossary.md`, `glossary.yaml` and project topics |
 

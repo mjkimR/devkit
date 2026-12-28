@@ -185,7 +185,7 @@ def test_disposition_requires_matching_evidence_in_each_snapshot(repo, status, a
     if action == "abandon":
         write(
             repo,
-            "docs/decisions/records/2026-12/20261218-reject.md",
+            "docs/direction/decisions/2026-12/20261218-reject.md",
             "---\nid: ADR-reject\nstatus: accepted\n---\nReject ~~PROP-api~~\n",
         )
     assert _check(repo) == [ANCHOR]
@@ -374,7 +374,7 @@ def test_invalid_approval_cannot_transfer_ownership(repo, side, fault):
 
 
 @pytest.mark.parametrize(
-    "folder", ["docs/decisions/materials", "docs/work/proposals/PROP-other/materials", "docs/guide"]
+    "folder", ["docs/reference/materials", "docs/work/proposals/PROP-other/materials", "docs/guide"]
 )
 def test_retirement_ignores_only_free_form_material_prose(repo, folder):
     _proposal(repo)

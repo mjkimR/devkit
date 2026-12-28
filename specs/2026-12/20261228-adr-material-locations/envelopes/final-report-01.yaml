@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T09:07:30.209999Z'
+status: completed
+summary: Filed ADRs with direction and materials with reference. Preserved all existing documents and corrected the nested historical link mapping after review.
+findings: []
+assumptions:
+- Local integration under auto policy. No release, platform review or external migration requested.
+checks:
+  tests: PASS just test-affected full fallback 10999 passed and 9 skipped. 18 selected E2E and 305 viewer tests passed.
+  lint: PASS just lint-check and just check
+  build: PASS viewer install, lint, check, test and build. Chromium followed the retained historical link.
+diff_scope:
+  base: 464042b0c373389a164904c84961d1111c7cea15
+  head: 3d116c594b417367db6bf3c3934a40bf8dc6dc7e

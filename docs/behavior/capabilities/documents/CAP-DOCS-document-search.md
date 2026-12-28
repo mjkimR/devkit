@@ -102,7 +102,7 @@ devkit docs search "cache policy" --kind decision --kind capability --history
 
 ```text
 [SEARCH: query="cache policy" mode=hybrid count=2]
-[HIT: ADR-cache score=0.0328 pinned=no kind=decision status=accepted path=docs/decisions/records/2026-10/20261001-cache.md title="Cache derived data"]
+[HIT: ADR-cache score=0.0328 pinned=no kind=decision status=accepted path=docs/direction/decisions/2026-10/20261001-cache.md title="Cache derived data"]
 [HIT: CAP-CORE-search score=0.0161 pinned=no kind=capability status=active path=docs/behavior/capabilities/core/CAP-CORE-search.md title="Document search"]
 ```
 

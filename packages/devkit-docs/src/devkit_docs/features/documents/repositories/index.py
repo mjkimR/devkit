@@ -104,12 +104,10 @@ def in_remark_store(relative: str) -> bool:
 
 
 def in_live_store(relative: str) -> bool:
-    """Prune old directories and remarks while keeping the shared decisions parent traversable."""
+    """Prune old directories and remarks from live discovery."""
     if not relative.startswith("docs/"):
         return True
     local = unnamespaced(relative)
-    if local in ("docs/decisions", "docs/_archive/decisions"):
-        return True
     return (
         not in_remark_store(relative + "/")
         and grouped_path(relative) == relative

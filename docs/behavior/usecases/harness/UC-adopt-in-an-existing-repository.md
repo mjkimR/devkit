@@ -48,7 +48,7 @@ capabilities:
    violations in the legacy files (`CAP-GOV-spec-rules`).
 5. The developer asks the agent for the `brownfield-adoption` playbook, or confirms the one-line offer `spec` intake
    makes for a request to adopt devkit here (`CAP-HARN-agent-guidance`).
-6. The agent retains canonical formal documents and their artifacts, then moves the selected legacy Markdown under `docs/decisions/materials/_legacy/`, which the spec rules leave free-form, without
+6. The agent retains canonical formal documents and their artifacts, then moves the selected legacy Markdown under `docs/reference/materials/_legacy/`, which the spec rules leave free-form, without
    editing any rule (`CAP-HARN-agent-guidance`, `CAP-GOV-spec-rules`).
 7. The agent reruns the rules; the check passes (`CAP-GOV-spec-rules`).
 8. Later agent sessions read the constitution through the guidance pointer, route SDD tasks through the `spec` skill
@@ -78,7 +78,7 @@ capabilities:
 ## 4. Postconditions
 
 - **Success guarantee**: the `development` bundle and the `devkit spec` commands are installed, the root `AGENTS.md` block
-  carries the guidance pointer, `devkit rules check` passes, legacy files sit under `docs/decisions/materials/_legacy/`, and
+  carries the guidance pointer, `devkit rules check` passes, legacy files sit under `docs/reference/materials/_legacy/`, and
   every added configuration entry carries the decision that justifies it.
 - **Minimal guarantee**: `devkit sync` changes no existing file under `docs/` or `specs/`; no rule is edited to make
   the check pass; a deferral exists only where the developer decided it.
@@ -111,7 +111,7 @@ capabilities:
 - **Given**: the developer asked for the `brownfield-adoption` playbook or confirmed its intake offer, and
   `devkit rules check` reports violations in legacy Markdown under `docs/`
 - **When**: the agent follows the playbook
-- **Then**: the legacy files move under `docs/decisions/materials/_legacy/`, no rule is edited, and `devkit rules check` passes
+- **Then**: the legacy files move under `docs/reference/materials/_legacy/`, no rule is edited, and `devkit rules check` passes
 
 ### Scenario 5: Records a remaining deferral as a decided configuration entry
 - **Covers**: 6a

@@ -197,9 +197,11 @@ export function resolvePath(origin: string, href: string) {
 	return { path: parts.join('/'), fragment };
 }
 
+const historicalMaterials = /^docs\/(?:decisions\/)?materials\//;
+
 /** Only dated spec work outside feedback can retain a historical materials link. */
 export function evidenceAnchor(origin: string, path: string) {
-	if (!path.startsWith('docs/materials/')) return;
+	if (!historicalMaterials.test(path)) return;
 	const bundle = origin.match(/^(specs\/\d{4}-\d{2}\/(?!feedback\/)[^/]+\/)(?!feedback\/)/);
 	if (bundle) return bundle[1] + 'spec.md';
 }
@@ -210,7 +212,7 @@ function historical(spec: RepositoryDocument) {
 
 function evidencePath(path: string, files: { path: string }[]) {
 	if (files.some((file) => file.path === path)) return path;
-	const moved = path.replace(/^docs\/materials\//, 'docs/decisions/materials/');
+	const moved = path.replace(historicalMaterials, 'docs/reference/materials/');
 	return files.filter((file) => file.path === moved).length === 1 ? moved : path;
 }
 

@@ -34,7 +34,7 @@ def docs(workspace: Path, write: Write) -> Path:
         _doc("UC-find-docs", "Find documents", "As an agent I look up specs.\n"),
     )
     write(
-        "docs/decisions/records/2026-10/20261001-cache.md",
+        "docs/direction/decisions/2026-10/20261001-cache.md",
         _doc("ADR-cache", "Cache derived data", "Vectors are cached.\n"),
     )
     write("specs/2026-10/20261001-done/spec.md", _doc("SPEC-done", "Old search work", status="completed"))
@@ -54,7 +54,7 @@ def test_lexical_ranking_uses_metadata_and_body(docs: Path) -> None:
 
 @pytest.mark.contract("CAP-DOCS-document-search#pinning")
 def test_exact_id_path_and_file_name_are_pinned_first(docs: Path) -> None:
-    for query in ("ADR-cache", "adr-cache", "docs/decisions/records/2026-10/20261001-cache.md", "20261001-cache.md"):
+    for query in ("ADR-cache", "adr-cache", "docs/direction/decisions/2026-10/20261001-cache.md", "20261001-cache.md"):
         result = search_documents(DocumentIndex.load(docs), query, mode=SearchMode.LEXICAL)
         assert result.hits[0].document.id == "ADR-cache" and result.hits[0].pinned and result.hits[0].score is None
 
@@ -144,7 +144,7 @@ def test_cli_text(docs: Path) -> None:
     assert lines[0] == "[SEARCH: query=ADR-cache mode=lexical count=1]"
     assert lines[1] == (
         "[HIT: ADR-cache score=- pinned=yes kind=decision status=active"
-        ' path=docs/decisions/records/2026-10/20261001-cache.md title="Cache derived data"]'
+        ' path=docs/direction/decisions/2026-10/20261001-cache.md title="Cache derived data"]'
     )
 
 
@@ -190,7 +190,7 @@ def test_cli_keeps_a_non_blank_query(docs: Path) -> None:
 @pytest.mark.contract("CAP-DOCS-document-search#pinning")
 def test_exact_alias_is_pinned_first(docs: Path, write: Write) -> None:
     write(
-        "docs/decisions/records/2026-10/20261001-cache.md",
+        "docs/direction/decisions/2026-10/20261001-cache.md",
         "---\nid: ADR-cache\ntitle: Cache\nstatus: active\naliases: [ADR-store]\n---\n",
     )
     result = search_documents(DocumentIndex.load(docs), "ADR-store", mode=SearchMode.LEXICAL)

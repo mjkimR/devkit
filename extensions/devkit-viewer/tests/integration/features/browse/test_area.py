@@ -39,7 +39,7 @@ FILES = {
         "CAP-A-x", header="area: a\nentrypoints: [src/x.py]\n", body="\n## 3. Rules\n\n1. **First**: the first rule.\n"
     ),
     "docs/behavior/usecases/a/UC-a-u.md": _doc("UC-a-u", header="area: a\n"),
-    "docs/decisions/records/ADR-d.md": _doc("ADR-d", "accepted", body="\nBuilds on `CAP-A-x`.\n"),
+    "docs/direction/decisions/ADR-d.md": _doc("ADR-d", "accepted", body="\nBuilds on `CAP-A-x`.\n"),
     "docs/reference/operations/OPS-o.md": _doc("OPS-o", body="\nRuns `CAP-A-x`.\n"),
     "docs/behavior/capabilities/beta/CAP-B-y.md": _doc("CAP-B-y", header="area: Beta\n"),
     "docs/behavior/capabilities/old/CAP-OLD-r.md": _doc("CAP-OLD-r", "retired", header="area: Old\n"),
@@ -211,7 +211,7 @@ def test_unknown_area_keeps_the_rollup_code_and_message(server: ViewerServer, do
 
 
 def _others_answer(server: ViewerServer) -> None:
-    for path in ("info", "tree?path=docs", "blob?path=docs/decisions/records/ADR-d.md"):
+    for path in ("info", "tree?path=docs", "blob?path=docs/direction/decisions/ADR-d.md"):
         assert request(server, f"/api/repos/alpha/{path}").status == 200, path
 
 

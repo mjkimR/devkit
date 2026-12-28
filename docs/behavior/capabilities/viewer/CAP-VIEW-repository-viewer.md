@@ -186,7 +186,7 @@ The document index serves Files, the Proposals and Specs tabs and the references
 7. **Supporting reads**: WHEN a relative document/image/support link opens, the viewer MUST resolve it from the
    origin path and source through existing blob callbacks, preserving decoded fragments and cancellation.
    When a completed or returned spec outside feedback links to independent evidence at its previous path,
-   retain the original if present. Otherwise open only the exact file under `docs/decisions/materials/` with
+   retain the original if present. Otherwise open only the exact file under `docs/reference/materials/` with
    the same suffix. In Files, check the anchor and tree metadata on demand without building an identity index.
 8. **Bytes and formats**: The supporting reader MUST preserve UTF-8/base64 bytes, preview Markdown/Mermaid,
    readable CSV/diagram/source text and PNG/JPEG/GIF/WebP/AVIF or sanitized SVG, and leave other formats explicit
