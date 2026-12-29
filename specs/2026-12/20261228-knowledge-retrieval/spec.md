@@ -119,3 +119,8 @@ whole-file ranking, pins, history and unchanged direct lookup across namespaces.
 Under `ADR-direct-scout-discovery` §4 and `global/intent/spec-history` Priority, keep the existing
 choice lookup and historical filtering tests green. Neither retrieval nor its examples direct
 agents to locate governing decisions by ranked search.
+
+## 5. Source feedback
+
+`FB-codex-moonshot-role-unavailable` received the Host's dismissal during feedback hygiene.
+This Unit changes no role registration.
