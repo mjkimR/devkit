@@ -1,0 +1,24 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:38:30.799679Z'
+status: completed
+summary: round 1; Verified all 91 targets of INV-development-context-verification, source and installed checks and unchanged capability owners. Rule 6 has a mismatch for held routes.
+findings:
+- issue: The model misses unnecessary mandatory reads when a route stops on unavailable Steering.
+  evidence: INV-development-context-verification rule 6 covers every route. In Routing.tla:47-65,92,121-124, Start queues the route and Read can enter gap then held without ever reaching the only phase where Minimal checks dependencies.
+  failure_condition: Require shared for Unsafe. The route reads shared before inventory detects the unsafe link and holds. Minimal remains vacuously true even though shared is optional.
+  suggested_action: Compare the required route with policy when queued, independent of completion. Keep voluntary reads separate. Add a named fault requiring shared in Unsafe before the hold and verify Minimal fails. Preserve rule 6 and rerun the model.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated isolation, matching tree, index and HEAD snapshots. No outside reads reported.
+unverified_areas:
+- Reviewer traced the held route without replaying TLC. Fresh full selection pending.
+checks:
+  reviewer: PASS Verified 91 targets, 88 file hashes, 84 manifest and replay entries, 56 witnesses and 157 spans.
+  tests: SKIP reverify-03.yaml records 28 integration, 6 installed and 84 model results at e7f808f7d10926829ee6acc8c0ab64758cf3b88e. Only records changed.
+diff_scope:
+  base: f7c170c511f832f751e2d58d526dbb694c760d38
+  head: 3a74cd38869e09f90cc834a16d57164ad084cc30
