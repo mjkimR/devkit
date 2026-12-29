@@ -2,7 +2,7 @@
 id: PROP-efficient-document-lookups
 title: Reduce CLI calls and repeated evidence in document lookups
 summary: "Batch independent choices and graph paths in one process per command. Keep complete evidence rows so filters and retries retain their sources."
-status: reviewing
+status: accepted
 created_at: 2026-12-29
 target_area: behavior/capabilities/documents/
 priority: medium
