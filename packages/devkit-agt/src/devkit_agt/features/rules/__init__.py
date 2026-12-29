@@ -46,7 +46,7 @@ from devkit_agt.features.rules.models.snapshot import Snapshot
 from devkit_agt.features.rules.repositories.config import load_rules_config
 from devkit_agt.features.rules.repositories.discovery import ManagedRules, resolve_managed_rules
 from devkit_agt.features.rules.repositories.ownership import committed_anchors, workflow_ids
-from devkit_agt.features.rules.repositories.workspace.cache import WorkspaceCache
+from devkit_agt.features.rules.repositories.workspace.cache import WorkspaceCache, on_disk_spelling
 from devkit_agt.features.rules.repositories.workspace.catalog import Document, DocumentCatalog
 from devkit_agt.features.rules.repositories.workspace.facts import capture_facts_dependency
 from devkit_agt.features.rules.repositories.workspace.relocation import (
@@ -145,6 +145,7 @@ __all__ = [
     "load_rules_config",
     "match_path",
     "materialize_snapshot",
+    "on_disk_spelling",
     "parse_checklist_item",
     "relocate_links",
     "resolve_managed_rules",

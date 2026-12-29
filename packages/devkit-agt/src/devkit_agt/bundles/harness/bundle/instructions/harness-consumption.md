@@ -17,7 +17,8 @@ description: Read before running, configuring or troubleshooting rules, commit g
   rule's guide.
 - The built-in `rules-check` gate runs the `--staged` evaluation on every commit;
   `enabled = false` in `[gates.settings.rules-check]` turns it off.
-- Put per-clone gate settings in `.git/devkit.config`: uncomment a listed gate's
-  table header and only the keys you change.
+- For per-clone gate settings, run `git rev-parse --path-format=absolute --git-common-dir`
+  to find the directory shared by all worktrees of the clone.
+  In `<common-git-dir>/devkit.config`, uncomment the gate's table header and only the keys you change.
 
 Done when `uv run devkit rules check --staged` exits `0` for the change you commit.

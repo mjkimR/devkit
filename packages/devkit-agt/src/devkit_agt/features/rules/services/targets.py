@@ -10,7 +10,7 @@ from pathlib import Path
 from devkit_dist.features.project.repositories.receipt import MANAGED_PATH, OVERRIDES_PATH
 
 from devkit_agt.features.rules.models.errors import TargetError
-from devkit_agt.features.rules.repositories.workspace.cache import WorkspaceCache, is_pinned
+from devkit_agt.features.rules.repositories.workspace.cache import WorkspaceCache, is_pinned, on_disk_spelling
 
 
 def expand_targets(workspace_root: Path, cache: WorkspaceCache, targets: Sequence[str | Path]) -> list[str]:
@@ -58,9 +58,11 @@ def normalized_change_targets(workspace_root: Path, targets: Sequence[str | Path
 
 def _normalized_target(workspace_root: Path, target: str | Path) -> Path:
     path = Path(target)
-    absolute = _on_disk(workspace_root, Path(os.path.normpath(path if path.is_absolute() else workspace_root / path)))
+    absolute = on_disk_spelling(
+        workspace_root, Path(os.path.normpath(path if path.is_absolute() else workspace_root / path))
+    )
     if not absolute.is_relative_to(workspace_root):
-        absolute = _on_disk(workspace_root, absolute.resolve())
+        absolute = on_disk_spelling(workspace_root, absolute.resolve())
     if not absolute.is_relative_to(workspace_root):
         raise TargetError(
             f"{target} is outside the workspace {workspace_root}",
@@ -80,38 +82,3 @@ def _normalized_target(workspace_root: Path, target: str | Path) -> Path:
             fix=f"Drop the argument {target}: rules check only files inside {workspace_root}",
         )
     return absolute
-
-
-def _on_disk(workspace_root: Path, path: Path) -> Path:
-    """``path`` with each name below ``workspace_root`` spelled as on disk; the root and anything outside stay as given.
-
-    A name the file system finds under another case or Unicode normalization (macOS) takes the listed spelling, so a
-    directory target expands to the names the workspace walk and Git use. A name the file system keeps as written
-    (Linux) is found in the other normalization form when only that one exists. Spelling stops at the first name
-    that is not found.
-    """
-    if not path.is_relative_to(workspace_root):
-        return path
-    current = workspace_root
-    parts = path.relative_to(workspace_root).parts
-    for index, part in enumerate(parts):
-        try:
-            names = os.listdir(current)
-        except OSError:
-            return current.joinpath(*parts[index:])
-        if part not in names:
-            if os.path.lexists(current / part):
-                key = _spelling_key(part)
-                part = next((name for name in names if _spelling_key(name) == key), part)
-            else:
-                spelled = (unicodedata.normalize(form, part) for form in ("NFC", "NFD"))
-                found = next((name for name in spelled if name in names), None)
-                if found is None:
-                    return current.joinpath(*parts[index:])
-                part = found
-        current = current / part
-    return current
-
-
-def _spelling_key(name: str) -> str:
-    return unicodedata.normalize("NFC", name).casefold()

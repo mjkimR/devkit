@@ -180,6 +180,17 @@ def test_record_only_changes_are_not_stale(project, run):
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#context-staleness")
+def test_unborn_head_is_stale_without_a_commit_to_record(repo, run):
+    (repo / RECORD).parent.mkdir(parents=True)
+    (repo / RECORD).write_text(record_text("0" * 40))
+    outcome = run(repo)
+    assert outcome.document["stale"] is True
+    assert outcome.document["commit"] is None
+    assert outcome.codes("notices") == ["ADAPTIVE_CONTEXT_STALE"]
+    assert "HEAD has no commit yet" in outcome.document["notices"][0]["message"]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#context-staleness")
 @pytest.mark.parametrize("kind", ["unresolvable", "not-ancestor"])
 def test_unusable_source_is_stale(project, run, kind):
     root, _ = project

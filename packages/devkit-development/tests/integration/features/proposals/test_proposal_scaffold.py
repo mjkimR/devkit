@@ -293,8 +293,13 @@ def test_slug_conflicts_with_an_existing_spec(workspace: Path, write: Write) -> 
 
 
 def test_a_broken_spec_does_not_block_a_proposal(workspace: Path, write: Write) -> None:
-    write("specs/2026-09/20260901-draft/spec.md", "---\nid: [unterminated\n")
-    CreateProposalUseCase().execute(workspace, "fresh")
+    broken = write("specs/2026-09/20260901-draft/spec.md", "---\nid: [unterminated\n")
+    created = CreateProposalUseCase().execute(workspace, "fresh")
+    assert created.id == "PROP-fresh"
+    assert created.path == "docs/work/proposals/PROP-fresh/proposal.md"
+    meta = parse((workspace / created.path).read_text(encoding="utf-8")).data
+    assert meta is not None and meta["id"] == "PROP-fresh"
+    assert broken.read_bytes() == b"---\nid: [unterminated\n"
 
 
 def test_create_padr(workspace: Path) -> None:

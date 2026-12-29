@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-29T08:49:40.628210Z'
+status: completed
+review: review-01.yaml
+summary: The independent reviewer and Host verified the spelling fix and its adjacent boundary extension. Both previously failing aliases now select the same marker as their directory through workspace discovery. The existing resolver moved to the repository layer without changing rule target or Markdown behavior.
+findings:
+- issue: AC-01 drops eligible configured files when their spelling differs from the directory entry.
+  evidence: packages/devkit-agt/src/devkit_agt/features/shared/repositories/source.py:54-62 compares literal paths after repositories/config.py:55-67 accepts existing aliases. The workspace test_cache.py:127-142 covers spelling differences.
+  failure_condition: On a case-insensitive POSIX file system lib/SAVE.py exists but the workspace walk yields lib/save.py. Literal comparison drops the marker. Equivalent Unicode spellings can also differ.
+  suggested_action: Resolve configured names to their on-disk spelling before checking workspace eligibility. Compare direct and parent selection and keep distinct names on case-sensitive file systems.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS Host ran both regressions red and green, 45 focused cases and 8324 affected cases
+  lint: PASS Host ran lint, types, sync and 28 rules including architecture
+diff_scope:
+  base: 14677ab0da71aeca048b22c61c0cb70a77b22713
+  head: b2e17532e77167878048890e5e2cb7e56affbe91
+activity_effort: medium

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from devkit_docs.base.errors import ChoicesIncompleteWarning
 from devkit_docs.features.documents.models.choices import Declaration, Location, Passage, Reason, Source, Trail
@@ -86,10 +86,22 @@ class Consumer:
     owner: str
 
 
+def _for_selection(item: Source) -> Source:
+    """Only typed invariant resolution appends to the shared declarations and diagnostics."""
+    if not item.invariant_targets:
+        return item
+    declarations = [
+        replace(block, fields={**block.fields, "Applies": block.fields["Applies"].copy()}, links=block.links.copy())
+        for block in item.declarations
+    ]
+    return replace(item, declarations=declarations, invariant_problems=item.invariant_problems.copy())
+
+
 class ChoiceReader:
     def __init__(self, index: DocumentIndex, texts: dict[str, str], sources: list[Source]) -> None:
         self.index = index
         self.texts = texts
+        sources = [_for_selection(item) for item in sources]
         self.visible = {item.path: item for item in sources}
         self.owners: dict[str, list[Source]] = defaultdict(list)
         self.subjects: dict[Subject, list[Entry]] = defaultdict(list)

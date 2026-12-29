@@ -4,8 +4,11 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from devkit_core.core import is_ancestor
+
 from devkit_adaptive.features.context.models.record import Staleness
-from devkit_adaptive.features.context.repositories.git import commit, commits_changing_others, is_ancestor
+from devkit_adaptive.features.context.repositories.git import commits_changing_others
+from devkit_adaptive.utils.git import optional_revision
 
 LISTED = 20
 
@@ -20,7 +23,7 @@ def _listed(entries: list[tuple[str, str]]) -> tuple[str, ...]:
 def commit_to_record(root: Path, record: str) -> str | None:
     """The newest commit reachable from HEAD that changes a path other than the worktree-relative ``record`` (HEAD
     itself when there is none); ``None`` when HEAD has no commit yet."""
-    head = commit(root, "HEAD")
+    head = optional_revision(root, "HEAD")
     if head is None:
         return None
     newest = commits_changing_others(root, None, head, record)[:1]
@@ -31,10 +34,10 @@ def staleness(root: Path, source: str, record: str) -> Staleness:
     """Stale when ``source`` names no commit, is not an ancestor of HEAD, or a commit in ``source..HEAD`` changes a
     path other than the worktree-relative ``record``. The commit to record is the newest commit reachable from HEAD
     that changes a path other than the record (HEAD itself when there is none)."""
-    head = commit(root, "HEAD")
+    head = optional_revision(root, "HEAD")
     if head is None:
         return Staleness(True, "HEAD has no commit yet")
-    resolved = commit(root, source)
+    resolved = optional_revision(root, source)
     if resolved is None or not is_ancestor(root, resolved, head):
         reason = (
             f"Source {source} names no commit"

@@ -1,31 +1,13 @@
-"""Read the Git facts ``context check`` needs: the worktree, commits and the history after ``Source``.
+"""Read the history of changes outside the current-context record.
 
 Every command reads only: no index refresh, no write under the worktree or the Git directory.
 """
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from devkit_core.core.git import run_git_result
-
-_COMMIT = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
-
-
-def commit(root: Path, value: str) -> str | None:
-    """The full commit ID ``value`` names, or ``None`` when it names no commit."""
-    result = run_git_result(
-        root, "rev-parse", "--verify", "--quiet", "--end-of-options", value + "^{commit}", ok_returncodes=(0, 1, 128)
-    )
-    found = result.stdout.decode("utf-8", "replace").strip()
-    # A leading ``^`` makes rev-parse print ``^<id>``: only a bare full ID is a commit.
-    return found if not result.returncode and _COMMIT.fullmatch(found) else None
-
-
-def is_ancestor(root: Path, ancestor: str, descendant: str) -> bool:
-    result = run_git_result(root, "merge-base", "--is-ancestor", ancestor, descendant, ok_returncodes=(0, 1))
-    return result.returncode == 0
 
 
 def _excluding(record: str) -> tuple[str, ...]:

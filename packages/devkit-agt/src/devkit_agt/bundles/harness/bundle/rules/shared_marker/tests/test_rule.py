@@ -139,10 +139,16 @@ def test_a_task_in_the_inner_of_two_nested_directories_sees_both(tmp_path: Path)
     assert {item.file for item in check(PLACEMENT, tmp_path, files)} == {"web/ui/Picker.tsx", "admin/ui/Picker.tsx"}
 
 
+@pytest.mark.contract("CAP-HARN-shared-code#marker-placement")
 def test_a_linked_file_is_read_once(tmp_path: Path) -> None:
     write_files(tmp_path, {"libs/a.py": python("a")})
     (tmp_path / "libs/link.py").symlink_to("a.py")
     assert run(tmp_path, {}, PLACEMENT) == []
+    found = run(tmp_path, {"libs/other.py": python("a")}, PLACEMENT)
+    assert [(file, line, severity) for file, line, _, severity in found] == [
+        ("libs/a.py", 1, Severity.WARNING),
+        ("libs/other.py", 1, Severity.WARNING),
+    ]
 
 
 @pytest.mark.parametrize("rule", [RULE, PLACEMENT], ids=lambda rule: rule.id)
