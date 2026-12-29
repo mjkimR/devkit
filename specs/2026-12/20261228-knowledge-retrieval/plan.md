@@ -25,8 +25,9 @@ Knowledge, search and embedding leaves local policy in documents and generic ran
 (`ARCH-05-2-components`, `ARCH-05-1-containers`). Preserve `ARCH-08-1-agent-output` §§1–3.
 Use the following existing symbols relative to the documents feature unless qualified.
 
-- Use `models/parse.py#knowledge_entries` through indexed ranges, `models/markdown.py#visible_lines`
-  for visible declarations and `models/ids.py#is_knowledge_topic` for exact topic validation.
+- Use `models/parse.py#knowledge_entries` through indexed ranges and the same block scanner
+  `devkit_agt/features/rules/models/markdown.py#scan`. The reference masker drops inline terms.
+  Use `devkit_core/core/yaml.py#safe_compose` with YAML merge precedence for source lines and `models/ids.py#is_knowledge_topic` for exact topic validation.
   Use `repositories/index.py#read_only_index` and `repositories/index.py#DocumentIndex.lookup_entry`
   to preserve global identity and source diagnostics. Capture text during load so ranges and evidence agree.
 - Use `usecases/owners.py#NamespaceScope` and `devkit_docs/utils/paging.py#check_page` and

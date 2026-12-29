@@ -62,7 +62,8 @@ def _browse(
             click.echo(fields_line("TOPIC" if overview else "TERM", **row))
         args = ["knowledge" if overview else "terms"]
         if spelling is not None:
-            args.append(spelling)
+            # echo_page appends options after the positional argument. Preserve its whole tokens.
+            args.append(spelling.lstrip("-"))
         if topic is not None:
             args.extend(["--topic", topic])
         args.extend(result.scope.args(namespace, all_namespaces))

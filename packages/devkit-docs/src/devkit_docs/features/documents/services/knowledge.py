@@ -7,14 +7,16 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 import yaml
+from devkit_agt.features.rules.models.markdown import LineKind, scan
 from devkit_core.base.errors import ArgumentError
+from devkit_core.core import safe_compose
 from devkit_core.core.frontmatter import locate
+from yaml.constructor import SafeConstructor
 
 from devkit_docs.base.errors import DocumentInvalidWarning
 from devkit_docs.features.documents.models.ids import is_knowledge_topic
-from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import Document
-from devkit_docs.features.documents.models.parse import field_nodes
+from devkit_docs.features.documents.models.parse import FieldNode
 from devkit_docs.features.documents.repositories.index import DocumentIndex
 
 
@@ -44,18 +46,26 @@ def check_topic(topic: str | None, *, knowledge_only: bool = True) -> None:
         )
 
 
-def _values(lines: Sequence[Passage], label: str) -> tuple[Passage, ...]:
+def _values(lines: Sequence[Passage], *labels: str) -> tuple[Passage, ...]:
     return tuple(
         Passage(value, row.line)
         for row in lines
-        if row.text.startswith(label) and (value := row.text[len(label) :].strip())
+        if row.text.startswith(labels) and (value := row.text.partition(":")[2].strip())
     )
+
+
+def _locations(header: str) -> dict[str, FieldNode]:
+    """Keep the winning node of each field, including merge keys and explicit overrides."""
+    root = safe_compose(header)
+    assert isinstance(root, yaml.MappingNode)
+    SafeConstructor().flatten_mapping(root)
+    return {key.value: (key, value) for key, value in root.value if isinstance(key, yaml.ScalarNode)}
 
 
 def _page(document: Document, text: str, body: tuple[Passage, ...]) -> Sense:
     block = locate(text)
     assert block is not None
-    nodes = field_nodes(block.header)
+    nodes = _locations(block.header)
     start = text.count("\n", 0, block.header_start) + 1
 
     def line(name: str) -> int:
@@ -93,8 +103,8 @@ def senses(index: DocumentIndex, documents: Iterable[Document], notices: list[Do
         assert block is not None
         body = tuple(
             Passage(row.text.strip(), row.number)
-            for row in visible_lines(text, start=block.end, first_line=block.body_line, mask_links=False)
-            if row.text.strip()
+            for row in scan(text, start=block.end, first_line=block.body_line)
+            if row.kind is LineKind.PROSE and row.text.strip()
         )
         if document.knowledge_type != "glossary":
             result.append(_page(document, text, body))
@@ -120,7 +130,7 @@ def senses(index: DocumentIndex, documents: Iterable[Document], notices: list[Do
                     document,
                     address,
                     entry.line,
-                    (Passage(entry.name, entry.line), *_values(lines, "Terms:"), *_values(lines, "Equivalent:")),
+                    (Passage(entry.name, entry.line), *_values(lines, "Terms:", "Equivalent:")),
                     definitions[0],
                     _values(lines, "When:"),
                     lines,
@@ -134,4 +144,4 @@ def declaration_line(index: DocumentIndex, document: Document) -> int:
     text = index.knowledge_text[document.path]
     block = locate(text)
     assert block is not None
-    return text.count("\n", 0, block.header_start) + 1 + field_nodes(block.header)["id"][0].start_mark.line
+    return text.count("\n", 0, block.header_start) + 1 + _locations(block.header)["id"][0].start_mark.line

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shlex
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -270,3 +271,46 @@ def test_model_diagnostics_and_fallback(trial: Path, problem: type[SearchError])
             assert ranked(trial, "pivot", *KN, mode="auto")["mode"] == "lexical"
         for mode in ("dense", "hybrid"):
             assert ranked(trial, "pivot", *KN, mode=mode, code=2)["error"]["code"] == problem.code
+
+
+def test_inline_code_survives_projection(trial: Path, write: Write) -> None:
+    meaning = "Anchor with `pivotSize` before drawing."
+    write(TERMS, GLOSSARY.replace("Character placement origin.", meaning))
+    assert meaning in invoke(trial, "terms", "pivot")
+    assert ranked(trial, "pivotSize", *KN)["hits"][0]["section"] == "definition"
+
+
+def test_merged_metadata_retains_positions(trial: Path, write: Write) -> None:
+    write(TERMS, GLOSSARY.replace("id: KN-animation", "<<: {id: KN-animation}"))
+    assert ranked(trial, "KN-animation", *KN)["hits"][0]["line"] == 2
+    write(
+        PAGE,
+        TRIM.replace("terms: [sprite displacement]", "<<:\n  terms: [trajectory]\n  when: [Shadow]\n  summary: Wrong"),
+    )
+    assert ranked(trial, "trajectory", *KN)["hits"][0]["line"] == 11
+    assert not ranked(trial, "shadow", *KN)["hits"]
+    assert ranked(trial, "coordinates", *KN)["hits"][0]["line"] == 5
+    write(
+        PAGE,
+        TRIM.replace("when:\n  - Noise after rotation", "<<: {when: [Stagger]}\nunused:\n  - Noise after rotation"),
+    )
+    assert ranked(trial, "stagger", *KN)["hits"][0]["line"] == 6
+
+
+def test_spelling_additions_in_source_order(trial: Path, write: Write) -> None:
+    write(
+        TERMS,
+        GLOSSARY.replace("Terms: placement anchor\nEquivalent: 기준점", "Equivalent: 기준점\nTerms: placement anchor"),
+    )
+    result = ranked(trial, "pivot", *EXPLAIN, "--topic", "animation")
+    assert result["expanded"] == "pivot 기준점 placement anchor"
+    assert [row["term"] for row in result["queries"][0]["additions"]] == ["기준점", "placement anchor"]
+
+
+def test_leading_dash_continuation(trial: Path) -> None:
+    output = CliRunner().invoke(cli, ["docs", "terms", "-w", str(trial), "--limit", "1", "--", "--pivot"])
+    assert output.exit_code == 0
+    command = shlex.split(output.stdout.splitlines()[-1].removeprefix("[NEXT_CMD: ").removesuffix("]"))
+    page = CliRunner().invoke(cli, command[3:])
+    assert page.exit_code == 0
+    assert "KN-equipment#pivot" in page.stdout and "offset=1" in page.stdout
