@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-knowledge-curation
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md
     resolution: modified
