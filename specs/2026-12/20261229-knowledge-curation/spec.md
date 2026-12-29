@@ -2,7 +2,7 @@
 id: SPEC-knowledge-curation
 title: Collect and apply external knowledge during development
 summary: Guide agents to reuse and refresh sourced knowledge while preserving the boundary between external evidence and project decisions.
-status: planned
+status: in-progress
 created: 2026-12-29
 depends_on:
   - SPEC-knowledge-retrieval

@@ -1,0 +1,25 @@
+kind: scout
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T16:08:40.195123Z'
+status: completed
+summary: A fresh external reader found both meanings and the corrected calculation under another symptom at consumer 2c6840773e29fd63516b627c9b6f645ee804d6cc.
+findings:
+- issue: The animation pivot is the placement origin. The other pivot is a machine rotation center.
+  evidence: Consumer docs/reference/knowledge/animation/glossary.md:9-12 and equipment/glossary.md:9-12
+  failure_condition: The question concerns machine rotation.
+  resolution: open
+- issue: The v1 offset is 4 pixels. The v2 fraction of 0.25 at width 16 gives the same 4 pixels. Timing stays in milliseconds.
+  evidence: Consumer docs/reference/knowledge/animation/KN-trim.md:10-17 and docs/reference/materials/atlas.md:8-11 with samples.txt:1
+  failure_condition: A frame is rotated or the origin differs.
+  resolution: open
+assumptions:
+- Fresh emulated read-only Scout. Before and after matched HEAD, index and tree da1548e04c9f173c2dd49eaffbddfaaca5d01eca. No outside reads reported.
+unverified_areas:
+- Rotated frames, alternate origins, offset sign, real asset behavior and illustrative glossary URLs.
+checks:
+  evidence: PASS docs terms, both addresses, KN-trim, MAT-atlas, committed report and supporting measurements
+diff_scope:
+  base: 999bbf844cac9163cf459bbaf01de9ae745a74fc
+  head: 999bbf844cac9163cf459bbaf01de9ae745a74fc
