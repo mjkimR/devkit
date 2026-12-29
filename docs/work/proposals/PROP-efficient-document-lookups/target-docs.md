@@ -14,81 +14,138 @@ targets:
 
 ## 1. Capability changes
 
-Add the following rules to `CAP-DOCS-document-lookup` alongside §§3.10–3.11. Preserve the existing
-default single-query contracts. Carry only rules for the options retained in Planning.
-Leave request syntax and the names of output fields open.
+Add the following rules to `CAP-DOCS-document-lookup`. Retain ordinary single-query flags,
+text and JSON, including the meaning of repeated `--path` within one choice.
 
-### Batch requests
+1. **Batch validation**: IF any request fails structural or pre-read argument checks, THEN the CLI MUST
+   reject the whole batch before document lookup with `ARGUMENT_INVALID` and exit 2.
+2. **Ordered answers**: WHEN the batch passes validation, the CLI MUST return one numbered outcome per
+   input in order, including duplicates, empty pages and lookup failures.
+3. **Independent choices**: WHEN a choice batch runs on unchanged inputs, the reader MUST preserve
+   each standalone selection's ordered rows, exact requested text, statuses, scopes, reasons,
+   consumers, purposes, notices and pagination.
+4. **Independent traversals**: WHEN a paths batch runs on unchanged inputs, the reader MUST preserve
+   each standalone traversal's direction, ordering, handles, history visibility and page limits.
+5. **Batch diagnostics**: WHEN a request returns an advisory, the CLI MUST identify its position
+   on the advisory while retaining the results of the other requests.
+6. **Batch continuation**: WHEN a page has more results, the CLI MUST provide a continuation
+   for that request alone with its original selection and next offset.
+7. **Fresh batch**: WHEN a later invocation starts, the reader MUST derive answers from current
+   inputs under the standalone freshness rules.
+8. **Batch exit**: WHEN the batch finishes, the command MUST use the highest exit code of its
+   individual requests under the invocation's strictness setting.
 
-1. **Independent lookups** — WHEN a caller submits several valid requests to one supported command,
-   the CLI MUST identify each result by its input position, including repeated and empty selections.
-2. **Choice evidence** — WHEN a batch contains several choice selections, each selection MUST return
-   the same passages, consumers, purposes and reasons as its separate query on the same sources.
-3. **Directed traversal** — WHEN a caller requests several seeds or both directions, the CLI MUST
-   preserve each seed and direction as a separate traversal with its own ordered paths and usable handles.
-4. **Independent continuation** — IF one result reaches a paging or traversal limit, THEN the CLI MUST
-   identify how to continue that result without replaying the others.
-5. **Request diagnostics** — IF one well-formed request has a lookup error or warning, THEN the CLI MUST
-   associate its diagnostic with that request while retaining usable results for the others.
-6. **Fresh evidence** — WHEN a caller submits a later batch after editing a source, the reader MUST apply
-   the same freshness rules as a new standalone invocation.
+### Interface additions
 
-### Optional compact choice text
+Add `--batch JSON` to `docs choices` and ordinary `docs graph paths`. Supply the flag once with
+a nonempty JSON array of objects. Array position starts at one. Each object represents one
+request to that command. Only workspace, format and common output flags apply outside the
+array. Reject an outer seed, selection or page flag even when its explicit value equals the
+default. Reject unknown keys, duplicate keys, nonfinite numbers, nulls, wrong types and
+invalid combinations. Do not coerce booleans to integers. Name the offending position and
+field when identifiable. Preserve normal CLI usage errors for unparseable outer flags.
 
-1. **Local references** — WHEN a response shares repeated evidence, the CLI MUST include every referenced
-   value in the same response so the reader can reconstruct the original rows exactly.
-2. **Evidence attribution** — WHEN rows share text, the reader MUST retain each row's selection, scope,
-   mode, status, source and distinct reasons, including routes through different owners.
-3. **Independent pages** — WHEN a reader continues or retries one selection, its response MUST resolve
-   every reference without relying on an earlier response.
-4. **Format isolation** — WHERE the compact text format is available, the CLI MUST preserve the existing
-   default single-query text and JSON representations.
+| Command | Object fields |
+| --- | --- |
+| Both | Optional `namespace` string and integer `offset` and `limit` with the command's ordinary bounds and defaults. |
+| `choices` | Optional strings `owner`, `subject`, `area`, `mode`, nonempty string array `paths` if supplied, booleans `all_namespaces` and `text`. Apply the standalone seed, namespace and mode checks to each object, including a path-only request with mode. |
+| `graph paths` | Required string `seed`, optional `direction` (`in` or `out`, default `out`), integer `depth` (1–3, default 1) and boolean `history`. No `matrix`. Use the ordinary default view across namespaces. |
 
-### Interfaces
+Validate every request's source-independent arguments before opening documents.
+Known syntax does not prove that an owner exists or that a namespace is configured.
+Treat resolution and visibility failures as item outcomes, including an unknown namespace
+where the single query refuses it. A missing choice owner remains a warning.
+An unreadable common workspace or failed shared load that prevents every lookup is a command
+failure under the existing boundary. Do not turn unexpected exceptions into item warnings.
 
-In §4 document the supported input combinations, the order of seed and direction pairs, per-request
-continuations, limits and the process exit status for mixed outcomes. Distinguish invalid input rejected
-before lookup from an individual lookup failure. Keep the existing early argument checks, graph data
-budgets and namespace restrictions. Apply `ARCH-08-1-agent-output`, `CAP-CLI-agent-cli-toolkit` and
-`CAP-ADV-agent-advisory-protocol` to text sentinels, the single JSON object and warning escalation.
-Describe how to read shared evidence for a single query and, if retained, across selections.
-Document quoting, reference collisions and the behavior of pages with no repeated values.
+For text emit `[REQUEST: position=1]` before each outcome on stdout. The block ends at the next
+header or end of output. Keep normal rows, including per-page match numbering and complete
+basis and route fields. Keep ordinary page, history and next-command lines. A failed lookup
+with no data still has a header. Each advisory on stderr includes `request=N` in its detail
+and keeps its original code, action, target and remedy. Preserve warning, notice and error
+ordering, using request order within each class. Keep headers with rows when filtering.
+For stable attribution after independent filtering, select the object by position in JSON.
+
+For JSON emit one object with `results`, `errors` and `notices` arrays. Each result has
+`position`, `exit_code` and `data` (the standalone success payload without `notices`, or
+`null` for an error). Each collected advisory is the normal dictionary with an added
+`position`, exactly once under `errors` or `notices`. No advisory goes to stderr.
+For a command failure before results use the standard `error` envelope.
+`--strict` raises warning-only success to 1 and never lowers an error exit of 2.
+Notices alone leave success at 0. Keep the normal quiet, verbose and closed-reader behavior.
+
+For a choice JSON continuation advance `offset` by the returned item count if below `total`.
+For paths use `next`. In text the next command uses ordinary flags for the affected request.
+Retain the 50 default, 500 maximum and 65,536-byte data budget **per traversal**,
+including the oversized-hop fallback and its detail handle. Limits apply independently.
+A batch can return more bytes than one page. Choose the group and page sizes accordingly.
+Keep `choices` limit 20 by default, 0 for all. An empty page is explicit.
 
 ## 2. Use cases
 
-Extend `UC-find-the-right-documents` with the scenarios for the retained options.
+Extend `UC-find-the-right-documents` steps 1g and 3c.
 
-- A planner compares one owner in two modes with an area query. One selection has incomplete evidence.
-  The planner can attribute the warning and distinguish the valid passages for each mode.
-- A Scout follows incoming and outgoing references for several rules. One seed is missing and one
-  traversal needs another page. The Scout can continue that traversal and inspect a handle from another
-  result without starting the whole investigation again.
-- A reader compares two passages with the same basis and different routes. The reader can identify the
-  source of each passage and recover the full evidence after requesting the second page alone.
+- A planner compares the same owner under two modes and an area. One selection has incomplete
+  evidence. The planner sees which request needs repair and can trace each mode to its own source.
+- A Scout follows incoming and outgoing links. A missing seed between valid seeds leaves
+  both answers usable. The Scout requests the next page of one and opens a handle from the other.
+  If the evidence changes, the Scout repeats only the affected traversal.
 
 ## 3. Architecture and decisions
 
-Keep lookup behavior in the documents feature. Retain the caller's responsibility to choose the questions
-and verify decisive sources under `ADR-direct-scout-discovery` §4. No change to the delegation contract,
-package boundaries or decision authority is proposed.
+The documents feature already owns these commands in `ARCH-05-2-components`.
+Keep the same feature edges and process lifetime. `ARCH-08-1-agent-output`,
+`CAP-CLI-agent-cli-toolkit` and `CAP-ADV-agent-advisory-protocol` already cover the channels,
+paging, collected errors, strictness and advisory shape. No architecture rule or accepted
+decision changes. No cross-command executor or persistent data format is needed.
+`INV-request-ownership` governs published backlog state. A lookup changes none of it.
+
+For Development, reuse the validation and execution in
+`packages/devkit-docs/src/devkit_docs/features/documents/usecases/choices.py#ChoicesUseCase`
+and `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py#GraphPathsUseCase`.
+Factor pre-read validation once for both forms. Share only the invocation's source capture
+and matching namespace configuration. Keep selection state, notices and graph projection
+local to each request. Use the existing choices snapshot and the graph's read-only index
+with captured text to avoid mixing a later file read into an earlier index.
+A later call reads anew. No atomic filesystem snapshot during concurrent edits is promised.
+After an edit verify the affected evidence again under `ADR-direct-scout-discovery` §4.
+
+Use `packages/devkit-dist/src/devkit_dist/features/project/models/strict_json.py#strict_json_loads`
+with constant rejection through the existing project dependency. Keep the CLI's
+`packages/devkit-dist/src/devkit_dist/adapters/cli.py#fields_line`, `echo_page` and
+`echo_json` rendering paths. Reuse the existing graph paging renderer for hidden history.
 
 ## 4. CLI reference and checks
 
-Update `docs/reference/development/reference/docs.md` with the selected syntax, examples for both groups and
-a retry of one failed request. Show the same choice evidence in full and compact text. Compare grouped and independent results in document integration tests.
-Cover text, JSON, strict warnings, errors and continuation in CLI end-to-end tests.
+Add the syntax above to `docs/reference/development/reference/docs.md` with both examples.
+
+```sh
+uv run devkit docs choices --batch '[{"owner":"CAP-DOCS-document-lookup","mode":"sdd"},{"owner":"CAP-DOCS-document-lookup","mode":"adaptive"},{"area":"documents","limit":1}]'
+uv run devkit docs choices --area documents --limit 1 --offset 1
+uv run devkit docs graph paths --batch '[{"seed":"CAP-DOCS-document-model#kinds","direction":"in"},{"seed":"CAP-DOCS-document-model#kinds","direction":"out"}]' --format json
+```
+
+If the second seed is misspelled, correct that seed and rerun only
+`uv run devkit docs graph paths CAP-DOCS-document-model#kinds --direction out`.
+Keep `graph detail` separate. Explain that the caller chooses and checks evidence.
+Add a mixed-outcome example to the code table using the existing diagnostic codes.
+
+Test object validation before loading and ordinary flags without a batch in unit tests.
+In integration tests compare each item against a separate call, including changed inputs,
+aliases, duplicates, mixed namespaces, history and path combinations. Exercise notices with
+different and repeated causes. In CLI tests check both channels, JSON, strict exits, partial
+success, continuation, stale handles and each retained data budget. Run the paired delivery
+check in `MAT-lookup-replay`.
 
 ## 5. Before and after
 
-Today a shell loop starts one process for each selector or directed seed. The proposed commands accept
-several independent requests per process. A follow-up that needs a returned handle still runs separately.
-Today each choice row includes its own evidence. The optional compact view can share repeated values
-within one response while preserving every row and its links.
+One process per selector or directed seed becomes one process per independent group.
+The caller still controls what to inspect next. Every choice keeps its evidence inline.
 
 ## 6. Responsibility impact
 
-| Responsibility | Existing owner and scope | Verification |
+| Responsibility | Source and maintenance decision | Verification |
 | --- | --- | --- |
-| Domain | `CAP-DOCS-document-lookup` retains the meaning of a selection and a directed path. Input position only correlates results. | Compare repeated requests, aliases and empty answers. |
-| Design | `DESIGN-choice-identity` retains passage identity. Shared text leaves the association of evidence with each request intact. | Compare scopes, reasons and distinct applications with standalone results. |
-| Operations | The document CLI keeps the existing advisory and retry mechanisms. There is no persistent process to operate. | Confirm each warning, failure and continuation identifies the affected request. |
+| Domain | Position correlates a response only. The physical passage in `DESIGN-choice-identity` and the directed hop in `CAP-DOCS-document-lookup` retain their meaning. No new domain identity. | Repeat one request and compare identity and ordering. |
+| Design | The documents use cases share one local read. No identity derivation, graph comparison or persisted representation changes in `DESIGN-choice-identity` or `DESIGN-document-graph-refresh`. Keep this local mechanism in source. | Change source between invocations and recheck the affected item and handle. |
+| Operations | The existing CLI remedy remains the action owner. The capability owns attribution and the reference explains retry. No service, durable state or new recovery owner. | Follow the indicated retry, including a filter omission and a strict partial choice. |

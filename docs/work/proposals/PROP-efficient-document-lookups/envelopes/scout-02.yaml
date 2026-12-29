@@ -1,0 +1,26 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T16:45:22.903515Z'
+status: completed
+summary: Compact reader recovered the same priority after verification. Both methods preserve needed information and leave format open within contracts.
+findings:
+- issue: Dropping necessary information for a size target requires a new decision.
+  evidence: docs/direction/intents/documents/documents-in-development.md:27-58 and docs/direction/decisions/2026-12/20261227-documentation-purpose.md:60-76
+  failure_condition: Content is unnecessary or the owner changes the priority.
+  suggested_action: Preserve context needed to locate code.
+  resolution: open
+- issue: Formats remain open under current contracts. Direct SDD Scout discovery keeps the caller responsible for checking originals and exceptions.
+  evidence: docs/direction/intents/documents/documents-in-development.md:46-51, docs/direction/decisions/2026-12/20261226-direct-scout-discovery.md:32-60 and .devkit/managed/development/context/settled-decisions.md:3-6
+  failure_condition: The format changes authority or replaces verification.
+  suggested_action: Keep evidence intact and verify at source.
+  resolution: open
+assumptions:
+- Codex emulated isolation with fresh context, explicit worktree paths and matching before and after snapshots. 2742 bytes with definitions. Two lookup calls with one lost-output retry. Five shell calls through tentative answer including setup. Prior input included role, context and settled-decisions. Clean working tree.
+unverified_areas:
+- Not blind. Only global subject scope checked for package exceptions. Malformed show ID recovered by direct source verification.
+checks: {}
+diff_scope:
+  base: ea91d75456bb52376cbd4d89e686cc3532c2acc6
+  head: ea91d75456bb52376cbd4d89e686cc3532c2acc6

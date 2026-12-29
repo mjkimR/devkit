@@ -1,7 +1,7 @@
 ---
 id: PROP-efficient-document-lookups
 title: Reduce CLI calls and repeated evidence in document lookups
-summary: "Evaluate batching independent document queries and sharing repeated evidence in choices output. Measure each change separately and together against the same design tasks."
+summary: "Batch independent choices and graph paths in one process per command. Keep complete evidence rows so filters and retries retain their sources."
 status: reviewing
 created_at: 2026-12-29
 target_area: behavior/capabilities/documents/
@@ -59,93 +59,106 @@ cut the replayed query sets by 41% and 43%. The workers already cropped output w
 output. Sharing across queries in one response remains unmeasured. A useful format could let readers
 keep more evidence within their existing budget.
 
-## 2. Technical Spike Questions
+## 2. Planning decisions
 
-- Can the existing commands express these groups concisely while preserving the association between each
-  selector and its mode, and between each graph seed and its direction?
-- How should a caller identify one failed or truncated request and retry just that request? Compare a
-  malformed batch with a valid batch containing a missing document or an incomplete choice.
-- Does one process suffice, or does sharing a read of the index materially improve elapsed time? Measure
-  before introducing shared state. Check namespace visibility and changes between invocations.
-- When does sharing repeated evidence across selections save more than sharing within each selection?
-  Can the reader still trace a filtered result to the right source, mode and exception?
+**Keep batching for each command.** In `MAT-lookup-replay`, ten directed traversals took
+16.2–16.3 seconds separately and 3.7–3.9 seconds in one process. Twelve choice selections took
+20.3–21.2 seconds separately and 4.7–5.0 seconds in one process. Every answer matched its
+standalone counterpart. These are measurements of a prototype. Confirm both commands
+independently with the shipping interface before release.
+
+**Share only the source read within a batch.** One read saved another 0.85–0.93 seconds for
+paths and 1.62–1.85 seconds for choices in the paired runs. Keep each selection, traversal,
+diagnostic and page independent. Read again on the next invocation.
+
+**Keep complete evidence on each row.** With page tables the replay cut 266,971 bytes to
+150,501. A filter retaining whole choice and match rows removed the definitions of 448 references.
+Both readers still needed original clauses for exceptions. A shared table saved another
+13,378 bytes across selections but also made one selection depend on the others.
+Drop both encodings. Reconsider only with evidence that filtered rows remain independently usable.
+
+### Alternatives compared by Planning
+
+| Option | Benefit and cost | Disposition |
+| --- | --- | --- |
+| Minimal change, keep shell loops | No new input. Every question still pays startup. | Retain as the standalone fallback and measurement control. |
+| Repeat individual option flags | Short for similar seeds. Without boundaries a repeated path can belong to the wrong mode, and direction and page settings become ambiguous. | Keep existing flag semantics. |
+| One process, one read per request | Removes most startup time with straightforward isolation. Repeats the measured source read. | Use as a control for cross-request leakage. |
+| Target structure, one typed batch per command | Pay for decoding once. Reuse the existing reader with request-local selection and rendering. No second source of lookup rules. | Select for both workloads, subject to the delivery check below. |
+
+The stated driver is less work to reach usable evidence. A caller can switch back to ordinary
+flags without migrating data. No decision changes the authority of a passage or how Scouts work.
+The choices are local to these two interfaces and require no new decision record.
 
 ## 3. Proposed Design & Impact
 
-### Batch independent lookups
+Use `--batch` with one ordered JSON array on either existing command. Each object describes
+one selection or one directed traversal. To inspect both directions, give two objects in the
+desired order. Keep one workspace, output format and strictness setting per invocation.
+See `PROP-efficient-document-lookups-target` for the input, result and recovery contracts.
 
-Extend the two existing read commands with the same principle. The caller supplies independent questions
-and gets an ordered result for each. Keep each invocation within one command and workspace. Leave final
-flag names and serialization to Planning.
-
-| Command | Candidate input | What the reader can do |
-| --- | --- | --- |
-| `docs graph paths` | Several seeds and both directions at depth one | Follow incoming citations and outgoing links separately for each rule. Open a returned handle later. |
-| `docs choices` | An ordered list of selections, each with its own options | Compare the same owner in SDD and Adaptive alongside a subject or area query. Keep the evidence for each selection distinct. |
-
-Start the spike with the five graph seeds in the measurement. Then replay the mixed choice selections.
-Retain current single-query behavior, including the existing meaning of repeated `--path` within one choice.
-Use the existing document use cases. Avoid new feature dependencies. The proposed contracts and test cases
-are in `PROP-efficient-document-lookups-target`.
-
-### Share repeated evidence in choices text
-
-Compare the current text with an optional format that prints each repeated `basis` or `route` value
-once and points the matching rows to it. Start with one result page. If choice batching is retained,
-compare one table per selection with one table for the whole response. Identical wording can apply in
-different scopes. Share only the text and keep every relationship between a selection and its evidence.
-
-For example, two owners can cite the same basis through different routes. A reader must be able to
-follow each route, identify the relevant exception and retry either query without the other response.
-Keep the default single-query output and the JSON contract intact. Leave notation open for Planning.
-Follow the [document-use priority](../../../direction/intents/documents/documents-in-development.md#priority)
-and verify original sources under `ADR-direct-scout-discovery` §4.
+An agent can compare two modes with an area, or trace five rules in both directions.
+It can then request one more page or open one handle separately. It still decides which evidence
+to follow. See the [document-use priority](../../../direction/intents/documents/documents-in-development.md#priority)
+and `ADR-direct-scout-discovery` §4. Original clauses and consumer exceptions still cost a read.
+A command that already fits in one shell call need not reduce model turns.
 
 ## Acceptance Criteria
 
 ### [AC-01] Independent answers
 
-On unchanged sources, compare each result with its standalone invocation under `CAP-DOCS-document-lookup`
-§§3.10–3.11, including duplicates, empty results, scopes, order, warnings, pagination and graph handles.
-A reason that applies in one mode must stay attached to that mode.
+For an SDD or Adaptive reader on unchanged inputs, compare every batch item with its standalone
+answer in text and JSON. Include duplicates, aliases, empties, modes, repeated paths, package and
+global views, history, hidden counts, warnings, offsets, budgets, ordering and detail handles.
+Check the unchanged single-query representations separately. Change a source between invocations
+and compare against a fresh standalone read, including rejection of a stale handle.
+
+Before editing read `CAP-DOCS-document-lookup#choice-selection`,
+`CAP-DOCS-document-lookup#directed-paths`, `CAP-DOCS-document-lookup#match-evidence` and
+`ADR-intent-coverage-and-purpose` §4. Distinct reasons, consumers and reachable purposes survive.
+A path or purpose confers no authority. Verify that a mode-specific reason never crosses requests.
 
 ### [AC-02] Recovery
 
-Exercise a missing seed alongside valid seeds, a partial choice and a truncated page.
-A reader can locate each problem, retain usable answers and continue only the affected request.
-Check text and JSON, including strict warning behavior.
+Put malformed input last and prove that no reader ran. Compare with a valid request containing a
+missing seed between successful requests. Include an omitted seed under a visibility filter,
+a partial choice, a warning under strict mode, a truncated graph page and an empty final page.
+Check the exit, channel, position and remedy in both formats. Retry a single request with
+its own filters and offset and expand another request's handle without replaying its neighbors.
+Read `CAP-DOCS-document-lookup#explanation-arguments`, `CAP-DOCS-document-lookup#partial-selection`,
+`CAP-DOCS-document-lookup#path-continuation` and `ARCH-08-1-agent-output` §§3–7 first.
 
 ### [AC-03] Recoverable evidence
 
-Expand the compact text and compare it with the complete original rows, preserving exact passages,
-statuses, basis, distinct routes and source locations. Test quoted values, strings resembling references,
-few or no repeats, partial results and separate retries. No page may require a previous response to decode it.
+Planning tested the compact option by expanding the replay, checking quoted values and reference
+lookalikes, then filtering and asking readers to verify applicability, sources and exceptions.
+`MAT-lookup-replay` records the failure under filtering. Carry the preservation requirement forward.
+For full text compare the exact passages, statuses, bases, distinct routes, scopes and source locations
+on each page against standalone rows. Include no repeats, partial results and a separate retry.
+A page needs no previous answer to decode it. Keep verification of decisive originals under
+`ADR-direct-scout-discovery` §4 wherever it applies. Keep Adaptive discretion and the
+[format choice](../../../direction/intents/documents/documents-in-development.md#left-open).
 
 ### [AC-04] Measured benefit
 
-Replay the same questions and sources in four configurations. Use existing output and separate processes
-as the baseline. Vary only process grouping, only text format, then both. For graph traversal compare
-only separate and grouped requests. Repeat cold and warm runs, including startup and input preparation.
-
-Record CLI invocations, elapsed time to usable evidence, bytes before and after filtering, table overhead,
-retries and model tool calls separately. Ask readers which choice applies, which source supports it and
-which exceptions remain. Compare their answers with the originals. Keep Scout assignments consistent
-and account for concurrent work when interpreting elapsed time.
+`MAT-lookup-replay` reports the four paired choice configurations and the two graph configurations,
+including overhead, output before and after filtering, reader accuracy, retries and tool calls.
+Repeat its Development check for the retained options on one head with unchanged sources.
+Include startup and preparation. Report process-cold and warm repeats separately. Keep independent
+Scout assignments constant and distinguish serial work from elapsed time when work overlaps.
+Require a positive median paired time saving per command in both conditions with equivalent
+evidence and no additional retry. A smaller output alone cannot pass.
 
 ## Non-Goals
 
-Leave `list`, `refs`, `show`, dependent `graph detail` reads and bundle loading unchanged. Exclude a generic
-command runner, persistent caches, changes to Scout delegation, automatic selection of design evidence
-and changes to the authority or required reading of any source.
+Leave `list`, `refs`, `show`, dependent `graph detail` reads, matrix queries and bundle loading
+unchanged. Exclude a generic command runner, persistent caches, new feature edges, changes to
+Scout delegation, automatic selection of design evidence and changes to the authority or
+required reading of any source. Ship no compact text or cross-selection table.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Planning records an independent outcome for each option using `MAT-choice-output-measurement` as the baseline.
-
-| Option | Keep when | Drop when |
-| --- | --- | --- |
-| Batching, assessed per command | Representative groups finish sooner with equivalent results and straightforward retries. | Preparing requests or separating answers consumes the savings. |
-| Compact choice text | Agents receive fewer bytes or retain more complete evidence at the same budget with equally accurate answers. | Filters separate references from their definitions, readers misapply a choice or extra reads erase the benefit. |
-| Sharing across selections | Both choice options qualify and sharing adds measurable value over separate tables. | A result depends on another page or loses attribution. |
-
-If no option qualifies, retain the current commands and formats. Carry only selected changes into the spec.
+Keep only commands that pass [AC-01] through [AC-04] for their workload. If preparation,
+answer separation or repairs consume the measured gain, retain ordinary calls for the affected
+command and report the failed comparison before widening scope. If neither qualifies,
+keep the existing commands. No index state survives the invocation.
