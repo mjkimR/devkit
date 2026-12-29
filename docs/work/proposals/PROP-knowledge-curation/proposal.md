@@ -86,12 +86,16 @@ back to the caller for a later authorized change.
    uv run devkit docs search "여백을 자르면 발이 흔들린다" \
      --query "character feet shift after trimming transparent sprite margins" \
      --kind knowledge --limit 5 --explain
+   uv run devkit docs terms pivot
    uv run devkit docs terms pivot --topic animation
    ```
 
 4. **Verify before applying.** Use the returned address, including its exact entry key.
    Open it with `docs show`. A matching line can be a summary. Read the claim and its evidence row.
    Resolve a material with `docs resolve` and open the returned file at the cited passage.
+   Before citing retained research, verify the passage in the committed version available to the
+   consumer. A local-only report or edit is a candidate. Return it to the caller without citing it
+   or committing it on the author's behalf.
    For a URL, check the cited section within access and disclosure limits.
    Compare the revision or date, assumptions and exceptions with the task.
    Cite the supported observation, local prediction and limits separately from the project clause
@@ -113,7 +117,7 @@ back to the caller for a later authorized change.
    Follow the result back to the revised passage. If retrieval misses it, review the situations and
    spellings for that sense. Report any remaining gap. Create no index.
 
-In SDD Planning, keep useful findings in the proposal within its allowed paths. Cite existing external
+In SDD Planning, keep useful findings in the proposal within its allowed paths. Cite committed research
 materials by ID without copying them. For an out-of-scope correction, include the address, claim,
 change, version limits and passage in the return to the caller. Development uses its authorized work
 record and paths. Adaptive uses the result in the current iteration under existing Host discretion.
@@ -142,8 +146,12 @@ Removing the cues and instructions leaves all original and curated documents usa
 
 Given the sprite report in §3, a trim-offset explanation and two meanings of *pivot*, when an SDD
 planner or an Adaptive agent investigates the movement without invoking a skill, then the installed
-cue reaches the same usage instruction. Replay its example. Require the original query and rewrite,
-at most five hits including the trim explanation and the animation sense for the scoped term.
+cue reaches the same usage instruction. Replay its example with both meanings in the permitted
+scope. Require the original query and rewrite. Repeat the unchanged query and check the same
+ordered set of at most five distinct addresses including the trim explanation.
+Before filtering, require two pivot addresses. Open both meanings. Distinguish the machine rotation center
+from the character placement origin. Explain why placement fits the sprite and confirm the
+animation filter selects that entry.
 Follow the address to its evidence and check the coordinate assumptions. A rotated frame remains
 unverified without matching evidence. A spelling-only edit requires no search or catalog read.
 
@@ -170,8 +178,12 @@ Verify the SDD caller still checks decisive clauses and Adaptive retains its cho
 
 Given two conflicting source versions and a second unaffected claim, when an authorized agent corrects
 the applicable explanation, then a second agent finds the revision under different wording and verifies
-both version boundaries. Read `global/intent/documents-in-development` Priority and
-`ADR-knowledge-entry-references` §§4–5 before editing. Compare the raw material, unrelated evidence,
+both version boundaries from committed inputs alone. Verify the cited passage in the committed
+material, including any supporting file it needs. Repeat with an uncommitted report and with
+only the cited passage changed locally. Both return a candidate without adding a citation or
+committing the report. Before editing, read `CAP-DLV-deep-research#research-completion`,
+`global/intent/documents-in-development` Priority and
+`ADR-knowledge-entry-references` §§4–5. Compare the raw material, unrelated evidence,
 canonical addresses, current incoming references and files before and after. Expect one explanation
 per sense and no index file. Verify a display edit preserves the key. Promotion pays the cost of
 repairing current citations in the same change. Check both short and standalone forms.

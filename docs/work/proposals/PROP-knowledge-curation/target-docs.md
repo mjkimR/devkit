@@ -24,7 +24,7 @@ Refer to `CAP-DOCS-document-model#knowledge-header` and the shipped templates fo
 2. **Knowledge lookup guidance**: The `knowledge-usage` instruction MUST demonstrate a bounded
    Knowledge-only lookup combining a reported symptom with a neutral English rewrite.
 3. **Sense selection**: WHEN a spelling has several meanings, `knowledge-usage` MUST direct
-   readers to compare topic meanings and follow the selected canonical address.
+   readers to compare accessible meanings before narrowing by topic and following the selected address.
 4. **Source applicability**: WHEN an agent applies an explanation, `knowledge-usage` MUST direct
    it to check the supporting passage, version, assumptions and exceptions against the task.
 5. **Evidence gaps**: IF an external claim is missing, disputed or stale, THEN `knowledge-usage`
@@ -41,7 +41,9 @@ Use `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/` for the manifest
 instructions. Register both in `core` with trigger descriptions beginning with `Read before`
 within 300 characters. Link the templates for concept, method, pattern, standard, case and glossary
 selection. Use a material passage example and a URL example. Keep aliases for document identity.
-Check exact inventory in `packages/devkit-docs/tests/integration/bundles/docs/test_writing_guidance.py`.
+Demonstrate the unfiltered and topic-specific term lookups with both fixture senses visible.
+In the material example distinguish local resolution from citation readiness under the source's
+own publication rules. Check exact inventory in `packages/devkit-docs/tests/integration/bundles/docs/test_writing_guidance.py`.
 Replay AC-01 and AC-03 from instructions installed without development. Include a duplicate key,
 a failed lookup and an empty selection. Each must remain distinguishable.
 
@@ -58,6 +60,9 @@ Keep the existing rule and the separate decision procedure unchanged.
 3. **Curation beyond scope**: IF an agent cannot make the complete correction within its write scope,
    THEN development guidance MUST direct it to return the proposed change, destination and supporting
    passage with version limits to its caller.
+4. **Retained research citation**: WHEN an agent proposes citing a retained research report, development
+   guidance MUST direct it to verify the cited passage in committed material under
+   `CAP-DLV-deep-research#research-completion`.
 
 Use `packages/devkit-development/src/devkit_spec/bundles/development/bundle/` for the short
 `AGENTS.md` cue, `context/reference-first.md` and the assigned-evidence pointer in `roles/scout.md`.

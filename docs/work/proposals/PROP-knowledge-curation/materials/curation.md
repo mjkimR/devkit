@@ -12,7 +12,21 @@ The fixtures use a variant of the Korean symptom and a neutral English descripti
 the returned page, source situation, placement limits, topic-specific pivot expansion, exact
 entry and alias resolution after a heading edit and paged references to a material.
 The hybrid fixture uses controlled inputs. These checks establish the lookup path. Development
-still needs to test the installed instructions, exact example, version correction and fresh reader.
+still needs to test the installed instructions, version correction and fresh reader.
+
+The worker also replayed the proposal's exact wording twice in lexical mode at the symptom
+fixture root. Both calls returned four distinct addresses in the same order. The first match was
+the trim-offset page at situation line 8. The rewrite contributed the match. Opening the page
+exposed the Placement passage and its frame restrictions. Across both fixture namespaces, the
+two pivot entries resolved to different documents (animation line 10 and equipment line 9).
+Filtering by animation kept only the character placement meaning. This checks the fixture data,
+without independently verifying the example URL.
+
+The Challenger identified two ways a same-checkout replay could give false confidence.
+`UC-find-the-right-documents` scenario 2b compares both senses first.
+`CAP-DLV-deep-research#research-completion` requires committing retained material before citation.
+The resolved example material was tracked and unchanged from HEAD. Local resolution by itself
+would not have established that.
 
 ## Options compared by the Planning worker
 
