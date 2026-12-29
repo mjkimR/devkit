@@ -26,7 +26,11 @@ STATIC = "static"
 DIRECTION = "Planning Again Design Scout Brief Outcome Choice First Reopen Settled Repair Handoff Loss Reuse Added Edited Removed Retired Uncertain Absent Empty Unsafe Blocked Unavailable"
 HELPERS = "Function Write Read Skip Planner Implementer Bound Unbound"
 METHOD = "Experiment Clear Known Local Research Evidence AdaptiveStart SddDelegation"
-STUDY = "Adaptive Study StudySkill"
+COORDINATOR = "Adaptive Study StudySkill Outcome Choice First Reopen Settled Read Skip Research Evidence Loss Added Removed Uncertain Empty Blocked AdaptiveStart"
+ADAPTIVE_DESIGN = "Reopen Settled Handoff Loss Added Removed Uncertain Empty Blocked"
+HANDOFF = "If the prompt names a role file, read it before any other action and follow it as the assignment contract."
+OVERLAY = "After this file, read the extension overlays the brief lists, in order"
+OUTCOME = "before defining success, framing options or choosing the first experiment"
 SOURCES = {
     "CAP-HARN-agent-guidance": "behavior/capabilities/harness/CAP-HARN-agent-guidance.md",
     "CAP-DLV-adaptive-development": "behavior/capabilities/delivery/CAP-DLV-adaptive-development.md",
@@ -50,8 +54,13 @@ CUES = {
         ("before starting or delegating an optional experiment", METHOD),
     ),
     "development/context/adaptive-dev.md": (
-        ("before defining success, framing options or choosing the first experiment", "Outcome Choice First"),
-        ("you should read", "Read Skip"),
+        (OUTCOME, "Outcome Choice First"),
+        (
+            "For an outcome or a specific action, repeat the check before framing any new or reopened design",
+            ADAPTIVE_DESIGN,
+        ),
+        ("Routine fixes and implementing a settled design add no full read", "Settled Reopen"),
+        ("you should read", "Read Skip Bound Unbound Planner Implementer"),
     ),
     "development/context/sdd.md": (
         ("At the start of each proposal Planning turn", "Planning Again"),
@@ -66,20 +75,54 @@ CUES = {
         ("Before the edit, even on restart, read the original clause", "Resume Typo"),
     ),
     "development/skills/adaptive-dev/references/extensions.md": (
-        ("Read every `entry.read` document it prints, in the printed order", STUDY),
-        ("Re-check the routes when the work changes kind", STUDY),
+        ("Read every `entry.read` document it prints, in the printed order", COORDINATOR),
+        ("Follow each `entry.routes` entry whose `when` condition the current work meets", COORDINATOR),
+        ("Re-check the routes when the work changes kind", "Study StudySkill"),
+        ("When you use a kernel role, include all its overlays", "Planner Implementer"),
     ),
-    "development/adaptive/roles/planner.md": (("If a task adds, moves or merges a helper", "Planner"),),
-    "development/adaptive/roles/implementer.md": (("If your task adds, moves or merges a helper", "Implementer"),),
+    "development/skills/adaptive-dev/references/delegation.md": (
+        (
+            f"If you set direction, read project Steering in full at the outset of a delegated outcome {OUTCOME}",
+            "Outcome Choice First",
+        ),
+        ("For any task, apply the read before framing a new or reopened design", ADAPTIVE_DESIGN),
+        (
+            "List the extension overlays whose `extends` names that role; the child reads them after the role file",
+            "Planner Implementer",
+        ),
+    ),
+    "development/skills/adaptive-dev/SKILL.md": (
+        (OUTCOME, "Outcome Choice First"),
+        ("read every `entry.read` document and follow matching `entry.routes`", COORDINATOR),
+        ("before framing any new or reopened design, including after transfer or resume", ADAPTIVE_DESIGN),
+    ),
+    "development/adaptive/roles/planner.md": (
+        (OVERLAY, "Planner"),
+        ("If a task adds, moves or merges a helper", "Planner"),
+    ),
+    "development/adaptive/roles/implementer.md": (
+        (OVERLAY, "Implementer"),
+        ("If your task adds, moves or merges a helper", "Implementer"),
+    ),
+    "essential/subagents/implementer.md": ((HANDOFF, "Delegate Implementer"),),
+    "essential/subagents/role-worker.md": ((HANDOFF, "Planner"),),
+    "essential/subagents/reviewer.md": ((HANDOFF, "Nested NestedLoss"),),
+    "essential/subagents/scout.md": ((HANDOFF, "Scout"),),
     "essential/subagents/moonshot-designer.md": (("Read no repository content", "Brief"),),
     "contract/CAP-HARN-agent-guidance": (
         ("before the action it governs", "Skill Plain"),
         ("before editing, including before an affected reproduction test", "Resume Typo"),
-        ("before framing options. Early Scout evidence remains independent", DIRECTION),
+        (
+            "before framing options. Early Scout evidence remains independent",
+            "Planning Again Design Scout Brief Repair Reuse Edited Retired Absent Unsafe Unavailable",
+        ),
     ),
     "contract/CAP-DLV-adaptive-development": (
-        ("before defining success, framing options or choosing the first experiment", "Outcome Choice First"),
-        ("the Host SHOULD read the shared code map", HELPERS),
+        (OUTCOME, "Outcome Choice First"),
+        ("WHEN a specific action first needs design judgment or reopens a design", "Reopen Settled"),
+        ("the Host SHOULD read the shared code map", "Read Skip Planner Implementer Bound Unbound"),
+        ("the coordinator MUST resolve the extensions", COORDINATOR),
+        ("which the child reads after the kernel role file", "Planner Implementer"),
     ),
 }
 
@@ -133,11 +176,18 @@ def check_spans(documents: dict[str, str]) -> None:
         keys = groups.get(scope, set(scope.split()))
         if scope != STATIC:
             assert keys and keys <= groups["all"], (name, scope)
-        changes = [f"{cue!r} ({affected})" for cue, affected in CUES.get(name, ()) if cue not in body]
+        changes = []
+        for cue, affected in CUES.get(name, ()):
+            consumers = set(affected.split())
+            assert consumers and consumers <= keys, (name, cue, consumers - keys)
+            if cue not in body:
+                changes.append(f"{cue!r} ({affected})")
         if changes or digest(body) != checksum:
             owner = "Expected.tla" if name.startswith("contract/") else "Delivery.tla"
             detail = ", ".join(changes) or f"unclassified passage or edit in full span ({digest(body)})"
-            failures.append(f"{name}: {detail}. Review {owner} for {sorted(keys)}")
+            # A changed cue gives the precise consumers. Keep full-file coverage
+            # visible too, since unrelated text can change in the same edit.
+            failures.append(f"{name}: {detail}. Review {owner}. Full span: {sorted(keys)}")
     assert not failures, "\n".join(failures)
 
 
