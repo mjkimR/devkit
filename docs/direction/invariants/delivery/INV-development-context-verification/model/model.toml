@@ -1,0 +1,492 @@
+[rules]
+model = [
+    "INV-development-context-verification#unique-classification",
+    "INV-development-context-verification#task-continuity",
+    "INV-development-context-verification#timely-evidence",
+    "INV-development-context-verification#fresh-evidence",
+    "INV-development-context-verification#permitted-reads",
+    "INV-development-context-verification#unnecessary-dependencies",
+    "INV-development-context-verification#eligible-progress",
+]
+uncovered = ["INV-development-context-verification#coverage-evidence"]
+
+[[run]]
+config = "Decisions.cfg"
+module = "Routing"
+expect = "holds"
+
+[[run]]
+config = "Direct.cfg"
+module = "Routing"
+expect = "holds"
+
+[[run]]
+config = "Transfer.cfg"
+module = "Routing"
+expect = "holds"
+
+[[run]]
+config = "Progress.cfg"
+module = "Routing"
+expect = "holds"
+
+[[run]]
+config = "Stall.cfg"
+module = "Routing"
+expect = "temporal"
+
+[[run]]
+config = "Missing.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Timely"
+
+[[run]]
+config = "Late.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Timely"
+
+[[run]]
+config = "Borrowed.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Timely"
+
+[[run]]
+config = "Stale.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Fresh"
+
+[[run]]
+config = "Default.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Continuity"
+
+[[run]]
+config = "Forced.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Minimal"
+
+[[run]]
+config = "Forbidden.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Allowed"
+
+[[run]]
+config = "Wrong.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Continuity"
+
+[[run]]
+config = "Route.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Timely"
+
+[[run]]
+config = "Original.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Timely"
+
+[[run]]
+config = "Trigger.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Fresh"
+
+[[run]]
+config = "Reference.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Timely"
+
+[[run]]
+config = "Role.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Timely"
+
+[[run]]
+config = "Erase.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Fresh"
+
+[[run]]
+config = "Selected.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Timely"
+
+[[run]]
+config = "Background.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Timely"
+
+[[run]]
+config = "Order.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Ordered"
+
+[[run]]
+config = "Lost.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "FreshStart"
+
+[[run]]
+config = "Uncertain.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "FreshStart"
+
+[[run]]
+config = "Incomplete.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Fresh"
+
+[[run]]
+config = "WitnessDirect.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessSkill.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessPlain.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessPlaybook.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessDelegate.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessNested.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessResume.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessTypo.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessPlanning.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessAgain.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessDesign.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessScout.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessBrief.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessFunction.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessWrite.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessExperiment.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessClear.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessKnown.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessAdaptive.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessStudy.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessStudySkill.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessOutcome.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessChoice.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessFirst.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessReopen.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessSettled.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessRead.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessSkip.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessPlanner.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessImplementer.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessBound.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessUnbound.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessLocal.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessResearch.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessEvidence.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessRepair.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessHandoff.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessLoss.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessMissingTask.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessMismatch.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessAmbiguous.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessReuse.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessAdded.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessEdited.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessRemoved.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessRetired.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessUncertain.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessAbsent.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessEmpty.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessUnsafe.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessBlocked.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessUnavailable.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessBaseline.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessNestedLoss.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessAdaptiveStart.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
+
+[[run]]
+config = "WitnessSddDelegation.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "NoWitness"
