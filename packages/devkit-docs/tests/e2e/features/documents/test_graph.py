@@ -47,3 +47,30 @@ def test_partial_commit_compares_only_its_temporary_index(repo: Path) -> None:
     git(repo, "commit", "-qm", "partial", "--only", "--", "docs/model.md")
     (group,) = json.loads((repo / "result").read_bytes())["groups"]
     assert (group["kind"], group["count"]) == ("lost", 3)
+
+
+def test_graph_batch_retry_and_reopen_after_edit(repo: Path) -> None:
+    write_file(repo, "docs/target.md", "---\nid: UC-target\n---\n")
+    source = write_file(repo, "docs/source.md", "---\nid: UC-source\n---\n`UC-target`\n")
+    write_file(repo, "docs/also.md", "---\nid: UC-also\n---\n`UC-target`\n")
+    prefix = [sys.executable, "-m", "devkit_dist", "docs", "graph"]
+
+    def query(*args: str, code: int = 0) -> dict:
+        result = subprocess.run([*prefix, *args, "--format", "json"], cwd=repo, capture_output=True, check=False)
+        assert result.returncode == code and not result.stderr, result
+        return json.loads(result.stdout)
+
+    first = {"seed": "UC-target", "direction": "in", "limit": 1}
+    batch = json.dumps([first, {"seed": "UC-missing"}, {"seed": "UC-source"}])
+    data = query("paths", "--batch", batch, code=2)
+    assert [item["exit_code"] for item in data["results"]] == [0, 2, 0]
+    assert data["errors"][0]["code"] == "DOCS_ID_UNRESOLVED" and data["errors"][0]["positions"] == [2]
+    assert data["results"][0]["data"]["next"] == 1
+    assert query("paths", "UC-target", "--direction", "in", "--limit", "1", "--offset", "1")["next"] is None
+    handle = data["results"][2]["data"]["hops"][0]["handle"]
+    assert query("detail", handle)["total"] == 1
+    source.write_text(source.read_text() + "`UC-target`\n")
+    assert query("detail", handle, code=2)["error"]["code"] == "ARGUMENT_INVALID"
+    fresh = query("paths", "--batch", batch, code=2)["results"][2]["data"]
+    assert fresh["hops"] == query("paths", "UC-source")["hops"]
+    assert fresh["hops"][0]["handle"] != handle and fresh["hops"][0]["count"] == 2

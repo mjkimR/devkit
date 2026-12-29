@@ -2,7 +2,7 @@
 id: SPEC-efficient-document-lookups
 title: Reduce CLI calls and repeated evidence in document lookups
 summary: Batch independent choices and graph paths in one process per command. Keep complete evidence rows so filters and retries retain their sources.
-status: planned
+status: in-progress
 created: 2026-12-29
 related_capabilities: [CAP-DOCS-document-lookup]
 related_usecases: [UC-find-the-right-documents]

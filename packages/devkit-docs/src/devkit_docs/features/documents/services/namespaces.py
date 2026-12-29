@@ -70,18 +70,22 @@ def require(namespaces: Sequence[Namespace], name: str) -> str:
     return name
 
 
-def select(namespaces: Sequence[Namespace], root: Path, cwd: Path, name: str | None, every: bool) -> Selection:
-    """The selection of ``--namespace NAME`` / ``--all-namespaces``, else the one the current directory implies.
-
-    ``NAME`` must be ``global`` or a registered namespace (``ArgumentError`` otherwise), also when none is registered;
-    without registered namespaces every selection shows everything.
-    """
+def check_selection(name: str | None, every: bool) -> None:
     if name is not None and every:
         raise ArgumentError(
             "--namespace and --all-namespaces cannot be combined",
             target_files=["--namespace", "--all-namespaces"],
             fix="Pass either --namespace or --all-namespaces, not both",
         )
+
+
+def select(namespaces: Sequence[Namespace], root: Path, cwd: Path, name: str | None, every: bool) -> Selection:
+    """The selection of ``--namespace NAME`` / ``--all-namespaces``, else the one the current directory implies.
+
+    ``NAME`` must be ``global`` or a registered namespace (``ArgumentError`` otherwise), also when none is registered;
+    without registered namespaces every selection shows everything.
+    """
+    check_selection(name, every)
     if name is not None:
         require(namespaces, name)
     if every or not namespaces:

@@ -5,15 +5,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 
 from devkit_docs.base.errors import ChoicesIncompleteWarning
 from devkit_docs.features.documents.models.ids import Kind, is_id, is_rule_slug, kind_of
-from devkit_docs.features.documents.models.namespace import GLOBAL
+from devkit_docs.features.documents.models.namespace import GLOBAL, Namespace
 from devkit_docs.features.documents.repositories.choices import location, snapshot, source, visible_problems
+from devkit_docs.features.documents.repositories.config import read_docs_config
+from devkit_docs.features.documents.repositories.index import DocumentIndex
 from devkit_docs.features.documents.services.choice_paths import valid_path
 from devkit_docs.features.documents.services.choices import Choice, ChoiceReader, Consumer
+from devkit_docs.features.documents.services.namespaces import check_selection
 from devkit_docs.features.documents.services.purposes import Purpose, purposes
 from devkit_docs.features.documents.usecases.owners import NamespaceScope
 from devkit_docs.utils.paging import check_page, page
@@ -38,22 +42,23 @@ def _owner_key(value: str) -> bool:
             return value.startswith("INV-") and is_rule_slug(value[4:])
 
 
-class ChoicesUseCase(BaseUseCase):
-    def execute(
-        self,
-        root: Path,
-        *,
-        owner: str | None = None,
-        subject: str | None = None,
-        area: str | None = None,
-        mode: str | None = None,
-        paths: tuple[str, ...] = (),
-        namespace: str | None = None,
-        all_namespaces: bool = False,
-        limit: int = 20,
-        offset: int = 0,
-    ) -> ChoicesResult:
-        check_page(limit, offset, item="choice")
+@dataclass(frozen=True, kw_only=True)
+class ChoiceRequest:
+    owner: str | None = None
+    subject: str | None = None
+    area: str | None = None
+    mode: str | None = None
+    paths: tuple[str, ...] = ()
+    namespace: str | None = None
+    all_namespaces: bool = False
+    text: bool = False
+    limit: int = 20
+    offset: int = 0
+
+    def __post_init__(self) -> None:
+        owner, subject, area, mode, paths = self.owner, self.subject, self.area, self.mode, self.paths
+        namespace, all_namespaces = self.namespace, self.all_namespaces
+        check_page(self.limit, self.offset, item="choice")
         if mode is not None and (mode == "all" or not is_rule_slug(mode)):
             raise ArgumentError(
                 "Expected a concrete mode",
@@ -91,12 +96,30 @@ class ChoicesUseCase(BaseUseCase):
                 target_files=["--owner", "--subject", "--area"],
                 fix="Pass one --owner ID, --subject key or --area name, or use --namespace NAME or --all-namespaces",
             )
-        index, texts = snapshot(root.resolve())
-        scope = NamespaceScope.of(index, namespace, all_namespaces)
+        check_selection(namespace, all_namespaces)
+
+
+class ChoicesUseCase(BaseUseCase):
+    def execute(self, root: Path, requests: list[ChoiceRequest]) -> list[ChoicesResult | AdvisoryError]:
+        namespaces = read_docs_config(root).namespaces
+        index, texts = snapshot(root.resolve(), namespace_names={entry.name for entry in namespaces})
+        results: list[ChoicesResult | AdvisoryError] = []
+        for request in requests:
+            try:
+                results.append(self._select(index, texts, namespaces, request))
+            except AdvisoryError as exc:
+                results.append(exc)
+        return results
+
+    @staticmethod
+    def _select(
+        index: DocumentIndex, texts: dict[str, str], namespaces: tuple[Namespace, ...], request: ChoiceRequest
+    ) -> ChoicesResult:
+        scope = NamespaceScope.of(index, request.namespace, request.all_namespaces, namespaces=namespaces)
         registered = {GLOBAL, *(entry.name for entry in scope.namespaces)}
         visible = {name for name in registered if scope.selection.matches(name)}
         documents = {doc.path: doc for doc in index.documents}
-        problems = visible_problems(scope.problems(index), visible, paths)
+        problems = visible_problems(scope.problems(index), visible, request.paths)
         sources = []
         for path, text in texts.items():
             if (path in problems and len(problems[path].target_files) == 1) or location(path)[0] not in visible:
@@ -106,8 +129,16 @@ class ChoicesUseCase(BaseUseCase):
         reader = ChoiceReader(index, texts, sources)
         for path, issue in problems.items():
             reader.warn(path, issue.message)
-        reader.select(owner, subject, area, scope.selection.name, mode=mode, paths=paths, namespaces=scope.namespaces)
+        reader.select(
+            request.owner,
+            request.subject,
+            request.area,
+            scope.selection.name,
+            mode=request.mode,
+            paths=request.paths,
+            namespaces=scope.namespaces,
+        )
         rows = sorted(reader.rows, key=Choice.key)
-        items = page(rows, offset, limit)
-        edges = purposes(reader, items) if mode is not None else []
+        items = page(rows, request.offset, request.limit)
+        edges = purposes(reader, items) if request.mode is not None else []
         return ChoicesResult(len(rows), items, sorted(reader.consumers), list(reader.problems.values()), edges)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shlex
 from collections.abc import Iterable, Iterator, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -137,9 +138,16 @@ def _nodes(
         yield Node(doc.id, doc.path, doc.status, index.is_browsing_historical(doc), namespace_of(doc))
 
 
-def _check_seed(index: DocumentIndex, view: View, document: Document, command: list[str]) -> None:
+def _check_seed(
+    index: DocumentIndex,
+    view: View,
+    document: Document,
+    command: list[str],
+    *,
+    namespaces: Sequence[Namespace] | None = None,
+) -> None:
     """Name each filter that omits the seed. ``command`` is the request without its view options."""
-    (node,) = _nodes(index, view, [document])
+    (node,) = _nodes(index, view, [document], namespaces)
     if view.shows(node):
         return
     reasons = []
@@ -168,7 +176,7 @@ def _check_seed(index: DocumentIndex, view: View, document: Document, command: l
     )
 
 
-def capture_index(root: Path) -> tuple[DocumentIndex, dict[str, str]]:
+def capture_index(root: Path, *, namespace_names: set[str] | None = None) -> tuple[DocumentIndex, dict[str, str]]:
     """Keep the index's exact inputs for interaction and citation projection in this read."""
     root = root.resolve()
     files: dict[str, str] = {}
@@ -178,7 +186,7 @@ def capture_index(root: Path) -> tuple[DocumentIndex, dict[str, str]]:
         files[path.relative_to(root).as_posix()] = text
         return text
 
-    return DocumentIndex.load(root, read=read), files
+    return DocumentIndex.load(root, read=read, namespace_names=namespace_names), files
 
 
 def _check_limit(limit: int) -> None:
@@ -210,24 +218,24 @@ def _matrix_paths(root: Path, view: View, seed: str, direction: str, name: str, 
         return matrix(rows, document.id, document.path, direction, name, offset, limit), index.problems
 
 
-class GraphPathsUseCase(BaseUseCase):
-    """Resolve the seed against the whole index before tracing the selected projection."""
+@dataclass(frozen=True)
+class PathRequest:
+    seed: str
+    direction: str = "out"
+    depth: int | None = None
+    limit: int = DEFAULT_LIMIT
+    offset: int = 0
+    namespace: str | None = None
+    history: bool = False
+    matrix: str | None = None
 
-    def execute(
-        self,
-        root: Path,
-        view: View,
-        seed: str,
-        direction: str,
-        depth: int | None,
-        limit: int,
-        *,
-        matrix: str | None = None,
-        offset: int = 0,
-    ) -> GraphResult:
-        from devkit_docs.features.documents.services.graph import partners, paths
+    @property
+    def view(self) -> View:
+        return View(self.namespace, self.history)
 
-        check_page(limit, offset)
+    def __post_init__(self) -> None:
+        direction, depth, matrix = self.direction, self.depth, self.matrix
+        check_page(self.limit, self.offset)
         if matrix is not None and (matrix not in MATRICES or depth is not None):
             raise ArgumentError(
                 "Invalid matrix or explicit depth for a matrix.",
@@ -241,28 +249,66 @@ class GraphPathsUseCase(BaseUseCase):
                 target_files=["--direction", "--depth"],
                 fix=f"Pass --direction out or in and --depth between 1 and {MAX_HOPS}",
             )
-        if matrix is not None:
-            return _matrix_paths(root, view, seed, direction, matrix, offset, limit)
-        index = read_index(root)
-        with index.problems_on_refusal():
-            if split_citation(seed) is None:
-                document = index.resolve(seed)
-                canonical = document.id
-            else:
-                document, rule, _ = index.lookup_rule(seed)
-                canonical = index.rule_id(document, rule)
-            hops = ["--depth", str(depth)] if depth > 1 else []
-            _check_seed(index, view, document, ["paths", seed, "--direction", direction, *hops])
-            if depth > 1:
-                graph = project(index, view)
-                data = paths(graph, canonical, direction, depth, offset, limit, seed_path=document.path)
-                return data, index.problems
-            # One projection serves the page and the count of the partners that --history adds.
-            full = project(index, View(view.namespace, history=True))
-            graph = full.select(view)
+
+
+class GraphPathsUseCase(BaseUseCase):
+    """Resolve the seed against the whole index before tracing the selected projection."""
+
+    def execute(self, root: Path, request: PathRequest) -> GraphResult:
+        if request.matrix is not None:
+            return _matrix_paths(
+                root, request.view, request.seed, request.direction, request.matrix, request.offset, request.limit
+            )
+        return _trace(read_index(root), request)
+
+
+class GraphPathsBatchUseCase(BaseUseCase):
+    """Capture one read-only index and resolve each ordinary traversal independently."""
+
+    def execute(self, root: Path, requests: list[PathRequest]) -> list[GraphResult | AdvisoryError]:
+        from devkit_docs.features.documents.repositories.config import read_docs_config
+
+        namespaces = read_docs_config(root).namespaces
+        index, files = capture_index(root, namespace_names={entry.name for entry in namespaces})
+        results: list[GraphResult | AdvisoryError] = []
+        for request in requests:
+            try:
+                results.append(_trace(index, request, files=files, namespaces=namespaces))
+            except AdvisoryError as exc:
+                results.append(exc)
+        return results
+
+
+def _trace(
+    index: DocumentIndex,
+    request: PathRequest,
+    *,
+    files: dict[str, str] | None = None,
+    namespaces: Sequence[Namespace] | None = None,
+) -> GraphResult:
+    from devkit_docs.features.documents.services.graph import partners, paths
+
+    seed, direction, depth = request.seed, request.direction, request.depth or 1
+    view, offset, limit = request.view, request.offset, request.limit
+    with index.problems_on_refusal():
+        if split_citation(seed) is None:
+            document = index.resolve(seed)
+            canonical = document.id
+        else:
+            document, rule, _ = index.lookup_rule(seed)
+            canonical = index.rule_id(document, rule)
+        hops = ["--depth", str(depth)] if depth > 1 else []
+        _check_seed(index, view, document, ["paths", seed, "--direction", direction, *hops], namespaces=namespaces)
+        if depth > 1:
+            graph = project(index, view, files=files, namespaces=namespaces)
             data = paths(graph, canonical, direction, depth, offset, limit, seed_path=document.path)
-            every, shown = (partners(g, canonical, direction, seed_path=document.path) for g in (full, graph))
-            return {**data, "hidden": len(every - shown)}, index.problems
+            return data, index.problems
+        # One projection serves the page and the count of the partners that --history adds.
+        full = project(index, View(view.namespace, history=True), files=files, namespaces=namespaces)
+        graph = full.select(view)
+        data = paths(graph, canonical, direction, depth, offset, limit, seed_path=document.path)
+        every, shown = (partners(g, canonical, direction, seed_path=document.path) for g in (full, graph))
+        return {**data, "hidden": len(every - shown)}, index.problems
 
 
 class GraphQueryUseCase(BaseUseCase):

@@ -1711,3 +1711,114 @@ def test_purpose_ancestry_tracks_page_and_current_sources(workspace: Path, write
     assert notice["code"] == "DOCS_CHOICES_INCOMPLETE" and "shop/intent/missing" in notice["message"]
     empty = _json(workspace, *args, "--offset", "99", "--strict", code=1)
     assert not empty["purposes"] and empty["notices"] == broken["notices"]
+
+
+def test_batch_preserves_complete_choice_blocks_and_reads_once(workspace: Path, write: Write) -> None:
+    from unittest.mock import patch
+
+    from devkit_docs.features.documents.usecases import choices
+
+    cart = _checkout(write)
+    cart.write_text(cart.read_text() + "\n## Purpose\nAdvances: shop/intent/shop\n")
+    selection = {
+        "mode": "adaptive",
+        "paths": [_SOURCE, _TEST, _SOURCE],
+        "owner": _CART,
+        "namespace": "shop",
+        "text": True,
+    }
+    flags = (*_MODE, *_FILES, *_OWNER, "--text")
+    pairs = [
+        (selection, flags),
+        ({"paths": [_SOURCE], "mode": "explicit"}, ("--path", _SOURCE, "--mode", "explicit")),
+        ({**selection, "limit": 1, "offset": 1}, (*flags, "--limit", "1", "--offset", "1")),
+        ({"area": "sales", "namespace": "global"}, ("--area", "sales", "--namespace", "global")),
+        (
+            {"subject": "cart", "all_namespaces": True, "offset": 99},
+            ("--subject", "cart", "--all-namespaces", "--offset", "99"),
+        ),
+        (selection, flags),
+    ]
+    raw = json.dumps([row for row, _ in pairs])
+    with patch.object(choices, "snapshot", wraps=choices.snapshot) as capture:
+        batch = _json(workspace, "--batch", raw)
+        capture.assert_called_once()
+    assert not batch["notices"] and not batch["errors"]
+    assert batch["results"][0]["data"]["purposes"]
+    text = ""
+    for position, (_, args) in enumerate(pairs, 1):
+        expected = _json(workspace, *args)
+        assert not expected.pop("notices")
+        assert batch["results"][position - 1] == {"position": position, "exit_code": 0, "data": expected}
+        text += f"[REQUEST: position={position}]\n" + _run(workspace, *args).stdout
+    actual = _run(workspace, "--batch", raw)
+    assert actual.exit_code == 0 and not actual.stderr and actual.stdout == text
+    assert "[MATCH:" in text and "[NEXT_CMD:" in text
+    cart.write_text(cart.read_text().replace("Place the total", 'Show "@1" and the amount'))
+    updated = _json(workspace, "--batch", raw)["results"][0]["data"]
+    assert updated != batch["results"][0]["data"]
+    assert updated["items"] == _json(workspace, *flags)["items"]
+
+
+def test_choice_batch_applies_scan_visibility_before_grouping(
+    workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+
+    _trial(write, 0)
+    blocked = workspace / "docs/packages/web"
+    scan = os.scandir
+
+    def faulty(path: str | Path) -> Any:
+        if Path(path) == blocked:
+            raise PermissionError(13, "Permission denied")
+        return scan(path)
+
+    monkeypatch.setattr(os, "scandir", faulty)
+    raw = json.dumps(
+        [
+            {"namespace": "web", "subject": "delegation"},
+            {"owner": "CAP-DLV-old", "namespace": "mobile"},
+            {"all_namespaces": True},
+            {"namespace": "missing"},
+        ]
+    )
+    result = _json(workspace, "--batch", raw, "--strict", code=2)
+    assert [item["exit_code"] for item in result["results"]] == [1, 0, 1, 2]
+    assert result["results"][3]["data"] is None
+    assert result["errors"][0]["positions"] == [4]
+    assert result["errors"][0]["code"] == "ARGUMENT_INVALID"
+    assert (
+        result["results"][1]["data"]["items"] == _json(workspace, "--owner", ADAPTIVE, "--namespace", "mobile")["items"]
+    )
+    assert result["results"][0]["data"]["items"]
+    (warning,) = result["notices"]
+    assert warning.pop("positions") == [1, 3]
+    assert [warning] == _json(workspace, "--namespace", "web", "--subject", "delegation")["notices"]
+    assert warning["advisory"]["fix"]
+    text = _run(workspace, "--batch", raw, "--strict", "-q")
+    assert text.exit_code == 2 and text.stderr.count("[WARN]") == 1
+    assert text.stderr.index("requests=1,3") < text.stderr.index("requests=4")
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    [
+        {"mode": "all", "subject": "x"},
+        {"paths": ["src/x"]},
+        {"paths": [".."], "mode": "sdd"},
+        {"namespace": "global", "all_namespaces": True},
+        {"area": "a", "owner": ADAPTIVE},
+        {"offset": -1, "area": "a"},
+    ],
+)
+def test_bad_last_choice_never_reads(workspace: Path, invalid: dict[str, Any]) -> None:
+    from unittest.mock import patch
+
+    raw = json.dumps([{"owner": ADAPTIVE}, invalid])
+    with patch("devkit_docs.features.documents.usecases.choices.snapshot") as capture:
+        error = _json(workspace, "--batch", raw, code=2)["error"]
+        assert error["code"] == "ARGUMENT_INVALID" and "position=2" in error["message"]
+        for extra in (("--offset", "0"), ("--limit", "20"), ("--batch", raw), ("--text",)):
+            assert _json(workspace, "--batch", '[{"area":"a"}]', *extra, code=2)["error"]["code"] == "ARGUMENT_INVALID"
+        capture.assert_not_called()

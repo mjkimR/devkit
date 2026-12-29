@@ -375,3 +375,112 @@ def test_failed_rules_have_their_own_line(project: Path) -> None:
     text = _run(project, "paths", "UC-mixed")
     assert "rules=outcome-traces count=3" in text
     assert "[RULE_ERROR: 1 fragment=gone error=missing count=1]" in text
+
+
+def test_batch_paths_keep_standalone_pages_and_diagnostics(project: Path) -> None:
+    from unittest.mock import patch
+
+    from devkit_docs.features.documents.usecases import graph
+
+    write_file(project, "docs/archive.md", f"---\nid: ADR-old\nstatus: superseded\n---\n`{SEED}`")
+    write_file(project, "docs/bad.md", "---\nid: [x]\n---\n")
+    alias = "CAP-DOCS-old#outcome-traces"
+    pairs = [
+        (
+            {"seed": alias, "direction": "in", "depth": 2, "limit": 1},
+            (alias, "--direction", "in", "--depth", "2", "--limit", "1"),
+        ),
+        ({"seed": "UC-missing"}, ("UC-missing",)),
+        ({"seed": SEED, "direction": "in"}, (SEED, "--direction", "in")),
+        ({"seed": "ADR-old"}, ("ADR-old",)),
+        (
+            {"seed": "ADR-old", "history": True, "namespace": "global"},
+            ("ADR-old", "--history", "--namespace", "global"),
+        ),
+        ({"seed": "UC-missing"}, ("UC-missing",)),
+        ({"seed": "UC-viewer", "offset": 99}, ("UC-viewer", "--offset", "99")),
+    ]
+    raw = json.dumps([query for query, _ in pairs])
+    with patch.object(graph, "capture_index", wraps=graph.capture_index) as capture:
+        result = _data(project, "paths", "--batch", raw, "--strict", code=2)
+        capture.assert_called_once()
+    assert [row["exit_code"] for row in result["results"]] == [1, 2, 1, 2, 1, 2, 1]
+    assert [error["positions"] for error in result["errors"]] == [[2, 6], [4]]
+    assert result["notices"][0]["positions"] == list(range(1, 8))
+    assert result["results"][2]["data"]["hidden"] == 1
+    assert result["results"][-1]["data"]["paths"] == []
+    text = ""
+    for position, (_, args) in enumerate(pairs, 1):
+        code = result["results"][position - 1]["exit_code"]
+        expected = _data(project, "paths", *args, "--strict", code=code)
+        for key in ("notices", "errors"):
+            mapped = [
+                {k: v for k, v in item.items() if k != "positions"}
+                for item in result[key]
+                if position in item["positions"]
+            ]
+            assert mapped == (expected.pop("notices") if key == "notices" else [expected["error"]] if code == 2 else [])
+        assert result["results"][position - 1] == {
+            "position": position,
+            "exit_code": code,
+            "data": None if code == 2 else expected,
+        }
+        text += f"[REQUEST: position={position}]\n" + _run(project, "paths", *args, "--strict", code=code)
+    actual = CliRunner().invoke(cli, ["docs", "graph", "paths", "--batch", raw, "--strict", "-w", str(project)])
+    assert actual.stdout == text and actual.exit_code == 2
+    assert actual.stderr.count("[WARN]") == 1 and actual.stderr.count("[ERROR]") == 2
+    assert (
+        actual.stderr.index("requests=1,2,3,4,5,6,7")
+        < actual.stderr.index("requests=2,6")
+        < actual.stderr.index("requests=4")
+    )
+    assert "[HISTORY_CMD:" in text
+    words = shlex.split(text.split("[NEXT_CMD: ")[1].splitlines()[0][:-1])
+    assert "--batch" not in words and "--depth" in words and words[-2:] == ["--offset", "1"]
+    assert json.loads(CliRunner().invoke(cli, [*words[3:], "--format", "json"]).stdout)["offset"] == 1
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {},
+        {"seed": "x", "depth": 4},
+        {"seed": "x", "direction": "both"},
+        {"seed": "x", "limit": 501},
+        {"seed": "x", "limit": 0},
+        {"seed": "x", "matrix": "step-element"},
+    ],
+)
+def test_batch_refuses_bad_final_traversal_before_read(project: Path, bad: dict[str, Any]) -> None:
+    from unittest.mock import patch
+
+    raw = json.dumps([{"seed": SEED}, bad])
+    with patch("devkit_docs.features.documents.usecases.graph.capture_index") as capture:
+        error = _data(project, "paths", "--batch", raw, code=2)["error"]
+        assert error["code"] == "ARGUMENT_INVALID" and "position=2" in error["message"]
+        for flags in (
+            (SEED,),
+            ("--direction", "out"),
+            ("--limit", "50"),
+            ("--offset", "0"),
+            ("--depth", "1"),
+            ("--matrix", "step-element"),
+        ):
+            assert (
+                _data(project, "paths", "--batch", '[{"seed":"x"}]', *flags, code=2)["error"]["code"]
+                == "ARGUMENT_INVALID"
+            )
+        capture.assert_not_called()
+
+
+def test_batch_budgets_apply_to_each_traversal(project: Path) -> None:
+    fragment = "CAP-DOCS-old#" + "a" * 70000
+    write_file(project, "docs/large.md", f"---\nid: UC-large\n---\n`{fragment}` and `UC-viewer`.\n")
+    raw = json.dumps([{"seed": "UC-large"}] * 2)
+    expected = _data(project, "paths", "UC-large")
+    assert not expected.pop("notices") and expected["hops"][0]["omitted"]
+    rows = _data(project, "paths", "--batch", raw)["results"]
+    for row in rows:
+        assert row["data"] == expected
+        assert len(json.dumps(row["data"], separators=(",", ":")).encode()) <= 65536
+        assert _data(project, "detail", row["data"]["hops"][0]["handle"])["occurrences"][0]["omitted"]
