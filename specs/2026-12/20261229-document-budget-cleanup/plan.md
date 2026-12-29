@@ -18,7 +18,9 @@ spec: SPEC-document-budget-cleanup
 US-1 keeps `CAP-DLV-delivery-workflows`, `CAP-DOCS-document-lookup`, `CAP-DOCS-document-model`
 and `CAP-GOV-spec-rules` as the authorities. Shorten introductions and duplicated syntax first.
 Then revise verbose rules in place. Keep the meaning of each rule available through its own lookup.
-US-2 uses existing per-path byte ceilings for the three completed records only.
+In Wave 1, after all four document writers stop, the orchestrator makes the authorized manual registration
+in `.devkit/config.toml` for US-2. This keeps the three exact historical overrides outside leaf assignments.
+The orchestrator runs shared checks on the combined tree.
 
 No change to runtime, storage, identities, domain terms, recovery or operators' actions. The architecture
 search for file length and byte limits found a separate playbook budget in `ARCH-08-2-resource-taxonomy`.
