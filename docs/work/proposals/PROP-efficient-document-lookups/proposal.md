@@ -2,7 +2,7 @@
 id: PROP-efficient-document-lookups
 title: Reduce CLI calls and repeated evidence in document lookups
 summary: "Evaluate batching independent document queries and sharing repeated evidence in choices output. Measure each change separately and together against the same design tasks."
-status: draft
+status: reviewing
 created_at: 2026-12-29
 target_area: behavior/capabilities/documents/
 priority: medium
