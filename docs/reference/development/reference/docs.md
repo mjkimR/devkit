@@ -392,7 +392,8 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
-| `ARGUMENT_INVALID` | error | A batch mixes outer selectors, repeats the flag or has an invalid object or argument | Fix the indicated field and resubmit the array. No lookup ran. |
+| `ARGUMENT_INVALID` | error | A command-level `error` rejects an outer selector, repeated batch flag, invalid object or source-independent argument before lookup | Correct the input and resubmit the array. |
+| `ARGUMENT_INVALID` | error | A batch entry in `errors` names `positions` with an unknown namespace or a seed excluded by its filters | Keep the successful answers. Correct the namespace or filters and retry only the listed requests. |
 | `DOCS_ID_UNRESOLVED` | error | In a paths batch with valid seeds around a missing ID, only position 2 fails | Keep positions 1 and 3. Correct the second seed and retry it separately. |
 | `DOCS_CHOICES_INCOMPLETE` | warning | A declaration, source, target, clause, scope, coverage pattern or purpose link is missing, ambiguous, cyclic or inconsistent | Check the reported source and links, resolve the conflict and repeat with `--strict` |
 | `DOCS_ENTRY_UNRESOLVED` | error | Invalid or missing entry key | Show the parent glossary and use its exact key. |
