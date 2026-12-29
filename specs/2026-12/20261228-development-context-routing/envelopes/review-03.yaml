@@ -1,0 +1,24 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:28:36.200110Z'
+status: completed
+summary: round 3; Both source fixes passed 11 association removals, 10 passage mutations and the inventory check. The named role must precede other guidance in the model. No check was loosened.
+findings:
+- issue: The simulated handoff reads common and selected context before the mandatory role file.
+  evidence: packages/devkit-development/tests/support/spec_support/context_sources.py:31,107-110 maps the role-first clause to Delegate, Implementer, Planner, Nested, NestedLoss and Scout. The essential subagents require reading that file first. Delivery.tla:6-10,32-36 queues the role after common and adaptive. Routing.tla:126-131 checks neither role-first nor role-before-overlay.
+  failure_condition: A fresh Planner or Implementer can read other guidance or even the overlay before its named role contract and still satisfy Safe, despite CAP-DLV-adaptive-development rule 19 and Essential.
+  suggested_action: Queue the named role first for affected actors, independently check that order and role-before-overlay and add a mutation delaying the role with every required read retained. Preserve coordinator-only entry obligations and the brief-only exception.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated read isolation with matching tree, HEAD and index. No outside reads reported.
+unverified_areas:
+- No independent TLC or installed wheel replay.
+checks:
+  reviewer: PASS 22 checks in memory
+  tests: SKIP Worker ran 28 integration cases and 81 model configurations as recorded in reverify-02.yaml on f3d01b42cb02abfbfb40b37d17737c5e09a68e07. Full affected suite still running.
+diff_scope:
+  base: 1de5176f525fa2928de35ffe17b42b83264404d8
+  head: 3c6cdf3a6d3e1725529d07dc88ef9504472060fd
