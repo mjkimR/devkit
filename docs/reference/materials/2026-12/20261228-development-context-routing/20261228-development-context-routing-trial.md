@@ -3,7 +3,7 @@
 Source snapshot `4dc735adaaf7c0436283fdd7c08b64ad7d2a87df`. The first Planning commit changed only the proposal status.
 The source and installed copies of `sdd.md`, `adaptive-dev.md` and `project-steering.md` matched.
 No active spec or incoming proposal link imposed an ordering constraint.
-`PROP-knowledge-curation` was a draft here with no matching Development branch at lookup.
+`SPEC-knowledge-curation` was a draft here with no matching Development branch at lookup.
 
 ## Options compared by the planner
 
