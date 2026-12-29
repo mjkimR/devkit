@@ -188,6 +188,50 @@ Basis: `ADR-adaptive-host-discretion` leaves orchestration to the Host.
   Follow a parent with a separate owner query. For a cycle, check every reported line and
   remove the unsupported links. Rerun after repairing the declaration.
 
+## Batch independent lookups
+
+Use `--batch JSON` once on `docs choices` or ordinary `docs graph paths` when the next
+request does not depend on the previous answer. Supply a nonempty array of objects for one
+command. Input order fixes the one-based positions. Keep only workspace, format and output flags (`-w`, `--format`, `--strict`,
+`-q` and `-v`) outside the array. Even an explicit default such as `--offset 0` belongs inside.
+
+| Request | Fields and defaults |
+| --- | --- |
+| Either | Optional string `namespace`, integer `offset` (0 or greater, default 0) and integer `limit`. |
+| Choices | Optional strings `owner`, `subject`, `area`, `mode`, nonempty array of strings `paths`, booleans `all_namespaces` and `text` (default false). The limit defaults to 20 and 0 selects all. |
+| Graph paths | Required string `seed`, optional `direction` (`in` or `out`, default `out`), integer `depth` (1–3, default 1) and boolean `history` (default false). The limit defaults to 50 and ranges from 1 to 500. |
+
+Use ordinary choice combinations, including a mode with paths alone or with a feature owner.
+A namespace and `all_namespaces: true` conflict. Graph paths search across namespaces by default.
+Keep `--matrix` and `graph detail` separate. Each traversal has its own 65,536-byte data budget.
+An entire batch can exceed that size. Choose a group size that fits the reading budget.
+
+```sh
+uv run devkit docs choices --batch '[{"owner":"CAP-DOCS-document-lookup","mode":"sdd"},{"owner":"CAP-DOCS-document-lookup","mode":"adaptive"},{"area":"documents","limit":1}]'
+uv run devkit docs choices --area documents --limit 1 --offset 1
+uv run devkit docs graph paths --batch '[{"seed":"CAP-DOCS-document-lookup#kinds","direction":"in"},{"seed":"CAP-DOCS-document-lookup#kinds","direction":"out"}]' --format json
+```
+
+A malformed array, unknown or duplicate key, null, nonfinite number, wrong type or invalid
+argument combination rejects the whole batch before lookup. The error identifies the position
+and field when available. Booleans cannot stand in for integers.
+A shared failure uses the ordinary `error` envelope. After validation, keep the successful answers
+even if another request fails to resolve. For a misspelling in the second seed, correct it and run
+`uv run devkit docs graph paths CAP-DOCS-document-lookup#kinds --direction out`.
+
+- In text keep each `[REQUEST: position=1]` header with its block when filtering.
+  A failed request still has a header. Stderr advisories identify affected positions
+  with `requests=1,3`. Use the block's `[NEXT_CMD]` or `[HISTORY_CMD]` on its own.
+- In JSON select by `results[].position`. Each result gives `exit_code` and the ordinary
+  success payload without notices in `data`, or `null` there on failure.
+  The top-level `errors` and `notices` arrays give each advisory once with its `positions`.
+  For choices, add the number of returned items to `offset` and continue if below `total`.
+  For paths, use `next` until null. Retain that request's filters.
+- The highest item exit wins. With two identical missing owners around one complete
+  selection, `--strict` gives 1, 0, 1 and one warning for positions 1 and 3.
+  A lookup error still exits 2. Each invocation reads current sources.
+  Choose which evidence to follow and check the decisive clauses and exceptions.
+
 ## Follow a citation
 
 To see which documents cite one, run `docs refs`. Use `docs graph paths` for further hops, citation counts,
@@ -348,6 +392,8 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
+| `ARGUMENT_INVALID` | error | A batch mixes outer selectors, repeats the flag or has an invalid object or argument | Fix the indicated field and resubmit the array. No lookup ran. |
+| `DOCS_ID_UNRESOLVED` | error | In a paths batch with valid seeds around a missing ID, only position 2 fails | Keep positions 1 and 3. Correct the second seed and retry it separately. |
 | `DOCS_CHOICES_INCOMPLETE` | warning | A declaration, source, target, clause, scope, coverage pattern or purpose link is missing, ambiguous, cyclic or inconsistent | Check the reported source and links, resolve the conflict and repeat with `--strict` |
 | `DOCS_ENTRY_UNRESOLVED` | error | Invalid or missing entry key | Show the parent glossary and use its exact key. |
 | `DOCS_ENTRY_DUPLICATE` | error | Several headings declare this key | Inspect all listed lines, separate the keys and repair references. |

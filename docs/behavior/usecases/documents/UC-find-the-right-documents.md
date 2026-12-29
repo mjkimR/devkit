@@ -15,6 +15,7 @@ entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/knowledge.py
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/choices.py
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/search.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py
 created_at: 2026-10-13
 ---
 
@@ -71,12 +72,14 @@ created_at: 2026-10-13
   browsing; its direct ID and aliases still resolve; resumes at step 2 (`CAP-DOCS-document-lookup`).
 - **1g.** The agent knows a feature, subject, area or package. It asks for the choices that apply.
   When it knows the files, it can compare coverage with the feature's adoptions for one mode.
+  A planner can compare the same owner in two modes and an area in one batch.
+  Each position retains its own reasons and sources (`CAP-DOCS-document-lookup#independent-choices`).
   The system lists the applicable passages separately from consumers and broader purposes.
   The agent checks Situation and Basis against the original clauses and exceptions, then resumes
   at step 5 (`CAP-DOCS-document-lookup#choice-selection`, `CAP-DOCS-document-lookup#match-evidence`).
 - **1h.** A source or relationship in 1g cannot be verified. The system reports
   `DOCS_CHOICES_INCOMPLETE` and returns the usable passages. The agent checks the reported
-  declaration before relying on it and retries 1g (`CAP-DOCS-document-lookup#partial-selection`).
+  declaration before relying on it and retries just the affected selections at 1g (`CAP-DOCS-document-lookup#partial-selection`).
   For conflicting priorities without precedence, the agent refers only the unresolved effect
   to the responsible person and continues independent work
   (`CAP-DOCS-documentation-ownership#unresolved-authority`).
@@ -97,8 +100,11 @@ created_at: 2026-10-13
   lines; the use case ends, because a duplicate rule name is fixed by hand (`RULE-capability-rule-ids`).
 
 - **3c.** A single hop leaves the review scope unclear. The agent traces paths to or from the seed, expands
-  a relationship to verify the passages and resumes at step 5. If the evidence changed, it repeats the
-  traversal. If a custom query cannot load the engine, it can still trace and inspect paths
+  a relationship to verify the passages and resumes at step 5. A Scout can ask for both directions
+  together. If a seed fails with `DOCS_ID_UNRESOLVED`, the Scout corrects just that request.
+  It can page one traversal and open a handle from another. If evidence changes, the Scout repeats
+  the affected traversal (`CAP-DOCS-document-lookup#batch-continuation`).
+  If a custom query cannot load the engine, it can still trace and inspect paths
   (`CAP-DOCS-document-lookup`).
 - **3b.** A role document links a needed source or parent-owned artifact: the agent follows only that ordinary
   destination or selected related full ID, then resumes at step 5 (`CAP-DOCS-document-model`).
@@ -121,6 +127,7 @@ created_at: 2026-10-13
 - In 1i the agent can open the exact page or entry and check its meaning in context.
 - For scoped choices, the agent can distinguish project commitments from package refinements and
   planned direction. It can trace each match and its declared purposes separately. A partial selection identifies the gap and preserves independently usable results.
+- In a batch, each result stays attributable even when an adjacent lookup fails.
 - **Minimal guarantee**: every lookup reads only and changes no file. The index omits unreadable
   files with `DOCS_DOCUMENT_INVALID`. A scoped choice lookup reports a visible source problem as
   `DOCS_CHOICES_INCOMPLETE`. Other documents stay usable. The system reports unresolved or
@@ -255,3 +262,19 @@ created_at: 2026-10-13
 - **Then** the access branch and placement remain visible. Repairing the link clears its warning.
   The conflicting clauses still need the checkout owner's decision. The agent explains the effect
   on keyboard users, review cost and how to restore the prior order, and proceeds with unrelated copy.
+
+### Scenario 16. Compare two modes and an area
+
+- **Covers** 1g, 1h
+- **Given** an owner with different adoptions in two modes and an area with an incomplete source
+- **When** the planner requests the two modes and the area together
+- **Then** the planner can trace each match to its own mode and identify the affected positions
+  from the warning. Other passages remain available for verification.
+
+### Scenario 17. Continue a traversal after a failed lookup
+
+- **Covers** 3c
+- **Given** an incoming page with more results, a missing seed and a valid outgoing query
+- **When** the Scout requests them in that order
+- **Then** the second position reports `DOCS_ID_UNRESOLVED`. The first supplies a continuation
+  and the third a handle that opens separately. A changed citation requires a fresh traversal.
