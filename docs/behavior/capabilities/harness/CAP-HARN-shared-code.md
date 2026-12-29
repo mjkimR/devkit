@@ -33,7 +33,8 @@ separates from an existing symbol. Opt-in rules check the markers and report equ
 4. **Visibility**: The map MUST show a marked symbol only when a configured path names the file or a containing directory
    and either omits `for` or sets it to a directory containing the `--for` directory. A name that the file system
    accepts under a different case or Unicode normalization MUST match the file as listed. Both forms MUST exclude
-   Git-ignored files, pinned copies and files in dependency and cache directories excluded from workspace discovery.
+   Git-ignored files, pinned copies, links that resolve outside the workspace and files in dependency and cache
+   directories excluded from workspace discovery.
    When both a file and its symlink qualify, the map MUST show the symbol once under the file's own name.
 5. **First screen**: WHEN neither `--topic` nor `--functions` is given, the map MUST print each topic that has visible symbols with its count and symbol
    names, then each feature or top-level directory of the target package with its count of unmarked functions.
