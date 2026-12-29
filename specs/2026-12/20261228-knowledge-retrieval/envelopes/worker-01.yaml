@@ -1,0 +1,20 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:14:57.156760Z'
+status: completed
+summary: Implemented and verified topic counts, term browsing, scoped expansion and address-level Knowledge search. Independent review and seven-target reconciliation passed. Host authorized CAP-HARN-command-mount catalog and paging coverage and dismissed FB-codex-moonshot-role-unavailable without a repair claim. Sequential checklist, no Tier B extensions or sync outputs.
+findings: []
+assumptions:
+- Codex emulated boundaries checked through scoped commands and commits, read-only role snapshots and index comparisons. No outside reads reported. The synthetic Korean symptom needs a supplied rewrite.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main --tier all, 6086 passed at bb85c29b784ec02e3c257e9bb21bdddc46f481ea
+  build: PASS devkit-docs wheel built offline and inspected
+  lint: PASS just lint-check, just check plus changed-package recheck, 28 CI rules and sync --check
+  trial: PASS lexical and installed hybrid recovered 6 of 6 at five versus Planning lexical baseline 4 of 6
+diff_scope:
+  base: 533311b32da1ab1c535a9391a9bf74b2d46feb32
+  head: d6b60309df26556648b52069f3d12c40f51864e1
+activity_effort: medium
