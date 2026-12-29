@@ -26,8 +26,8 @@ text and JSON, including the meaning of repeated `--path` within one choice.
    consumers, purposes, notices and pagination.
 4. **Independent traversals**: WHEN a paths batch runs on unchanged inputs, the reader MUST preserve
    each standalone traversal's direction, ordering, handles, history visibility and page limits.
-5. **Batch diagnostics**: WHEN a request returns an advisory, the CLI MUST identify its position
-   on the advisory while retaining the results of the other requests.
+5. **Batch diagnostics**: WHEN several requests report the same condition, the CLI MUST emit
+   one advisory identifying all and only the affected request positions.
 6. **Batch continuation**: WHEN a page has more results, the CLI MUST provide a continuation
    for that request alone with its original selection and next offset.
 7. **Fresh batch**: WHEN a later invocation starts, the reader MUST derive answers from current
@@ -61,18 +61,27 @@ failure under the existing boundary. Do not turn unexpected exceptions into item
 For text emit `[REQUEST: position=1]` before each outcome on stdout. The block ends at the next
 header or end of output. Keep normal rows, including per-page match numbering and complete
 basis and route fields. Keep ordinary page, history and next-command lines. A failed lookup
-with no data still has a header. Each advisory on stderr includes `request=N` in its detail
-and keeps its original code, action, target and remedy. Preserve warning, notice and error
-ordering, using request order within each class. Keep headers with rows when filtering.
+with no data still has a header. Each advisory on stderr names all affected positions
+in its message, for example `requests=1,3`. Keep the original code, action, targets and remedy.
+Emit warnings, then notices, then errors in first occurrence order within each class. Keep headers with rows when filtering.
 For stable attribution after independent filtering, select the object by position in JSON.
 
 For JSON emit one object with `results`, `errors` and `notices` arrays. Each result has
 `position`, `exit_code` and `data` (the standalone success payload without `notices`, or
 `null` for an error). Each collected advisory is the normal dictionary with an added
-`position`, exactly once under `errors` or `notices`. No advisory goes to stderr.
+`positions` array of distinct one-based positions in ascending order, even for a single request.
+Emit it once under `errors` or `notices` in collection order. No advisory goes to stderr.
 For a command failure before results use the standard `error` envelope.
 `--strict` raises warning-only success to 1 and never lowers an error exit of 2.
 Notices alone leave success at 0. Keep the normal quiet, verbose and closed-reader behavior.
+
+Apply visibility and selection before grouping advisories. Group by the same underlying cause,
+source, severity, code and remedy across requests. Different sources or reasons with the same
+code stay distinct. Keep each affected item's strict exit even if an earlier item reported
+the condition. For example, two identical missing-owner queries around a complete choice yield
+one warning for positions 1 and 3, strict exits 1, 0, 1 and process exit 1.
+A hidden namespace contributes no warning to a request that could not see the affected source.
+See `CAP-ADV-agent-advisory-protocol` §8 and `CAP-DOCS-document-lookup#warnings-and-notices`.
 
 For a choice JSON continuation advance `offset` by the returned item count if below `total`.
 For paths use `next`. In text the next command uses ordinary flags for the affected request.
@@ -132,8 +141,8 @@ Add a mixed-outcome example to the code table using the existing diagnostic code
 
 Test object validation before loading and ordinary flags without a batch in unit tests.
 In integration tests compare each item against a separate call, including changed inputs,
-aliases, duplicates, mixed namespaces, history and path combinations. Exercise notices with
-different and repeated causes. In CLI tests check both channels, JSON, strict exits, partial
+aliases, duplicates, mixed namespaces, history and path combinations. Exercise one repeated cause across two selections, a hidden scan problem
+and distinct causes sharing a code. Compare the advisories mapped back to each affected position. In CLI tests check both channels, JSON, strict exits, partial
 success, continuation, stale handles and each retained data budget. Run the paired delivery
 check in `MAT-lookup-replay`.
 

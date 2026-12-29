@@ -1,0 +1,30 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T16:52:22.877992Z'
+status: completed
+summary: Replay supports grouping and inline evidence. Repeated warnings conflict with the advisory contract and the delivery check needs a reproducible continuation case.
+findings:
+- issue: A single position per warning either repeats the condition or loses affected positions.
+  evidence: docs/work/proposals/PROP-efficient-document-lookups/target-docs.md:22-30,64-72, docs/behavior/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md:258 and docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md:85-89
+  failure_condition: Duplicate a missing choice owner or select two views exposing the same malformed source.
+  suggested_action: Group identical visible warning conditions, list all positions in the message and JSON, preserve order and strict exits, and test distinct causes with one code.
+  resolution: open
+  severity: P1
+- issue: The timed workload need not produce a continuation or distinguish first and warmed input preparation.
+  evidence: docs/work/proposals/PROP-efficient-document-lookups/materials/20261229-lookup-replay.md:15-25,120-127 and proposal.md:142-150
+  failure_condition: Choices with limit zero never page. Repetition without a warm-up can measure the same condition twice.
+  suggested_action: Add a separate limit-one documents case and specify input preparation and cache limits.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex emulated isolation with fresh context, explicit worktree paths and matching before and after snapshots. No outside project reads reported.
+unverified_areas:
+- No timing rerun, production implementation check or independent access to historical session logs. One paired reader question cannot establish general comprehension.
+checks:
+  scope: PASS HEAD and five changed paths
+  decisions: PASS three ADR supersession checks and both mode selections
+diff_scope:
+  base: ea91d75456bb52376cbd4d89e686cc3532c2acc6
+  head: a77a6b9eedadeb6ff0bdb577908e5c99836cf713

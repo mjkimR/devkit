@@ -123,7 +123,9 @@ A path or purpose confers no authority. Verify that a mode-specific reason never
 Put malformed input last and prove that no reader ran. Compare with a valid request containing a
 missing seed between successful requests. Include an omitted seed under a visibility filter,
 a partial choice, a warning under strict mode, a truncated graph page and an empty final page.
-Check the exit, channel, position and remedy in both formats. Retry a single request with
+Check the exit, channel, affected positions and remedy in both formats. Under
+`CAP-ADV-agent-advisory-protocol` §8 a repeated condition gets one advisory. Verify the
+affected set after namespace filtering and keep distinct causes with the same code separate. Retry a single request with
 its own filters and offset and expand another request's handle without replaying its neighbors.
 Read `CAP-DOCS-document-lookup#explanation-arguments`, `CAP-DOCS-document-lookup#partial-selection`,
 `CAP-DOCS-document-lookup#path-continuation` and `ARCH-08-1-agent-output` §§3–7 first.
@@ -144,7 +146,7 @@ A page needs no previous answer to decode it. Keep verification of decisive orig
 `MAT-lookup-replay` reports the four paired choice configurations and the two graph configurations,
 including overhead, output before and after filtering, reader accuracy, retries and tool calls.
 Repeat its Development check for the retained options on one head with unchanged sources.
-Include startup and preparation. Report process-cold and warm repeats separately. Keep independent
+Include startup and preparation. Report fresh starts without and with an explicit warm-up separately. Keep independent
 Scout assignments constant and distinguish serial work from elapsed time when work overlaps.
 Require a positive median paired time saving per command in both conditions with equivalent
 evidence and no additional retry. A smaller output alone cannot pass.

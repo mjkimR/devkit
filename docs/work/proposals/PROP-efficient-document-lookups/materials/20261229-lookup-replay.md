@@ -89,6 +89,20 @@ exit 0 or 1 under strict. The other three returned 0 with a continuation, a full
 empty page respectively. JSON retained notices and a separate error object on failure.
 These checks exercise independent invocations in one process. Development must test the combined envelope.
 
+On `a77a6b9ee` repeat the valid request on both sides of the missing ID in strict JSON.
+Use incoming paths to `CAP-DOCS-document-lookup` with limit one and area documents with
+limit two. The paired valid answers matched byte for byte. The exit sequences were
+0, 2, 0 for paths and 0, 1, 0 for choices. Standalone continuations returned offsets
+1 and 2 respectively. One graph detail call expanded the first handle to eight occurrences.
+Encode the first two choice pages independently. They expanded back to 4,086 and 4,085 bytes
+from 3,474 and 3,473 bytes including 698 bytes for each page's definitions.
+The retry therefore needs no previous page, but filtering away its definitions still loses evidence.
+
+For a second filter check on the same revision, take the first eight lines per selection.
+Full output kept 84 choice and match rows in 66,947 bytes. Page tables kept 15 in 23,555 bytes.
+The last eight lines kept 26 rows in both cases. The compact tails lost 36 references
+(14,743 bytes versus 24,692 full). These are controlled filters, not recovered session commands.
+
 Separately round-trip zero, one and two copies of a synthetic row with both fields containing
 a quoted reference, a literal `@1`, an escaped backslash or the table terminator inside quotes.
 Only long repeated strings produced tables. The experiment covers the sampled strings.
@@ -118,10 +132,19 @@ See `envelopes/scout-01.yaml` and `envelopes/scout-02.yaml` for coverage limits.
 ## Decision check for Development
 
 On the implementation head run the same standalone and grouped workloads with the installed CLI.
-Use the ordinary flags as the baseline on that same head. Time generation, startup, validation,
-rendering and separation together twice from new processes, then repeat each pair with warm inputs.
-Reverse the order in the second pair of each condition. Record bytes, retries, preparation and tool calls.
-Check each page and advisory against its standalone counterpart. Also compare after requesting one
-continuation alone and opening a returned handle. Require faster grouped collection in each condition
+Use the ordinary flags as the baseline on that same head. Prepare two pairs per condition
+and reverse the order of the two strategies for the second pair. Every timed invocation starts a
+fresh process. In the first condition do no explicit warm-up. In the second, run the identical
+strategy and inputs once immediately before each timed observation and discard the warm-up.
+Leave OS caches intact and record any existing memo. This distinguishes preparation, without
+claiming cold storage. Time generation, startup, validation, rendering and separation together.
+Record bytes, retries, preparation and tool calls. Map grouped warnings back to each affected
+position before comparing with standalone results.
+
+Outside timing, add a separate choice for area documents with limit one and an incoming
+traversal of `CAP-DOCS-document-lookup` with limit one. Verify both totals exceed one
+on the measurement head. If either does not, use a test workspace with at least two visible
+area choices and two incoming hops. Continue only that request from offset one and compare with
+the standalone page. Open one returned hop handle in a separate detail call. Require faster grouped collection in each condition
 by the median paired difference, with no lost evidence or extra repair calls. If one command fails,
 revisit that command alone before shipping. Preserve the evidence check even when elapsed times improve.
