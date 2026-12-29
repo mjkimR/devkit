@@ -1,0 +1,40 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:13:25.755608Z'
+status: completed
+review: review-01.yaml
+summary: Closed round 1 against corrected traces. Edited and Retired fail only on action two, planner and playbook witnesses omit entry dependencies, source mutations expose missing associations and Route retains the study target. Independent follow-up covers the changed model.
+findings:
+- issue: Stale and Erase fail before the edit or retirement they are intended to exercise.
+  evidence: docs/direction/invariants/delivery/INV-development-context-verification/model/Routing.tla:68-88, Cases.tla:72
+  failure_condition: The initial Design action already fails Fresh, hiding a missing check on the changed second action.
+  suggested_action: Limit the faults to edit or retirement after a valid initial read, verify the failing states and refresh measurements.
+  resolution: resolved
+  severity: P1
+- issue: Adaptive coordinator entry reads are made mandatory for delegated roles and the baseline playbook.
+  evidence: docs/direction/invariants/delivery/INV-development-context-verification/model/Expected.tla:8,54-58,62,77 and Delivery.tla:16-22,37
+  failure_condition: A delegate following its own instructions without the coordinator procedure would fail Timely despite CAP-DLV-adaptive-development#extension-use.
+  suggested_action: Separate Adaptive common context from entry obligations. Witness the roles and baseline without coordinator prerequisites.
+  resolution: resolved
+  severity: P1
+- issue: Broad case coverage misses a required governing or delivery association.
+  evidence: packages/devkit-development/tests/integration/bundles/test_context_sources.py:13-22, context_spans.tsv:6 and context_sources.py:123-141
+  failure_condition: Blocked is absent from the governing incomplete-reading mapping. Removing a role mapping can also leave aggregate coverage intact.
+  suggested_action: Check obligation and exception associations independently by source. Include Blocked, and remove a required association in a fixture while broader coverage remains.
+  resolution: resolved
+  severity: P1
+- issue: The study mutation removes both the route recheck and target.
+  evidence: docs/direction/invariants/delivery/INV-development-context-verification/model/Delivery.tla:19-22 and Routing.tla:46-53
+  failure_condition: Even when old route evidence survives a work-kind change, the absent study target would still fail Timely.
+  suggested_action: Keep the study target and remove only the recheck. Verify retaining old evidence would mask the fault.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS nine targeted integration cases including two omitted associations
+  model: PASS 81 of 81 entries and 66-state negative control
+  lint: PASS CI rules, just lint-check and just check
+diff_scope:
+  base: 80e7fa011dd4e88d58836217f732bbf808e5d9a0
+  head: 77285899bceb9077a6f4edf871d73565bd26bf31
