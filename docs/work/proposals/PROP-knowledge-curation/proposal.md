@@ -2,7 +2,7 @@
 id: PROP-knowledge-curation
 title: Collect and apply external knowledge during development
 summary: "Guide agents to reuse and refresh sourced knowledge while preserving the boundary between external evidence and project decisions."
-status: reviewing
+status: accepted
 created_at: 2026-12-28
 target_area: behavior/capabilities/delivery/
 priority: high
