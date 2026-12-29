@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-efficient-document-lookups
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md
     resolution: modified
