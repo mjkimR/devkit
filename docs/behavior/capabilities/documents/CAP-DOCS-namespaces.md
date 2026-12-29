@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-namespaces
 title: Document Namespaces
-summary: "Defines monorepo namespaces, packages registered in [[tool.docs.namespaces]] that keep their own Living Spec under docs/packages/<name>/, how each document's namespace is determined, and how list, search and graph select namespaces while IDs and references stay repository-wide."
+summary: "Defines monorepo namespaces, packages registered in [[tool.docs.namespaces]] that keep their own Living Spec under docs/packages/<name>/, how each document's namespace is determined, and how list, knowledge, terms, search and graph select namespaces while IDs and references stay repository-wide."
 area: documents
 status: active
 usecases:
@@ -77,7 +77,7 @@ Every document belongs to exactly one namespace:
    documents. An unknown name MUST fail with `ARGUMENT_INVALID` listing the valid names, also in a workspace
    without registered namespaces (where only `global` is valid).
 2. `--all-namespaces` selects every namespace. Combining it with `--namespace` MUST fail with `ARGUMENT_INVALID`.
-3. Graph views default to every namespace. List, choices with a seed and search default to the namespace of the current directory: the one whose docs root contains it, else the one whose source
+3. Graph views default to every namespace. List, knowledge, terms, choices with a seed and search default to the namespace of the current directory: the one whose docs root contains it, else the one whose source
    `path` contains it (the deepest), else every namespace.
 4. In a workspace without registered namespaces, a valid selection is always every namespace and output carries no
    `namespace` field in text.
@@ -137,8 +137,8 @@ sha256 = "<64 lower-case hex digits>"
 
 | Option | Commands | Effect |
 | --- | --- | --- |
-| `--namespace NAME` | `devkit docs list`, `devkit docs choices`, `devkit docs search`, `devkit docs graph paths`, `changes` and `query` | `NAME` plus global documents; `global` for the global documents only. |
-| `--all-namespaces` | `devkit docs list`, `devkit docs choices`, `devkit docs search` | Every namespace. |
+| `--namespace NAME` | `devkit docs list`, `devkit docs knowledge`, `devkit docs terms`, `devkit docs choices`, `devkit docs search`, `devkit docs graph paths`, `changes` and `query` | `NAME` plus global documents; `global` for the global documents only. |
+| `--all-namespaces` | `devkit docs list`, `devkit docs knowledge`, `devkit docs terms`, `devkit docs choices`, `devkit docs search` | Every namespace. |
 | `--namespace NAME` | `devkit spec new`, `devkit spec proposal new` | Writes the bundle's `namespace` field (`CAP-DLV-spec-bundles`, `CAP-DLV-proposal-planning`). Omitted, the field is the namespace the current directory selects (`CAP-DOCS-namespaces`, the rule on the default selection), and none outside every package. |
 
 ### 4.3 Output
@@ -146,8 +146,8 @@ sha256 = "<64 lower-case hex digits>"
 - In text and JSON, `choices` identifies the source root in `source_scope` and the applicable
   root and mode in `applicable_scope` (`CAP-DOCS-document-lookup#separate-scopes`).
 
-- Text: `list` and `search` lines carry `namespace=<name>` only in a workspace that registers namespaces.
-- JSON: `list` and `search` carry `namespace` (the selection, `null` for every namespace); each `list` document
+- Text: `list`, `knowledge`, `terms` and `search` lines carry `namespace=<name>` only in a workspace that registers namespaces.
+- JSON: `list`, `knowledge`, `terms` and `search` carry `namespace` (the selection, `null` for every namespace); each document, topic, term or hit
   carries its `namespace`.
 
 ### 4.4 Error Codes

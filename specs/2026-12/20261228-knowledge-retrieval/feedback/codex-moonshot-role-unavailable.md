@@ -8,7 +8,7 @@ target: collaboration.spawn_agent
 origin: agent
 severity: workaround
 recurring: true
-status: open
+status: dismissed
 created_at: 2026-12-28
 ---
 
@@ -41,3 +41,10 @@ retrieval, advertised moonshot       agent type is currently not available
 retrieval, projected moonshot-designer   unknown agent_type 'moonshot-designer'
 context routing, worker report      agent type currently not available
 ```
+
+## Disposition
+
+The pre-sync runtime role list differed from the synchronized projection. Both attempts to use
+the optional role failed. Planning completed controlled comparisons and independent challenges.
+There is no evidence that a shipped change is needed. Reconsider if this recurs in a fresh
+session whose registry matches the projection. This dismissal records no repair.

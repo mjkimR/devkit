@@ -1,4 +1,4 @@
-# Retrieval trial for `PROP-knowledge-retrieval`
+# Retrieval trial for `SPEC-knowledge-retrieval`
 
 ## Result
 

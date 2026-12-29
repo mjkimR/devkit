@@ -28,6 +28,8 @@ Every command takes `-w/--workspace-root` (default: the devkit project containin
 | `devkit docs refs <ID>` | Documents the ID references (`--direction out`) or that reference it (`--direction in`); takes a rule ID `<document ID>#<slug>`; `--supersedes` lists a decision's supersession pairs with their replaced scope |
 | `devkit docs graph` | Discover the schema, trace paths, expand evidence, compare Git snapshots and run bounded read-only Cypher |
 | `devkit docs list [KIND]...` | Current documents, filtered by `--status`, `--topic`, `--area`, `--where`, `--file`, `--namespace`; `--history` adds historical ones; `--active-work` keeps the documents an active proposal or spec targets and adds their work IDs |
+| `devkit docs knowledge` | Count pages and glossary entries per namespace and topic |
+| `devkit docs terms [SPELLING] [--topic TOPIC]` | List each matching sense and its meaning, address and source line |
 | `devkit docs search <QUERY>... [--query TEXT]... [--explain]` | One ranked list for the positional query and optional rewrites. Explanation shows ranks and exact matches by input number (`CAP-DOCS-document-search`). The `search` extra (devkit's embedding runtime) enables the dense and hybrid `--mode` |
 | `devkit docs evidence [ID]...` | Per rule, the collected tests marked `@pytest.mark.contract("<document ID>#<slug>")`, merged with the tests of the declared evidence sources its selection routes to, and the computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted per area |
 | `devkit docs show <ID>...` | One rule's status, cited decisions, entrypoints, tests and text, a selected knowledge page or entry with evidence, or a Living Spec document's metadata, with the active work of each document and the invariant documents a capability follows |
@@ -44,7 +46,10 @@ Outcome traces name them and the related operations guides) with the opt-in opti
 
 ```bash
 uv run devkit docs list knowledge --topic animation
-uv run devkit docs search pivot --kind knowledge
+uv run devkit docs knowledge
+uv run devkit docs terms pivot --topic animation
+uv run devkit docs search "여백을 자르면 발이 흔들림" --kind knowledge --topic animation \
+  --query "feet shift after trimming transparent sprite margins" --limit 5 --explain
 uv run devkit docs resolve KN-animation-glossary#pivot --format json
 uv run devkit docs show KN-animation-glossary#pivot
 uv run devkit docs refs KN-animation-glossary#pivot --direction in
@@ -54,7 +59,23 @@ Use the project or registered package docs root. Copy `.devkit/managed/docs/temp
 for a page or `.devkit/managed/docs/templates/knowledge-glossary.md` for a topic's short definitions.
 Save under `reference/knowledge/<topic>/` as `KN-<slug>.md` or `glossary.md`. Choose a lowercase,
 hyphen-separated topic other than `materials`. The list filter takes knowledge alone.
-Search ranks whole documents. Explicit knowledge reads can reuse an exact memo without writing one.
+Explicit knowledge reads can reuse an exact memo without writing one.
+
+Use `knowledge` for `[TOPIC]` counts and `terms` for `[TERM]` rows, or request JSON `topics`
+and `terms`. Both follow list namespace selection and accept `--limit` (20 by default,
+0 for all) and `--offset`. A spelling matches a complete token sequence, including a translation.
+If several meanings appear, select a topic. A valid empty result exits 0. A spelling with no
+tokens or an invalid topic gives `ARGUMENT_INVALID`. Repair missing entry keys or definitions
+at the reported `DOCS_DOCUMENT_INVALID` locations before retrying.
+
+Only `search --kind knowledge` ranks pages and individual entries. Default and mixed searches
+rank whole files. A topic requires Knowledge alone. Follow the hit's `address` with `docs show`.
+The `id` identifies the parent file. Check `section`, `line` and `reason` to see where a
+match came from. A dense result points to metadata for the whole sense. With `--explain`,
+`[ADDITION]` lines or JSON query `additions` show each added term and its origin.
+Project spellings take priority. A spelling shared across senses adds no external alternatives
+until you narrow the selection. Supply a rewrite when the source uses a different language.
+Use the declared choice route below for governing decisions.
 
 Fill in English `id`, `type`, `title`, `summary`, `when` and optional `terms`, `related` and `aliases`.
 Keep translated spellings on body `Equivalent:` lines. Use an explicit entry key as in `## Pivot {#pivot}`.
