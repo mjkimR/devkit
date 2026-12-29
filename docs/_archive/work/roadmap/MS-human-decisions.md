@@ -2,7 +2,7 @@
 id: MS-human-decisions
 title: Preserve human decisions across agent changes
 summary: "People set project values, feature trade-offs and durable commitments. Agents apply those choices without repeat approval and surface cumulative changes to outcomes or protected discretion."
-status: planned
+status: done
 created_at: 2026-12-25
 depends_on: []
 ---
@@ -42,7 +42,19 @@ and workflow orchestration in `ARCH-01-introduction-and-goals` §1 while keeping
 - **Scope Excluded**: Revising the accepted ownership of behavior rules in `SPEC-invariant-documents` or
   imposing one delegation policy on both cases.
 
+## Verification
+
+Two controlled runs exercised the same small repair. The Adaptive Host fixed it directly. The explicit
+orchestration run assigned the fix and its test together. Independent cumulative review surfaced both
+losses of discretion described above. The checks establish the behavior of these examples only.
+
+After the devkit adoption, the owner selected five consumer repositories and confirmed the review.
+All 1,681 moved files were accounted for across ai-workspace, g-foundation, g-scavenger-crew,
+g-wasteland-gunsmith and g-workshop-mercenary. Each passed synchronization and strict decision lookup.
+The Mercenary verification passed after correcting the playtest fixtures and restoring both art guide
+paths in the pinned Studio CLI. No proposal was assigned directly to this milestone.
+
 ## Completion review
 
-Decomposition: pending
-Direct proposal work: pending
+Decomposition: confirmed
+Direct proposal work: confirmed
