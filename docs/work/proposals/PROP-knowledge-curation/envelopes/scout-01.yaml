@@ -1,0 +1,24 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T15:22:58.157427Z'
+status: needs_input
+summary: Initial read scope interpreted narrowly. Verified only role instructions and material citation convention. Clarified the entire worktree for the subsequent pass.
+findings:
+- issue: Direct ID and reference lookup are available in the role instructions.
+  evidence: .devkit/managed/development/roles/scout.md:23-32
+  failure_condition: Instructions alone cannot confirm CLI handling of material or entry IDs.
+  resolution: open
+- issue: Retained research is cited by material ID.
+  evidence: .agents/skills/spec/references/proposals-catalog.md:64
+  failure_condition: The citation convention does not establish lookup behavior.
+  resolution: open
+assumptions:
+- Emulated read scope, fresh Scout context, unchanged index, tree and HEAD.
+unverified_areas:
+- The initial call excluded implementation, tests, spec and context commands. See the follow-up Scout for these checks.
+checks: {}
+diff_scope:
+  base: be66add5cbfdb41a1b4f219f4b8c684d0d4fbbcf
+  head: be66add5cbfdb41a1b4f219f4b8c684d0d4fbbcf

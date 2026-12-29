@@ -1,0 +1,32 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T15:23:24.286773Z'
+status: completed
+summary: Clarified Scout read covers the spec, mounted CLI, implementation and test sources omitted by scout-01. Address and source locations support knowledge reuse independently of decision discovery.
+findings:
+- issue: Topic counts and terms disambiguate meanings. Combine the original and rewrite in one Knowledge-only lookup.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/cli/knowledge.py:78-114, cli/search.py:45-76 and usecases/knowledge.py:68-102
+  failure_condition: Missing translations can hide results. Mixed selection with a topic fails. Ambiguous spellings need a narrower scope.
+  resolution: open
+- issue: Explanation exposes query votes, additions and source coordinates for each address under a shared limit.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py:175-196,239-253,268-301,384-404 and packages/devkit-docs/tests/integration/features/documents/test_knowledge_retrieval.py:147-157,192-221
+  failure_condition: A metadata hit can point outside the claim. Hybrid needs model dependencies.
+  resolution: open
+- issue: Resolve the exact entry, show its evidence and follow outbound references. Resolve each material ID to read its file.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py:112-122,174-202, features/evidence/cli/show.py:86-98,134-151, documents/models/kinds.py:336-352 and packages/devkit-docs/tests/integration/features/documents/test_knowledge_lookup.py:191-208
+  failure_condition: Wrong key case or duplicate identities break resolution. Materials are outside the listed show kinds.
+  resolution: open
+- issue: Ordinary document ranking operates at whole-document granularity. Keep project decisions on the owner route.
+  evidence: SPEC-knowledge-retrieval lines 50-56 and 113-121, packages/devkit-docs/src/devkit_docs/features/documents/usecases/search.py:346-384
+  failure_condition: Omitting the knowledge filter loses entry granularity and does not establish authority.
+  resolution: open
+assumptions:
+- Read-only worktree at the verified commit. Emulated limits, unchanged index, tree and HEAD after scope clarification.
+unverified_areas:
+- Scout inspected tests without executing them or querying external sources. The Planning worker verifies retrieval separately.
+checks: {}
+diff_scope:
+  base: be66add5cbfdb41a1b4f219f4b8c684d0d4fbbcf
+  head: be66add5cbfdb41a1b4f219f4b8c684d0d4fbbcf

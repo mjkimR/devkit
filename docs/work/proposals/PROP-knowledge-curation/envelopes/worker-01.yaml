@@ -1,0 +1,22 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T15:31:36.290680Z'
+status: completed
+summary: Planned shared docs instructions and scoped SDD, Scout and Adaptive cues without a separate skill. Clarified the first Scout scope and resolved both Challenger findings on committed research and sense comparison. Optional moonshot-designer unavailable in this runtime.
+findings: []
+assumptions:
+- Emulated path limits checked with absolute worktree paths, operation approvals and matching snapshots of HEAD, real index and working tree.
+- Context verification lands before Development. Refresh only affected source mappings and rerun installed and model checks.
+unverified_areas:
+- Installed guidance, correction across fresh tasks and combined routing checks await Development. Hybrid fixture uses controlled inputs.
+checks:
+  rules: PASS 28 rules, no errors or warnings
+  tests: PASS 6 selected knowledge retrieval and lookup cases
+  lookup: PASS material resolution, committed path and repeatable four-address symptom search with distinct pivot senses
+  review: PASS both P2 findings resolved and verified
+diff_scope:
+  base: be66add5cbfdb41a1b4f219f4b8c684d0d4fbbcf
+  head: 5717679bec1b851ba3a489468a243f2499bbdee3
+activity_effort: medium
