@@ -2,7 +2,7 @@
 id: SPEC-knowledge-retrieval
 title: Find knowledge by symptom, term and topic
 summary: Expand terms within their context and rank individual glossary entries and knowledge pages against the task.
-status: in-progress
+status: completed
 created: 2026-12-28
 depends_on:
   - SPEC-multi-query-search

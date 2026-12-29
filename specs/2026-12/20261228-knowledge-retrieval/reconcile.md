@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-knowledge-retrieval
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/harness/CAP-HARN-command-mount.md
     resolution: modified
