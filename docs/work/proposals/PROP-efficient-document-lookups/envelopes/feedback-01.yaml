@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-28T16:53:50.753013Z'
+status: completed
+summary: Swept this Planning run and diff for repository and upstream feedback. The unavailable optional design role matches dismissed FB-codex-moonshot-role-unavailable. The live name still differs from the projection, so the dismissal condition stands. No new observation.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=1
