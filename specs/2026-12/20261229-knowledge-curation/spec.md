@@ -6,23 +6,22 @@ status: planned
 created: 2026-12-29
 depends_on:
   - SPEC-knowledge-retrieval
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance]
+related_usecases: [UC-find-the-right-documents]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-knowledge-curation] Collect and apply external knowledge during development
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-knowledge-curation on 2026-12-29.
-- **Preserved Materials**: `docs/reference/materials/2026-12/20261229-knowledge-curation`
-- Target Docs Blueprint: `PROP-knowledge-curation-target` (Living Spec targets for this plan and reconcile.md)
-
 **Purpose.** Coding agents should actively find and use external terminology, methods and patterns when a task calls for them.
 They should turn useful research into knowledge another agent can find from a differently worded question.
 Assumed: Reuse fails if the next agent cannot tell which behavior a source demonstrates and which choices belong to the project.
+
+Handed off from proposal PROP-knowledge-curation on 2026-12-29.
+- **Preserved Materials**: `docs/reference/materials/2026-12/20261229-knowledge-curation`
+- Target Docs Blueprint: `PROP-knowledge-curation-target` (Living Spec targets for this plan and reconcile.md)
 
 ### 1. Background & Hypothesis
 
@@ -36,7 +35,9 @@ a catalog read on every task. See the [retrieval checks and options](../../../do
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Collect and apply external knowledge during development so that system capabilities are extended.
+- **US-1** As an agent investigating a symptom, I want to find an applicable explanation and verify its
+  source without mistaking an example for a decision (`UC-find-the-right-documents`).
+- **US-2** As an author correcting a claim, I want a later reader to find each version's limits from the same address.
 
 ## 3. Non-Goals
 
@@ -50,8 +51,9 @@ a catalog read on every task. See the [retrieval checks and options](../../../do
 
 ### [AC-01] Find a term from an unfamiliar symptom
 
-Given the sprite report in §3, a trim-offset explanation and two meanings of *pivot*, when an SDD
-planner or an Adaptive agent investigates the movement without invoking a skill, then the installed
+Given the sprite report in §5, a trim-offset explanation and two meanings of *pivot*,
+when an SDD planner or an Adaptive agent investigates the movement without invoking a skill,
+then the installed
 cue reaches the same usage instruction. Replay its example with both meanings in the permitted
 scope. Require the original query and rewrite. Repeat the unchanged query and check the same
 ordered set of at most five distinct addresses including the trim explanation.
@@ -68,7 +70,8 @@ Expect no redundant search, no leaked private detail and no loss of requested te
 
 ### [AC-02] Separate observations from project decisions
 
-Given a source demonstrating linked tooltips, when the same link occurs twice, then the agent identifies
+Given a source demonstrating linked tooltips, when the same link occurs twice,
+then the agent identifies
 which occurrence receives focus on return as a separate question. Read `ADR-direct-scout-discovery` §4
 and `CAP-HARN-agent-guidance#supplementary-search` before editing. Replay owner lookup and a missing
 link with and without a model. Verify no search or model call for the decision, even on retry.
@@ -83,7 +86,8 @@ Verify the SDD caller still checks decisive clauses and Adaptive retains its cho
 ### [AC-03] Reuse a correction in a fresh task
 
 Given two conflicting source versions and a second unaffected claim, when an authorized agent corrects
-the applicable explanation, then a second agent finds the revision under different wording and verifies
+the applicable explanation,
+then a second agent finds the revision under different wording and verifies
 both version boundaries from committed inputs alone. Verify the cited passage in the committed
 material, including any supporting file it needs. Repeat with an uncommitted report and with
 only the cited passage changed locally. Both return a candidate without adding a citation or
@@ -99,11 +103,9 @@ candidate returned to the caller. Check that Planning confines any record to its
 Adaptive needs no SDD records. If one version is inaccessible, retain verified limits and identify
 the missing passage without inventing a correction.
 
-## 5. Carried Proposal Notes
+## 5. Lookup and refresh design
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
-
-### 2. Technical Spike Questions
+### Conditions
 
 **What starts the lookup?** An unresolved external question about a term, symptom, method or pattern.
 Reuse what the brief already establishes. Go directly to local evidence for a local question.
@@ -119,9 +121,7 @@ Retain each version's conditions and evidence. An unchecked version remains an o
 A contributor without the necessary paths passes the claim, proposed destination and evidence
 back to the caller for a later authorized change.
 
-### 3. Proposed Design & Impact
-
-#### Planning decisions
+### Procedure
 
 1. **Reach both approaches.** Point from development's shared method guidance to the docs instruction
    when a reusable external explanation could help. Include unfamiliar terminology and symptoms
@@ -181,7 +181,7 @@ change, version limits and passage in the return to the caller. Development uses
 record and paths. Adaptive uses the result in the current iteration under existing Host discretion.
 No suggestion creates a task, grants write access or requires a new record.
 
-### 4. Lifecycle & Retirement Criteria
+### Verification and retirement
 
 Verify the installed guidance in both approaches and with docs alone. Run the cases below against
 local fixtures with known sources. Check guidance reachability and CLI behavior mechanically.
@@ -189,4 +189,3 @@ Review the agent's conclusions separately. A ranked hit alone cannot demonstrate
 Recheck affected context verification mappings on the combined tree as described in `PROP-knowledge-curation-target`.
 If an example becomes policy or a source loses its limits, revise the guidance before adoption.
 Removing the cues and instructions leaves all original and curated documents usable.
-
