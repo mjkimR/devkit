@@ -3,12 +3,20 @@ id: TASKS-efficient-document-lookups
 spec: SPEC-efficient-document-lookups
 plan: PLAN-efficient-document-lookups
 ---
-<!-- devkit:skeleton -->
 
 # Task Breakdown: `SPEC-efficient-document-lookups` Reduce CLI calls and repeated evidence in document lookups
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md, docs/behavior/usecases/documents/UC-find-the-right-documents.md, docs/reference/development/reference/docs.md, packages/devkit-docs/src/devkit_docs/features/documents/, packages/devkit-docs/tests/unit/features/documents/, packages/devkit-docs/tests/integration/features/documents/, packages/devkit-docs/tests/e2e/features/documents/
+## Implementation
+
+- [ ] **Task 1**: Validate ordered input and render grouped outcomes, with unit tests.
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/batch.py`, `packages/devkit-docs/tests/unit/features/documents/test_batch.py`
+  - _Requirements: AC-01, AC-02_
+  - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/documents/test_batch.py`
+- [ ] **Task 2**: Batch choices with standalone evidence and fresh namespace selection, including CLI tests.
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/choices.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/choices.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/owners.py`, `packages/devkit-docs/tests/integration/features/documents/test_choices.py`, `packages/devkit-docs/tests/e2e/features/documents/test_choices.py`
+  - _Requirements: AC-01, AC-02, AC-03_
+  - **Verification**: `uv run pytest packages/devkit-docs/tests -k choices`
+- [ ] **Task 3**: Batch ordinary traversals, verify visibility, limits, freshness and recovery, then replay both workloads.
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/cli/graph.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/graph.py`, `packages/devkit-docs/tests/integration/features/documents/test_graph.py`, `packages/devkit-docs/tests/e2e/features/documents/test_graph.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
-  - **Verification**: <command that verifies the task>
+  - **Verification**: `uv run pytest packages/devkit-docs/tests -k graph` and the installed CLI replay in `MAT-lookup-replay`.

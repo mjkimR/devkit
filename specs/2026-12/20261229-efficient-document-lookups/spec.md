@@ -4,11 +4,10 @@ title: Reduce CLI calls and repeated evidence in document lookups
 summary: Batch independent choices and graph paths in one process per command. Keep complete evidence rows so filters and retries retain their sources.
 status: planned
 created: 2026-12-29
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DOCS-document-lookup]
+related_usecases: [UC-find-the-right-documents]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-efficient-document-lookups] Reduce CLI calls and repeated evidence in document lookups
 
@@ -52,11 +51,13 @@ keep more evidence within their existing budget.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Reduce CLI calls and repeated evidence in document lookups so that system capabilities are extended.
+- **US-1**: As a planner I can compare several modes and an area in one command without losing their sources or exceptions.
+- **US-2**: As a Scout I can trace both directions at once and retry just a failed or incomplete traversal.
+  Both extend `UC-find-the-right-documents` steps 1g and 3c.
 
 ## 3. Non-Goals
 
-Leave `list`, `refs`, `show`, dependent `graph detail` reads, matrix queries and bundle loading
+**Scope Excluded**. Leave `list`, `refs`, `show`, dependent `graph detail` reads, matrix queries and bundle loading
 unchanged. Exclude a generic command runner, persistent caches, new feature edges, changes to
 Scout delegation, automatic selection of design evidence and changes to the authority or
 required reading of any source. Ship no compact text or cross-selection table.
@@ -64,6 +65,11 @@ required reading of any source. Ship no compact text or cross-selection table.
 ## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Independent answers
+
+- Given an SDD or Adaptive reader with independent requests for one command on unchanged files
+- When they pass one nonempty JSON array to `--batch` on choices or ordinary graph paths
+- Then one capture yields one answer per position starting at 1, in input order, with each standalone page intact.
+  A later invocation reads current evidence. No atomicity across concurrent edits is promised.
 
 For an SDD or Adaptive reader on unchanged inputs, compare every batch item with its standalone
 answer in text and JSON. Include duplicates, aliases, empties, modes, repeated paths, package and
@@ -78,6 +84,13 @@ A path or purpose confers no authority. Verify that a mode-specific reason never
 
 ### [AC-02] Recovery
 
+- Given the fields and bounds of `PROP-efficient-document-lookups-target` §1
+- When a request is malformed or an outer selector, page or repeated batch flag is present
+- Then exit 2 with `ARGUMENT_INVALID` before any lookup. With valid input, keep failures local and
+  return the highest item exit (0 success, 1 strict warning, 2 lookup failure).
+  Text uses `[REQUEST: position=1]` headers and stderr advisories with affected positions.
+  JSON has results with position, exit_code and data (null for failure), errors and notices with positions.
+
 Put malformed input last and prove that no reader ran. Compare with a valid request containing a
 missing seed between successful requests. Include an omitted seed under a visibility filter,
 a partial choice, a warning under strict mode, a truncated graph page and an empty final page.
@@ -90,6 +103,10 @@ Read `CAP-DOCS-document-lookup#explanation-arguments`, `CAP-DOCS-document-lookup
 
 ### [AC-03] Recoverable evidence
 
+- Given exact passage text, match evidence and distinct consumers or purposes
+- When a caller filters whole choice and match rows or requests a later page
+- Then those rows remain byte-equivalent to standalone output with zero external table references.
+
 Planning tested the compact option by expanding the replay, checking quoted values and reference
 lookalikes, then filtering and asking readers to verify applicability, sources and exceptions.
 `MAT-lookup-replay` records the failure under filtering. Carry the preservation requirement forward.
@@ -101,6 +118,10 @@ A page needs no previous answer to decode it. Keep verification of decisive orig
 
 ### [AC-04] Measured benefit
 
+- Given the 12 selections and 10 traversals of `MAT-lookup-replay`
+- When each workload runs in two reversed pairs both with and without explicit warm-up on the same head
+- Then each command saves a positive median time in each condition with identical answers and zero extra retries.
+
 `MAT-lookup-replay` reports the four paired choice configurations and the two graph configurations,
 including overhead, output before and after filtering, reader accuracy, retries and tool calls.
 Repeat its Development check for the retained options on one head with unchanged sources.
@@ -109,9 +130,7 @@ Scout assignments constant and distinguish serial work from elapsed time when wo
 Require a positive median paired time saving per command in both conditions with equivalent
 evidence and no additional retry. A smaller output alone cannot pass.
 
-## 5. Carried Proposal Notes
-
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+## 5. Planning evidence
 
 ### 2. Planning decisions
 
@@ -163,4 +182,3 @@ Keep only commands that pass [AC-01] through [AC-04] for their workload. If prep
 answer separation or repairs consume the measured gain, retain ordinary calls for the affected
 command and report the failed comparison before widening scope. If neither qualifies,
 keep the existing commands. No index state survives the invocation.
-
