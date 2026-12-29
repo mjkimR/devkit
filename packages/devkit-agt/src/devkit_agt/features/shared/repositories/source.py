@@ -10,7 +10,7 @@ import ast
 from collections.abc import Iterable
 from pathlib import Path, PurePosixPath
 
-from devkit_agt.features.rules import WorkspaceCache
+from devkit_agt.features.rules import WorkspaceCache, on_disk_spelling
 from devkit_agt.features.shared.models.config import SharedConfig
 from devkit_agt.features.shared.models.errors import MarkerInvalidWarning
 from devkit_agt.features.shared.models.listing import Module, SharedSymbol
@@ -53,7 +53,8 @@ class SourceRepository:
             if entry.visible_to(directory):
                 path = self.root / entry.path
                 # Follow directory links but keep the file name that the workspace walk sees.
-                visible.add(path.resolve() if path.is_dir() else path.parent.resolve() / path.name)
+                selected = path.resolve() if path.is_dir() else path.parent.resolve() / path.name
+                visible.add(on_disk_spelling(self.root, selected))
         if not visible:
             return []
         return [

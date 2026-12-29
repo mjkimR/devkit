@@ -16,9 +16,8 @@ from devkit_agt.features.rules.models.markdown import (
     split_lines,
 )
 from devkit_agt.features.rules.models.settings import match_path
-from devkit_agt.features.rules.repositories.workspace.cache import is_pinned
+from devkit_agt.features.rules.repositories.workspace.cache import is_pinned, on_disk_spelling
 from devkit_agt.features.rules.services.builtins.base import BaseRule
-from devkit_agt.features.rules.services.targets import _on_disk
 
 _FILE_URL = re.compile(r"file:", re.IGNORECASE)
 
@@ -87,7 +86,7 @@ def _written_in_remark_store(path: Path, root: Path) -> bool:
     """Whether the file a fix of ``path`` would write (symlinks followed, each name spelled as on disk) lies in a
     remark store; a path that does not resolve inside ``root`` is in none."""
     try:
-        written = _on_disk(root, path.resolve())
+        written = on_disk_spelling(root, path.resolve())
     except (OSError, RuntimeError, ValueError):
         return False
     return written.is_relative_to(root) and in_remark_store(written.relative_to(root).as_posix())

@@ -9,7 +9,7 @@ plan: PLAN-maintenance-findings
 ## Wave 1
 
 - [x] [T-01] Apply workspace file selection to individual shared sources and verify linked markers.
-  - **_Boundary**: `packages/devkit-agt/src/devkit_agt/features/shared/repositories/source.py`, `packages/devkit-agt/tests/integration/features/shared/test_map.py`, `packages/devkit-agt/src/devkit_agt/bundles/harness/bundle/rules/shared_marker/tests/test_rule.py`
+  - **_Boundary**: `packages/devkit-agt/src/devkit_agt/features/shared/repositories/source.py`, `packages/devkit-agt/tests/integration/features/shared/test_map.py`, `packages/devkit-agt/src/devkit_agt/bundles/harness/bundle/rules/shared_marker/tests/test_rule.py`, `packages/devkit-agt/src/devkit_agt/features/rules/__init__.py`, `packages/devkit-agt/src/devkit_agt/features/rules/repositories/workspace/cache.py`, `packages/devkit-agt/src/devkit_agt/features/rules/services/targets.py`, `packages/devkit-agt/src/devkit_agt/features/rules/services/builtins/markdown_link/rule.py`, `packages/devkit-agt/tests/unit/features/rules/engine/test_targets.py` (scope extension: Host moves the AC-01 spelling helper to workspace discovery and updates its callers and test to preserve layer boundaries)
   - _Requirements: AC-01_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-agt/tests/integration/features/shared/test_map.py packages/devkit-agt/src/devkit_agt/bundles/harness/bundle/rules/shared_marker/tests_
