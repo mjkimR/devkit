@@ -1,0 +1,40 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:06:02.746932Z'
+status: completed
+summary: Reviewer checked lookup, search, use case, reference and migration. Four gaps require implementation and reflection updates.
+findings:
+- issue: Page expansion can violate source order.
+  evidence: services/knowledge.py:83-88 places title before all terms.
+  failure_condition: Terms precede the title and a body translation triggers expansion.
+  suggested_action: Keep title as display name and sort additions by location.
+  resolution: open
+  severity: P1
+- issue: Search output still promises one hit per document.
+  evidence: CAP-DOCS-document-search sections 4.2 and 4.3 specify document and path.
+  failure_condition: Multiple addresses appear from one file.
+  suggested_action: Qualify hit identity and contribution keys.
+  resolution: open
+  severity: P1
+- issue: The mount catalog omits both commands.
+  evidence: CAP-HARN-command-mount sections 4.2 and 4.5.
+  failure_condition: An agent needs the mounted command and paging inventory.
+  suggested_action: Reflect the two commands with Host authorization.
+  resolution: open
+  severity: P1
+- issue: The namespace inventory omits the browse commands.
+  evidence: CAP-DOCS-namespaces sections 3.3 and 4.
+  failure_condition: An agent checks selection defaults for the new commands.
+  suggested_action: Add both commands to the namespace interface.
+  resolution: open
+  severity: P1
+assumptions:
+- Codex fresh reviewer, emulated read-only with unchanged caller snapshots. No outside reads.
+checks:
+  diff: PASS git diff --check. All five targets changed.
+  tests: SKIP static check only. Reverify-01 at b3dce483dcb37c47dc5e6a6ccbbc1b64294397ea reports 12 passing retrieval tests.
+diff_scope:
+  base: 533311b32da1ab1c535a9391a9bf74b2d46feb32
+  head: 473acdb513e3d5c6edccef9d002e532ea52d2c4a
