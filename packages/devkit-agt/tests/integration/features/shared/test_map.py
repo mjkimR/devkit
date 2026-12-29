@@ -224,6 +224,23 @@ def test_an_undecodable_byte_does_not_stop_the_scan(repo: Path) -> None:
     assert '[TOPIC: files count=2 symbols="save load"]' in lines(run(repo, "--for", "app"))
 
 
+@pytest.mark.contract("CAP-HARN-shared-code#visibility")
+@pytest.mark.parametrize("direct", [False, True], ids=["directories", "files"])
+def test_markers_follow_workspace_file_selection(repo: Path, direct: bool) -> None:
+    paths = ["lib", "build", ".devkit/managed", ".devkit/overrides", "lib/node_modules/dep"]
+    for path in paths:
+        write(repo, f"{path}/save.py", marker("save", "files") + "def save(): ...\n")
+    (repo / "lib/link.py").symlink_to("save.py")
+    if direct:
+        paths = [f"{path}/save.py" for path in paths] + ["lib/link.py"]
+    config = '[tool.shared]\ntopics = ["files"]\n'
+    config += "".join(f'[[tool.shared.paths]]\npath = "{path}"\n' for path in paths)
+    write(repo, ".devkit/config.toml", config)
+    found = lines(run(repo, "--for", "app", "--topic", "files"))
+    assert found[0].endswith("topics=1 symbols=1 functions=3]")
+    assert found[1] == '[SHARED: save topic=files path=lib/save.py line=1 summary="Does save"]'
+
+
 def test_links_lead_to_the_file_they_name(repo: Path) -> None:
     (repo / "linked").symlink_to("app")
     (repo / "libs/core/src/core/again.py").symlink_to("files.py")

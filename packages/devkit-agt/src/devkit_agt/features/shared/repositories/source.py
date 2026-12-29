@@ -11,7 +11,7 @@ from collections.abc import Iterable
 from pathlib import Path, PurePosixPath
 
 from devkit_agt.features.rules import WorkspaceCache
-from devkit_agt.features.shared.models.config import SharedConfig, SharedPath
+from devkit_agt.features.shared.models.config import SharedConfig
 from devkit_agt.features.shared.models.errors import MarkerInvalidWarning
 from devkit_agt.features.shared.models.listing import Module, SharedSymbol
 from devkit_agt.features.shared.models.marker import SUFFIXES, parse_markers
@@ -46,16 +46,25 @@ class SourceRepository:
                 return candidate.as_posix()
         return None
 
-    def _files(self, entry: SharedPath) -> list[Path]:
-        path = self.root / entry.path
-        if path.is_file():
-            return [path] if path.suffix in SUFFIXES else []
-        return self.cache.find_files(path, extensions=SUFFIXES)
+    def _files(self, config: SharedConfig, directory: str) -> list[Path]:
+        """Select files and directories from the same workspace listing as the placement rule."""
+        visible = set()
+        for entry in config.paths:
+            if entry.visible_to(directory):
+                path = self.root / entry.path
+                # Follow directory links but keep the file name that the workspace walk sees.
+                visible.add(path.resolve() if path.is_dir() else path.parent.resolve() / path.name)
+        if not visible:
+            return []
+        return [
+            path
+            for path in self.cache.find_files(self.root, extensions=SUFFIXES)
+            if path in visible or not visible.isdisjoint(path.parents)
+        ]
 
     def symbols(self, config: SharedConfig, directory: str) -> tuple[list[SharedSymbol], list[MarkerInvalidWarning]]:
         """The markers visible to a task in ``directory`` and a warning per marker that cannot be shown."""
-        paths = {path for entry in config.paths if entry.visible_to(directory) for path in self._files(entry)}
-        files = [self.cache.relative_name(path) for path in without_links(paths)]
+        files = [self.cache.relative_name(path) for path in without_links(self._files(config, directory))]
         found: list[SharedSymbol] = []
         warnings: list[MarkerInvalidWarning] = []
         for name in sorted(files):

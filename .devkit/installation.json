@@ -3288,7 +3288,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "3455019c8394e397717e9a42996322812adb2b28194fa1ad1e6f77a4571f7067"
+      "sha256": "24dd499f8c40da765bdd947e2b342a1438919457d4939799b47af6a638d0af86"
     },
     ".devkit/managed/docs/rules/document_summary/guide.md": {
       "mode": 420,
@@ -3540,7 +3540,7 @@
     },
     ".devkit/managed/harness/instructions/harness-consumption.md": {
       "mode": 420,
-      "sha256": "fc6a71b69ae12cfa1b4f153ac1c9b038103a31974bcc48941871e110dadd7f79"
+      "sha256": "faf6710833a007d7fb616556523f969dd04a951e1d4363b3866ea68ab47c4f07"
     },
     ".devkit/managed/harness/rules/function_copy/equality.py": {
       "mode": 420,
@@ -3568,7 +3568,7 @@
     },
     ".devkit/managed/harness/rules/shared_marker/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "5c45615e816798de6bcaeb6bcb7ed5dbadd850a921fccf05d762ae755720c270"
+      "sha256": "b50d531d5779b35d105b69cea9d04851b5b35478f192a84b92357c2443c0a1a0"
     }
   },
   "guidance_block": "73666c78bf713ef84b1b05c9c1eefa58ff8c58a35170c04983c2a2467b26ee43",

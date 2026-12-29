@@ -30,7 +30,7 @@ is cohesive at its measured size, configure an exact-path budget with its reason
 [rules.settings.RULE-file-length]
 extensions = [".md"]
 max_bytes = 49152
-consolidated_max_bytes = 65536 # Optional; omitted keeps ordinary budgets.
+consolidated_max_bytes = 65536 # Optional global budget for consolidated records.
 
 # Capabilities retain complete interface and failure contracts.
 [[rules.settings.RULE-file-length.overrides]]
@@ -63,7 +63,9 @@ IDs keep the ordinary budget. ADR aliases are a heuristic: repeated renames can 
 The rule neither proves consolidation provenance nor changes grouping authority.
 
 A qualifying file uses `max(max_bytes, consolidated_max_bytes)` after path overrides. A higher ordinary override
-stays higher. A path may replace either setting; omit the optional key to disable it (TOML has no null).
+stays higher. Omitting `consolidated_max_bytes` globally leaves it disabled by default. A path override can
+replace either budget. An omitted key inherits its value from the last matching override that set it or
+from the global settings. TOML has no null value to clear an inherited budget.
 An eligible over-budget record reports the same numeric byte message at line 1 and advises reviewing its group by
 topic while preserving every retained decision or outcome. Header lookup occurs only when the optional budget can
 apply to over-budget Markdown.

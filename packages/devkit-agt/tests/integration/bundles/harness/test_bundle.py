@@ -124,7 +124,13 @@ def test_the_context_delivers_the_moved_guidance(tmp_path: Path) -> None:
     headers = {entry["header"].split("\n", 1)[0] for entry in context["instructions"]}
     assert headers == {f"name: {name}" for name in INSTRUCTIONS}
     bodies = "\n".join(Path(entry["path"]).read_text() for entry in context["instructions"])
-    for moved in ("devkit workflow next", "devkit rules check --staged", ".git/devkit.config", "--rules-dir"):
+    for moved in (
+        "devkit workflow next",
+        "devkit rules check --staged",
+        "git rev-parse --path-format=absolute --git-common-dir",
+        "<common-git-dir>/devkit.config",
+        "--rules-dir",
+    ):
         assert moved in bodies
     for entry in context["instructions"]:
         assert "description: Read before" in entry["header"] and entry["header"].isascii()

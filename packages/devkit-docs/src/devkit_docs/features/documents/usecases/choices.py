@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 from devkit.advisory import AdvisoryError
@@ -10,6 +12,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 
 from devkit_docs.base.errors import ChoicesIncompleteWarning
+from devkit_docs.features.documents.models.choices import Source
 from devkit_docs.features.documents.models.ids import Kind, is_id, is_rule_slug, kind_of
 from devkit_docs.features.documents.models.namespace import GLOBAL, Namespace
 from devkit_docs.features.documents.repositories.choices import location, snapshot, source, visible_problems
@@ -103,28 +106,37 @@ class ChoicesUseCase(BaseUseCase):
     def execute(self, root: Path, requests: list[ChoiceRequest]) -> list[ChoicesResult | AdvisoryError]:
         namespaces = read_docs_config(root).namespaces
         index, texts = snapshot(root.resolve(), namespace_names={entry.name for entry in namespaces})
+        documents = {doc.path: doc for doc in index.documents}
+
+        @cache
+        def read_source(path: str) -> Source | None:
+            return source(path, texts[path], documents.get(path))
+
         results: list[ChoicesResult | AdvisoryError] = []
         for request in requests:
             try:
-                results.append(self._select(index, texts, namespaces, request))
+                results.append(self._select(index, texts, namespaces, request, read_source))
             except AdvisoryError as exc:
                 results.append(exc)
         return results
 
     @staticmethod
     def _select(
-        index: DocumentIndex, texts: dict[str, str], namespaces: tuple[Namespace, ...], request: ChoiceRequest
+        index: DocumentIndex,
+        texts: dict[str, str],
+        namespaces: tuple[Namespace, ...],
+        request: ChoiceRequest,
+        read_source: Callable[[str], Source | None],
     ) -> ChoicesResult:
         scope = NamespaceScope.of(index, request.namespace, request.all_namespaces, namespaces=namespaces)
         registered = {GLOBAL, *(entry.name for entry in scope.namespaces)}
         visible = {name for name in registered if scope.selection.matches(name)}
-        documents = {doc.path: doc for doc in index.documents}
         problems = visible_problems(scope.problems(index), visible, request.paths)
         sources = []
-        for path, text in texts.items():
+        for path in texts:
             if (path in problems and len(problems[path].target_files) == 1) or location(path)[0] not in visible:
                 continue
-            if item := source(path, text, documents.get(path)):
+            if item := read_source(path):
                 sources.append(item)
         reader = ChoiceReader(index, texts, sources)
         for path, issue in problems.items():

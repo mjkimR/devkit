@@ -93,7 +93,10 @@ def test_a_completed_status_is_read_case_insensitively(workspace: Path, write: W
     write("specs/2026-10/20261001-done/spec.md", _doc("SPEC-done", status="Completed"))
     write("specs/2026-10/20261001-done/plan.md", _doc("PLAN-done"))
     index = DocumentIndex.load(workspace)
-    assert all(index.is_historical(document) for document in index.documents)
+    assert {document.id: index.is_historical(document) for document in index.documents} == {
+        "SPEC-done": True,
+        "PLAN-done": True,
+    }
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#index-exclusions")

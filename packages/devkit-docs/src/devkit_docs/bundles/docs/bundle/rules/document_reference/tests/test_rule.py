@@ -803,7 +803,15 @@ def test_steering_fixes_keep_masking_targeting_and_uncertain_references(tmp_path
     check(RULE, tmp_path, targets=["docs/reference/background/a.md"], fix=True)
     assert (tmp_path / "docs/reference/background/a.md").read_text() == body.replace("`CAP-A-old`", "`CAP-A-new`", 1)
     assert (tmp_path / "docs/reference/background/b.md").read_text() == body
-    assert all(not v.fixable for v in check(RULE, tmp_path, targets=["docs/reference/background/a.md"]))
+    remaining = check(RULE, tmp_path, targets=["docs/reference/background/a.md"])
+    assert sorted((v.file, v.message, v.fixable) for v in remaining) == [
+        (
+            "docs/reference/background/a.md",
+            "CAP-A-shared is an alias declared by 2 documents: docs/a.md, docs/b.md",
+            False,
+        ),
+        ("docs/reference/background/a.md", "no document has the ID CAP-A-missing", False),
+    ]
 
 
 def test_bracket_owner_alias_fixes_respect_masking_and_uncertainty(tmp_path: Path) -> None:

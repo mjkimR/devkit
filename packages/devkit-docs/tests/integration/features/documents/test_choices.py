@@ -1412,7 +1412,8 @@ def test_typed_links_check_the_document_behind_the_filename(
     write(f"{FEATURE}/delivery/{ADAPTIVE}.md", _doc(ADAPTIVE, "", f"invariants: [{stem}, INV-right]\n"))
     shown = CliRunner().invoke(devkit_cli, ["docs", "show", ADAPTIVE, "--format", "json", "-w", str(workspace)])
     assert shown.exit_code == 0, shown.output
-    assert all(row["status"] == "unresolved" for row in json.loads(shown.stdout)["invariants"])
+    followed = json.loads(shown.stdout)["invariants"]
+    assert [(row["document"], row["status"]) for row in followed] == [(stem, "unresolved"), ("INV-right", "unresolved")]
     data = _json(workspace, "--owner", ADAPTIVE, "--strict", code=1)
     assert [item["owner"] for item in data["items"]] == ["INV-right#host"]
     (issue,) = data["notices"]
@@ -1758,6 +1759,37 @@ def test_batch_preserves_complete_choice_blocks_and_reads_once(workspace: Path, 
     updated = _json(workspace, "--batch", raw)["results"][0]["data"]
     assert updated != batch["results"][0]["data"]
     assert updated["items"] == _json(workspace, *flags)["items"]
+
+
+@pytest.mark.contract("CAP-DOCS-document-lookup#partial-selection")
+def test_batch_scans_visible_sources_once_and_resolves_invariants_per_selection(workspace: Path, write: Write) -> None:
+    from unittest.mock import patch
+
+    from devkit_docs.features.documents.usecases import choices
+
+    write(".devkit/config.toml", _PACKAGES)
+    feature = f"{FEATURE}/delivery/{ADAPTIVE}.md"
+    write(feature, _doc(ADAPTIVE, "", "invariants: [INV-right, INV-mobile]\n"))
+    folder = "direction/invariants/delivery"
+    body = "Subject: acting\nOwning area: none\nScope: all\nChoice: #host\nBasis: Local\n\n1. **Host**: Host chooses."
+    write(f"docs/{folder}/INV-right.md", body)
+    write(f"docs/packages/mobile/{folder}/INV-mobile.md", body)
+    write(f"docs/packages/web/{folder}/INV-web.md", body)
+    scopes = ["global", "mobile", "global", "mobile"]
+    raw = json.dumps([{"owner": ADAPTIVE, "namespace": scope, "mode": "adaptive"} for scope in scopes])
+    with patch.object(choices, "source", wraps=choices.source) as scan:
+        batch = _json(workspace, "--batch", raw, "--strict", code=1)
+    assert sorted(call.args[0] for call in scan.call_args_list) == sorted(
+        [feature, f"docs/{folder}/INV-right.md", f"docs/packages/mobile/{folder}/INV-mobile.md"]
+    )
+    assert not batch["errors"]
+    for position, scope in enumerate(scopes, 1):
+        alone = _json(workspace, "--owner", ADAPTIVE, "--namespace", scope, *_MODE, "--strict", code=1)
+        (notice,) = alone.pop("notices")
+        assert [row["owner"] for row in alone["items"]] == ["INV-right#host"]
+        assert batch["results"][position - 1] == {"position": position, "exit_code": 1, "data": alone}
+        assert {"positions": [i for i, name in enumerate(scopes, 1) if name == scope], **notice} in batch["notices"]
+    assert len(batch["notices"]) == 2
 
 
 def test_choice_batch_applies_scan_visibility_before_grouping(
