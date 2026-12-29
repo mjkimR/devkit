@@ -21,14 +21,12 @@ created_at: 2026-10-13
 
 ## 1. Summary
 
-The document model decides which files are spec documents, how each one is identified and how documents reference
-each other. The devkit-docs wheel owns it (`ADR-document-system`): `devkit_docs.features.documents` implements it
-as a workspace index built from the files on every load, reusing a file's parse result, also between processes, only
-while its path and text are unchanged. The lookup commands (`CAP-DOCS-document-lookup`), document search (`CAP-DOCS-document-search`), namespaces
-(`CAP-DOCS-namespaces`) and spec rules (`CAP-GOV-spec-rules`) resolve document identities through this index.
-`RULE-document-reference` also reads root glossary Owner cells, the IDs cited in background files and configured quick
-references through the rules workspace cache; these files stay ID-free and unindexed, and their references do not
-become graph edges.
+The devkit-docs wheel owns document identity and references (`ADR-document-system`).
+On each load, `devkit_docs.features.documents` builds the workspace index for `CAP-DOCS-document-lookup`,
+`CAP-DOCS-document-search`, `CAP-DOCS-namespaces` and `CAP-GOV-spec-rules`. Even across processes,
+parse reuse requires unchanged path and text. Through the rules workspace cache, `RULE-document-reference`
+also reads root glossary Owner cells and IDs in background files and configured quick references.
+These ID-free files stay outside the index and reference graph.
 
 Scope: all
 Applies: global/intent/planned-direction
@@ -41,270 +39,254 @@ Applies: global/intent/documents-in-development
 
 ## 2. Scope & Boundary
 
-- **In-Scope**:
-  - What a document is: location, frontmatter identity, exclusions.
-  - The ID grammar and the kind each prefix names.
-  - The reference forms (frontmatter relation fields, prose ID spans and brackets, rule and entry citations) and what prose
-    excludes.
-  - Rules of capability and invariant documents: which numbered items are rules, their IDs `<document ID>#<slug>`, computed from the name or written
-    as an explicit `{#<id>}` suffix, and their extents (`ADR-capability-rule-ids`, `ADR-explicit-rule-ids`,
-    `ADR-invariant-documents`), and the bare `planned` and `partial` markers on their titles, which name no work
-    item (`ADR-rule-markers`, `ADR-bare-planned-markers`).
-  - The `proposal`, `decomposed_from` and `supersedes` provenance fields.
-  - Historical documents (completed spec bundles and returned Adaptive attempts except feedback, and done/dropped milestones).
-  - The `summary` field as data of the model.
-  - Document ID aliases (`aliases`): shape, precedence, collisions and the canonical mapping
-    (`ADR-document-id-aliases`), and the rename procedure.
-  - The index: loading, invalid files, ID and alias resolution, incoming and outgoing references, in-place
-    rewriting.
-- **Out-of-Scope** (Non-Goals):
-  - Path and naming conventions per kind (dated partitions, `CAP-<AREA>-<slug>` stems, arc42 chapters). Scope
-    Excluded: the index accepts any well-formed ID wherever it is declared. Rationale: conventions are checked and
-    fixed by `RULE-id-convention` (`CAP-GOV-spec-rules`), which can report a misplaced file instead of hiding it.
-  - Validity of references (unresolved, duplicated, wrong kind). Scope Excluded: the parser records references and
-    skips malformed fields; `RULE-document-reference` reports them.
-  - Namespace membership: `CAP-DOCS-namespaces`.
-  - A persistent source of truth for documents. Scope Excluded: the files are the only input to a load; the parse
-    memo (section 3.4) keeps derived parse results keyed by each file's text and never decides which files exist or
-    what they hold (`ADR-document-system`).
+**In-Scope**
+
+- Document location, exclusions, frontmatter identity, `summary`, ID grammar and kinds by prefix.
+- Relation fields, prose spans, brackets, exclusions, rule and entry citations.
+- Capability and invariant rules, extents and `<document ID>#<slug>` from name or explicit `{#<id>}`
+  (`ADR-capability-rule-ids`, `ADR-explicit-rule-ids`, `ADR-invariant-documents`).
+  Bare title markers `planned` and `partial` name no work (`ADR-rule-markers`, `ADR-bare-planned-markers`).
+- `proposal`, `decomposed_from` and `supersedes` provenance. History for completed spec bundles and
+  returned Adaptive attempts outside feedback, and done/dropped milestones.
+- `aliases` format, precedence, collisions, canonical mapping and renames (`ADR-document-id-aliases`).
+- Loading, invalid files, ID and alias resolution, incoming and outgoing references and in-place rewriting.
+
+**Out-of-Scope**
+
+- `RULE-id-convention` (`CAP-GOV-spec-rules`) checks and fixes paths and names such as date partitions,
+  `CAP-<AREA>-<slug>` stems and arc42 chapters. The index accepts well-formed IDs regardless of placement
+  so misplacements remain visible.
+- `RULE-document-reference` reports malformed fields and unresolved, duplicate or wrong-kind references.
+  The parser skips malformed fields and records references.
+- `CAP-DOCS-namespaces` owns membership.
+- Only files determine contents and existence. The §3.4 memo stores derived parses by text (`ADR-document-system`).
 
 ## 3. Business Rules & Policies
 
 ### 3.1 Documents
 
-1. **Location**: A document MUST be a Markdown file (`*.md`) under `docs/` or `specs/` of the workspace root.
-2. **Index exclusions**: `README.md`, templates (`*-template.md`, `*_template.md`), files whose own name or a
-   directory above them starts with `.`, whether walked or supplied, files under `docs/remarks/` and `docs/packages/*/remarks/` (remark stores,
-   `CAP-DOCS-volatile-remarks`), and symbolic links (files or directories) MUST NOT be indexed.
-3. **Identity**: A file is a document only when its frontmatter declares a well-formed ID (section 3.2) in `id`, or
-   in `reconcile_id` for a reconcile record. A file without frontmatter, without an ID, or with an ID outside the
-   grammar is not a document (a README, a background glossary, a guide) and is silently left out.
-4. **Frontmatter grammar**: The frontmatter MUST follow devkit's grammar (`devkit_core.core.frontmatter`) and MUST be
-   parsed through the shared LibYAML safe boundary (`devkit_core.core.yaml`). The parser preserves Python value types
-   and rejects duplicate keys. `id`, `reconcile_id` and `status`, when present, MUST be strings. A file that cannot
-   be read as UTF-8, or whose frontmatter breaks either requirement, MUST be left out of the index and reported as a
-   `DOCS_DOCUMENT_INVALID` warning; every other document MUST stay usable. Parser marks, when available, MUST be
-   reported as 1-based document lines and columns. IF frontmatter is nested past the installed YAML library's nesting
-   limit, THEN it MUST be reported as invalid YAML like any other parse error, with the parser mark and the parser's
-   problem text, and MUST NOT be parsed again with another parser. IF the PyYAML LibYAML binding is unavailable, THEN
-   a YAML-reading operation MUST fail with `YAML_BINDING_UNAVAILABLE` and exit `2` before reusing a memoized parse
-   result; it MUST NOT fall back to Python parsing or report the binding failure as `DOCS_DOCUMENT_INVALID`.
-   These contracts are verified by `libs/devkit-core/tests/unit/core/test_frontmatter.py` and
+1. **Location**: Documents MUST be Markdown files (`*.md`) under workspace `docs/` or `specs/`.
+2. **Index exclusions**: The index MUST skip `README.md`, templates (`*-template.md`, `*_template.md`),
+   files and directories starting with `.` (including descendants, walked or supplied), remark stores
+   `docs/remarks/` and `docs/packages/*/remarks/` (`CAP-DOCS-volatile-remarks`), and file or directory symlinks.
+3. **Identity**: A document MUST declare a §3.2 ID in frontmatter `id` or, for reconcile records, `reconcile_id`.
+   Missing frontmatter, absent IDs and out-of-grammar IDs silently exclude files such as READMEs,
+   background glossaries and guides.
+4. **Frontmatter grammar**: Frontmatter MUST follow `devkit_core.core.frontmatter` via the shared safe
+   LibYAML parser (`devkit_core.core.yaml`). It preserves Python types and rejects duplicate keys.
+   Supplied `id`, `reconcile_id` and `status` MUST be strings. UTF-8 or frontmatter errors MUST exclude
+   only the affected file, with a `DOCS_DOCUMENT_INVALID` warning and any parser mark as 1-based
+   document line and column. Exceeding the installed YAML nesting limit MUST report invalid YAML with
+   parser mark and problem text like other parse errors, without retrying another parser.
+   Without PyYAML's LibYAML binding, YAML reads MUST fail before memo reuse with `YAML_BINDING_UNAVAILABLE`
+   and exit `2`, without Python fallback or `DOCS_DOCUMENT_INVALID`.
+   Tests: `libs/devkit-core/tests/unit/core/test_frontmatter.py`,
    `packages/devkit-docs/tests/integration/features/documents/test_memo_index.py`.
-5. **Uniqueness**: IDs are repository-wide and MUST be unique across `docs/`, `specs/` and every namespace docs root.
-   The index keeps every declaration of an ID, so a duplicate is detectable (`DOCS_ID_DUPLICATE`). Aliases share
-   this namespace (section 3.5).
-6. **Summary**: `summary` is one or two English sentences saying what the document defines. It is REQUIRED on
-   capabilities, invariant documents, use cases, UX documents, design, domain and operations documents, decisions,
-   architecture documents, knowledge, milestones, `proposal.md` and formal `spec.md` (`RULE-document-summary`) and is the main
-   signal of document search (`CAP-DOCS-document-search`). A valid Adaptive workspace MAY omit the summary. Supplied
-   summaries follow the same English requirement. Outside the English knowledge fields in §3.2, titles and bodies MAY use any language.
-7. **Historical documents**: The files of a spec bundle (`specs/<YYYY-MM>/<bundle>/...`) whose `spec.md` has
-   `status: completed` or valid Adaptive `status: returned` are historical when ownership is valid (`INV-request-ownership#visible-conflict`). Browsing and search MUST hide them unless
-   `--history` is passed; the rules normally check them only as explicit targets.
-   The milestone reference check also covers historical Markdown (`CAP-GOV-spec-rules`). The bundle's
-   `feedback/` directory is the exception: observations may remain open after the bundle completes,
-   so its feedback MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`); open
-   feedback stays current, and feedback of a terminal status is historical by `CAP-DOCS-document-model#terminal-statuses`.
-   Done and dropped milestones are historical as completed spec bundle files are: hidden unless `--history`,
-   resolvable, and checked as explicit targets. Membership validation also covers archived milestones. A user-decided merge into a broader
-   theme milestone MAY delete one; its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
-8. **Terminal statuses**: A document whose own status is terminal for its kind, compared case-insensitively, is
-   historical for browsing and search whatever bundle holds it: feedback `resolved`, `promoted`, `dismissed` and
-   `forwarded`, decision `superseded`, proposal `rejected`, and `retired` for capability, invariant, use case, UX,
-   architecture, design, domain and operations documents (`ADR-terminal-statuses-are-historical`,
-   `ADR-living-spec-lifecycle-status`). Browsing and search MUST hide it unless `--history` is passed (or
-   `list --status` names its status, `CAP-DOCS-document-lookup`); its ID stays resolvable and its references queryable
-   while the document exists. Eligible resolved feedback may be deleted during consolidation
-   (`ADR-feedback-lifecycle-ledger`). Unlike `CAP-DOCS-document-model#historical-documents`, the rules keep checking
-   it on every run, except where a rule names a status it does not check (`CAP-GOV-spec-rules`).
+5. **Uniqueness**: IDs and aliases (§3.5) MUST be unique across `docs/`, `specs/` and all namespace docs roots.
+   The index retains every ID declaration for duplicate detection (`DOCS_ID_DUPLICATE`).
+6. **Summary**: `summary` defines the document's subject in one or two English sentences and is the main search signal
+   (`CAP-DOCS-document-search`). It is REQUIRED (`RULE-document-summary`) for capabilities, invariant documents, use cases,
+   UX, design, domain, operations, decisions, architecture, knowledge, milestones, `proposal.md` and formal
+   `spec.md`. Valid Adaptive workspaces MAY omit it. Supplied summaries still require English.
+   Titles and bodies MAY use any language except §3.2 English knowledge fields.
+7. **Historical documents**: With valid ownership (`INV-request-ownership#visible-conflict`), `spec.md`
+   with `status: completed` or valid Adaptive `status: returned` makes its `specs/<YYYY-MM>/<bundle>/...`
+   historical except `feedback/`. Observations can outlive completion (`SPEC-open-feedback-and-progress`).
+   Bundle status MUST NOT make feedback historical. Open feedback stays current.
+   Terminal feedback follows `CAP-DOCS-document-model#terminal-statuses`.
+   Done and dropped milestones are also historical. Browsing and search MUST hide history unless
+   `--history` is passed. IDs resolve and rules normally check only explicit targets. Milestone reference
+   checks include historical Markdown (`CAP-GOV-spec-rules`), and membership validation includes archived
+   milestones. A user-decided merge MAY delete a milestone, retaining its ID as a broader theme milestone's
+   alias (`ADR-roadmap-and-milestones-ledger`).
+8. **Terminal statuses**: Regardless of bundle, browsing and search MUST hide terminal documents as
+   historical unless `--history` or matching `list --status` applies (`CAP-DOCS-document-lookup`).
+   Compare each document's status case-insensitively. Terminal values are `resolved`, `promoted`,
+   `dismissed` and `forwarded` for feedback, `superseded` for decisions, `rejected` for proposals and
+   `retired` for capabilities, invariant documents, use cases, UX, architecture, design, domain and
+   operations (`ADR-terminal-statuses-are-historical`, `ADR-living-spec-lifecycle-status`).
+   IDs resolve and references remain queryable until deletion. Consolidation may delete eligible resolved
+   feedback (`ADR-feedback-lifecycle-ledger`). Terminal status alone leaves checks running every time unless
+   a rule excludes it (`CAP-GOV-spec-rules`, `CAP-DOCS-document-model#historical-documents`).
 
-9. **Steering documents**: Before framing design options, read every active Markdown file directly in
+9. **Steering documents**: Before framing design options, read all active Markdown directly in
    `docs/direction/steering/` in full, including `README.md` and free prose
    (`CAP-HARN-agent-guidance#project-reading-scope`, `ADR-project-steering-reading`).
-   `docs/reference/background/` holds background topics read on demand by summary (`ADR-purpose-grouped-docs`).
-   These files supply context only (`ADR-steering-documents`). Each topic is a direct Markdown file with only
-   `title` and `summary` frontmatter and no `id`, outside the document index and search candidates. The glossary (`glossary.md`, with the search synonyms `glossary.yaml`) is its first member. A
-   registered namespace keeps its package background in `docs/packages/<name>/reference/background/` under the same shape
-   (`ADR-namespace-steering-directories`, `CAP-DOCS-namespaces` 3.4), including optional `reference/background/glossary.md`,
-   `reference/background/glossary.yaml` and `reference/background/ux-objects.md` (`ADR-namespace-steering-registers`). Root and selected
-   namespace registers are read together; a package glossary definition applies only to that package.
-   `devkit get-context docs` lists each root background topic's `title` and `summary` and, inside a package, that
-   namespace's (`CAP-DIST-context-and-playbooks`); `RULE-steering-documents` bounds each directory and
-   `RULE-document-reference` resolves the IDs they cite (`CAP-GOV-spec-rules`).
-10. **Living Spec status**: The frontmatter `status` of a document of a Living Spec kind MUST be exactly `planned` (it
-    describes behavior or structure that is not built yet), `active` (it describes the current state) or `retired` (it
-    no longer applies and is kept as history), written in lower case; execution-workflow statuses belong only to
-    milestones, proposals and spec bundles. Every behavior that depends on a Living Spec status MUST compare the value
-    trimmed and case-insensitively (`ADR-living-spec-lifecycle-status`, `RULE-spec-format`).
-11. **Archive placement**: WHILE a document of a Living Spec kind has `status: retired`, the document MUST live at
-    `<docs-root>/_archive/<directory>/<remainder>`. Here `<docs-root>` is `docs/` or a registered namespace's
-    `docs/packages/<name>/`, `<directory>` is its purpose and kind pair and `<remainder>` its path below that pair
-    (`ADR-docs-root-archive-placement`). `RULE-id-convention`
-12. **Current placement**: WHILE a document of a Living Spec kind or a milestone has `status: planned` or `active`,
-    the document MUST NOT live under an archive. `RULE-id-convention`
-13. **Archive directories**: An archive MUST hold only the archivable directories: the purpose and kind pairs of the
-    Living Spec kinds (`behavior/capabilities`, `behavior/usecases`, `behavior/ux`, `system/architecture`,
-    `system/designs`, `system/domain`, `reference/operations`, `direction/invariants`) and `work/roadmap`. Any indexed
-    document elsewhere under an archive is misplaced. `RULE-id-convention`
-14. **Logical path**: WHEN a path lies under `<docs-root>/_archive/<directory>/` for an archivable `<directory>`, its
-    logical path MUST be that path with the `_archive/` segment removed. Every other path is its own logical path, so
-    `docs/_archive/packages/...` never maps into a namespace. These judgments MUST use the logical path: layout, kind
-    directory, area, bundle and entrypoint eligibility in `RULE-id-convention`, `RULE-spec-format`,
-    `RULE-traceability-link` and `RULE-code-entrypoints`, entrypoint derivation and the viewer classifiers.
-    Milestone layout, placement and roadmap discovery use the physical path (Milestone placement below). Every read,
-    returned path and reported location MUST use the physical path.
+   Read `docs/reference/background/` topics on demand by summary (`ADR-purpose-grouped-docs`).
+   These context-only files (`ADR-steering-documents`) are direct Markdown children with only
+   `title` and `summary` frontmatter, no `id`, indexing or search eligibility. The first is
+   `glossary.md` with search synonyms `glossary.yaml`. Registered namespaces use the same format in
+   `docs/packages/<name>/reference/background/` (`ADR-namespace-steering-directories`, `CAP-DOCS-namespaces` §3.4).
+   Optional registers include `reference/background/glossary.md`, `reference/background/glossary.yaml`
+   and `reference/background/ux-objects.md` (`ADR-namespace-steering-registers`). Read root and selected
+   namespace registers together. Package glossary definitions apply only to that package. `devkit get-context docs` lists
+   root topic titles and summaries plus the package's when inside one (`CAP-DIST-context-and-playbooks`).
+   `RULE-steering-documents` bounds each directory. `RULE-document-reference` resolves cited IDs (`CAP-GOV-spec-rules`).
+10. **Living Spec status**: Living Spec frontmatter `status` MUST be lowercase `planned` (unbuilt behavior or
+    structure), `active` (current) or `retired` (obsolete, retained as history). Only milestones, proposals
+    and spec bundles use execution-workflow statuses. All Living Spec status comparisons MUST trim and ignore
+    case (`ADR-living-spec-lifecycle-status`, `RULE-spec-format`).
+11. **Archive placement**: Living Spec documents with `status: retired` MUST use
+    `<docs-root>/_archive/<directory>/<remainder>`. Preserve the purpose and kind pair (`<directory>`)
+    and path below (`<remainder>`) within `<docs-root>` (`docs/` or registered `docs/packages/<name>/`).
+    `ADR-docs-root-archive-placement`, `RULE-id-convention`
+12. **Current placement**: Living Spec documents and milestones with `status: planned` or `active` MUST stay
+    outside archives. `RULE-id-convention`
+13. **Archive directories**: Archives MUST contain only `behavior/capabilities`, `behavior/usecases`,
+    `behavior/ux`, `system/architecture`, `system/designs`, `system/domain`, `reference/operations`,
+    `direction/invariants` (Living Spec) and `work/roadmap`. Other indexed placements there violate `RULE-id-convention`.
+14. **Logical path**: Remove `_archive/` only from `<docs-root>/_archive/<directory>/` with archivable
+    `<directory>` to derive the logical path. Otherwise retain the physical path, so `docs/_archive/packages/...`
+    never maps into a namespace. Layout, kind directory, area, bundle and entrypoint eligibility checks
+    (`RULE-id-convention`, `RULE-spec-format`, `RULE-traceability-link`, `RULE-code-entrypoints`),
+    entrypoint derivation and viewer classifiers MUST use logical paths. Milestone layout, placement and
+    roadmap discovery, all reads, returned paths and reported locations MUST use physical paths.
     Entrypoints: `packages/devkit-docs/src/devkit_docs/features/documents/models/archive.py`
-15. **Archive moves**: WHEN a change sets or clears `status: retired` on a document of a Living Spec kind, the same
-    change MUST move the document across the archive boundary. It moves a design bundle whole, a domain or operations
-    document with its `<ROLE-ID>/artifacts/` subtree, and an invariant document with its `<INV ID>/` subtree. The
-    filename, ID and aliases stay the same (`ADR-archive-moves-by-author`).
-16. **Archive link repair**: WHEN a change moves a document or bundle across the archive boundary, the same change
-    MUST repair every relative Markdown link of a current file that crosses the moved boundary, in either direction.
-    Historical files (completed spec bundles and returned Adaptive attempts outside `feedback/`, done and dropped milestones) and materials stay as
-    written, as for renames. `RULE-markdown-link`
-17. **Archive move destination**: WHEN an author moves a Living Spec document or bundle across the archive boundary,
-    the author MUST first confirm that the destination path does not exist, and create its parent directory. IF the
-    destination exists, THEN the move MUST stop without writing. A nested bundle or duplicate ID left by a missed
-    check is reported by `RULE-id-convention`.
-18. **Milestone archive placement**: WHILE a milestone has `status: done` or `dropped`, the milestone MUST live at
+15. **Archive moves**: WHEN setting or clearing Living Spec `status: retired`, authors MUST move the document
+    across the archive boundary in that change, preserving filename, ID and aliases. Include the whole design
+    bundle, domain or operations `<ROLE-ID>/artifacts/` or invariant `<INV ID>/` subtree (`ADR-archive-moves-by-author`).
+16. **Archive link repair**: Archive moves MUST repair all current files' relative Markdown links crossing
+    the moved boundary in either direction in the same change. As for renames, preserve materials and history
+    (completed specs and returned Adaptive attempts outside `feedback/`, done/dropped milestones). `RULE-markdown-link`
+17. **Archive move destination**: Before moving a Living Spec document or bundle into or out of an archive,
+    authors MUST check the destination. If it exists, the move MUST stop without writing.
+    Otherwise authors MUST create its parent.
+    `RULE-id-convention` reports resulting nested bundles or duplicate IDs if missed.
+18. **Milestone archive placement**: Milestones with `status: done` or `dropped` MUST use
     `<docs-root>/_archive/work/roadmap/MS-<slug>.md`. `RULE-id-convention`
 
-No command moves a document across the archive boundary, and no rule fix moves a file: the author renames it with
-`git mv` (`ADR-archive-moves-by-author`). The index walks the archive like any other directory under `docs/`, so an
-archived document keeps its identity, aliases, references, rule IDs and status-derived history.
+Authors use `git mv` for archive moves (`ADR-archive-moves-by-author`). No devkit command performs them
+and no rule fix moves files. Normal `docs/` indexing preserves identity, aliases, references, rule IDs
+and status-derived history in archives.
 
-Proposal-local feedback also stays current while a proposal returned for decomposition awaits deletion. Handoff carries open feedback
-into the spec; Host deletion without handoff preserves it in the month-level backlog
-(`CAP-DLV-proposal-planning`).
+Proposal feedback stays current pending deletion after return for decomposition. Handoff transfers open
+feedback to the spec. Host deletion without handoff keeps it in the month backlog (`CAP-DLV-proposal-planning`).
 
-19. **Workspace discrimination**: WHEN reading a proposal or spec, readers MUST require for lightweight handling a matching slug ID, nonblank title, valid optional metadata and one of these layouts.
-    - A proposal at `docs/work/proposals/PROP-<slug>/proposal.md` under a docs root has `approach: unassigned`, `status: queued`, an English summary, creation date and nonblank Request and Rationale sections.
-    - An anchor at `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md` has `approach: adaptive-dev` and status `active`, `paused`, `completed` or `returned`. The date must exist in that month. No body headings are required.
+19. **Workspace discrimination**: Lightweight handling MUST require a matching slug ID, nonblank title, valid
+    optional metadata and one qualifying layout.
+    - Under a docs root, `docs/work/proposals/PROP-<slug>/proposal.md` requires `approach: unassigned`,
+      `status: queued`, English summary, creation date and nonblank Request and Rationale sections.
+    - `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/spec.md` requires a real date in that month, `approach: adaptive-dev`
+      and status `active`, `paused`, `completed` or `returned`. Body headings are optional.
 
-`INV-request-ownership` decides which owner the markers name and what a conflict stops.
-As formal evidence, check for workflow and history keys even when null, task kind, effort, plans, tasks, reconciliation,
-target blueprints, decision and envelope records and PADRs. Classification alone cannot prove publication
-or erase a prior binding. See `DESIGN-document-graph-refresh`.
+`INV-request-ownership` determines owner and conflict effects. Check formal evidence including workflow
+and history keys (even null), task kind, effort, plans, tasks, reconciliation, target blueprints, decision
+and envelope records and PADRs. Classification alone neither proves publication nor erases prior binding
+(`DESIGN-document-graph-refresh`).
 
 ### Milestone placement
 
-A milestone belongs to one docs root: `docs/` or a registered namespace's `docs/packages/<name>/`
-(`ADR-namespace-milestone-roots`). Planned and active milestones use `<docs-root>/work/roadmap/MS-<slug>.md`. Done and
-dropped milestones use `<docs-root>/_archive/work/roadmap/MS-<slug>.md`, with the same filename, ID and aliases
-(`CAP-DOCS-document-model#milestone-archive-placement`, `ADR-docs-root-archive-placement`). Close, drop and reopen move the milestone
-across the archive boundary in the commit that changes its status; a destination collision stops without writing
-(`CAP-DLV-backlog-and-milestones`). A done or dropped milestone's history marker covers only its own file. Other nesting
-stays invalid, as does a roadmap directory under an unregistered `docs/packages/<name>/`. Placement creates no new
-status or registry. The index MUST retain milestones with a status mismatch at either grouped location. Lookup,
-alias, reference and status-derived history semantics are the same at every location.
-Checks: `RULE-id-convention`, `test_milestones.py`.
+Each milestone uses one root (`docs/` or registered `docs/packages/<name>/`, `ADR-namespace-milestone-roots`).
+Use `<docs-root>/work/roadmap/MS-<slug>.md` for planned/active and `<docs-root>/_archive/work/roadmap/MS-<slug>.md`
+for done/dropped (`CAP-DOCS-document-model#milestone-archive-placement`, `ADR-docs-root-archive-placement`).
+Close, drop and reopen move it in the status commit with filename, ID and aliases intact.
+Collisions stop all writes (`CAP-DLV-backlog-and-milestones`). Other nesting and roadmap directories
+under unregistered `docs/packages/<name>/` are invalid. Placement adds no status or registry. The index MUST retain status mismatches
+at either location with identical lookup, alias, reference and status-based history semantics.
+Done/dropped history covers only the milestone file. Checks: `RULE-id-convention`, `test_milestones.py`.
 
 ### Milestone completion assertions
 
-Milestone bodies carry a `Completion review` section with exactly two plain assertions:
-`Decomposition: pending` and `Direct proposal work: pending`. A current user-owned Backlog close decision writes
-both as confirmed with status done in one commit. Missing assertions on open documents mean unconfirmed; stored
-assertions alone do not authorize a later close. These are body content, not parsed fields, checklist items,
-reference edges or a machine-certified delivery contract. Actual semantic scope changes reset both to pending; normal handoff does not;
-existing done records retain their historical assertions during content-preserving archive moves. `CAP-DLV-backlog-and-milestones` owns review, invalidation,
-interruption and reopen procedures (`ADR-roadmap-and-milestones-ledger`).
+`Completion review` contains exactly two plain assertions, `Decomposition: pending` and
+`Direct proposal work: pending`. A current user-owned Backlog close decision writes both as confirmed
+with status done in one commit. Missing means unconfirmed on open milestones. Stored assertions confer no later close authority.
+They are prose only, outside parsed fields, checklists, reference edges and machine-certified delivery.
+Semantic scope changes reset both to pending. Normal handoff leaves them intact, as do content-preserving
+archive moves of done records. `CAP-DLV-backlog-and-milestones` owns review, invalidation, interruption
+and reopen procedures (`ADR-roadmap-and-milestones-ledger`).
 
 ### Feedback lifecycle
 
-Feedback status is `open`, `promoted`, `resolved`, `dismissed` or `forwarded`
-(`ADR-feedback-lifecycle-ledger`). Only open feedback is actionable. Promotion closes feedback by handing it to
-identified follow-up work, whose progress is tracked at the destination; it never implies implementation success.
-Resolution closes an observation directly fixed and verified without promotion, by a session or spec task. Both
-are terminal: completing promoted work does not convert its source to resolved. Dismissal records a reason and
-forwarding requires an actual authorized submission.
+Capture creates actionable `open` observations without changing existing status. Other states are terminal
+(`ADR-feedback-lifecycle-ledger`).
 
-An item whose next step waits only on a count or time trigger, or whose cause could not be reproduced, MUST be
-dismissed rather than kept open; its reason names the fresh evidence that would warrant a new item, and a new
-occurrence with that evidence opens a new item citing the dismissed ID (`ADR-dismiss-untriggered-feedback`).
+- `promoted` hands tracking to identified follow-up work without implying implementation.
+  Completion there never marks the source resolved.
+- `resolved` requires a session or spec task's direct verified fix without promotion. Completion resolves
+  only explicitly linked open sources with outcome and evidence in Disposition. Partial or unverified fixes
+  stay open. Terminal references need no update. Spec completion alone never closes feedback.
+- `dismissed` records a reason. Authors MUST dismiss unreproduced causes and items waiting solely on a count
+  or time trigger. Name the fresh evidence needed. On recurrence with that evidence open a new item citing
+  the dismissed ID (`ADR-dismiss-untriggered-feedback`).
+- `forwarded` requires actual authorized submission.
 
-Capture writes open observations and never changes status. Completion resolves only explicitly linked open
-sources directly addressed and verified, with outcome and evidence in their Disposition. Partial or unverified
-direct fixes stay open. Terminal references require no completion update. Generic list/status filters discover
-all states; use `--status open` for the actionable backlog. Spec completion never closes feedback automatically.
+List/status filters find every state. Use `--status open` for actionable feedback.
 
 ### Decision supersession
 
-Decision status is `proposed`, `accepted`, `superseded`, `rejected` or `deprecated`. An ADR MUST get
-`status: superseded` and `superseded_by` only when a later ADR replaces all of its in-force decisions; it is then
-historical by `CAP-DOCS-document-model#terminal-statuses`. A later ADR that replaces only part of an earlier one
-names it in `supersedes` and states the replaced clauses in one fixed partial-supersession statement per target in
-Decision Outcome; the earlier ADR MUST stay `accepted`, so browsing and search still return its
-in-force clauses, MUST NOT carry `superseded_by`, and gains one body line per partial superseder, below its heading
-or at the affected statement: "Superseded in part by `ADR-<new>`: <the replaced clauses>."
-(`ADR-decision-ledger`, `ADR-partial-supersession-statements`).
+Decision statuses are `proposed`, `accepted`, `superseded`, `rejected` and `deprecated`.
+Authors MUST set `status: superseded` and `superseded_by` only when a later ADR replaces every
+in-force decision, making the target historical (`CAP-DOCS-document-model#terminal-statuses`).
 
-The statement MUST begin "Supersedes in part `ADR-<old>`:" as its own paragraph or list item. Its source text
-after the colon ends at the next blank line, list item or heading. One reciprocal pointer MUST repeat that source
-text, code spans and links included, after collapsing whitespace. Additional pointers at affected statements MAY
-carry local text. The statement SHOULD carry no trace, source citation, nested list or relative link. A whole
-replacement uses the same form while its target is not superseded; after the author sets whole-replacement metadata,
-the statement and pointer MAY stay. Visible-line masking excludes fences, comments, indented code and struck text;
-the reader does not validate section placement. `RULE-decision-supersession` checks consistency.
+Partial replacements follow `ADR-decision-ledger` and `ADR-partial-supersession-statements`.
 
-**Consolidation groups**: an ADR consolidation MUST form each group by topic, with two or more members, and MUST place a
-wholly superseded ADR in the group of its superseder. WHEN a partially superseding member and its target land in
-different groups, the target's replacement MUST leave out the replaced clauses, and the superseding replacement MUST
-state what it replaced and cite the target's replacement ID. An ADR kept outside the run whose `supersedes` names a
-consolidated member MUST name the member's replacement instead, and that replacement MUST carry the matching
-"Superseded in part by" line. WHEN a consolidated member partially supersedes an ADR kept outside the run, its
-replacement MUST list that ADR in `supersedes`, and the kept ADR's pointer MUST name the replacement and repeat its statement text
-(`ADR-decision-ledger`). On a decision, `supersedes` and `superseded_by` are metadata the index
-does not read (`CAP-DOCS-document-model#provenance` covers Unit anchors), so they do not add reference-graph edges.
-`devkit docs refs <ID> --supersedes` reads these relationships and statements independently (`CAP-DOCS-document-lookup`).
-`RULE-decision-supersession` checks this metadata, the statements and their pointers (`CAP-GOV-spec-rules`
-section 3.17). `RULE-document-reference` also resolves the ID an in-part line cites.
-Review determines whether the clauses are wholly or partly replaced; neither rule interprets decision meaning.
+- The later ADR MUST list the target in `supersedes` and include one Decision Outcome statement per
+  target. Start a paragraph or list item with "Supersedes in part `ADR-<old>`:" and identify replaced
+  clauses through the next blank line, list item or heading. Statements SHOULD omit traces, source citations,
+  nested lists and relative links.
+- The target MUST stay `accepted`, browsable and searchable for surviving clauses, without `superseded_by`.
+  Below its heading or at an affected statement add "Superseded in part by `ADR-<new>`: <the replaced clauses>."
+  per partial superseder. One pointer MUST repeat the statement text after the colon, collapsing whitespace
+  and retaining code spans and links. Extra pointers at affected statements MAY use local text.
+- Whole replacements use the same form until marked superseded. Both lines MAY remain afterward.
 
-WHILE the development approach is `sdd`, which owns decision revision (`ADR-document-system`), accepted
-ADRs follow `ADR-decision-ledger`; review of the diff, not a rule, checks both rules:
+`RULE-decision-supersession` checks consistency. The reader ignores fences, comments, indented code
+and struck text without validating section placement.
 
-- **Decision change**: reversing, invalidating, narrowing or widening a decision, or changing its scope, drivers'
-  weight or consequences, MUST be recorded as a new ADR that replaces the earlier one wholly or in part as above.
-- **Editorial edit**: an accepted ADR MAY be edited in place without a new ADR for wording and format, the
-  template's current sections, stale paths and command, code and file names, references rewritten to canonical IDs,
-  and metadata (`status`, `superseded_by`, `aliases`). An edit that changes what a statement decides is a decision
-  change.
+**Consolidation groups** MUST group at least two ADRs by topic, keeping wholly superseded ADRs with
+their superseders. Apply `ADR-decision-ledger` to partial replacements.
+
+- Across groups, the target's replacement MUST omit replaced clauses. The superseder's replacement MUST
+  identify those clauses and cite the target's replacement ID.
+- A retained ADR listing a consolidated member in `supersedes` MUST list its replacement instead.
+  That replacement MUST carry the matching "Superseded in part by" line.
+- If a consolidated member partially supersedes a retained ADR, its replacement MUST list that ADR
+  in `supersedes`. The retained pointer MUST name the replacement and repeat its statement text.
+
+The index ignores decision `supersedes` and `superseded_by`, so neither adds graph edges
+(`CAP-DOCS-document-model#provenance` covers Unit anchors). `devkit docs refs <ID> --supersedes` reads
+relations and statements separately (`CAP-DOCS-document-lookup`). `RULE-decision-supersession` checks
+metadata, statements and pointers (`CAP-GOV-spec-rules` §3.17). `RULE-document-reference` resolves
+partial replacement citations. Review determines extent by meaning.
+
+Under `sdd`, the approach owns revision (`ADR-document-system`). For accepted ADRs, diff review alone
+distinguishes decision changes from editorial edits under `ADR-decision-ledger`.
+
+- **Decision change**: Reversals, invalidation, narrowing, widening or changes to scope, driver weights,
+  consequences or decision meaning MUST use a new wholly or partially superseding ADR.
+- **Editorial edit**: Authors MAY update wording, format, current template sections, stale paths and
+  command, code and file names, canonical ID references and metadata (`status`, `superseded_by`, `aliases`)
+  in place without a new ADR.
 
 ### Decision outcome traces
 
-A Decision Outcome item ends each restated clause with a trace after `→` that names the restating document or rule
-(the `decision-writing` instruction). devkit-docs parses these traces and computes their state on every read; no
-decision stores it (`ADR-area-rollup`). Put contextual citations before the arrow and end the item with
-the rule ID or architecture ID and section. The current contract supplies the strength. A trace can omit
-the keyword (`ADR-intent-sources`).
+End each restated Decision Outcome clause with `→` and the restating rule ID or architecture ID and
+section (`decision-writing`). Put contextual citations first. The contract supplies strength, so keywords
+are optional (`ADR-intent-sources`). devkit-docs derives trace state on each read without storing it
+in decisions (`ADR-area-rollup`).
 
-1. **Outcome traces**: the document model MUST read, from each list item of a decision's Decision Outcome section,
-   every trace that follows `→`: one or more target document IDs, each with an optional rule fragment, section text,
-   quoted rule titles (`rule "<title>"`, `rules "<a>" and "<b>"`) or drafted rule names (`the **<name>** draft`,
-   `the **<a>** and **<b>** drafts`), the RFC 2119 keyword when present and whether the item marks it `(planned)` or
-   `(planned, <KEYWORD>)`, whether the ID is backticked or plain.
-2. **Prose arrows ignored**: an arrow that no ID-shaped token follows right after it, past whitespace, MUST yield no
-   trace, and an arrow outside
-   Decision Outcome MUST yield none.
-3. **Trace state**: a trace that is marked planned or names a drafted rule (`the **<name>** draft`) MUST be `stale`
-   when every rule it names resolves, by fragment or by bold rule name, to a rule of a current document that is not
-   planned, or, when it names no rule, when every document it names is a current document whose status is not
-   `planned`; otherwise it MUST be `planned`. Any other trace is `restated`. `RULE-*` targets are no documents and
-   never make a trace stale.
-4. **Stale trace notice**: WHEN a whole-workspace `devkit rules check -p hygiene` runs, devkit-docs'
-   `devkit.hygiene` extension MUST report one `DOCS_ADR_TRACE_PLANNED_STALE` notice per Decision Outcome item of an
-   accepted decision that holds a `stale` trace, its `[FIX]` naming the backticked trace that replaces the marker.
+1. **Outcome traces**: The model MUST read each Decision Outcome list item's traces after `→`.
+   Each names one or more plain or backticked document IDs with optional rule fragment, section text,
+   quoted titles (`rule "<title>"`, `rules "<a>" and "<b>"`) or drafts (`the **<name>** draft`,
+   `the **<a>** and **<b>** drafts`). Read any RFC 2119 keyword and `(planned)` or `(planned, <KEYWORD>)` marking.
+2. **Prose arrows ignored**: Arrows outside Decision Outcome or lacking an immediate ID-shaped token
+   after whitespace MUST yield no trace.
+3. **Trace state**: For traces marked planned or naming drafts (`the **<name>** draft`), the state MUST
+   be `stale` when every named rule resolves by fragment or bold name to a non-planned rule in a current
+   document. With no rule targets, staleness instead requires all named documents to be current and
+   outside `planned` status. Otherwise these traces MUST be `planned`. Other traces are `restated`.
+   `RULE-*` targets are never documents and never cause staleness.
+4. **Stale trace notice**: Whole-workspace `devkit rules check -p hygiene` MUST emit one
+   `DOCS_ADR_TRACE_PLANNED_STALE` notice via devkit-docs' `devkit.hygiene` extension per accepted decision's
+   Decision Outcome item containing a `stale` trace. `[FIX]` gives the backticked replacement trace.
 
-A trace runs from its `→` to the next `→` in the item or the item's end, and stops after its last parenthesized
-keyword or `planned` group, so prose after `(MUST).` is not read as a target. An item continued over several lines is
-one item; fenced code, indented code and HTML comments yield no trace, and an ID inside a quoted rule title is no
-target. A rule title or drafted name resolves to the one rule whose bold name derives the same non-empty slug, else
-the one whose bold name is the same text, and is reported by that rule's ID (section 3.6) when no other rule shares
-it, so a rule with an explicit ID is found by its name. The `[FIX]` keeps a target that has
-not landed as written. The extension is registered as `docs-adr-traces` (`CAP-GOV-evaluation-lifecycle`); it reports
-existing traces and never rewrites them, and it never changes the exit code. The area rollup use case counts the
-traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related-decisions`).
+Read multiline items together, excluding fences, indented code and HTML comments. Read from `→` until
+the next `→` or item end, stopping after the last parenthesized keyword or `planned` group.
+Ignore prose after `(MUST).` and IDs inside quoted titles. Match titles and drafts by unique nonempty
+slug derived from bold name, then by unique exact bold name. Report the rule's unique ID (§3.6),
+including explicit IDs. `[FIX]` preserves unlanded targets verbatim.
+`docs-adr-traces` (`CAP-GOV-evaluation-lifecycle`) reports existing traces without rewriting or changing exit
+codes. Area rollup counts related decisions' traces (`CAP-DOCS-document-lookup#related-decisions`).
 
 ### Purpose and direction
 
@@ -348,19 +330,17 @@ traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related
 14. **Association basis**: Authors MUST ground each path and purpose association in the human decision
     named in the record's `Basis` (`ADR-intent-sources`). Review only.
 
-Keep a single optional Purpose section separate from the five required sections. Write one
-unindented link per line to a unique current owner in the same root or `global`. The key names
-a whole record across areas. Code, comments, struck text, ordinary mentions and other sections
-declare no link. A repeated line has its own location. See `DESIGN-choice-identity` for the
-file layout and `ADR-intent-coverage-and-purpose` for the distinction between the associations.
+Keep one optional Purpose section apart from the five required sections. Each unindented link line
+names a unique current owner in the same root or `global` by whole-record key across areas.
+Code, comments, struck text, ordinary mentions and other sections declare nothing. Repetitions retain
+separate locations. See `DESIGN-choice-identity` for layout and `ADR-intent-coverage-and-purpose` for associations.
 
-Project goals can guide a design even without a declaration. For example, `access.md` can contain only
-“Keep checkout usable with a keyboard.” Background summaries cover separate files
-(`CAP-DOCS-document-model#steering-documents`). Package and area values stay local because their scope
-depends on their declarations and the project grant. A goal can point to an Intent without adopting
-its scope. A governing priority follows `CAP-DOCS-documentation-ownership#steering-values`.
+Even undeclared project goals guide design. For example, `access.md` can say only “Keep checkout usable
+with a keyboard.” Background summaries describe separate files (`CAP-DOCS-document-model#steering-documents`).
+Declarations and project grants limit package and area values locally. Citing Intent need not adopt
+its scope. Governing priorities follow `CAP-DOCS-documentation-ownership#steering-values`.
 
-A declared project value can use the following form. Fence examples to keep them out of lookup.
+Fence examples of declared project values to exclude them from lookup.
 
 ```text
 Subject: checkout
@@ -373,15 +353,14 @@ Basis: The project owner requires keyboard access throughout checkout.
 Keep every payment step usable without a pointer.
 ```
 
-Of the direction records only invariant documents are an indexed kind (section 3.2). Steering and Intent stay ID-free.
-The live index excludes prior kind directories. Old files cannot own IDs, shadow grouped documents
-or contribute glossary terms. Background and glossary files confer no authority.
+Only invariants among these direction records are indexed (§3.2). Steering and Intent have no IDs.
+Excluded prior kind directories cannot own IDs, shadow grouped documents or supply glossary terms.
+Background and glossary files confer no authority.
 
 ### 3.2 IDs and Kinds
 
-An ID is `<PREFIX>-<slug>`: one of the prefixes below, a dash, then a letter or digit followed by letters, digits,
-`_` and `-`. The prefix names the kind. The location column is where `RULE-id-convention` requires the document to
-live; the index itself does not check it.
+In `<PREFIX>-<slug>`, the prefix selects the kind. Start the slug with a letter or digit and continue
+with letters, digits, `_` or `-`. `RULE-id-convention` checks the locations below. The index ignores placement.
 
 | Prefix | Kind | Location (checked by the rules) |
 | --- | --- | --- |
@@ -402,39 +381,29 @@ live; the index itself does not check it.
 | `INV` | `invariant` | `<docs-root>/direction/invariants/<area>/INV-<word-led-slug>.md` |
 | `KN` | `knowledge` | `<docs-root>/reference/knowledge/<topic>/KN-<slug>.md` or `glossary.md` |
 
-The *Living Spec kinds* are `capability`, `usecase`, `ux`, `architecture`, `design`, `domain`, `operations` and
-`invariant`. An `INV` token is an ID only if the first segment of its slug contains a letter, so a code span such as
-`INV-1001` is plain text (`ADR-invariant-documents`).
+Living Spec kinds are `capability`, `usecase`, `ux`, `architecture`, `design`, `domain`, `operations` and
+`invariant`. An `INV` slug needs a letter in its first segment, so `INV-1001` stays plain text even
+in code spans (`ADR-invariant-documents`). Preserve layouts under `<docs-root>/_archive/` on retirement
+(`CAP-DOCS-document-model#archive-placement`) and under `docs/packages/<name>/` in namespaces (`CAP-DOCS-namespaces`).
 
-A retired document of a Living Spec kind keeps its row's layout under `<docs-root>/_archive/`
-(`CAP-DOCS-document-model#archive-placement`).
+`devkit docs list` sorts in table order. The documents models' kind table alone defines kinds
+(`ADR-document-system`). Each `Kind` row supplies index and rules with prefix, directory, layout,
+Living Spec membership, area scope, `RULE-spec-format` scope, first H1 ID token requirement,
+summary requirement, `entrypoints` eligibility, rule recognition (§3.6), terminal statuses, fix-time
+default status and relation fields taking its IDs. Rows determine ID pattern and prefix map.
 
-The table order is the kind order: `devkit docs list` sorts by it. Living Spec documents of a namespace live under
-`docs/packages/<name>/` with the same layout (`CAP-DOCS-namespaces`).
-
-The kind definition table in the documents models is the single definition of kinds
-(`ADR-document-system`): one row per `Kind` member, in the order above, holds
-the prefix and the per-kind facts the index and the rules read (its directory, its layout, Living Spec membership,
-area scoping, the `RULE-spec-format` scope, whether a first H1 carries an ID token, the summary requirement, whether it bears
-`entrypoints`, whether its numbered items are rules (section 3.6), its terminal statuses, its fix-time default status and the relation fields that take its IDs). The
-ID pattern and prefix map derive from the rows. A table with a missing, extra or reordered row, a prefix or relation
-field in two rows, or an inconsistent row MUST fail with `KindTableError`; a consumer that lacks a fact a kind needs
-MUST fail the same way instead of applying another kind's. A layout is `flat`, `area` or `area-bundle` with its
-anchor file name; area scoping derives from it (`area` or `area-bundle`), and the layout anchor is independent of the
-summary anchor. A Living Spec ID is the file stem for `flat` and `area` kinds and the bundle directory name for
-`area-bundle` kinds (`ADR-area-scoped-design-bundles`). Other path grammars and lifecycles stay kind-specific code.
-Consumers MUST read the rows through `definitions()` or `definition(kind)` when they run, never through constants
-bound at import, so an injected table changes their results; the ID grammar (`PREFIXES`, `ID_SOURCE`, `ID_PATTERN`)
-is the one exception, built from the rows at import (`packages/devkit-docs/tests/unit/features/documents/`). The
-table MUST NOT hold a template field: templates stay bundle files that no code reads.
-
-The `ux` row (`ADR-ux-screens`) is a Living Spec, area-scoped kind with an always-required summary, a heading
-token, no `entrypoints`, the Living Spec statuses and terminal `retired` of section 3.1 and no relation field that
-takes its IDs: a use case cites a UX ID in step prose, and `RULE-ux-links` and `RULE-ux-coverage` check those
-citations against the UX document's Interactions table (`CAP-GOV-spec-rules`).
-
-The `invariant` row (`ADR-invariant-documents`) is a Living Spec, area-scoped kind with rules, an always-required
-summary, a heading token and no `entrypoints`. A capability's `invariants` field takes its IDs.
+- Missing, extra, reordered or inconsistent rows, shared prefixes or relation fields and missing required
+  facts MUST raise `KindTableError`. Never borrow another kind's facts.
+- Layout determines area scope. Only `area` and `area-bundle` are scoped. Living Spec IDs use the file
+  stem for `flat` and `area`, bundle directory name for `area-bundle` (`ADR-area-scoped-design-bundles`).
+  Bundle layout names an anchor independent of the summary anchor. Other paths and lifecycles use kind-specific code.
+- Consumers MUST use `definitions()` or `definition(kind)` at runtime so injected tables take effect.
+  Only ID grammar (`PREFIXES`, `ID_SOURCE`, `ID_PATTERN`) derives at import
+  (`packages/devkit-docs/tests/unit/features/documents/`). Rows MUST omit templates. These remain bundle files no code reads.
+- Area-scoped Living Spec `ux` (`ADR-ux-screens`) and `invariant` (`ADR-invariant-documents`) require
+  summaries and heading tokens and omit `entrypoints`. Invariants have rules and supply IDs to capabilities'
+  `invariants`. UX uses §3.1 Living Spec statuses with terminal `retired`. No relation field accepts UX IDs.
+  `RULE-ux-links` and `RULE-ux-coverage` check use case step citations against UX Interactions (`CAP-GOV-spec-rules`).
 
 1. **Followed invariants**: A capability MAY declare `invariants`, a list of the IDs of the invariant documents it
    follows. IF another kind declares the field, THEN the parser MUST record an issue, which `RULE-document-reference`
@@ -444,47 +413,47 @@ summary, a heading token and no `entrypoints`. A capability's `invariants` field
 
 ### Formal role schema
 
-Design/domain/operations MUST declare nonempty string id, title, status and double-quoted English summary, and
-first H1 `# [ID] title` matching the path-derived ID and metadata. Slugs are lowercase ASCII kebab case with a letter
-in the first segment. All three are Living Spec kinds in every docs root. A design is an `area-bundle`: the directory
-`<docs-root>/system/designs/<area>/DESIGN-<slug>/` with the anchor `design.md`, whose directory name is the ID. A domain
-document is `area`-scoped: the file `<docs-root>/system/domain/<area>/DOMAIN-<slug>.md`. Both MUST declare `area` equal to
-their area directory; an area is a directory name the project chooses, and no registry lists valid areas. Operations
-documents stay `flat` at `<docs-root>/reference/operations/OPS-<slug>.md` and MUST omit `area`. Status follows
-`CAP-DOCS-document-model#living-spec-status`. Retirement moves the document into its root's archive
-(`CAP-DOCS-document-model#archive-placement`) and makes it historical by `CAP-DOCS-document-model#terminal-statuses`:
-hidden from default browse/search, still resolvable and checked. Successors go in prose and optional related_*
-edges, not ADR supersession. DOMAIN/OPS MUST omit entrypoints; DESIGN MAY declare safe existing workspace-relative
-paths.
-Role documents MUST omit proposal, proposals, decomposed_from, depends_on, milestone, supersedes and superseded_by; spec/plan
-current references and descriptive metadata stay available to them.
+In every docs root, design, domain and operations Living Spec documents MUST have nonempty string
+`id`, `title`, `status` and double-quoted English `summary`, with first H1 `# [ID] title` matching
+path-derived ID and metadata. Slugs use lowercase ASCII kebab case with a letter in the first segment.
+Use the §3.2 paths, where `<word-led-slug>` denotes this grammar.
 
-related_designs, related_domains and related_operations MAY appear on every indexed kind as typed ID lists. Each
-MUST contain existing targets of its declared prefix without repeated canonical targets; resolving same-prefix
-aliases are rewritten as current references. Aliases are same-prefix identity, not edges. These lists carry no
-reciprocal or cycle constraint. IDs and aliases are repository-wide across namespace roots.
+- Design (`area-bundle`, `design.md` anchor) and domain (`area`) MUST declare `area` matching the
+  project-chosen directory, without registry. Operations (`flat`) MUST omit `area`.
+- Follow `CAP-DOCS-document-model#living-spec-status`. Retirement moves to the root archive
+  (`CAP-DOCS-document-model#archive-placement`) and hides default browse/search results while retaining
+  resolution and checks (`CAP-DOCS-document-model#terminal-statuses`). Name successors in prose
+  and optional `related_*` edges. ADR supersession does not apply.
+- DOMAIN/OPS MUST omit `entrypoints`. DESIGN MAY list safe existing workspace-relative paths.
+  All three MUST omit `proposal`, `proposals`, `decomposed_from`, `depends_on`, `milestone`, `supersedes`
+  and `superseded_by`. Current `spec`/`plan` references and descriptive metadata remain available.
 
-Independent Markdown detail has a formal peer ID: a peer design bundle, or a peer domain or operations file. Inside
-a design bundle only `design.md` carries an ID; every other file at any depth is parent-owned support of the bundle's
-design. Domain and operations parent-owned support lives under `<ROLE-ID>/artifacts/` beside its parent file, in the
-domain area directory or the flat operations directory, with one same-root canonical parent. Supporting Markdown
-names its parent and MUST NOT declare any parser-recognized identity field (`id` or `reconcile_id`) or an H1 ID
-token. CSV/images need no fake IDs. Canonical support is ID-free and unindexed. Identified Markdown at any depth of a
-design bundle, including a nested `DESIGN-*/design.md`, is a stray: bundles never nest, and independent detail
-becomes a peer bundle. A design bundle without `design.md` is an orphan. Invalid, orphan or identified support and
-stray Markdown fail identity governance. `README.md` remains optional navigation, exempt in area directories and
-bundles; under `<ROLE-ID>/artifacts/` it is supporting Markdown. An area move changes the path and `area` and keeps the ID, aliases and incoming references; `devkit rules
-fix` repairs a stale `area` but never moves files. A move across docs roots changes namespace membership. Same-kind
-rename/root move carries the bundle or artifact subtree and repairs ordinary links; an archive move follows
+Any indexed kind MAY list `related_designs`, `related_domains` and `related_operations`. Require existing
+targets of the declared prefix, unique by canonical ID, without reciprocity or cycle constraints.
+Rewrite resolving same-prefix aliases as current references. Aliases declare identity without creating
+edges. IDs and aliases span all repository namespaces.
+
+Independent Markdown needs a peer bundle or file with its own formal ID. Support has one canonical
+same-root parent, no ID and no index entry.
+
+- Only the design bundle's `design.md` has an ID. Missing it makes the bundle orphaned. Every other
+  file at any depth is support. Identified Markdown there is stray, including nested `DESIGN-*/design.md`.
+  Bundles never nest.
+- Domain and operations support uses adjacent `<ROLE-ID>/artifacts/` in the domain area or flat operations
+  directory. `README.md` there counts as support, elsewhere in areas and bundles as exempt optional navigation.
+- Supporting Markdown names its parent and MUST omit `id`, `reconcile_id` and H1 ID tokens.
+  CSV/images need no IDs. Invalid, orphan or identified support and stray Markdown fail identity governance.
+
+Area moves change path and `area`, preserving ID, aliases and incoming references. `devkit rules fix`
+repairs stale `area` without moving files. Root moves change namespace membership. Same-kind renames
+and root moves carry the bundle or artifact subtree and repair ordinary links. Archive moves follow
 `CAP-DOCS-document-model#archive-moves`, `CAP-DOCS-document-model#archive-link-repair` and
-`CAP-DOCS-document-model#archive-move-destination`. Split/reclassification assigns
-every retained support file one parent.
-Cross-kind reclassification retains the old node retired; cross-prefix aliases remain invalid.
+`CAP-DOCS-document-model#archive-move-destination`. Splits and reclassifications assign each retained
+support file one parent. Cross-kind changes retire the old node. Cross-prefix aliases remain invalid.
 
-`ADR-formal-role-document-identities` owns this lasting schema decision, and `ADR-area-scoped-design-bundles` owns
-the design bundle and domain area path grammar. The design/domain/operations Kind values follow the earlier
-ones, whose values and order stay, and add no Document/Reference JSON key. Templates include the three formal role
-files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
+`ADR-formal-role-document-identities` owns this schema and `ADR-area-scoped-design-bundles` the design
+and domain paths. These three kinds have templates and append Kind values without changing prior values
+or order. They add no Document/Reference JSON keys, docs-to-spec import or implicit delivery lifecycle.
 
 #### Knowledge files
 
@@ -598,51 +567,46 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
 
 ### 3.4 Index
 
-1. **Built per load**: `DocumentIndex.load` MUST walk `docs/` and `specs/` (sorted, symbolic links skipped) or read
-   the file list a caller supplies, read every file, and build the ID and alias maps, historical documents, problems
-   and order from those files on every load. The rules supply the run's workspace cache, so a snapshot run
-   (`check --staged`, `--ci`) indexes the snapshot and a fix is seen by the recheck.
-2. **Parse reuse**: a file's parse result MUST be reused only for the same workspace-relative path and the exact text
-   the reader returned; within a process this makes the rules of one run parse every file once.
-3. **Parse memo**: WHERE `<root>/.devkit/transient/` is a directory, the index MUST keep parse results between processes
-   in `<root>/.devkit/transient/docs/document-index.json`, each entry keyed by the path and the BLAKE2b digest of the
-   UTF-8 encoding of the text parsed, the whole file under a parser fingerprint (the format version, the source of the
-   read, parse and codec modules, the PyYAML version, libyaml presence and the Python version) (`ADR-document-system`).
-   A stored result is a document, "no document", a malformed-frontmatter reason or an "unstorable" marker; a file that
-   cannot be read or decoded has no entry. The memo is used only on the safe memo path shared with the rule facts memo
-   (`devkit_core.core.memo`): no symbolic link, non-directory or directory that resolves elsewhere at any component from
-   `.devkit/` down, and a regular file or none at the memo path; a writing load creates a missing `docs/`. A memo with
-   any top-level key besides `version`, `fingerprint` and `entries` is discarded. A memoized load MUST return the same
-   entries, rules, markers, citation fragments and offsets as a fresh one. Format version `6` stores each rule's `marker`,
-   `malformed` and `declared` explicit ID without a work ID and no reference `marker` (`ADR-bare-planned-markers`,
-   `ADR-explicit-rule-ids`), so an older memo is discarded.
-   `DESIGN-document-graph-refresh` describes the stored entries and citation offsets for snapshot readers.
-   Deleting the file is always safe. The next writing load rebuilds it.
-4. **Memo writes**: only a load that walks the workspace with the default reader outside a non-writing scope MUST write the memo, and only when
-   its entries differ from those it read (a new, changed or removed file, or a discarded memo), by atomic replace
-   without a lock; a load with a supplied file list or reader reads the memo and never writes it
-   (`ADR-document-system`).
-5. **Memo silence**: IF the memo is unreadable, malformed, of another version or fingerprint, holds an entry
-   that cannot be rebuilt, is a non-regular file or cannot be written, THEN the index MUST return a fresh build's
-   result with no advisory, notice or exit-status change, logging one line visible under `-v`; a non-regular file
-   at the memo path is never removed or replaced. A writing load creates a missing memo without a log line
+1. **Built per load**: `DocumentIndex.load` MUST read every file from a supplied list or a sorted,
+   symlink-free walk of `docs/` and `specs/`, rebuilding ID and alias maps, history, problems and order
+   each time. Rules supply the run's workspace cache so `check --staged` and `--ci` index snapshots
+   and rechecks see fixes.
+2. **Parse reuse**: Reuse MUST require identical workspace-relative path and exact reader text.
+   A rules run parses each file once per process.
+3. **Parse memo**: WHERE `<root>/.devkit/transient/` is a directory, the index MUST persist parses across
+   processes in `<root>/.devkit/transient/docs/document-index.json` (`ADR-document-system`).
+   Key entries by path and BLAKE2b digest of parsed UTF-8 text. Fingerprint the file by format version,
+   read/parse/codec module sources, PyYAML version, libyaml presence and Python version.
+   Store documents, "no document", malformed-frontmatter reasons or "unstorable" markers.
+   Omit read/decode failures. Apply rule facts memo path safety (`devkit_core.core.memo`).
+   From `.devkit/` down, require directories resolving in place without symlinks, ending in a regular
+   or absent memo file. Writing loads create missing `docs/`. Discard the memo for any top-level key
+   outside `version`, `fingerprint` and `entries`. Cached entries, rules, markers,
+   citation fragments and offsets MUST match fresh results. Format `6` stores rule `marker`, `malformed`
+   and explicit `declared` ID without work ID or reference `marker` (`ADR-bare-planned-markers`,
+   `ADR-explicit-rule-ids`). Discard older memos. See `DESIGN-document-graph-refresh` for stored entries
+   and citation offsets for snapshot readers. Deletion is safe. The next writing load rebuilds.
+4. **Memo writes**: Only default-reader workspace walks outside non-writing scopes MUST write,
+   by lock-free atomic replacement only for changed entries (added, changed or removed files or discarded
+   memo). Loads with supplied file lists or readers read the memo and never write it (`ADR-document-system`).
+5. **Memo silence**: IF a memo is unreadable, malformed, non-regular, unwritable, has a mismatched version
+   or fingerprint or an entry that cannot be rebuilt, THEN the index MUST return a fresh build's results with
+   one log line visible under `-v`, no advisory, notice or exit change. Never remove or replace a
+   non-regular file. Writing loads silently create missing memos
    (`packages/devkit-docs/tests/integration/features/documents/test_memo_index.py`).
-6. **Resolution**: resolving an ID MUST go through the canonical mapping (section 3.5) and return the one document
-   it names, else raise `DOCS_ID_UNRESOLVED` (no document) or `DOCS_ID_DUPLICATE` (several declare the ID, or
-   several declare the alias; `[TARGET]` lists their paths).
-7. **Reference queries**: Outgoing references are grouped by canonical target ID (an alias with its document) and
-   incoming references, written with the document's ID or a resolving alias, by source ID, both in ID order. A target
-   that no single document declares stays in the result (a dangling or ambiguous reference). A rule or entry citation counts as
-   a reference to its document. For one rule, incoming references are the citations whose fragment is exactly its
-   slug, and outgoing references the prose references within its extent (section 3.6).
-8. **Rewriting**: `rewrite` replaces only parsed references whose target a mapping names, never other occurrences
-   of the ID. A quoted frontmatter value keeps its quote style; a bracket reference becomes a code-span reference
-   (mapping an ID to itself converts the notation only). A rule or entry citation keeps its fragment: only its document ID is
-   replaced, and its bracket form is converted whole.
-9. **Rule resolution**: Resolving a rule ID `<document ID>#<slug>` MUST resolve its document part as in
-   `CAP-DOCS-document-model#resolution`, then return the one rule of that document with that slug, else raise
-   `DOCS_RULE_UNRESOLVED` (the fragment is not a valid slug, or no rule of the document has it) or
-   `DOCS_RULE_DUPLICATE` (several rules share it; `[TARGET]` lists their lines) (`ADR-rule-references`).
+6. **Resolution**: Canonical mapping (§3.5) MUST yield one document or raise `DOCS_ID_UNRESOLVED` (none)
+   or `DOCS_ID_DUPLICATE` (multiple ID or alias declarations with paths in `[TARGET]`).
+7. **Reference queries**: Group outgoing references by canonical target ID and incoming by source ID,
+   both in ID order, including resolving aliases. Retain dangling and ambiguous targets.
+   Rule and entry citations count toward their documents. A rule receives only citations matching its
+   exact slug and emits only prose references in its §3.6 extent.
+8. **Rewriting**: `rewrite` changes only parsed references to mapped targets. Preserve frontmatter quote
+   style and written rule or entry fragments. Convert whole bracket citations to code spans, changing
+   only notation for self-mappings.
+9. **Rule resolution**: For `<document ID>#<slug>`, resolve the document per
+   `CAP-DOCS-document-model#resolution` first. Lookup MUST return its unique matching rule or raise
+   `DOCS_RULE_UNRESOLVED` (invalid or unmatched slug) or `DOCS_RULE_DUPLICATE` (shared slug with lines
+   in `[TARGET]`) (`ADR-rule-references`).
 10. **Incoming citations**: WHEN a document, entry, rule or alias changes, the reader MUST revisit affected references in
     unchanged sources, including previously unresolved names.
 
@@ -655,102 +619,90 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
 
 ### 3.5 Aliases
 
-1. **Field**: any ID-bearing document (`CAP`, `UC`, `UX`, `ARCH`, `ADR`, `MS`, `MAT`, `KN`, `PROP`, `PADR`, `SPEC`, `PLAN`,
-   `TASKS`, `REC`, `FB`; namespace documents included) MAY declare `aliases`, a list of previous or alternate IDs of
-   itself. No kind refuses it.
-2. **Shape**: each item MUST be a full ID with the declaring document's own prefix, MUST NOT be its own ID, MUST NOT
-   repeat, and MUST NOT have a legacy date- or number-based form (the forms `RULE-id-convention` reports). A
-   malformed field or item is left out of the index and recorded as an identity issue that `RULE-document-reference`
-   reports on every document, materials and completed specs included.
-3. **Identity, not reference**: `aliases` is not a relation field. Its entries are not references, are not counted as
-   incoming references and are never rewritten.
-4. **Canonical mapping**: `DocumentIndex.canonical` maps a written target to its document and the alias used. A
-   declared ID always wins; an alias resolves only when exactly one document declares it and no document has it as
-   its ID. Otherwise the alias collides: the collision is reported on every document involved, and the target
-   resolves as it would without the alias, or stays ambiguous. Resolution, reference queries, the `depends_on` cycle
-   graphs, traceability and identity checks use this mapping. Milestone membership requires the
-   proposal's own ID, so an alias cannot stand in for a list entry.
-5. **Renaming**: a document whose ID derives from its path (`CAP`, `UC`, `UX`, `ARCH`, `SPEC`, `PLAN`, `TASKS`, `REC`,
-   `FB`) is renamed by moving the file, setting the new ID and keeping the old ID in `aliases`; renaming a spec bundle
-   keeps an alias on every file whose ID derives from the bundle slug (`spec.md`, `plan.md`, `tasks.md`,
-   `reconcile.md`). An ADR gains aliases from its PADR at handoff (`CAP-DLV-proposal-planning`) or, as a consolidation
-   replacement, lists the IDs of the ADRs it retires (`ADR-decision-ledger`). One `devkit rules fix` then moves current documents to the new ID.
-   The current documents it rewrites include ADRs and PADRs (`ADR-decision-ledger`) and the
-   `feedback/` files of every spec bundle, whatever the bundle's or the feedback's status
-   (`CAP-DOCS-document-model#historical-documents` and `CAP-DOCS-document-model#terminal-statuses`), so a rename's
-   write scope owns every path that references the old ID except historical files (completed spec bundles outside
-   `feedback/`, done or dropped milestones) and materials, which stay as written and resolve through the alias.
-   `uv run devkit docs refs <old-id> --direction in -n 0` lists the referencing paths, those included.
-   The same fix rewrites the old ID where an unindexed quick reference (`docs/reference/development/`, `guides/`, package and
-   tool READMEs by default; `CAP-GOV-spec-rules`) cites it in a code span. A manual sweep (`rg <old-id>`) still
-   covers plain-text mentions, feedback `target` fields included, and every ID-free file outside the configured quick
-   references, such as the root `README.md` and agent guides. Because the fix rewrites every code-span alias, a
-   rename spec writes the old IDs as plain text, never in a code span, in its mapping tables and prose, so its record
-   keeps which IDs were renamed.
-6. **Declaration across contracts**: wherever another contract refuses or reports an ID that a document declares (a
-   taken spec or proposal slug, a duplicate PADR, a graduating ADR), an alias declaration counts as a declaration;
-   wherever a command takes an ID argument that it resolves through the index (`devkit docs resolve`, `refs`,
-   `entrypoints --target`), an alias resolves to its canonical document.
-7. **Rule citations**: the document part of a rule citation or rule ID MAY be an alias; it resolves through the
-   canonical mapping, and the rename fix rewrites the document part and keeps the fragment. Rules have no aliases
-   (user, `ADR-capability-rule-ids`): renaming a rule without an explicit ID changes its ID, and adding, changing or
-   removing an explicit ID changes it too (`CAP-DOCS-document-model#explicit-rule-id`). `RULE-document-reference` reports a citation of
-   the old ID left in current documents, background files and quick references; elsewhere (historical files,
-   materials, bundle assets, source comments, docstrings) it stops resolving without a report.
+1. **Field**: Any ID-bearing document (`CAP`, `UC`, `UX`, `ARCH`, `ADR`, `MS`, `MAT`, `KN`, `PROP`, `PADR`,
+   `SPEC`, `PLAN`, `TASKS`, `REC`, `FB` and all other kinds, including namespaces) MAY list its previous
+   or alternate IDs in `aliases`.
+2. **Shape**: Aliases MUST be distinct full IDs sharing the document's prefix, excluding its own ID and
+   legacy date or number forms (`RULE-id-convention`). The index skips malformed fields or items and
+   records identity issues. `RULE-document-reference` reports them everywhere including materials and completed specs.
+3. **Identity, not reference**: `aliases` declares identity outside relations. Entries yield no references,
+   incoming counts or rewrites.
+4. **Canonical mapping**: `DocumentIndex.canonical` returns document and alias used for a written target.
+   Declared IDs win. Only a unique alias without a competing ID resolves. Report collisions on every
+   participant, resolving without the alias or retaining ambiguity. Resolution, reference queries,
+   `depends_on` cycle graphs, traceability and identity checks use this mapping. Milestone membership
+   still requires the proposal's own ID.
+5. **Renaming**: For path-derived IDs (`CAP`, `UC`, `UX`, `ARCH`, `SPEC`, `PLAN`, `TASKS`, `REC`, `FB`),
+   move the file, update its ID and keep the old one in `aliases`. For spec bundles alias each slug-derived
+   ID (`spec.md`, `plan.md`, `tasks.md`, `reconcile.md`). ADRs inherit PADR aliases at handoff
+   (`CAP-DLV-proposal-planning`) or list retired ADR IDs on consolidation (`ADR-decision-ledger`).
+   Scope writes to all referencing paths except materials and history (completed bundles outside
+   `feedback/`, done/dropped milestones), which stay as written and resolve through aliases.
+   `uv run devkit docs refs <old-id> --direction in -n 0` lists referencing paths including exceptions.
+   One `devkit rules fix` updates current references including ADRs, PADRs (`ADR-decision-ledger`)
+   and every bundle's `feedback/` regardless of either status (`CAP-DOCS-document-model#historical-documents`,
+   `CAP-DOCS-document-model#terminal-statuses`). It also updates code spans in unindexed quick references
+   (`docs/reference/development/`, `guides/`, package and tool READMEs by default, `CAP-GOV-spec-rules`).
+   Sweep plain mentions (including feedback `target`) and other ID-free files such as root `README.md`
+   and agent guides manually (`rg <old-id>`). Since fixes rewrite every code-span alias, preserve old IDs
+   as plain text throughout rename spec prose and mapping tables.
+6. **Declaration across contracts**: Aliases count as declarations wherever contracts reject or report IDs
+   (taken spec or proposal slug, duplicate PADR, graduating ADR). Index-backed arguments accept aliases
+   for canonical documents (`devkit docs resolve`, `refs`, `entrypoints --target`).
+7. **Rule citations**: Rule IDs and citations MAY use document aliases. Canonical mapping resolves them.
+   Rename fixes rewrite the document part and preserve fragments. Rules lack aliases (user, `ADR-capability-rule-ids`). Renaming without
+   an explicit ID or adding, changing or removing one changes the rule ID
+   (`CAP-DOCS-document-model#explicit-rule-id`). Stale citations stop resolving. `RULE-document-reference`
+   reports them in current documents, background files and quick references only, leaving history,
+   materials, bundle assets, source comments and docstrings unreported.
 
 ### 3.6 Rules
 
-1. **Rule population**: In the body of a capability or invariant document, every list item that starts at column 0
-   with `<number>. ` and whose text opens with a bold span MUST be a rule, in any section. Bullets, indented (nested)
-   items, numbered items without a leading bold span, and lines the prose exclusions of
-   `CAP-DOCS-document-model#prose-exclusions` mask as code or comments MUST NOT be rules; a nested item belongs to the
-   rule containing it. Other kinds have no rules (`ADR-capability-rule-ids`).
-2. **Rule name**: a rule's name is the content of its leading bold span only; text after the closing `**` (the body,
-   a marker, a parenthesis) never changes it.
-3. **Rule slug**: unless the rule has an explicit ID (`CAP-DOCS-document-model#explicit-rule-id`), the slug MUST be
-   computed from the name by keeping code-span text without its backticks, dropping
-   apostrophes (`'` and `’`), decomposing to ASCII (NFKD, non-ASCII dropped), lower-casing, turning each run of
-   characters outside `[a-z0-9]` into one `-` and trimming `-` at both ends. A valid slug matches
-   `[a-z0-9]+(-[a-z0-9]+)*`; a name that yields none is invalid without an explicit ID. There is no length cap.
-4. **Rule ID**: A rule's ID is `<document ID>#<slug>`, where the document is a capability or an invariant document,
-   unique per document only: the same slug in two documents names two rules.
-5. **Rule extent**: a rule runs from its item line to its last non-blank line before the next column-0 list item or
-   heading (prose lines only), or before the first non-blank line that follows a blank line and is neither indented
-   nor a list item (a section paragraph or table), or to the end of the body; indented continuation lines and nested
-   items belong to it.
-6. **Computed on every parse**: rule IDs MUST be derived from the text on every parse; apart from a rule's own
-   explicit ID suffix, no anchor, frontmatter field or generated file stores them.
-7. **Slug collisions**: a slug shared by two rules of one document, explicit or derived, a name that yields no slug
-   without an explicit ID, or a malformed explicit ID, is an error of `RULE-capability-rule-ids` (`CAP-GOV-spec-rules`);
-   no suffix is added automatically.
-8. **Rule markers**: a marker is a square-bracket span on a rule's item line, as the prose exclusions of
-   `CAP-DOCS-document-model#prose-exclusions` mask it, right after the closing `**` of the bold span (after its
-   explicit ID, when it has one) and separated from it by whitespace or by one `:` and whitespace, with nothing else
-   between and not followed by `:`. The canonical form is `N. **Name**: [planned] <rule text>`; `N. **Name.**
-   [planned]`, `N. **Name** [planned]` and `N. **Name** {#<id>}: [planned]` are also read. The lower-case keywords are `planned` and `partial`, each followed by `]`, `:` or whitespace. A bare
-   `[planned]` marks behavior not built yet and names no work item; a bare `[partial]` marks a rule that holds only
-   in part as a lasting state, its limit stated in the rule text. A planned rule that changes a current rule has a
-   different bold name and the first sentence `Replaces **<current name>**.`. At most one marker per rule: a second
-   bracket after it is rule text. The marker never changes the rule name, slug or ID (`ADR-bare-planned-markers`).
-9. **Marker lookalikes**: a bracket at the marker position that opens with a keyword but does not match
-   `CAP-DOCS-document-model#rule-markers` (an argument after the keyword, a legacy `[planned: <ID>]` included, a
-   wrong separator, no closing `]`) MUST still be a marker of that keyword, malformed, so it surfaces as a hygiene
-   notice (`CAP-GOV-spec-rules` section 3.18) instead of reading as current behavior, and text inside its bracket (to
-   the end of the item line when it has no closing `]`) MUST NOT yield a reference. Marker text anywhere else (rule
-   text, prose, bullets, nested and unnamed items, fenced or indented code, HTML comments, inline code, an escaped
-   bracket, other document kinds) MUST NOT be a marker.
-10. **Marker record**: each rule record MUST carry `marker` (`planned`, `partial` or null) and `malformed` (true for a
-    lookalike of `CAP-DOCS-document-model#marker-lookalikes`) and no work ID; no reference record carries a `marker`
-    field, because a marker yields no reference; the parse memo stores both fields (section 3.4).
-11. **Explicit rule ID**: WHERE a rule's item line has `{#<id>}` right after the closing `**` of its bold span, with
-    only spaces or tabs between, as the prose exclusions of `CAP-DOCS-document-model#prose-exclusions` mask the line,
-    the rule's slug MUST be `<id>` in place of the slug derived from its name, when `<id>` is a valid slug; a
-    malformed `<id>` (any other text, empty included) MUST give the rule no ID. `{#...}` anywhere else on the line
-    (after a colon or marker, in a code span) is rule text, and the rule name stays the bold span alone. Every
-    consumer of a rule ID (rule resolution, rule citations, reference queries, contract markers, traces, notices)
-    MUST use this slug. The rule record carries `declared`, the text inside the suffix or null, and the parse memo
-    stores it (`ADR-explicit-rule-ids`). Example: `1. **장비 강화** {#equipment-upgrade}: ...` has the ID
-    `<document ID>#equipment-upgrade`.
+1. **Rule population**: In any capability or invariant body section, column-0 `<number>. ` items opening
+   with bold text MUST count as rules. Exclude bullets, indented items, numbers lacking initial bold and
+   code or comments masked by `CAP-DOCS-document-model#prose-exclusions`. Nested items belong to their
+   enclosing rule. Other kinds have no rules (`ADR-capability-rule-ids`).
+2. **Rule name**: Only the leading bold span names the rule. Body, marker or parenthesis after `**` has no effect.
+3. **Rule slug**: Unless explicit (`CAP-DOCS-document-model#explicit-rule-id`), the slug MUST derive from
+   the name. Retain code-span text without backticks, drop apostrophes (`'`, `’`), apply NFKD, drop
+   non-ASCII, lowercase, replace each run outside `[a-z0-9]` with one `-` and trim surrounding `-`.
+   Require `[a-z0-9]+(-[a-z0-9]+)*` without length limit. Empty results require explicit IDs.
+4. **Rule ID**: `<document ID>#<slug>` identifies a rule. Slugs need uniqueness only within their
+   capability or invariant document.
+5. **Rule extent**: Include the item line, indented continuations and nested items through the last
+   nonblank line before body end, a column-0 list item or heading in prose, or unindented non-list
+   text after a blank line (including section paragraphs and tables).
+6. **Computed on every parse**: Each parse MUST derive rule IDs from text. Only explicit suffixes store IDs.
+   No anchors, frontmatter or generated files store them.
+7. **Slug collisions**: `RULE-capability-rule-ids` (`CAP-GOV-spec-rules`) rejects duplicate explicit or
+   derived slugs within a document, missing slugs without explicit IDs and malformed explicit IDs.
+   No automatic suffix resolves them.
+8. **Rule markers**: After `CAP-DOCS-document-model#prose-exclusions` masking, read one square-bracket
+   span on the item line directly after closing `**` or its explicit ID. Allow only whitespace or a
+   single `:` then whitespace between them. No `:` may follow the span. The canonical form is
+   `N. **Name**: [planned] <rule text>`. Also accepted are `N. **Name.** [planned]`, `N. **Name** [planned]` and
+   `N. **Name** {#<id>}: [planned]`. Lowercase `planned` or `partial` ends before `]`, `:` or whitespace.
+   Bare `[planned]` marks unbuilt behavior without a work item. To replace a current rule, use a different
+   bold name and begin `Replaces **<current name>**.` Bare `[partial]` marks lasting partial behavior
+   with its limit in the text. Further brackets are rule text. Name, slug and ID remain unchanged
+   (`ADR-bare-planned-markers`).
+9. **Marker lookalikes**: At marker position a keyword opening that violates
+   `CAP-DOCS-document-model#rule-markers` (argument including legacy `[planned: <ID>]`, wrong separator,
+   missing `]`) MUST retain the keyword as a malformed marker, yielding a hygiene notice
+   (`CAP-GOV-spec-rules` §3.18) instead of implying current behavior. Bracket contents through
+   `]` or item line end MUST NOT yield references. Elsewhere markers MUST NOT parse, including rule text, prose,
+   bullets, nested or unnamed items, fenced, indented or inline code, HTML comments, escaped brackets
+   and other document kinds.
+10. **Marker record**: Rule records MUST carry `marker` (`planned`, `partial` or null) and `malformed`
+    (true for `CAP-DOCS-document-model#marker-lookalikes`), both memoized (§3.4), without work ID.
+    Markers yield no reference. Reference records omit `marker`.
+11. **Explicit rule ID**: On the item line after `CAP-DOCS-document-model#prose-exclusions` masking,
+    `{#<id>}` directly following closing `**` with only spaces or tabs between MUST override the derived
+    slug with `<id>`. Invalid slugs including empty text leave no rule ID. Elsewhere (after a colon or
+    marker, inside code), `{#...}` is rule text. Only the bold span names the rule. All consumers MUST use the override,
+    including resolution, citations, reference queries, contract markers, traces and notices. Rule records and
+    memo store `declared` (suffix contents or null, `ADR-explicit-rule-ids`).
+    `1. **장비 강화** {#equipment-upgrade}: ...` yields `<document ID>#equipment-upgrade`.
 
 ## 4. Interfaces & Data Contracts
 

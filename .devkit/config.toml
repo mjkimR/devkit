@@ -74,6 +74,20 @@ max_bytes = 65536
 path = "specs/2026-12/20261207-rule-id-citations/inventory.md"
 max_bytes = 98304
 
+# Keep the completed path migration inventories intact. Any growth beyond these snapshots still warns.
+[[rules.settings.RULE-file-length.overrides]]
+path = "specs/2026-12/20261225-purpose-grouped-docs/reconcile.md"
+max_bytes = 204877
+
+[[rules.settings.RULE-file-length.overrides]]
+path = "specs/2026-12/20261225-purpose-grouped-docs/target-docs.md"
+max_bytes = 173378
+
+# Preserve the complete ADR and materials comparison at its recorded size.
+[[rules.settings.RULE-file-length.overrides]]
+path = "specs/2026-12/20261228-adr-material-locations/reconcile.md"
+max_bytes = 77722
+
 # Release handbook chapters can span multiple source documents.
 [[rules.settings.RULE-file-length.overrides]]
 path = "handbook/**"

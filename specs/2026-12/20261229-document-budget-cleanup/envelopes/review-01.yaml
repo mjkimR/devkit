@@ -1,0 +1,46 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-29T01:28:15.716297Z'
+status: completed
+summary: Restore five AC-01 guarantees. Three authorized path limits rose to 204877, 173378 and 77722 bytes to preserve completed grouped-docs and ADR inventories, with no room for growth.
+findings:
+- issue: Only reviewed acceptance merges Planning.
+  evidence: '(lens: delivery) CAP-DLV-delivery-workflows:100–101 assigns a merge to both forms. The original and CAP-DLV-proposal-planning:242–244 exclude direct acceptance.'
+  failure_condition: An agent running accept --direct expects a Planning merge for a draft or repair.
+  suggested_action: Scope the merge to accept-plan and exclude Development result acceptance for both.
+  resolution: open
+  severity: P1
+- issue: The line-fields rule omits the spec-only condition for tasks.
+  evidence: '(lens: lookup) CAP-DOCS-document-lookup:160–164 versus original lines 191–196, §4.2 and documents/cli/commands.py:404. Plan §2 requires standalone meaning.'
+  failure_condition: A reader cannot tell whether an adjacent plan or reconcile record displays tasks.
+  suggested_action: Specify specs only and the dash for missing tasks.md.
+  resolution: open
+  severity: P1
+- issue: Resolve and batch output no longer specify one result per input.
+  evidence: '(lens: lookup) CAP-DOCS-document-lookup:88–91,556–558 versus original lines 103–109,609–610, documents/cli/commands.py:138–157 and integration test_graph.py:413–429.'
+  failure_condition: Repeated rules or mixed successful and failed requests could appear in order but omit records.
+  suggested_action: Restore one CAP_RULE line per resolved argument and one batch outcome per position.
+  resolution: open
+  severity: P1
+- issue: Supplied lists and readers appear to make memo reads optional.
+  evidence: '(lens: model) CAP-DOCS-document-model:591 versus original lines 621–624, ADR-document-system:401–404,422–423 and test_memo_index.py:616–643. (lens: edge) CAP-DOCS-document-model:589–591 versus documents/repositories/index.py:309–314 and test_memo_index.py:633–634 require warm reuse.'
+  failure_condition: A reader could skip reusing valid warm entries when passed a file list or reader.
+  suggested_action: Require reading and forbid writing for those loads.
+  resolution: open
+  severity: P1
+- issue: Diff review appears to enforce the entire ADR ledger.
+  evidence: '(lens: model) CAP-DOCS-document-model:252–253 versus original 264–265, ADR-decision-ledger:144–150,232–233 and model lines 248–250.'
+  failure_condition: Automated checks for accepted ADR references and supersession pointers appear optional.
+  suggested_action: Limit diff-only review to the distinction between editorial and decision changes.
+  resolution: open
+  severity: P1
+assumptions:
+- 'lenses: delivery, lookup, model and governance (0 findings) own Steps 1–2 by area, including historical limits. Edge owns Steps 3–4. Emulated, read-only, identical tree, HEAD and index.'
+checks:
+  tests: SKIP caller verified 68 affected tests at 55d96393199de5620e27106d8fbb09d447c45004 wave sources in tasks.md attempt 1
+  lint: SKIP caller verified lint, types, hygiene and CI on 55d96393199de5620e27106d8fbb09d447c45004 sources
+diff_scope:
+  base: a258cf549fb2b25a0d1269dfbf09ca9a923b8beb
+  head: 55d96393199de5620e27106d8fbb09d447c45004

@@ -1,0 +1,21 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-29T01:34:49.501001Z'
+status: completed
+summary: Cleared seven warnings. Four guides fell from 305139 to 268917 bytes. The orchestrator registered three exact historical limits in .devkit/config.toml. Five findings fixed and reconciliation verified. No integration or publication.
+findings: []
+assumptions:
+- Host isolation emulated through explicit paths, per-operation approvals, restricted editors, combined file inspection and equal reviewer snapshots. No outside project reads reported. Union inspection cannot attribute sibling edits.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main --tier all at 09fb909b7f0b9577c1a1f4afad76fdaf5cf24f2e, partial selection of 9 paths, 68 passed
+  lookup: PASS 338 rules at 09fb909b7f0b9577c1a1f4afad76fdaf5cf24f2e retained names, status, 50 decision links, 979 test links and 2875 entrypoints
+  build: PASS devkit docs resolve, four active owners at a6eb277d78a17709ddcce42ef9aa2fcc95db5317
+  lint: PASS just lint-check and just check on wave sources 55d96393199de5620e27106d8fbb09d447c45004. CI, hygiene, sync and merge-base diff clean after documentation fixes.
+  two_dot: FAIL git diff --check main..HEAD reports only the inverse of concurrent main commit 4c33d393 removing a blank line in the unrelated context routing spec
+diff_scope:
+  base: a258cf549fb2b25a0d1269dfbf09ca9a923b8beb
+  head: 5ab27adf7cea4149c7b0213aee7a0da3698d0784
+activity_effort: medium

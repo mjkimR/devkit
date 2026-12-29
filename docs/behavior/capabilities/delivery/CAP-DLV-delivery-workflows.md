@@ -26,14 +26,15 @@ entrypoints:
 
 ## 1. Summary
 
-The `development` bundle ships one devkit workflow definition per combination of `planning-depth` and `task-kind`
-(`kind = "workflow"` assets in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/workflows/`), five host-neutral subagent contracts
-(`kind = "subagent"` assets in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/`) and the `roles` document asset (role files in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/`), all in the `core` preset. devkit's workflow engine
-evaluates the definitions (`CAP-DLV-workflow-orchestration`);
-`devkit sync` projects the subagent contracts into each agent host's subagent directory
-(`CAP-DIST-agent-projections`). The
-definitions are the only source of stage order, checks, gates and returns: an executor reads them, never an ad-hoc
-sequence.
+The `development` bundle's `core` preset supplies three asset types.
+
+- `kind = "workflow"` in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/workflows/`.
+  The devkit engine evaluates one definition per `planning-depth` and `task-kind` combination
+  (`CAP-DLV-workflow-orchestration`). Only definitions set stage order, checks, gates and returns.
+- Five host-neutral `kind = "subagent"` contracts in
+  `packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/`.
+  `devkit sync` projects these into each host's subagent directory (`CAP-DIST-agent-projections`).
+- The `roles` document asset in `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/`.
 
 Scope: sdd
 Applies: global/intent/documentation-drift
@@ -55,28 +56,27 @@ Applies: global/intent/spec-history
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: the five definitions (layout, anchor, stages, gates, entry and exit checks, returns, declared checks),
-  the approval semantics of `plan-accept`, `proposal-handoff`, `dev-integration` and the `exception` stage, the envelope kinds
-  the stages require, the `activity-effort` rules of review and reconcile, wave dispatch, handoffs and recovery, the optional UX review, and Host-led branch and final verification.
+- **In-Scope**: five definitions (layout, anchor, stages, gates, entry, exit and declared checks, returns),
+  `plan-accept`, `proposal-handoff` and `dev-integration` approvals, the ungated `exception` stage, required envelopes,
+  review and reconcile `activity-effort`, wave dispatch, handoffs and recovery, optional UX review,
+  Host-led branch and final verification.
 - **Out-of-Scope**:
-  - Role contracts, delegated work boundaries and worker inspection: `CAP-DLV-delivery-roles`.
-  - Evaluating a definition, recording answers and envelopes, binding units: devkit's `devkit workflow` commands.
-  - Creating and binding a spec bundle: `CAP-DLV-spec-bundles`.
-  - Creating a proposal and the cross-layout handoff: `CAP-DLV-proposal-planning`.
-  - The effective approval, stage, Git and routing policy: `CAP-DLV-project-policy`.
-  - The procedures a stage names (the `spec*` skills), classification, depth changes and closes:
-    `CAP-HARN-agent-guidance`; Backlog: `CAP-DLV-backlog-and-milestones`.
+  - Role contracts, delegation boundaries and worker inspection (`CAP-DLV-delivery-roles`).
+  - Definition evaluation, answer and envelope records and Unit binding (`devkit workflow`).
+  - Spec bundle creation and binding (`CAP-DLV-spec-bundles`).
+  - Proposal creation and cross-layout handoff (`CAP-DLV-proposal-planning`).
+  - Effective approval, stage, Git and routing policy (`CAP-DLV-project-policy`).
+  - Stage procedures (`spec*` skills), classification, depth changes and closes (`CAP-HARN-agent-guidance`).
+  - Backlog (`CAP-DLV-backlog-and-milestones`).
 - **Non-Goals**:
-  - **Scope Excluded**: conditional stages. Each classification is one workflow; a change of depth adds a Unit,
-    closes the work or, for a queued draft the user reclassifies as `session` at pickup, deletes the draft in Backlog
-    (`ADR-delivery-classification`), never a stage switched on by content.
-  - **Scope Excluded**: a Development direction gate. Choices inside the agreed intent are the executor's; a problem
-    that breaks the agreement stops the work as a problem.
-  - **Scope Excluded**: runner evaluation. The executor declares `lint-ci-clean` and `merged` with `--given` and
-    integrates each unit through the integration procedure; `class: runner` checks are declared, never evaluated.
+  - **Scope Excluded**: conditional stages. Each classification has one workflow. Changing depth adds a Unit,
+    closes work or deletes a queued Backlog draft the user reclassifies as `session` at pickup
+    (`ADR-delivery-classification`).
+  - **Scope Excluded**: a Development direction gate. Executors choose within agreed intent and stop on a breach.
+  - **Scope Excluded**: runner evaluation. Executors declare `class: runner` checks `lint-ci-clean` and `merged`
+    with `--given` and follow the integration procedure for each unit.
   - **Scope Excluded**: runtime model routing. Distribution owns opt-in subagent model levels and shared project
-    overrides (`CAP-DIST-agent-projections`); `activity-effort` determines review and verification thoroughness.
-
+    overrides (`CAP-DIST-agent-projections`). `activity-effort` sets review and verification depth.
 
 ## 3. Business Rules & Policies
 
@@ -95,34 +95,32 @@ Applies: global/intent/spec-history
    as `SHARED_STAGE_MISMATCH`. Returns are each workflow's own.
 4. **Gates are named `<activity>-<decision>`**: `plan-accept`, `proposal-handoff` and `dev-integration`; the `exception`
    stage belongs to no activity. Numbered gate names are not used.
-5. **Decision boundaries and authority**: `plan-accept`, `proposal-handoff`, and `dev-integration` independently permit
-   `ask` or `auto`, default `ask`. User decisions are explicit; policy delegation is reported as policy, never fabricated
-   user consent. `accept-plan --by user|policy` and `accept --direct --by user|policy` record acceptance and status
-   together; `policy` requires the retained base's `plan-accept=auto` policy. Planning merge is an acceptance effect, not Development result acceptance. Under
-   `ask`, the Host may combine acceptance and handoff in one conversation, then invokes the CLI. Verified local effects still obey readiness, exact report,
-   SHA, worktree and cleanup guards; publication and host permissions remain separate.
-   `workflow return` voids the stage and later decision records and envelopes. Policy delegation never disables checks.
+5. **Decision boundaries and authority**: `plan-accept`, `proposal-handoff` and `dev-integration` independently allow
+   `ask` (default) or `auto`. Report policy delegation as policy. Only explicit user decisions count as consent.
+   `accept-plan --by user|policy` and `accept --direct --by user|policy` record acceptance and status together.
+   `policy` requires `plan-accept=auto` on the retained base. Only `accept-plan` merges Planning.
+   Neither route accepts Development results.
+   Under `ask` the Host may combine acceptance and handoff in conversation before invoking the CLI. Verified local
+   effects retain readiness, exact report, SHA, worktree and cleanup guards. Publication and host permissions stay
+   separate. `workflow return` voids decision records and envelopes from that stage onward. Policy skips no checks.
 6. **Explicit task authorization**: an explicit instruction MUST authorize the task's goal, scope, verification,
    `task-kind` and `planning-depth` before work starts. SDD workflows MUST NOT declare an intent approval gate or
    create intent approval records. Intent stage IDs, non-gate checks and return targets remain stable. Existing
    valid intent decisions remain inert history without migration. A handed-off spec retains only plan-accept as
    an acceptance audit record (`ADR-remove-plan-intent-gate`,
    `CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`).
-7. **No Development direction gate**: Development starts from the agreed intent. Implementation choices inside it
-   are made with the recommended option and recorded; a non-blocking improvement is reported as feedback (a
-   follow-up draft proposal is also allowed); only a problem that cannot be solved without changing the agreed goal,
-   scope or contract stops the work. At `high` the review loop also stops it
-   (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`, `ADR-review-loop`): a batch that is
-   not minor at the cap round, a recurring P1, and a P1 the implementer holds invalid that the reviewer asserts again
-   after one more round given the counter-evidence are each
-   a `problem` in the run's `worker` envelope (the contested one with the disagreement and the evidence). The Host
-   owns the recovery within the authorized goal, scope and constraints, and recovery adds no user approval gate; it
-   closes a contested P1 only with evidence that its failure condition does not apply under the agreed contract, and
-   changing an acceptance criterion or waiving an agreed constraint needs the user's decision. A Host-directed
-   recovery gets one further fresh round outside the cap, named by its `resolution` envelope. A session reports a cap
-   or recurrence hand-over in the conversation and does not integrate, and the Host resolves a contested P1 against
-   the agreed contract; none of this is the `exception` stage. A worker records it and ends; the Host decides
-   recovery or a close. There is no return from Development to Planning.
+7. **No Development direction gate**: Within agreed intent, record and use the recommended implementation choice.
+   Report non-blocking improvements as feedback. A follow-up draft proposal is also allowed. Stop only for problems
+   requiring a goal, scope or contract change or the following `high` review stops
+   (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`, `ADR-review-loop`).
+   - Record a `problem` in the run's `worker` envelope for a non-minor batch at cap, recurring P1 or disputed P1
+     the reviewer reasserts after one more round with the implementer's counter-evidence. Include the dispute and evidence.
+   - The worker records and ends. The Host chooses closure or recovery within authorized goal, scope and constraints,
+     without a new gate. Closing a contested P1 requires evidence its failure condition does not apply under the agreed
+     contract. Changing acceptance criteria or waiving agreed constraints needs the user's decision. Host-directed
+     recovery gets one fresh round outside the cap, named by its `resolution` envelope.
+   - Sessions report cap or recurrence handovers conversationally without integrating. The Host resolves contested P1s
+     against the agreed contract. None of these stops uses `exception`. Development never returns to Planning.
 8. **`dev-integration` is per integration unit** (one pull request): it has no exit checks of its own and is asked as
    soon as `integration-approval` is current, that is once the final change report holds. Under `auto` it passes only
    after the path's required review, reconciliation and checks pass, at every `activity-effort`, `low` included.
@@ -175,94 +173,94 @@ Applies: global/intent/spec-history
     --direct --note "<reason>"`, without `reviewing`. It has no Planning branch, run, `activity-effort` or `worker` envelope; the
     stage schema is unchanged, and the request shows "Planning: skipped (direct acceptance)" where a Planning
     acceptance shows its effort record.
-15. **`activity-effort` sets the review, never the floor**: WHEN concurrent emulated-host leaf writes contribute to a
-    spec, the orchestrator MUST commission independent whole-spec `code-reviewer` review of the actual range,
-    including at `low` effort. Otherwise the author performs low-effort code review and records it as self-review.
-    Reconciliation follows its own effort policy, including self-verification at `low`. Development reviews at `medium` with one mandatory initial `code-reviewer` pass regardless
-    of size and a separate `reconcile-reviewer` check, at `high` with both reviewers in the bounded review loop below.
-    Review MUST compare the formal responsibility assessment with the actual implementation diff and retained
-    source identity, including composed artifact moves/transfers, ordinary links and obsolete source anchors.
-    Source changes invalidate affected comparison evidence; required mismatches cannot be documented away.
-    For what `diff_scope` adds or changes, never for older gaps, `reconcile-reviewer` reports recorded role coverage
-    the diff contradicts (P1), a new persisted format, identity derivation or ordering without a statement in its
-    owner (P2), a new code without a documented trigger condition (P2) and new capability text that restates
-    mechanism (P3) (`ADR-formal-document-review`).
-    Only medium permits omitting the initial reconcile reviewer when all affected contracts and documents are
-    identified, agreement with the actual diff is directly demonstrated, and no unresolved contract interpretation or
-    cross-component impact remains (behavior or agent-facing text changed in more than one package, in more than one
-    capability area, or in a package and the repository tooling; the change's own Living Spec reflection and
-    references updated elsewhere do not count). The implementer then records a self-check, omission reason and
-    verification evidence in `reconcile-check`; small size alone is insufficient. At medium the implementer verifies
-    fixes and subsequent changes and decides repeat calls, considering expanded scope, uncertain correctness and
-    contract interpretation. A failed or stale initial call is not required-review evidence. These choices do not
-    change the effort, stages or required policies (`ADR-review-loop`).
-    The implementer always writes, fixes and resolves the Living Spec reflection and `reconcile.md`; the
-    verification at every effort is a `reconcile-check` envelope the `living-spec-draft` exit reads, so its findings
-    are fixed in the reconcile and never reopen `review-refine`. A closing check re-verifies the whole reflection,
-    names the earlier reconcile-check in its summary and repeats each earlier finding still open or waived, the
-    waived ones with a waiver reason; a finding it resolved is cited by the earlier record. Newly discovered findings remain open; a required contract mismatch
-    cannot be waived. The existing generic finding fields suffice; `reverify --from` does not accept reconcile-check.
-    At `high`, code review, reconcile verification and Planning criticism run in rounds. Each round is a fresh
-    reviewer given the earlier rounds' findings, the round's diff scope and the effort: round 1 covers the whole
-    change, each later round every fix since the previous round, never a subset. The implementer fixes every finding
-    of a round together (a `P2` or `P3` may be waived with a reason; a `P2` omission whose purpose is unmet,
-    or a `P2` result that misses its purpose, only by a record `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward` names) and closes the round with `reverify` (for
-    Planning, a reverify of the `challenger-NN` round, written after each fold at `medium` too) or a new
-    `reconcile-check`; a P1 the implementer holds invalid stays open
-    there with its counter-evidence and sends the batch to the next round. The loop ends when a round finds nothing, or
-    when every fix of the batch is minor (confined to the named location, a text-only or prescribed edit, no contract
-    change, shown by a test or by the diff) and is self-verified with its reason and evidence; the initial reviewer
-    calls, the first reconcile verification included, are never replaced by a self-check, and a recurring finding is
-    never self-verified. Each round's summary starts with `round <N>;`; the cap is 3 rounds after the initial one and
-    is not reset by `devkit workflow return` within a segment. Each loop counts its own kind; a round without the
-    marker counts, in sequence order, only before the loop's first marked round and only when a `worker` envelope of
-    the segment written before that marker records `activity_effort: high`; the higher number holds when a marker
-    disagrees with that count, a `reverify` is never a round, a fold of the user's answers is a new batch of the same loop that gets at most one
-    fresh round outside the cap, and a re-plan the Host orders after the review criteria changed starts a fresh loop
-    at round 1 under the same recovery and fold rules (`ADR-review-loop`). A batch not minor at the cap round and a recurring P1
-    (`recurs:` at the start of the reviewer's `issue`) stop the work
-    (`CAP-DLV-delivery-workflows#no-development-direction-gate`). Recurrence means the same failure condition remains
-    after an attempted fix, including an incomplete fix, or returns; the reviewer names the earlier
-    finding and explains the shared failure condition. A distinct defect introduced by a fix is a new finding:
-    sharing a file, topic or cause alone is insufficient, and a different remedy does not reclassify an unresolved
-    earlier failure. Existing severity, minor-fix and round-cap conditions apply to both. A finding whose `evidence` path is not
-    in the round's diff file list is out of scope: it is fixed with the batch and never counts as a recurrence; a
-    `challenger` finding whose `suggested_action` starts with `Decision needed:` stays out of the loop and goes to
-    `plan-accept`. The procedure ships in the `spec`
-    skill's `references/review-loop.md`.
-    Every finding of a `review`, `reconcile-check` or `challenger` envelope carries `severity` `P1`, `P2` or `P3` at
-    every effort, with one `P1` definition per review kind (a contract or acceptance-criterion violation, a missing or
-    contradicting reflection, a failing or conflicting design); the reviewer sets it, the implementer records it
-    unchanged, and it affects no check (`CAP-DLV-workflow-envelopes`).
-    A session reviews at the same levels but its reviewer returns a message and nothing is written; when `high` is
-    proposed for a session, the proposal advises `spec` depth for work that creates or changes a contract or a
-    document kind and `proposal` depth for work that reverses an accepted decision. Proposal Planning runs
-    questions only at `low`, one `challenger` pass at `medium` (a `scout` when the direction needs evidence) and, at
-    `high`, two or more options compared, a `scout` starting from `devkit docs refs <ID> --direction in` for each
-    capability, invariant document and ADR the proposal touches, then `challenger` rounds of the same loop. A proposal
-    scaffolds non-authoritative `planning_effort` and `dev_effort` hints (`low` | `medium` | `high`, default `medium`)
-    in `proposal.md`: `planning_effort` is stated at intake and pre-fills Planning start, `dev_effort` is
-    refined during Planning before `plan-accept` and returned by `handoff` to pre-fill Development start, while the
-    confirmed `activity-effort` of each run is recorded only on its `worker-NN.yaml` envelope (with any override reason
-    in `summary`). The effort is always proposed with a reason when the activity starts, and the `plan-accept`
-    request shows each Planning run's effort, the refined `dev_effort` hint and the support-role envelopes present,
-    naming a `challenger`, or a `scout` at `high`, that the effort required and no envelope shows, and each
-    `challenger` round with the `reverify` that closes it, and each `ux-review` round with its open findings, which
-    the user decides there. Gates, exit checks and `required` policies hold at every effort.
-    The UX review (`ADR-ux-screens`) is an optional delegation before code, never a stage or a gate: the
-    isolated, read-only `ux-reviewer` runs `spec-ux-review` on drafted screens (`ADR-ux-screens`) in
-    Planning (recorded at `spike`) or, at spec depth, after the Screens section of `spec.md` is written and before the
-    plan (inside `specify` before `spec-plan`, or `characterize` before `plan-tasks` for a bugfix, recorded at that
-    stage). It walks each linked use case's main scenario and extensions through the screens and scores each screen
-    0, 1 or 2 on six rubric items with evidence for every score below 2; it checks the link-rule items on the drafts
-    by hand as its own judgment, outside the rubric. Its findings carry no severity and stay out of the review loop;
-    a unit has at most two independent reviewer rounds. At `build-verify` the Development implementer closes the last
-    round with a further `ux-review` envelope marking each finding `resolved` or `waived` with a reason, including
-    findings already folded into the drafts at `specify` or `characterize` and their implementation verification.
-    This closing record is not another independent reviewer round. UX drafts cite an existing project-owned style
-    or token source; when none exists and the change decides style, the author drafts a shared project-owned source
-    within the agreed write scope. No fixed filename or seeded style file is required. The effort table recommends one round at
-    `medium` and `high` when screens change; a `session` task applies the `ux-writing` instruction and runs none.
+15. **`activity-effort` sets the review, never the floor**: WHEN concurrent emulated-host leaf writes contribute to
+    a spec, the orchestrator MUST commission independent whole-spec `code-reviewer` review of the actual range
+    even at `low`. Gates, exit checks and `required` policies hold at every effort.
+    Review MUST compare formal responsibility assessments with the implementation diff and retained source identity,
+    including composed artifact moves/transfers, ordinary links and obsolete source anchors. Source changes invalidate
+    affected evidence. Documentation cannot excuse required mismatches. Only for additions or changes in `diff_scope`,
+    `reconcile-reviewer` reports coverage by role contradicted by the diff (P1), new persisted format, identity
+    derivation or ordering unstated by its owner (P2), new code lacking a documented trigger (P2) and new capability
+    text restating mechanism (P3) (`ADR-formal-document-review`).
+
+    - At `low` the author performs and records code self-review unless independent review is required above.
+      Reconciliation still uses self-verification.
+    - At `medium` Development requires an initial `code-reviewer` pass regardless of size and a separate
+      `reconcile-reviewer` check. Only `medium` permits omitting that initial reconcile reviewer, and only if
+      the implementer identifies all affected contracts and documents, directly demonstrates agreement
+      with the actual diff and leaves no unresolved contract interpretation or cross-component impact.
+      Cross-component means behavior or agent-facing text
+      changed across packages, capability areas or a package and repository tooling. Exclude the change's own
+      Living Spec reflection and reference updates elsewhere. Size alone never suffices. If omitting the reviewer,
+      the implementer records self-check, omission reason and evidence in `reconcile-check`.
+      The implementer verifies fixes and later changes and decides repeat calls based on scope growth, uncertain correctness and contract interpretation. Failed or
+      stale initial calls do not count toward required review. Effort, stages and required policies stand (`ADR-review-loop`).
+    - At `high` both Development reviewers and Planning critics use the bounded rounds below.
+
+    The implementer always writes, fixes and resolves the Living Spec reflection and `reconcile.md`. Every effort
+    verifies via `reconcile-check` at `living-spec-draft` exit. Fix findings in reconcile without reopening
+    `review-refine`. Closing checks reverify the whole reflection and name the earlier check in `summary`.
+    Repeat open and waived findings, giving waiver reasons. Cite resolved findings by earlier record.
+    New findings stay open.
+    Required contract mismatches cannot be waived. Use generic finding fields. `reverify --from` rejects reconcile-check.
+
+    At every effort reviewers assign `severity` (`P1`, `P2`, `P3`) to every `review`, `reconcile-check` and
+    `challenger` finding. `P1` means, respectively, contract or acceptance-criterion violation, missing or
+    contradictory reflection, or failing or conflicting design. Implementers record severity unchanged.
+    It affects no check (`CAP-DLV-workflow-envelopes`).
+
+    High-effort rounds follow the `spec` skill's `references/review-loop.md` (`ADR-review-loop`).
+    - Give each fresh reviewer prior findings, round diff scope and effort. Cover the whole change first,
+      then all fixes since the preceding round.
+    - Implementers fix each round's findings together. Waive P2 or P3 only with reasons. A P2 omission leaving
+      purpose unmet or P2 result missing purpose requires a record under
+      `CAP-DLV-delivery-workflows#owed-deliverables-carry-forward`. Close with `reverify` or a new `reconcile-check`.
+      Planning reverifies `challenger-NN` after each fold even at `medium`. Leave a disputed P1 open with
+      counter-evidence and send the batch to the next round.
+    - Stop on no findings or a batch of only minor fixes, each self-verified with reason and evidence.
+      Each minor fix is a text-only or prescribed edit confined to the named location, without contract change,
+      shown by test or diff.
+      Never self-verify recurring findings or substitute self-checks for initial reviews, including reconciliation.
+    - Start summaries with `round <N>;`. Each loop counts its own kind, excluding `reverify`. Cap at 3 rounds
+      after the initial one. `devkit workflow return` within a segment cannot reset it. Count unmarked rounds in
+      sequence only before the loop's first marker and only if an earlier `worker` envelope in that segment
+      predates the marker and records `activity_effort: high`. Use the higher of marker and count. Folding user
+      answers creates a batch in the same loop with at most one fresh round outside the cap. A Host-ordered
+      re-plan after changed review criteria restarts at round 1 under the same recovery and fold rules.
+    - A non-minor batch at cap or recurring P1 stops work (`CAP-DLV-delivery-workflows#no-development-direction-gate`).
+      Reviewers prefix `issue` with `recurs:`, name the earlier finding and explain the shared failure condition
+      when it persists or returns after an attempted or incomplete fix. A different remedy cannot make it new.
+      A distinct defect introduced by a fix is new even with shared file, topic or cause. Severity, minor-fix
+      and cap rules apply to both. Fix out-of-scope findings (`evidence` path absent from round diff) with the
+      batch without counting recurrence. Route `challenger` findings whose `suggested_action` starts with
+      `Decision needed:` outside the loop to `plan-accept`.
+
+    Sessions use the same levels with reviewer messages only. When proposing `high` advise `spec` for new or
+    changed contracts or document kinds, `proposal` for reversing accepted decisions. Planning at `low` runs
+    questions only. At `medium` run one `challenger` pass and use a `scout` if direction needs evidence. At `high`
+    compare at least two options, use a `scout` starting from `devkit docs refs <ID> --direction in` for each affected
+    capability, invariant document and ADR, then run `challenger` rounds.
+
+    `proposal.md` scaffolds advisory `planning_effort` and `dev_effort` (`low`, `medium` or `high`, default `medium`).
+    Intake sets `planning_effort` to prefill Planning. Planning refines `dev_effort` before `plan-accept` for
+    `handoff` to return and prefill Development. Always propose effort with reasons at activity start. Only
+    `worker-NN.yaml` records confirmed run `activity-effort`, with override reasons in `summary`. The `plan-accept`
+    request shows each Planning run's effort, refined `dev_effort`, support-role envelopes, names of required
+    `challenger` or high-effort `scout` roles missing envelopes, each `challenger` round and closing `reverify`, and each
+    `ux-review` round with open findings for the user to decide there.
+
+    Optional pre-code UX review adds no stage or gate (`ADR-ux-screens`). An isolated read-only `ux-reviewer`
+    runs `spec-ux-review` on screen drafts. Record at Planning `spike` or, after `spec.md` Screens and before
+    planning, at `specify` before `spec-plan` or bugfix `characterize` before `plan-tasks`. Walk each linked
+    use case's main scenario and extensions through screens. Score each screen 0, 1 or 2 on six rubric items
+    with evidence below 2. Judge draft link-rule items manually outside the rubric. Findings have no severity
+    or review loop. Allow at most two independent rounds per Unit. At `build-verify` the Development implementer
+    closes the last with another `ux-review` envelope, marking all findings `resolved` or `waived` with reasons.
+    Include fixes folded into `specify` or `characterize` drafts and implementation verification. Closure adds
+    no independent round. Drafts cite an existing project-owned style or token source. If none exists and the change decides
+    style, draft a shared project-owned source within agreed write scope. No fixed filename or seeded style file
+    is required. For changed screens the effort table recommends one round at `medium` and `high`. A `session`
+    applies `ux-writing` without rounds.
 16. **Declared supersession severity**: WHEN a `challenger` finds that a Planning design conflicts with an accepted ADR
     or a rule of a capability or invariant document, it MUST grade the finding `P1` unless the proposal declares the
     change by a PADR with `supersedes` naming that ADR or a `Replaces` rule draft in `target-docs.md` naming that rule;
@@ -357,35 +355,31 @@ Applies: global/intent/spec-history
     Inspect each subsequent commit and the net range, then index, worktree and untracked paths, and recheck changed
     prerequisites before release. `DESIGN-spec-wave-execution` owns the journal identity and recovery mechanism.
     Evidence: `packages/devkit-development/tests/integration/features/worker/test_wave_recovery.py`.
-27. **Lens fan-out within one review pass**: WHEN an orchestrator commissions a `code-reviewer` pass at
-    `review-refine`, a `reconcile-reviewer` check at `living-spec-draft` or a `challenger` pass at Planning `spike`,
-    it MAY run that pass as concurrent read-only leaves of the same role, each assigned one named lens, choosing the
-    split and its parallelism on its own judgment. Each lens MUST name the items of the role's procedure it owns,
-    and the lenses together MUST own every item. Every leaf MUST receive the same stage, `activity-effort`,
-    `diff_scope` base and head, shared contracts, earlier-round evidence and check results, with its lens; the
-    orchestrator reruns missing or stale checks before dispatch and leaves read them. The orchestrator MUST merge the
-    returns into the single `review`, `reconcile-check` or `challenger` envelope of that pass and record in its
-    `assumptions` every lens, a lens without findings included, with the items it owned.
-    - For a split, the coordinator reads `.devkit/managed/essential/orchestration/review-lenses.md` directly
-      and gives each leaf only its assigned brief. The rules of this pass take precedence.
-    - The split is one pass and one round: it never advances the `round <N>;` marker, a cap, recurrence or recovery,
-      and `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`'s fresh-reviewer, whole-change
-      and whole-batch conditions apply to the leaves together. No size or scope threshold requires or forbids a split;
-      one whole-scope reviewer remains a valid pass at every effort.
-    - Findings from several lenses are combined only when they describe the same violated contract, trigger and
-      failure condition; the combined finding keeps the highest severity a leaf assigned and every leaf's evidence,
-      each tagged with its lens. Distinct failure conditions stay separate findings, also at one location. A lens
-      reporting nothing cancels no finding. Conflicting evidence stays on the finding for the existing contested-P1
-      handling; `recurs:` stays at the start of `issue` and `Decision needed:` at the start of `suggested_action`. A
-      combined finding is in the round's scope when any of its evidence paths is in the round's diff.
-    - Only completed returns for every lens on the same range form a pass. Report missing input on
-      `needs_input` and hold the pass. Zero findings count only with completed coverage.
-    - A changed range, unconfirmed termination or invalid snapshot comparison invalidates the whole batch.
-      Confirm termination before restarting on a newly pinned range with all lenses or one whole-scope reviewer.
-      Only a failed, missing or timed-out leaf in a valid batch can be retried alone after addressing its cause.
-      Verify identical inputs and compare a fresh pair with the original starting snapshot
-      (`CAP-DLV-delivery-roles`). Discard the batch if either comparison fails. Run sequentially if necessary
-      and hold if required independent review is unavailable.
+27. **Lens fan-out within one review pass**: WHEN commissioning `code-reviewer` at `review-refine`,
+    `reconcile-reviewer` at `living-spec-draft` or `challenger` at Planning `spike`, the orchestrator MAY split
+    the pass into concurrent read-only leaves of that role, choosing lenses and parallelism. Each leaf gets one
+    named lens. Lenses MUST name their procedure items and together MUST cover all items. Each leaf MUST receive
+    its lens and identical stage, `activity-effort`, `diff_scope` base and head, contracts, prior findings and
+    evidence, and check results. Before dispatch the orchestrator reruns missing or stale checks. Leaves read results.
+    The orchestrator MUST merge returns into one `review`, `reconcile-check` or `challenger` envelope and list every
+    lens and its items in `assumptions`, even without findings.
+    - The coordinator reads `.devkit/managed/essential/orchestration/review-lenses.md` directly, sharing only
+      each leaf's brief. This pass's rules prevail.
+    - One split counts as one pass and round. Splitting never advances `round <N>;`, caps, recurrence or recovery.
+      Together leaves meet fresh-reviewer, whole-change and whole-batch requirements
+      (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`). Any size, scope or effort
+      allows a split or one whole-scope reviewer.
+    - Combine findings only for identical violated contract, trigger and failure condition, even at one location.
+      Keep the highest assigned severity and all evidence tagged by lens, including conflicts for contested-P1 handling.
+      A clean lens cancels nothing. Preserve initial `recurs:` in `issue` and `Decision needed:` in `suggested_action`.
+      Any evidence path in the round's diff puts the combined finding in scope.
+    - Even zero findings require completed returns from every lens on the same range. On `needs_input`, report
+      missing input and hold.
+    - Range change, unconfirmed termination or invalid snapshot comparison voids the batch. Confirm termination,
+      pin a new range and restart all lenses or one whole-scope reviewer. Only retry a leaf alone after addressing
+      its failure, absence or timeout in a valid batch. Verify identical inputs and compare a fresh pair against the
+      original starting snapshot (`CAP-DLV-delivery-roles`). Either failed comparison voids the batch. Serialize
+      if needed and hold if required independent review is unavailable.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
 28. **An estimate never gates Development**: WHEN a spec's verified task graph differs from the proposal's `size`
     estimate, including growth to four or more dependent waves, the orchestrator MUST continue without a hold
@@ -530,13 +524,11 @@ expects them and `devkit workflow list` finds both. `schema_version` is `1` in e
   `collect-feedback`, `final-change-report`, `integration-approval` (`dev-integration`), `integrate`, `merge`.
 - **`sdd-spec-bugfix`**: `intent`, `characterize`, `plan-tasks`, `reproduce`, `fix-verify`, then the
   stages of `sdd-spec-feature` from `review-refine` on.
-- **`sdd-proposal`**: `intent-proposal` (its exit is `anchor-exists` only), `spike` (optional in the schema and never
-  current on its own, but run whenever the Planning effort requires a `challenger`,
-  `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`, or the direction needs evidence; having
-  no exit check, it may show under `[DONE]` before any review ran, which is not Planning evidence: the support-role
-  envelopes recorded at `spike` are),
-  `collect-feedback`, `direction-handoff` (`plan-accept`), `handoff` (no exit check, no return:
-  Development never returns to Planning).
+- **`sdd-proposal`**: `intent-proposal` (exit `anchor-exists` only), `spike`, `collect-feedback`,
+  `direction-handoff` (`plan-accept`), `handoff` (no exit check or return to Planning).
+  Optional in the schema, `spike` never becomes current alone. Run it when direction needs evidence or effort
+  requires a `challenger` (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`).
+  Without exit checks it can show `[DONE]` before review. Only support-role envelopes at `spike` evidence that work.
 
 Every workflow also has `exception`. Stage details of the spec-bundle workflows:
 
@@ -558,25 +550,22 @@ Every workflow also has `exception`. Stage details of the spec-bundle workflows:
 | `merge` | `lint-ci-clean` | `merged` | `-` / none | |
 | `exception` | `exception-raised` | `exception-handled` | developer / none | `spec` |
 
-For a proposal, `collect-feedback` has entry `anchor-exists` and the same exit, gate, role, isolation,
-skills and artifacts as the Development stage. Feedback files and sweep envelopes live in the proposal, without
-requiring a spec or reconcile record. Before every Planning return (including questions), the executor sweeps the run;
-it writes a `feedback` envelope on the first return, whenever the sweep records an observation or incomplete
-coverage and when the latest `feedback` envelope is not PASS, and when a later enabled sweep completes with no observation records `swept=PASS recorded=0` as a check of
-its single `worker` record. Latest-envelope checks do not enforce run freshness mechanically;
-the executor validates coverage. Stage-off writes no envelope, requested-only writes policy-skip PASS, zero
-observations passes, and incomplete coverage records FAIL with its gap. Rejection starts no new agent, uses the last
-recorded coverage/skip/gap and moves the open feedback in its own base commit
-(`CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`). A direct acceptance has no Planning run: the
-Host's sweep covers the acceptance session, under the same policy, before `devkit spec proposal accept --direct`; a
-draft deleted for a session
-reclassification preserves its open feedback in its deletion commit. Handoff drops Planning envelopes; Development
-runs its own sweep.
+Proposal `collect-feedback` enters on `anchor-exists` and shares Development's exit, gate, role, isolation,
+skills and artifacts. The proposal holds feedback files and sweep envelopes without a spec or reconcile record.
+The executor sweeps before every Planning return, questions included, following §4.5 for `feedback` and `worker`
+records. The executor validates coverage because latest-envelope checks cannot establish run freshness.
 
-The `spike` stage of `sdd-proposal` delegates to the `scout` role (isolation `preferred`, skill `spec-delegate`) and
-writes into the proposal's `materials/`; `scout` and `challenger` returns are recorded as envelopes at
-`spike`. The `report-session` stage of a session runs `spec-review` and, unless
-`collect-feedback` is switched off, `spec-feedback`; it runs no `spec-sync`, because a session has no reconcile record.
+- Stage off writes no envelope. Requested-only writes policy-skip PASS. Zero observations pass.
+  Incomplete coverage records FAIL with its gap.
+- Rejection starts no agent, uses the last recorded coverage/skip/gap and moves open feedback in its own base
+  commit (`CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`).
+- Direct acceptance has no Planning run. Under the same policy the Host sweeps the acceptance session before
+  `devkit spec proposal accept --direct`. Session reclassification preserves open feedback in the draft deletion commit.
+- Handoff drops Planning envelopes. Development sweeps separately.
+
+At `sdd-proposal` `spike`, delegate to `scout` (isolation `preferred`, skill `spec-delegate`), write in proposal
+`materials/` and record `scout` and `challenger` returns as envelopes. Session `report-session` runs `spec-review`
+and, unless `collect-feedback` is off, `spec-feedback`. It skips `spec-sync` because sessions have no reconcile record.
 
 ### 4.3 Gates
 
@@ -586,31 +575,27 @@ writes into the proposal's `materials/`; `scout` and `challenger` returns are re
 | `proposal-handoff` | none: `devkit spec proposal accept-plan --mode accept_and_handoff` and `devkit spec proposal handoff --effort` read it | `ask` or `auto` |
 | `dev-integration` | `integration-approval`, `approval-session` | `dev-integration` (`ask` or `auto`) |
 
-- A gate waiting for the user: `devkit workflow next` prints `[WAITING: human gate:<gate>]` with a
-  `[REQUEST: id=gate:<gate> ...]`. A `plan-accept` acceptance is `devkit spec proposal accept-plan <slug> --by user
-  --mode accept_only|accept_and_handoff` after Planning, or `accept <slug> --by user --direct --note <reason>` for a
-  direct acceptance, and a decline of plan-accept `--action decline --by user --note "<reason>"`. A
-  `dev-integration` OK is `--given dev-integration` on every later `next`, and an objection about the change takes the
-  stage's return path. Every
-  definition with that gate declares `gates: {dev-integration: {answer: given}}`, so `next` ends its `[REQUEST]` with
-  `answer=given`.
-- `dev-integration = "auto"`: the gate passes by policy; its stage never stays current, so `next` lists it as
-  `[GATE_PASSED: dev-integration stage=integration-approval policy=auto source=policy]` (JSON `passed_gates`), the basis
-  every report cites.
-- `--given <gate>` asserts a gate for one run.
-- The workflow definitions fix the policies each stage gate accepts (`gates.<gate>.policies`):
-  `plan-accept` and `dev-integration` take `ask` or `auto`. A configured policy outside them stops every devkit workflow
-  command that evaluates the unit with `WORKFLOW_GATE_POLICY`. `proposal-handoff` is declared by no stage, so workflow
-  commands never check it. `devkit spec policy` and the spec commands that read an approval policy refuse any of the
-  three boundaries outside `ask` or `auto` with `SPEC_CONFIG_INVALID` (`CAP-DLV-project-policy`).
-- `plan-accept` is asked only for a proposal in review, or for a draft once a direct acceptance wrote
-  `status: accepted`: the `direction-handoff` exit is `frontmatter(proposal.md status reviewing|accepted)`, so a draft
-  otherwise, or a rejected (legacy) proposal, gets no request. Under `plan-accept = "auto"` the gate passes by policy
-  and `handoff` has no exit, so once feedback is swept `next` prints `[STAGE: - complete=yes]` for a `reviewing`
-  proposal before any acceptance ran. A Planning run in that state records its `worker` envelope at `direction-handoff`, never
-  `handoff` or `-` (the `spec` skill's `worker-records.md`): open questions recorded there hold `plan-accept`, so
-  the composed acceptance refuses with `SPEC_PROPOSAL_APPROVAL_NOT_READY`, and the run records no acceptance or
-  handoff effect.
+For a waiting user gate, `devkit workflow next` prints `[WAITING: human gate:<gate>]` with
+`[REQUEST: id=gate:<gate> ...]`. `--given <gate>` applies for one run.
+
+- After Planning use `devkit spec proposal accept-plan <slug> --by user --mode accept_only|accept_and_handoff`.
+  Direct acceptance uses `accept <slug> --by user --direct --note <reason>`. Decline `plan-accept` with
+  `--action decline --by user --note "<reason>"`.
+- Each `dev-integration` definition sets `gates: {dev-integration: {answer: given}}`, ending `[REQUEST]` with
+  `answer=given`. After approval supply `--given dev-integration` on every later `next`. A change objection
+  follows the stage return path. With `dev-integration = "auto"` the stage never stays current. Every report
+  cites the policy pass from `next`, `[GATE_PASSED: dev-integration stage=integration-approval policy=auto source=policy]` (JSON `passed_gates`).
+- `gates.<gate>.policies` admits `ask` or `auto` for `plan-accept` and `dev-integration`. Other values stop
+  every workflow command evaluating the Unit with `WORKFLOW_GATE_POLICY`. Workflow commands ignore the stageless
+  `proposal-handoff`. `devkit spec policy` and spec commands reading approvals reject other values at any of
+  the three boundaries with `SPEC_CONFIG_INVALID` (`CAP-DLV-project-policy`).
+- `direction-handoff` exits on `frontmatter(proposal.md status reviewing|accepted)`. Only proposals in review
+  or drafts directly accepted (`status: accepted`) get `plan-accept` requests. Other drafts and legacy rejections
+  get none. With `plan-accept = "auto"` the gate passes by policy and `handoff` has no exit. After the sweep,
+  `next` shows `[STAGE: - complete=yes]` even before acceptance of a `reviewing` proposal. Record that Planning
+  run's `worker` at `direction-handoff`, never `handoff` or `-` (the `spec` skill's `worker-records.md`).
+  Open questions there hold `plan-accept`. Composed acceptance refuses with `SPEC_PROPOSAL_APPROVAL_NOT_READY`,
+  leaving no acceptance or handoff effect.
 
 ### 4.4 Checks
 
@@ -635,28 +620,27 @@ available to a project that wants stricter bugfix ordering.
 
 ### 4.5 Envelopes
 
-Envelopes are devkit envelope files under a unit's `envelopes/`, written and validated with the `devkit workflow
-envelope` commands (`CAP-DLV-workflow-envelopes`); a malformed envelope never satisfies a check. A session writes none.
+Use `devkit workflow envelope` commands to write and validate Unit `envelopes/` files
+(`CAP-DLV-workflow-envelopes`). Malformed files satisfy no check. Sessions write none.
 
 | Kind | File | Written by |
 | --- | --- | --- |
-| `review`, `reverify` | `envelopes/review-NN.yaml`, `envelopes/reverify-NN.yaml` | the reviewing executor; reverify closes the review round, and in Planning the executor's reverify (`--from envelopes/challenger-NN.yaml`, `review: challenger-NN.yaml`) closes a `challenger` round |
+| `review`, `reverify` | `envelopes/review-NN.yaml`, `envelopes/reverify-NN.yaml` | Reviewing executor. Reverify closes review or Planning `challenger` rounds (`--from envelopes/challenger-NN.yaml`, `review: challenger-NN.yaml`). |
 | `red` | `envelopes/red-NN.yaml` (`checks.reproduced`) | the implementer |
 | `green` | `envelopes/green-NN.yaml` (`checks.resolved`, `checks.preserved`) | the implementer |
-| `feedback` | `envelopes/feedback-NN.yaml` (`checks.swept`), in the proposal or spec Unit | the executor; a Planning run's first return, every run with observations or incomplete coverage and a run after a non-PASS `feedback` envelope write one; a later run whose enabled sweep completes with none records `swept=PASS recorded=0` on its `worker` envelope |
+| `feedback` | Proposal or spec Unit `envelopes/feedback-NN.yaml` (`checks.swept`) | Executor. In Planning write on first return, observations, incomplete coverage or if the latest `feedback` is non-PASS. On later enabled sweeps completing without observations record the check `swept=PASS recorded=0` on the single `worker` envelope. |
 | `final-report` | `envelopes/final-report-NN.yaml` (`checks.tests`, `build`, `lint`) | the implementer |
 | `challenger`, `scout` | role returns | the caller, from the role's fields; a `challenger` round is closed by a `reverify` |
-| `ux-review` | `envelopes/ux-review-NN.yaml`, the `ux-reviewer`'s round outside the review loop (no severity, at most two rounds), recorded at `spike`, `specify` or `characterize`; read by no check | the caller, from the role's fields; at `build-verify` the implementer closes the last round with a further `ux-review` marking each finding `resolved` or `waived`, including draft-fixed findings; closure is not an independent reviewer round |
-| `reconcile-check` | the reconcile verification at `living-spec-draft`, read by its exit (`envelope-completed(reconcile-check)`) | the implementer: self-check at `low`, reconcile-reviewer's returned fields at `medium`/`high`, medium self-verification of the initial check or `high` self-verification of a minor-fix batch under `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`; identify verifier, evidence, any initial omission reason and, at `high`, the `round <N>;` marker |
+| `ux-review` | `envelopes/ux-review-NN.yaml` at `spike`, `specify` or `characterize`. No check, severity or review loop. | Caller records `ux-reviewer` fields (at most two rounds). At `build-verify` the implementer closes the last with another `ux-review` marking findings `resolved` or `waived`, including draft fixes. Closure adds no independent round. |
+| `reconcile-check` | `living-spec-draft` exit `envelope-completed(reconcile-check)` | Implementer records `reconcile-reviewer` fields at `medium`/`high`, self-check at `low` or permitted self-verification of initial `medium` check or minor `high` fixes (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`). Identify verifier, evidence, any initial omission reason and `round <N>;` at `high`. |
 | `worker` | one run's result, exactly one per run: the applied `activity-effort`, the run's `questions` (status `needs_input`) and its `problem` (`cause`, `attempts`, `recovery`; `failed` requires it) | the run itself: a worker, the Host in `direct`, or the Host for a range it blocks |
 | `answer` | the rewritten answers to a run's questions (`answers_to: worker-NN.yaml`), one decision per question, and the run's `assumptions` the user settled (`settles`, by 1-based position; an answer may hold settles alone) | the run that processes them, first, in a commit of its own |
 | `resolution` | the fix of a run's problem (`resolves: worker-NN.yaml`, `summary`) | whoever actually fixed it, with the fix |
 
-A unit is held while a `worker` envelope's problem has no `resolution` naming it (blocked) or a question has no
-`answer` (waiting): devkit passes no gate, by any source; the Host approves a local integration and a pull request merges only while `devkit workflow envelope check --format json` reports
-`"blocked": false` and no `pending_questions`. Unanswered questions are `choose` requests
-(`question:worker-NN.<id>`, `answer=envelope`) that `devkit workflow answer` refuses. Formats and roles:
-`ADR-orchestration-workers`.
+A `worker` problem without a matching `resolution` blocks the Unit. A question without an `answer` leaves it waiting.
+Both hold every gate regardless of source. Host local approval and PR merge require `devkit workflow envelope check --format json`
+to report `"blocked": false` and no `pending_questions`. `devkit workflow answer` refuses unanswered `choose`
+requests (`question:worker-NN.<id>`, `answer=envelope`). See `ADR-orchestration-workers` for formats and roles.
 
 A role returns `status` (`completed`, `needs_input`, `failed`), `summary`, `findings` (`issue`, `evidence`,
 `failure_condition`, `suggested_action`, and `severity` `P1`, `P2` or `P3` on every `review`, `reconcile-check` and
@@ -689,82 +673,84 @@ workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and re
 
 ### 4.8 Branch verification and final landed verification
 
-1. **Branch checks.** Before approval, the Host MUST run the source runtime's required tests, lint/types, rules and
-   workflow/envelope checks. Unresolved problems, pending questions and incomplete stage evidence hold integration
-   at this Host boundary. Generic integration parses none of those source records.
-2. **Final verification.** After confirmed Git landing and its scoped cleanup, the Host MUST synchronize the target
-   environment from landed dependency declarations and invoke fresh processes. It synchronizes bundles, regenerates
-   stale tracked artifacts and commits regeneration before running required final checks against the resulting HEAD.
-3. **Completion evidence.** The Host MUST report checked HEAD, commands and outcomes before reporting delivery
-   complete. The merge CLI's `verification=pending` and successful exit are not proof of external checks. A moved
-   HEAD requires inspecting the added changes and refreshing affected checks.
-4. **Recovery.** IF setup, imports or final checks fail, THEN delivery MUST remain unfinished. The Host repairs the
-   target within agreed scope and rechecks without merge replay or automatic rollback. Direct project test commands
-   may diagnose a broken wrapper; required rule/workflow checks still require repairing the tool.
-5. **Batching.** The Host MUST save the target SHA before the first merge and use it for final affected-test selection,
-   preserving full fallback and required frontend checks. An orchestrated batch MAY run final checks once after
-   all selected merges and in-scope repairs. Every landed unit remains pending until the combined HEAD passes.
-6. **Acceptance.** Proposal acceptance retains direction eligibility and explicit authority, but composed acceptance
-   yields before handoff. The Host verifies the accepted landing and invokes handoff in a fresh process with the
+1. **Branch checks.** Before approval the Host MUST run required source runtime tests, lint/types, rules and
+   workflow/envelope checks. Unresolved problems, pending questions or incomplete stage evidence block integration
+   here. Generic integration parses none of these records.
+2. **Final verification.** After confirmed Git landing and scoped cleanup, the Host MUST sync the target environment
+   from landed dependency declarations and start fresh processes. Sync bundles, run `devkit generated check`,
+   regenerate stale tracked artifacts and commit regeneration before required final tests, lint/types and
+   governance checks at the resulting HEAD.
+3. **Completion evidence.** Before declaring delivery complete the Host MUST report checked HEAD, commands and
+   results. Merge CLI success with `verification=pending` proves no external checks. If HEAD moves, inspect
+   added changes and refresh affected checks.
+4. **Recovery.** IF setup, imports or final checks fail, THEN delivery MUST remain unfinished. The Host repairs the target
+   in scope and rechecks without merge replay or automatic rollback. Feedback alone cannot close the work.
+   Direct project tests can diagnose a broken wrapper. Required rule/workflow checks still need the tool repaired.
+5. **Batching.** The Host MUST save the target SHA before the first merge and use it for final affected-test selection.
+   Never compare main to itself. Preserve full fallback and required frontend checks. An orchestrated batch MAY
+   run final checks once after all selected merges and in-scope repairs. Every landed unit awaits a passing combined HEAD.
+6. **Acceptance.** Proposal acceptance retains direction eligibility and explicit authority. Composed acceptance
+   yields before handoff. The Host verifies the accepted landing and invokes handoff in a fresh process with
    unchanged authorized scope, mode and effort (`CAP-DLV-proposal-planning`).
 
-`spec-plan`, `spec-review` and `spec-integrate` follow the consumer repository's required checks; reviewers reuse
-valid results and run missing or stale checks. After synchronization, `devkit generated check` and required
-regeneration and commits precede final tests, lint/types and governance checks. Affected selection never compares
-main to itself. A failed check requires in-scope target repair and recheck; feedback alone does not complete the
-work. Nightly and release CI remain a backstop.
+`spec-plan`, `spec-review` and `spec-integrate` follow consumer repository checks. Reviewers reuse valid results
+and run missing or stale checks. Nightly and release CI remain a backstop.
 
-The orchestrated-mode Host MUST own post-integration asynchronous launch, collection, cleanup and final
-integrated coverage. Development workers MUST run required native checks synchronously in their assigned
-worktree, including necessary selective E2E, and return source-specific evidence. Worker payloads MUST NOT
-inherit the Host exec lifecycle; common completion guidance routes to it only for the Host after landing.
-Direct/session work retains native verification. Actor and task select responsibility, not directory location;
-the executor CLI has no role or cwd restriction. Rendered guidance and worker-projection regression tests in
-`packages/devkit-development/tests/integration/bundles/spec/test_isolated_execution_guidance.py` check instruction routing;
-actual agent compliance is Review only. `ADR-verification-execution-ownership` records this boundary.
+In orchestrated mode the Host MUST own post-integration asynchronous launch, collection, cleanup and final
+integrated coverage. Development workers MUST synchronously run required native checks, including necessary
+selective E2E, in their assigned worktree and return source-specific evidence. Worker payloads MUST NOT inherit
+the Host exec lifecycle. Common completion guidance routes only the Host there after landing. Direct/session work
+keeps native verification. Actor and task determine ownership. The executor CLI restricts neither role nor cwd
+(`ADR-verification-execution-ownership`).
 
-Before choosing asynchronous verification, the Host inspects repository documentation, scripts, runner configuration and CI for actual required commands and coverage. It establishes independently runnable groups and verifies what the retained synchronous command excludes and what the asynchronous command covers, preserving all existing required coverage. Directory names and test labels establish neither E2E existence, cost nor independent runnability. If verification is unseparated, unclear or has no independently runnable subset, the Host keeps the existing required commands synchronously. Consumers need no E2E tier; guidance neither manufactures empty coverage nor automatically restructures verification. Overlapping broad commands do not establish reduced blocking by adding a duplicate E2E run. Devkit's selector commands are its own adoption example.
+Before asynchronous verification, the Host inspects repository docs, scripts, runner configuration and CI. Identify required
+commands and independently runnable groups. Verify what stays synchronous, what it excludes and what runs
+asynchronously, preserving all required coverage. If groups are unclear or inseparable, keep required commands
+synchronous. Directory names and test labels prove neither E2E existence, cost nor independent execution.
+Duplicating E2E under overlapping broad commands proves no blocking reduction. Consumers need no E2E tier.
+Guidance creates no empty coverage and never restructures verification automatically. Devkit's selectors illustrate its own adoption.
 
-Where independent required groups are established, orchestrated-mode use keeps the project's known synchronous group synchronous and selected required E2E MAY run through `CAP-HARN-isolated-execution` while independent work continues. The Host records baseline B, tested SHA A and outstanding coverage; an ancestor pass never attests a later HEAD. Required final E2E passes at current landed HEAD or an explicit empty selection covers its complete uncovered interval, including generated repairs. At the next failed/unknown result check, hold further merges and prioritize repair. Background `wait --clean` composes observation and eligible cleanup, while execution tools own notification delivery and the Host owns acceptance. One outstanding run is the starting recommendation, not an executor policy.
+With independent groups, keep the established synchronous checks. Selected required E2E MAY use
+`CAP-HARN-isolated-execution` during independent work. The source `spec-orchestrate` skill SHOULD start with one
+outstanding isolated E2E run after synchronous checks and preserve full fallback. This count is advisory.
+Launch native argv at fixed SHA A, background one `exec wait --clean` through the tool, continue independent work
+and collect the result. `wait --clean` observes and performs eligible cleanup. Keep tool notification limits, default
+retention and separate execution/cleanup outcomes explicit. Tools deliver notifications. The Host accepts results.
+The Git operator executes Git only.
 
-The source `spec-orchestrate` skill SHOULD start with one outstanding isolated E2E run after the project's established
-synchronous verification group and preserve its existing full fallback. It launches native argv at fixed A,
-backgrounds one `exec wait --clean` through the tool, continues independent work and collects its result. Tool
-notification limits, default retention and separate execution/cleanup outcomes remain explicit. WHILE main
-advances, the Host MUST retain the earliest uncovered interval, including generated repairs, and MUST NOT label A's
-result as testing descendant C. Before completion, current landed HEAD needs required synchronous results and passing
-required E2E there or an explicit empty E2E selection across the complete uncovered interval. Repair after a
-failed/unknown result uses no merge replay or automatic rollback. Git-operator remains a Git executor. Source
-guidance tests cover launch/work/collection ordering; actual Host compliance is Review only (`ADR-isolated-test-runs`).
+The Host records baseline B, tested A and outstanding coverage. WHILE main advances, the Host MUST retain the
+earliest uncovered interval including generated repairs and MUST NOT credit A's pass to descendant C. Completion
+requires synchronous results at current landed HEAD and required E2E passing there or an explicit empty E2E
+selection across the entire uncovered interval. On detecting failure or unknown status, hold further merges
+and prioritize repair without merge replay or automatic rollback (`ADR-isolated-test-runs`).
 
-`ADR-post-merge-verification` records this boundary. Guidance regressions in
-`packages/devkit-development/tests/integration/bundles/spec/test_moved_target_guidance.py` check the sequence; the Host's
-execution of external project checks is review-only, not enforced by the merge CLI.
+Actual Host and worker compliance is Review only. The merge CLI cannot enforce external checks
+(`ADR-post-merge-verification`). Source tests cover launch, work and collection order.
+`packages/devkit-development/tests/integration/bundles/spec/test_isolated_execution_guidance.py` checks
+rendered instructions and worker projections. `packages/devkit-development/tests/integration/bundles/spec/test_moved_target_guidance.py`
+checks the landing sequence.
 
 ## Source feedback at completion
 
-`ADR-feedback-lifecycle-ledger` defines promoted and resolved as terminal routes: promotion transfers tracking to
-identified follow-up work; resolution closes a direct verified fix without promotion. Only open feedback needs action.
-Task entry preserves source FB IDs and scope through handoff and drafting. Terminal references require no completion
-disposition or re-verification and do not implicitly authorize source writes. Completion of follow-up work never
-converts promoted sources to resolved.
+Only open feedback needs action (`ADR-feedback-lifecycle-ledger`). Promotion transfers tracking to identified
+follow-up work. Resolution closes a verified direct fix without promotion. Both are terminal. Keep source FB IDs
+and scope through task entry, handoff and drafting. Terminal references require no disposition or re-verification
+and authorize no implicit source writes. Finishing follow-up work never converts promotion to resolution.
 
-`CAP-DLV-project-policy` (Feedback capture policy) owns the lookup before a recording. The user-invoked
-`feedback-consolidation` playbook deletes or consolidates terminal feedback as `CAP-HARN-agent-guidance` lists; a
-recurrence after deletion is recorded as a fresh observation, and Git history retains the originals
-(`ADR-feedback-lifecycle-ledger`).
+`CAP-DLV-project-policy` (Feedback capture policy) owns pre-recording lookup. The user-invoked
+`feedback-consolidation` playbook deletes or consolidates terminal feedback per `CAP-HARN-agent-guidance`.
+Record recurrence after deletion as a fresh observation. Git retains originals (`ADR-feedback-lifecycle-ledger`).
 
-At `living-spec-draft`, review only explicit open direct-fix sources against implementation and verification and
-record outcomes in `reconcile.md`. At `report-session`, do the same before committing and report outcomes without
-a new artifact. Record outcome and evidence for resolutions; incomplete or unverified direct fixes stay open.
-Include source files needing updates in task/delegation boundaries; otherwise the Host applies their dispositions.
-Recheck only resolutions newly made by this task if later changes invalidate evidence. This obligation is independent
-of capture settings and collect-feedback policy and grants no integration authority or additional workflow gate.
+Review only explicit open direct-fix sources against implementation and verification. Record outcomes at
+`living-spec-draft` in `reconcile.md` or report them at `report-session` before commit without another artifact.
+Include evidence for resolutions. Incomplete or unverified fixes stay open. Include source updates in task/delegation
+boundaries or leave dispositions to the Host. If later changes invalidate evidence, recheck only this task's new
+resolutions. Capture settings and collect-feedback policy cannot remove this duty. It adds no gate or integration authority.
 
-Development starts use `devkit spec proposal handoff` after the Host presents the accepted proposal, current
-report and worktree/setup effects and receives conversational approval under `ask`. The command returns the selected
-effort as the run input; the worker envelope records that effort. Under `auto`, the command reads the policy from the
-retained base and uses the proposal's declared `dev_effort`. Final integration retains its separate gate.
+To start Development under `ask`, the Host presents the accepted proposal, current report and worktree/setup
+effects and obtains conversational approval before `devkit spec proposal handoff`. Under `auto` the command reads
+retained base policy and uses declared `dev_effort`. It returns selected effort as run input for the worker
+envelope to record. Final integration remains separately gated.
 
 ## Shared document context
 

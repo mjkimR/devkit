@@ -28,22 +28,14 @@ created_at: 2026-10-13
 
 ## 1. Summary
 
-Seven commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
-resolve` maps documents, rules and knowledge entries to paths, `devkit docs refs` follows the references of one
-document, rule or knowledge entry in either direction and, with `--supersedes`, lists a decision's supersession pairs with their
-replaced scope. `devkit docs graph` traces paths, lists UX routes, expands evidence, compares snapshots and runs bounded Cypher (3.10).
-`devkit docs list` browses documents with filters. `devkit docs knowledge` counts topics and
-`devkit docs terms` finds senses by spelling. `devkit docs choices` selects declared passages by subject and applicability. They are the exact-match counterpart of
-`devkit docs search` (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The area rollup
-(3.8, `ADR-area-rollup`) is a library use case, `AreaRollupUseCase` with `AreaListUseCase`, that the repository
-viewer calls (`CAP-VIEW-repository-viewer`); no command prints it (`ADR-cli-leaf-pruning`). The active-work overlay
-(3.7) attaches the proposals and specs under way to the documents they target, computed on demand by registered
-providers for `devkit docs show`, `list --active-work` and the rollup's `active_work` option only, and the blockers
-overlay (3.9) attaches what holds a document up (pending questions, unresolved problems and unfinished dependencies of
-the work targeting it, and blocking feedback on it), computed by registered providers for the rollup's `blockers`
-option only. The rollup's `with_remarks` option adds the area's volatile remarks with their signals
-(`CAP-DOCS-volatile-remarks`). Each call loads the index through the parse memo of `CAP-DOCS-document-model` where the
-workspace has one (section 3.4 there), which never changes an argument, output, code or exit status.
+Agents use `devkit docs` for deterministic index lookups. For ranking by meaning use `devkit docs search`
+(`CAP-DOCS-document-search`). Each call uses the workspace parse memo when available without changing arguments,
+output, codes or exit status (`CAP-DOCS-document-model` §3.4).
+
+The viewer (`CAP-VIEW-repository-viewer`) calls the library's area rollup (§3.8, `ADR-area-rollup`). No CLI
+command prints it (`ADR-cli-leaf-pruning`). Providers attach active proposals and specs on demand (§3.7) and, for
+the rollup alone, pending questions, unresolved problems, unfinished dependencies of targeted work and blocking
+feedback (§3.9). The rollup can add volatile remarks and signals (`CAP-DOCS-volatile-remarks`).
 
 Scope: all
 Applies: global/intent/documents-in-development
@@ -53,197 +45,169 @@ Applies: global/intent/spec-history
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: `resolve`, `refs` (`--supersedes` included), `graph`, `list`, `knowledge`, `terms` and `choices`: arguments, options, filters, ordering, paging, text sentinels, JSON
-  keys, exit codes and error codes; the active-work overlay's extension point `devkit.docs.active_work`, its document
-  matching and `list --active-work`; the blockers overlay's extension point `devkit.docs.blockers` and its document
-  matching; the area rollup use cases (`AreaRollupUseCase`, `AreaListUseCase`) with their evidence, active-work,
-  blockers and remarks options and the area object they return.
+- **In-Scope**: `resolve`, `refs` (including `--supersedes`), `graph`, `list`, `knowledge`, `terms` and
+  `choices`. Covers arguments, options, filters, order, paging, text sentinels, JSON keys, exit and error codes.
+  Includes `devkit.docs.active_work` and `devkit.docs.blockers` matching, `list --active-work`,
+  `AreaRollupUseCase`, `AreaListUseCase`, their options and area object.
 - **Out-of-Scope** (Non-Goals):
-  - Ranking by meaning: `CAP-DOCS-document-search`.
-  - Per-rule test evidence (`devkit docs evidence`): `CAP-DOCS-contract-evidence`.
-  - Computed rule status and the rule lookup (`devkit docs show`): `CAP-DOCS-contract-evidence`.
-  - Namespace semantics (membership, default selection): `CAP-DOCS-namespaces`; this capability only applies them.
-  - Per-kind listing extras: filters by linked use case or capability (`--with-usecase`, `--with-cap`) and a `--sort`
-    option. Scope Excluded: `list` filters by the generic fields and `--where` below; proposal priority and size,
-    feedback severity, scope and kind are `--where` fields. When to Reconsider: when agents repeatedly combine
-    `refs` and `list` by hand for one of these questions.
-  - Comparison operators, substring or pattern matching in `--where`: it matches whole values.
-  - Validating references: `RULE-document-reference` (`CAP-GOV-spec-rules`).
-  - Computing which work is active and which documents it targets: the provider's owner (devkit-development:
-    `CAP-DLV-proposal-planning`, `CAP-DLV-spec-bundles`).
-  - Computing what blocks a unit (envelope hold state, unfinished dependencies, blocking feedback): the provider's
-    owner (devkit-development: `CAP-DLV-proposal-planning`).
+  - Semantic ranking (`CAP-DOCS-document-search`), per-rule tests (`devkit docs evidence`), computed status and
+    rule lookup (`devkit docs show`, `CAP-DOCS-contract-evidence`).
+  - Namespace membership and defaults (`CAP-DOCS-namespaces`), reference validation (`RULE-document-reference`,
+    `CAP-GOV-spec-rules`).
+  - `list` per-kind filters (`--with-usecase`, `--with-cap`) and `--sort`. Reconsider if agents repeatedly join
+    `refs` and `list` manually. Use generic filters and `--where` for proposal priority and size or feedback
+    severity, scope and kind. Whole values only, no comparison operators, substrings or patterns in `--where`.
+  - devkit-development providers determine active work and targets (`CAP-DLV-proposal-planning`,
+    `CAP-DLV-spec-bundles`) and unit blockers from envelope holds, unfinished dependencies and blocking feedback
+    (`CAP-DLV-proposal-planning`).
 
 ## 3. Business Rules & Policies
 
 ### 3.1 Common
 
-1. **Workspace**: every command takes `-w/--workspace-root` (default: the devkit project containing the current
-   directory), `--format text|json` and devkit's output options (`-q`, `-v`, `--strict`), as every `devkit docs`
-   command does (`CAP-HARN-command-mount`). Paths in the output MUST be workspace-relative.
-2. **Warnings and notices**: The index reports failed scans, omitted files and retained workspace conflicts
-   with `DOCS_DOCUMENT_INVALID`. A failed directory scan or entry inspection leaves readable results available.
-   The `list` and `choices` commands exclude scan warnings confined to a hidden namespace
-   (`CAP-DOCS-namespaces` §3.2). For a visible source under `docs/`, `choices` reports index problems as
-   `DOCS_CHOICES_INCOMPLETE` (3.11). An unknown
-   `list --status` value is a `DOCS_LIST_STATUS_UNKNOWN` notice and an unmatched `list --area` text a
-   `DOCS_LIST_AREA_NO_MATCH` notice (3.4); all go to stderr (under `notices` in JSON).
-   They MUST NOT change the exit code, except a warning under `--strict`.
+1. **Workspace**: Every command accepts `-w/--workspace-root` (default project containing the current directory),
+   `--format text|json`, `-q`, `-v`, `--strict` (`CAP-HARN-command-mount`). Output paths MUST be
+   workspace-relative.
+2. **Warnings and notices**: The index reports scan failures, omissions and retained workspace conflicts as
+   `DOCS_DOCUMENT_INVALID`. Failed directory scans or entry inspections preserve readable results. `list` and
+   `choices` suppress scan warnings confined to hidden namespaces (`CAP-DOCS-namespaces` §3.2). For visible
+   `docs/` sources `choices` uses `DOCS_CHOICES_INCOMPLETE` (§3.11). Unknown `list --status` and unmatched
+   `list --area` yield `DOCS_LIST_STATUS_UNKNOWN` and `DOCS_LIST_AREA_NO_MATCH` notices respectively (§3.4). All
+   go to stderr (JSON `notices`) and MUST NOT affect exit except warnings under `--strict`.
 3. **Namespaces ignored for identity**: `resolve`, `refs` (including `--supersedes`), `graph` and `choices` MUST resolve
    IDs repository-wide regardless of namespace. Namespace selection narrows the view in `graph`,
    `choices`, `list` and `search`.
 
 ### 3.2 `devkit docs resolve ID...`
 
-1. **Resolved documents**: Prints one `[DOCUMENT: ...]` line per resolved ID, in argument order. An ID argument may
-   be an alias (`CAP-DOCS-document-model` section 3.5): the line names the canonical document and adds
-   `alias=<alias>`; no notice is emitted.
-2. **Resolve errors**: each unresolved or duplicated document, rule or entry ID (including a colliding alias) MUST be reported as an
-   error after the lines that did resolve (`DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`,
-   `DOCS_RULE_DUPLICATE`, `DOCS_ENTRY_UNRESOLVED`, `DOCS_ENTRY_DUPLICATE`); the command then exits `2`.
-3. **Resolved rules**: WHEN an argument is a rule ID `<document ID>#<slug>` (`CAP-DOCS-document-model` section 3.6),
-   `resolve` MUST print one
-   `[CAP_RULE: <document ID>#<slug> document=<document ID> document_status= path= line= name=]` line in argument order
-   among the `[DOCUMENT: ...]` lines, with the canonical rule ID, the document's own `status` as `document_status`,
-   the rule's line and its bold name; a document part written as an alias adds `alias=<alias>`. A rule has no `status`
-   of its own here (`ADR-rule-references`).
+1. **Resolved documents**: `resolve` MUST print one `[DOCUMENT: ...]` per resolved document ID in argument
+   order. Aliases add `alias=<alias>` to the canonical row without notice (`CAP-DOCS-document-model` §3.5).
+2. **Resolve errors**: After successes report each unresolved or duplicate ID (alias collisions included) as
+   `DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`, `DOCS_RULE_DUPLICATE`,
+   `DOCS_ENTRY_UNRESOLVED` or `DOCS_ENTRY_DUPLICATE`. `resolve` MUST then exit `2`.
+3. **Resolved rules**: WHEN given `<document ID>#<slug>` (`CAP-DOCS-document-model` §3.6), `resolve` MUST
+   print one `[CAP_RULE: ...]` line per resolved rule argument among `[DOCUMENT: ...]` lines in argument order.
+   Each rule line gives canonical rule ID,
+   document ID, declared `status` as `document_status`, path, line, bold name and any document `alias=<alias>`. Rules have no
+   own `status` here (`ADR-rule-references`).
 
 ### 3.3 `devkit docs refs ID`
 
-1. `--direction out` (default) lists the documents ID references; `--direction in` the documents that reference ID.
-2. One `[REF: <id> ...]` line per document on the other side, in ID order. `fields` lists where the references are
-   (`body` or frontmatter field names, sorted, comma-separated), `count` how many references there are. A document
-   argument counts every rule and entry citation of the document as a reference to it.
-3. `path=-` and `status=-` mark an ID that no single document declares: a dangling reference, or a duplicated ID.
-4. The `proposal` provenance field is not a reference and MUST NOT appear.
-5. **Refs errors**: an unresolvable ID argument fails with `DOCS_ID_UNRESOLVED` or `DOCS_ID_DUPLICATE`, and an
-   unresolvable rule ID with `DOCS_RULE_UNRESOLVED` or `DOCS_RULE_DUPLICATE` (exit `2`). For entry errors see `CAP-DOCS-document-lookup#entry-lookup-errors`. An alias argument names its
-   document.
-6. **Aliases**: `--direction in` includes references written with an alias that resolves to the document;
-   `--direction out` groups a reference written with an alias under its canonical ID, as one target with the
-   references written either way.
-7. **Rule refs**: WHEN the argument is a rule ID `<document ID>#<slug>`, `--direction in` MUST list the documents
-   whose citations name that rule (the document part its ID or a resolving alias, the fragment exactly the slug) and
-   `--direction out` the references written inside the rule's extent, with the same lines, paging and JSON page shape;
-   the JSON `id` and `[NEXT_CMD: ...]` carry the canonical rule ID.
+1. `--direction out` (default) lists cited documents, `--direction in` citing documents.
+2. One `[REF: <id> ...]` per counterpart in ID order. `fields` lists `body` or frontmatter names, sorted and
+   comma-separated. `count` includes all references, including rule and entry citations for document arguments.
+3. Dangling or duplicate IDs show `path=-` and `status=-`.
+4. `proposal` provenance is excluded from references and MUST NOT appear.
+5. **Refs errors**: Aliases select their document. Lookup errors exit `2` with `DOCS_ID_UNRESOLVED`,
+   `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED` or `DOCS_RULE_DUPLICATE`. See
+   `CAP-DOCS-document-lookup#entry-lookup-errors` for entries.
+6. **Aliases**: `--direction in` includes resolving aliases. `--direction out` groups them with references to
+   the canonical ID under that ID.
+7. **Rule refs**: WHEN given `<document ID>#<slug>`, `--direction in` MUST list documents citing the exact slug
+   via ID or resolving alias, `--direction out` references within the rule's extent. Keep ordinary lines, paging
+   and JSON page shape. JSON `id` and `[NEXT_CMD: ...]` use the canonical rule ID.
 
 ### 3.3a `devkit docs refs ID --supersedes`
 
-A decision's frontmatter `supersedes` is decision metadata, not a reference edge (`CAP-DOCS-document-model`), so
-`refs` without the flag reports a superseded decision only where the body cites it. `--supersedes` lists the
-supersession pairs instead; without it `refs` output is unchanged.
+`supersedes` is metadata (`CAP-DOCS-document-model`). Ordinary `refs` reports superseded decisions only for body
+citations. `--supersedes` lists supersession pairs instead.
 
-1. **Decision identity**: `refs --supersedes` MUST accept an ADR or PADR ID or alias; a rule ID `<document ID>#<slug>` or
-   another kind fails with `ARGUMENT_INVALID` (exit `2`, fix "Pass an ADR or PADR ID or alias"). Unresolved and
-   duplicated IDs retain the common lookup failures.
-2. **Both directions**: `--direction out` MUST emit one
-   `[REF: <id> path= status= scope= line= text=]` per `supersedes` entry of ID, and `--direction in` one per ADR
-   naming ID in `supersedes`, in canonical ID order, paged like `refs` with `[PAGE: ...]` and a `[NEXT_CMD: ...]`
-   that repeats `--supersedes`.
+1. **Decision identity**: `refs --supersedes` MUST accept ADR and PADR IDs or aliases. Rule IDs and other kinds
+   yield `ARGUMENT_INVALID` (exit `2`, fix "Pass an ADR or PADR ID or alias"). Ordinary unresolved and duplicate
+   errors apply.
+2. **Both directions**: `--direction out` MUST list each `supersedes` entry, `--direction in` each ADR
+   superseding ID. Emit one `[REF: <id> path= status= scope= line= text=]` per pair in canonical ID order with
+   ordinary `[PAGE: ...]` and `[NEXT_CMD: ...]` repeating `--supersedes`.
 3. **Scope**: a pair MUST carry `scope=whole` when its earlier ADR is `superseded` and `superseded_by` names the
    later decision, else `scope=partial`.
-4. **Source text**: `line` and `text` MUST identify the later decision's statement for this pair; absence is `-`
-   in text and `null` in JSON. The text retains source markup. `path=-` and `status=-` mark an entry no single
-   document declares. The index and `refs` graph remain unchanged.
+4. **Source text**: `line` and `text` MUST identify the later decision's statement with markup (`-` if absent,
+   JSON `null`). Missing or duplicate IDs show `path=-` and `status=-`. The index and `refs` graph stay
+   unchanged.
 
 ### 3.4 `devkit docs list [KIND]...`
 
 1. **Kinds**: `KIND...` restricts to `capability`, `usecase`, `ux`, `architecture`, `decision`, `proposal`,
    `proposal-decision`, `spec`, `plan`, `tasks`, `reconcile`, `feedback`, `material`, `milestone`, `design`, `domain`,
    `operations`, `invariant`, `knowledge` (default: all).
-2. **Filters** (all combine with AND; `list` has no text filter: look up an ID or title text with `devkit docs search`,
-   `CAP-DOCS-document-search`):
-   - `--topic TEXT`: for knowledge alone, match the exact parent directory after namespace selection
-     and before ordering and paging. An unknown valid topic returns an empty page.
-
-   - `--status/-s a,b`: comma-separated statuses, compared case-insensitively. A given `--status` replaces the default
-     history hiding: the documents whose status it names are listed whatever their history. Status vocabularies
-     come from the templates, which a project may override, so a value is never rejected: one that no indexed
-     document of the selected kinds (every kind without `KIND`) carries as the status `list` shows (a status
-     overlay's value where one applies, 3.6), historical or in another namespace included, adds one `DOCS_LIST_STATUS_UNKNOWN` notice naming those values, with the statuses that do occur in
-     its `[FIX]` (`SPEC-list-unknown-status`). The filter still applies as given, so a valid status no document carries yet
-     gives an empty page plus the notice.
-   - `--area/-a TEXT`: case-insensitive substring of the frontmatter `area`; a text no selected document's area
-     contains adds a notice (`CAP-DOCS-document-lookup#area-without-a-match`).
-   - `--where FIELD=VALUE[,VALUE...]` (repeatable): documents whose frontmatter `FIELD` holds one of the values. The
-     field name is case-sensitive; values are compared case-insensitively after trimming against the parsed value:
-     a scalar's text, `true`/`false` for a boolean, the ISO 8601 form of a date or timestamp, any scalar element of a
-     list. A missing field, `null` or a mapping never matches. Each `--where` must match. An item without `=`, field
-     or value MUST fail with `ARGUMENT_INVALID` (exit `2`, nothing on stdout).
-   - `--history`: include historical documents: files of completed spec bundles and valid returned Adaptive attempts, their feedback aside, done or
-     dropped milestones, and documents of a terminal status (feedback `resolved`, `promoted`, `dismissed`,
-     `forwarded`; decision `superseded`; proposal `rejected`; `retired` Living Spec documents;
-     `CAP-DOCS-document-model#historical-documents` and `CAP-DOCS-document-model#terminal-statuses`). Hidden by default
-     whatever kinds are selected, so `list feedback` and `list feedback spec` select alike
-     (`ADR-terminal-statuses-are-historical`). Historical IDs remain resolvable and their incoming membership remains
-     queryable.
-   - `--file PATH`: documents whose frontmatter `entrypoints` overlap the workspace-relative path: an entry equal to
-     it, under it, or a directory containing it (whole path segments, case-sensitive; `CAP-TRACE-code-entrypoints`).
-     The path need not exist, so a deleted file still finds its documents; a path that breaks the entrypoint path
-     contract (absolute, a glob, a `..` segment) MUST fail with `DOCS_ENTRYPOINTS_PATH_INVALID` (exit `2`) before
-     any document is read. Only capabilities, use cases and canonical DESIGN documents declare `entrypoints`; DOMAIN/OPS do not.
-   - `--namespace NAME` / `--all-namespaces`: the namespace selection (`CAP-DOCS-namespaces`). Default: the namespace
-     of the current directory plus the global documents.
-   - `--active-work`: documents an active-work provider attaches at least one item to
-     (`CAP-DOCS-document-lookup#list-opt-in`).
+2. **Filters** (AND, no text filter, use `devkit docs search` for IDs or titles, `CAP-DOCS-document-search`):
+   - `--topic TEXT` matches the exact Knowledge parent directory after namespace selection, before sorting and
+     paging. Knowledge only. Valid unknown topics return an empty page.
+   - `--status/-s a,b` matches comma-separated shown statuses (§3.6) case-insensitively regardless of history.
+     Projects can override template vocabularies. Accept all values, filtering even on unused statuses (empty
+     page if none match). One `DOCS_LIST_STATUS_UNKNOWN` notice names all values absent across selected kinds
+     (default all), namespaces and history, listing observed statuses in `[FIX]` (`SPEC-list-unknown-status`).
+   - `--area/-a TEXT` matches frontmatter `area` by case-insensitive substring. No match adds a notice
+     (`CAP-DOCS-document-lookup#area-without-a-match`).
+   - Each `--where FIELD=VALUE[,VALUE...]` must match at least one of its values. Frontmatter `FIELD` names
+     are case-sensitive. Compare trimmed values case-insensitively to scalar text or any scalar list element
+     (booleans `true`/`false`, dates and timestamps ISO 8601). Missing fields, `null` and mappings never match.
+     Missing `=`, field or value MUST raise `ARGUMENT_INVALID` (exit `2`, empty stdout).
+   - `--history` includes completed spec bundles and valid returned Adaptive attempts except their feedback,
+     done/dropped milestones and terminal documents (feedback `resolved`, `promoted`, `dismissed`, `forwarded`,
+     decisions `superseded`, proposals `rejected`, Living Spec `retired`,
+     `CAP-DOCS-document-model#historical-documents`, `CAP-DOCS-document-model#terminal-statuses`). Default hiding
+     applies to all kinds, including feedback alone or with specs (`ADR-terminal-statuses-are-historical`).
+     Historical IDs still resolve and support incoming membership queries.
+   - `--file PATH` matches overlapping frontmatter `entrypoints` by whole case-sensitive segments (equal, below
+     PATH or a containing directory, `CAP-TRACE-code-entrypoints`). Workspace-relative paths need not exist.
+     Invalid paths (absolute, glob, `..` segment) MUST raise `DOCS_ENTRYPOINTS_PATH_INVALID` before any document
+     read (exit `2`). Only capabilities, use cases and canonical DESIGN declare `entrypoints`, excluding
+     DOMAIN/OPS.
+   - `--namespace NAME` / `--all-namespaces` select namespaces (`CAP-DOCS-namespaces`). Without either, use
+     the current directory's namespace plus global documents.
+   - `--active-work` requires an attached item (`CAP-DOCS-document-lookup#list-opt-in`).
 3. **Order**: kind order (the table of `CAP-DOCS-document-model`), then, for feedback, `severity` (`critical`,
    `blocked`, `workaround`, `noise`, then any other or missing value, case-insensitive), then ID, then path.
-4. **Line fields**: `kind`, `status`, `path`, the fields a status overlay adds (3.6), `tasks` (`<checked>/<total>` of the `tasks.md` beside a spec, counted
-   as devkit counts checklist items; `-` for other kinds or without `tasks.md`), on proposal lines only `task_kind`,
-   `planning_effort` and `dev_effort` (`-` when absent), on feedback lines only `severity`,
-   `scope` and `target` (`-` when absent), `namespace` (only in a workspace that registers namespaces), `title`.
-   With `--active-work` only, `active_work` (the comma-separated work IDs of the document's items, 3.7) follows the
-   overlay fields.
+4. **Line fields**: `kind`, `status`, `path`, overlay fields (§3.6), then comma-separated work IDs in
+   `active_work` only with `--active-work` (§3.7). Only specs show `tasks` (devkit checklist counts
+   `<checked>/<total>` from adjacent `tasks.md`, `-` if missing). Only proposals add `task_kind`, `planning_effort` and
+   `dev_effort`. Only feedback adds `severity`, `scope` and `target`. Both use `-` for absent fields. Finish with
+   `namespace` only in workspaces with registered namespaces, then `title`.
 
-5. **Area without a match**: When `--area` is given with a non-empty text and no document that every other filter
-   selects (`KIND`, `--status`, `--where`, `--file` and the namespace selection, historical documents included)
-   has an area containing it, `list` MUST add one `DOCS_LIST_AREA_NO_MATCH` notice naming the text, with the
-   distinct non-empty areas of those documents, sorted, in its `[FIX]` (`SPEC-docs-list-area-notice`). The filter
-   still applies as given, so the page is empty, and the exit code is unchanged, also under `--strict`. An area
-   that only hidden historical documents carry is a match: the page's `hidden` counts them and no notice is added.
-6. **Entrypoint owner query**: The public read use case of `devkit_docs.features.documents` that the `--file` filter
-   of `list` uses MUST return, for a set of workspace-relative paths, the current non-historical documents of the
-   selected namespaces whose frontmatter `entrypoints` overlap each path, and the paths no document covers, with the
-   same overlap rule as `list --file`.
+5. **Area without a match**: IF no area contains nonempty `--area` among documents passing other filters
+   (`KIND`, `--status`, `--where`, `--file`, namespace, including history), THEN `list` MUST add one
+   `DOCS_LIST_AREA_NO_MATCH` naming the text and listing sorted distinct nonempty areas in `[FIX]`
+   (`SPEC-docs-list-area-notice`). Filtering yields an empty page without changing exit even under `--strict`.
+   Hidden historical matches count in `hidden` and prevent the notice.
+6. **Entrypoint owner query**: For workspace-relative paths the public `devkit_docs.features.documents` read use
+   case behind `list --file` MUST return current nonhistorical documents in selected namespaces per path using
+   identical frontmatter `entrypoints` overlap, plus uncovered paths.
 
 ### Former requests
 
-1. **Former request lookup**: WHEN asked for a retired request, the Host MUST follow unique pickup origins and original aliases, translated aliases, formal handoff provenance and reciprocal return links. Show each attempt separately and use the original ID in disposition history. This joined view leaves exact `resolve`, `refs` and overlay semantics unchanged. Broken or competing links fall under `INV-request-ownership#conflicting-evidence`.
+1. **Former request lookup**: WHEN asked for a retired request, the Host MUST trace unique pickup origins,
+   original and translated aliases, formal handoff provenance and reciprocal returns. Show attempts separately
+   and use the original ID in disposition history. Preserve exact `resolve`, `refs` and overlay semantics. Apply
+   `INV-request-ownership#conflicting-evidence` to broken or competing links.
 
 ### 3.5 Paging (`refs`, `list`, `choices`, `knowledge`, `terms`)
 
-1. `--limit/-n` (default `20`, `0` for all) and `--offset` (default `0`). A negative value MUST fail with devkit's
+1. `--limit/-n` defaults to `20` (`0` for all), `--offset` to `0`. Negative values MUST raise
    `ARGUMENT_INVALID`.
-2. The output ends with `[PAGE: total= offset= limit= count= next=]`; `next` is the offset of the next page, `-` on
-   the last one. `list` adds `hidden=<n>` last: the documents that match every other filter but were left out as
-   historical (`0` with `--history` or `--status`).
-3. When more items follow, `[NEXT_CMD: uv run devkit docs ...]` repeats the command with every given filter, `-w` when it
-   was given, `--limit` and the next `--offset`; each `--where` is repeated as given, in order, and `--active-work`
-   when it was given.
-4. When `hidden` is above zero, `list` prints `[HISTORY_CMD: uv run devkit docs list ... --history]` last: the command with
-   every given filter (`--active-work` included), `--history`, `-w` when it was given and `--limit` when it is not the
-   default.
+2. After results print `[PAGE: total= offset= limit= count= next=]` with next offset or `-`. `list` appends
+   `hidden=<n>` counting otherwise matching historical omissions (`0` with `--history` or `--status`).
+3. For more results print `[NEXT_CMD: uv run devkit docs ...]` with `--limit` and next `--offset`.
+4. For positive `hidden`, `list` ends with `[HISTORY_CMD: uv run devkit docs list ... --history]` including
+   nondefault `--limit`. Both commands retain supplied `-w` and filters including `--active-work` and each
+   `--where` verbatim in order.
 
 ### 3.6 Status Overlays (`list`)
 
-1. **Registration**: `list` MUST load every callable registered in the entry-point group `devkit.docs.status_overlay`,
-   in entry-point name order (then value). Each is called as `overlay(root, documents)` and returns
-   `{document ID: {field: text}}`.
-2. **Shown status**: WHERE an overlay sets `status` for a document, `list` MUST show that value as the document's
-   status and MUST apply `--status` and the `DOCS_LIST_STATUS_UNKNOWN` notice (3.4) to it.
-3. **Extra fields**: every other field an overlay sets MUST be added to the document's line, after `path`, and to its JSON
-   record.
-4. **Precedence**: IF two overlays set the same field of one document, THEN the one loaded later MUST win.
-5. **Reserved fields**: an overlay MAY set `status` but MUST NOT set a field `list` already shows (`id`, `kind`,
-   `path`, `title`, `area`, `summary`, `namespace`, `historical`, `tasks`, `active_work` (3.7), the proposal fields
-   and the feedback fields), whether or not `--active-work` is given.
-6. **Failure isolation**: IF an overlay fails to load, raises, returns anything other than a mapping of document IDs to
-   mappings of text fields (one that raises while it is read included), names a field other than a lower-case
-   identifier (`[a-z][a-z0-9_]*`), or sets a reserved field, THEN `list` MUST leave that overlay's whole result out,
-   add one `DOCS_OVERLAY_FAILED` warning naming it (`extension: <name>`), and still apply the other overlays; the exit
-   code is that of any other warning (4.4).
-7. **Display only**: an overlay MUST NOT write a document; `resolve`, `refs`, `search` and the rules read the
-   declared status. Without a registered overlay, `list` shows the declared status.
+1. **Registration**: `list` MUST call all `devkit.docs.status_overlay` entry points in name then value order as
+   `overlay(root, documents)` returning `{document ID: {field: text}}`.
+2. **Shown status**: WHERE an overlay sets `status`, `list` MUST use it for display, `--status` and
+   `DOCS_LIST_STATUS_UNKNOWN` (§3.4).
+3. **Extra fields**: `list` MUST append other overlay fields after `path` and include them in JSON.
+4. **Precedence**: For each document and field the last overlay setting it MUST win.
+5. **Reserved fields**: Overlays MAY set `status` but MUST NOT set other `list` fields
+   including `id`, `kind`, `path`, `title`, `area`,
+   `summary`, `namespace`, `historical`, `tasks`, `active_work` (§3.7, even without `--active-work`), proposal or
+   feedback fields.
+6. **Failure isolation**: IF loading, calling or reading fails, the result fails to map document IDs to
+   text-field mappings, or a field is reserved or violates `[a-z][a-z0-9_]*`, THEN `list` MUST discard that
+   entire overlay, warn once with `DOCS_OVERLAY_FAILED` (`extension: <name>`, §4.4) and apply other overlays.
+7. **Display only**: Overlays MUST NOT write documents. `resolve`, `refs`, `search`, rules and `list` without
+   overlays use declared status.
 8. **Planning status overlay**: devkit-development registers `spec =
    devkit_spec.features.proposals.services.planning:planning_overlay`: a `draft` proposal whose `plan-<slug>` branch
    exists, locally or fetched, keeps `status=draft` and shows `planning_branch` as source information
@@ -251,210 +215,196 @@ supersession pairs instead; without it `refs` output is unchanged.
 
 ### 3.7 Active-Work Overlay (`show`, `list --active-work`, the rollup's `active_work`)
 
-1. **Active-work providers**: WHEN `devkit docs show`, `list` given the option `--active-work`, or the area rollup use
-   case given its `active_work` option computes active work, devkit-docs MUST call every callable registered in the entry-point group `devkit.docs.active_work`, in entry-point
-   name order (then value), as `provider(root, documents)`, and read its result as work items, each with a work `id`, a
-   `kind` (`proposal` or `spec`), a `status`, a `ref` (the branch it was read from, none for the current checkout) and
-   the workspace-relative document `paths` it targets, each with a `via` (`targets`, `reconcile` or `owns`), plus the
-   sources it skipped, each with a reason.
-2. **Document-level matching**: devkit-docs MUST attach a work item to a document only when one of the item's `paths`
-   equals the document's indexed workspace-relative path, so a directory path, a path no indexed document has and a rule
-   fragment match nothing; one document MAY carry several items, ordered by work ID then `ref`, and a work ID that
-   several providers report for one document is kept once, from the provider loaded first.
-3. **No overlay without a provider**: WHILE no provider is registered, the active-work overlay MUST be empty and add no
-   notice: devkit-docs reads no work status, branch or work-document layout itself.
-4. **Provider failure isolation**: IF a provider fails to load, raises or returns a malformed result, THEN devkit-docs
-   MUST leave that provider's whole result out, add one `DOCS_OVERLAY_FAILED` warning naming it (`extension: <name>`)
-   and still apply the other providers.
-5. **Skipped sources reported**: WHEN a provider reports skipped sources, devkit-docs MUST add one
-   `DOCS_ACTIVE_WORK_PARTIAL` notice listing each source with its reason, and the exit code MUST NOT change, also under
-   `--strict`.
-6. **Active work is read-only**: computing active work MUST NOT write a file, fetch, or create, move or delete a Git
-   ref, and `resolve`, `refs`, `search` and the rules MUST NOT compute it.
-7. **List opt-in**: WHEN `list` is given `--active-work`, it MUST keep only the documents every other filter selects
-   that carry at least one active-work item, before paging, and add their work IDs to each line and the items to each
-   JSON record; without the option `list` MUST NOT call any active-work provider.
+1. **Active-work providers**: For `devkit docs show`, `list --active-work` or rollup `active_work`, devkit-docs
+   MUST call all `devkit.docs.active_work` entry points in name then value order as `provider(root, documents)`.
+   Results give skipped sources with reasons and items with work `id`, `kind` (`proposal` or `spec`), `status`,
+   branch `ref` (none for current checkout) and workspace-relative document `paths` each with `via` (`targets`,
+   `reconcile` or `owns`).
+2. **Document-level matching**: Work `paths` MUST match exact indexed workspace-relative document paths.
+   Directories, absent paths and rule fragments never match. Each document MAY carry multiple items sorted by
+   work ID then `ref`. Keep each work ID once per document from the first reporting provider.
+3. **No overlay without a provider**: WHILE none is registered, active work MUST be empty without notice.
+   devkit-docs itself reads no work status, branch or work-document layout.
+4. **Provider failure isolation**: IF loading or calling fails or results are malformed, THEN devkit-docs MUST
+   discard that provider's entire result, warn once with `DOCS_OVERLAY_FAILED` (`extension: <name>`) and apply
+   other providers.
+5. **Skipped sources reported**: For each provider reporting skips, devkit-docs MUST list sources and reasons in
+   one `DOCS_ACTIVE_WORK_PARTIAL` notice without changing exit even under `--strict`.
+6. **Active work is read-only**: Active work MUST NOT write files, fetch or create, move or delete Git refs.
+   `resolve`, `refs`, `search` and rules MUST NOT compute it.
+7. **List opt-in**: With `--active-work`, `list` MUST keep only otherwise selected documents with work before
+   paging, adding work IDs to lines and items to JSON records. Otherwise `list` MUST NOT call active-work
+   providers.
 
 ### 3.8 Area Rollup (`AreaRollupUseCase`)
 
-The area rollup is offered as a library use case of `devkit_docs.features.evidence.usecases.area`, not as a command:
-`AreaRollupUseCase().execute(root, area, ...)` returns the rollup, whose `to_dict()` is the area object (4.3), and
-`AreaListUseCase().execute(root, ...)` returns the areas its unknown-area fix lists. Both take `namespace`,
-`all_namespaces` and `read_only` (read the parse memo without writing it); the rollup's opt-in layers are the options
-`with_evidence`, `active_work`, `blockers` and `with_remarks`, each off by default.
+In `devkit_docs.features.evidence.usecases.area`, `AreaRollupUseCase().execute(root, area, ...)` returns a rollup
+(`to_dict()`, §4.3). `AreaListUseCase().execute(root, ...)` lists areas for unknown-area fixes. Both take
+`namespace`, `all_namespaces` and `read_only` (read the parse memo without writing it). Rollup options `with_evidence`, `active_work`,
+`blockers` and `with_remarks` default off.
 
-1. **Area rollup**: WHEN `AreaRollupUseCase` runs for an area, devkit-docs MUST compute the area's rollup from the
-   document index of the selected namespaces (`namespace`, `all_namespaces`, else the current directory's, as `list`
-   selects; `CAP-DOCS-namespaces`) on that call and MUST NOT write a file, fetch, or create, move or delete a Git ref.
-2. **Area membership**: the rollup MUST select as the area's documents every current indexed document whose frontmatter
-   `area` equals the given area case-insensitively, and MUST NOT match a substring.
-3. **Unknown area**: IF no indexed document of the selected namespaces, historical ones included, has the given
-   frontmatter `area`, THEN the rollup MUST raise `DOCS_AREA_UNKNOWN` (`AreaUnknownError`), its fix listing the areas
-   those documents carry, the list `AreaListUseCase` returns for the same selection.
-4. **Capability rows**: the rollup MUST report each area capability with its status, its rule count, its planned and
-   partial rule counts by `CAP-DOCS-contract-evidence#computed-status` and its `entrypoints` count. After the
-   capabilities it MUST report each invariant document of the area the same way, without an `entrypoints` count.
-5. **Evidence opt-in**: WHERE the `with_evidence` option is set, the rollup MUST add each such row's linked and
-   unlinked rule counts from the evidence sources `CAP-DOCS-contract-evidence#evidence-report` runs; without it, the
-   rollup MUST run no evidence source and report those counts as `null`. A collection that cannot run adds the warning
-   `RULE_EVIDENCE_UNCOLLECTED` and reports those counts as `null`, and an unavailable source adds its
-   `EVIDENCE_SOURCE_UNAVAILABLE` warning, as `devkit docs show` does (`CAP-DOCS-contract-evidence` section 4).
-6. **Related decisions**: the rollup MUST report every accepted decision with a reference or a parsed outcome trace
-   (`CAP-DOCS-document-model#outcome-traces`) whose target is an area document or one of its rules, with the count of
-   its traces into the area and how many of those are planned and stale (`CAP-DOCS-document-model#trace-state`), and
-   MUST leave out superseded decisions.
-7. **Related operations guides**: the rollup MUST report every operations document that an area document lists in
-   `related_operations` or that references an area document.
-8. **Area active work**: WHERE the `active_work` option is set, the rollup MUST attach active work to every area
-   capability and other area document as `CAP-DOCS-document-lookup#active-work-providers` and
-   `CAP-DOCS-document-lookup#document-level-matching` define and report each document's work items; without it, the
-   rollup MUST NOT call an active-work provider and MUST report `active_work` as `null`.
-9. **Area blockers**: WHERE the `blockers` option is set, the rollup MUST report each blocker attached to an area
-   document by `CAP-DOCS-document-lookup#blocker-matching` with the area documents it attaches to, and the count of
-   distinct blockers attached to at least one area document; without it, the rollup MUST NOT call a blocker provider
-   and MUST report the blockers and their count as `null`.
-10. **Area notices never fail**: the rollup MUST return the warnings and notices it adds under its `notices` and MUST
-   NOT raise for them.
-11. **Area remarks**: WHERE the `with_remarks` option is set, the rollup MUST read the area's remarks of the selected
-   namespaces (`CAP-DOCS-volatile-remarks#remark-location`, `CAP-DOCS-volatile-remarks#remark-selection`), report each
-   with its kind, signals (`CAP-DOCS-volatile-remarks#remark-signals`) and renewals, and count them and the drifted
-   ones in the summary, skipping an invalid remark with its `REMARK_INVALID` warning; without it, the rollup MUST read
-   no remark file and report those counts as `null`.
+1. **Area rollup**: Each `AreaRollupUseCase` call MUST compute from the index in `list` namespaces (`namespace`,
+   `all_namespaces`, else current directory's selection, `CAP-DOCS-namespaces`) without writing files, fetching
+   or creating, moving or deleting Git refs.
+2. **Area membership**: The rollup MUST select all current indexed documents matching frontmatter `area` exactly
+   except case, excluding substrings.
+3. **Unknown area**: IF no indexed document in selected namespaces (history included) has that frontmatter
+   `area`, THEN the rollup MUST raise `DOCS_AREA_UNKNOWN` (`AreaUnknownError`). The fix MUST list their areas as returned by
+   `AreaListUseCase`.
+4. **Capability rows**: Each area capability MUST show status and counts of rules, planned and partial rules
+   (`CAP-DOCS-contract-evidence#computed-status`) and `entrypoints`. Area invariants follow with the same fields
+   except `entrypoints`.
+5. **Evidence opt-in**: With `with_evidence`, each row MUST include linked and unlinked counts from
+   `CAP-DOCS-contract-evidence#evidence-report` sources. Disabled means no source runs and `null` counts. Failed
+   collection warns `RULE_EVIDENCE_UNCOLLECTED` with `null` counts. Unavailable sources warn
+   `EVIDENCE_SOURCE_UNAVAILABLE` as in `devkit docs show` (`CAP-DOCS-contract-evidence` §4).
+6. **Related decisions**: The rollup MUST list accepted decisions referencing or tracing an area document or
+   rule (`CAP-DOCS-document-model#outcome-traces`), excluding superseded decisions. For each decision, count
+   traces into the area, including planned and stale subtotals (`CAP-DOCS-document-model#trace-state`).
+7. **Related operations guides**: The rollup MUST list operations documents referencing area documents or listed
+   in an area document’s `related_operations`.
+8. **Area active work**: With `active_work`, the rollup MUST report work items per area document including
+   capabilities (`CAP-DOCS-document-lookup#active-work-providers`,
+   `CAP-DOCS-document-lookup#document-level-matching`). Otherwise `active_work` is `null` without provider calls.
+9. **Area blockers**: With `blockers`, the rollup MUST list each matched blocker with its area documents
+   (`CAP-DOCS-document-lookup#blocker-matching`) and count distinct matched blockers. Otherwise list and count
+   are `null` without provider calls.
+10. **Area notices never fail**: The rollup MUST return warnings and notices under `notices` without raising.
+11. **Area remarks**: With `with_remarks`, the rollup MUST read area remarks in selected namespaces
+    (`CAP-DOCS-volatile-remarks#remark-location`, `CAP-DOCS-volatile-remarks#remark-selection`), report kind,
+    signals (`CAP-DOCS-volatile-remarks#remark-signals`) and renewals, summarize total and drifted counts and
+    skip invalid remarks with `REMARK_INVALID`. Otherwise no remark reads and `null` counts.
 
-Capabilities are reported by ID, the other area documents in kind order (the table of `CAP-DOCS-document-model`), then
-ID, and decisions and operations documents by ID. The summary names the area as its first document writes it. The
-rollup takes no paging option (`ADR-area-rollup`).
+Order capabilities, decisions and operations by ID, other area documents by kind (`CAP-DOCS-document-model`) then
+ID. Use the first document's area spelling in the summary. No paging (`ADR-area-rollup`).
 
 ### 3.9 Blockers Overlay (the rollup's `blockers`)
 
-1. **Blocker providers**: WHEN the area rollup use case given its `blockers` option computes blockers, devkit-docs
-   MUST call every callable registered in the entry-point group `devkit.docs.blockers`, in entry-point name order
-   (then value), as `provider(root, documents)`, and read its result as blocker items, each with an `id`, a `kind`
-   (`problem`, `question`, `dependency` or `feedback`), a one-line `summary`, a `source` reference and the
-   workspace-relative document `paths` it targets, plus the sources it skipped, each with a reason.
-2. **Blocker matching**: devkit-docs MUST attach a blocker to a document only when one of its `paths` equals the
-   document's indexed workspace-relative path; one document MAY carry several blockers, ordered by blocker ID, and a
-   blocker ID that several providers report is kept once, from the provider loaded first.
-3. **No blockers without a provider**: WHILE no provider is registered, the blockers overlay MUST be empty and add no
-   notice: devkit-docs reads no work status, envelope, feedback severity or branch for blockers itself.
-4. **Blocker provider failure isolation**: IF a blocker provider fails to load, raises or returns a malformed result,
-   THEN devkit-docs MUST leave that provider's whole result out, add one `DOCS_OVERLAY_FAILED` warning naming it
-   (`extension: <name>`) and still apply the other providers.
-5. **Skipped blocker sources reported**: WHEN a blocker provider reports skipped sources, devkit-docs MUST add one
-   `DOCS_BLOCKERS_PARTIAL` notice, at the `NOTICE` level, listing each source with its reason.
-6. **Blockers are read-only**: computing blockers MUST NOT write a file, fetch, or create, move or delete a Git ref,
-   and `show`, `list`, `resolve`, `refs`, `search` and the rules MUST NOT compute them.
+1. **Blocker providers**: With rollup `blockers`, devkit-docs MUST call all `devkit.docs.blockers` entry points
+   in name then value order as `provider(root, documents)`. Results give skipped sources with reasons and
+   blockers with `id`, `kind` (`problem`, `question`, `dependency` or `feedback`), one-line `summary`, `source`
+   reference and workspace-relative document `paths`.
+2. **Blocker matching**: Blocker `paths` MUST match exact indexed workspace-relative document paths. Documents
+   MAY carry multiple blockers sorted by ID. Keep each blocker ID once from the first reporting provider.
+3. **No blockers without a provider**: WHILE none is registered, blockers MUST be empty without notice.
+   devkit-docs itself reads no work status, envelope, feedback severity or branch for blockers.
+4. **Blocker provider failure isolation**: IF loading or calling fails or results are malformed, THEN
+   devkit-docs MUST discard that provider's entire result, warn once with `DOCS_OVERLAY_FAILED`
+   (`extension: <name>`) and apply other providers.
+5. **Skipped blocker sources reported**: For each blocker provider reporting skips, devkit-docs MUST list
+   sources and reasons in one `DOCS_BLOCKERS_PARTIAL` notice (`NOTICE`).
+6. **Blockers are read-only**: Blockers MUST NOT write files, fetch or create, move or delete Git refs. `show`,
+   `list`, `resolve`, `refs`, `search` and rules MUST NOT compute them.
 
-devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The provider contract is plain data:
-`{"items": [{"id", "kind", "summary", "source", "paths": [<path>, ...]}], "skipped": [{"source", "reason"}]}`; `id`,
-`summary` and `source` are nonempty text.
+Collapse `summary` whitespace to single spaces. `id`, `summary` and `source` are nonempty text. Providers return
+plain data:
+`{"items": [{"id", "kind", "summary", "source", "paths": [<path>, ...]}], "skipped": [{"source", "reason"}]}`.
 
 ### 3.10 Document graph
 
 1. **Graph discovery**: `docs graph schema` MUST show node labels, relationships, scalar properties, directions,
    selection, syntax, limits and a runnable parameterized example.
-2. **Read-only query**: The graph MUST accept only one parsed read-only Cypher statement from the published
-   subset, excluding mutation, procedures, extension loading and access to external files or networks.
+2. **Read-only query**: The graph MUST accept only one parsed read-only Cypher statement in the published
+   subset, excluding mutations, procedures, extension loading and external file or network access.
 3. **Bound parameters**: The engine MUST receive named parameter values separately from the statement.
 4. **Execution budget**: IF execution exceeds 10 seconds or is interrupted, THEN the command MUST stop the reader
    and exit 2 without partial results.
-5. **Bounded traversal**: WHEN paths, detail or query results exceed the record limit (default 50, maximum 500)
-   or the 65,536-byte data budget, the command MUST mark the returned sequence of complete records as truncated.
+5. **Bounded traversal**: Beyond the record limit (default 50, maximum 500) or 65,536 data bytes, paths, detail
+   and query MUST mark complete-record sequences truncated.
 6. **Optional engine**: Ordinary document commands, rules, schema, paths and detail MUST work without GraphQLite.
-7. **Graph selection**: The graph MUST apply namespace and history selection after repository-wide resolution,
-   omitting filtered endpoints and their edges and defaulting to current documents across all namespaces.
-8. **Directed paths**: The graph MUST show distinct paths up to the selected depth (1 to 3) in order of length
-   then directed hop keys, ending a branch after a return to a document already on that path.
-9. **Rule seed**: WHEN the seed names a rule, the first hop MUST follow `CAP-DOCS-document-lookup#rule-refs`
-   with subsequent hops joined by document.
-10. **Review summary**: Each hop MUST appear once in authored direction with its count grouped by physical
-    source, source rule, relation, target and any unresolved reason, naming each cited target rule and any error of
-    that rule.
-11. **Citation detail**: WHEN expanding a grouped hop, the graph MUST page every contributing occurrence in
-    source order with its written target, field, workspace-relative path, line, column and character span.
-12. **Changed evidence**: IF the evidence of a hop changes, THEN detail MUST refuse the handle with exit 2 and
-    direct the caller to repeat the traversal.
-13. **Cypher rows**: The graph MUST preserve the requested columns, row multiplicity, nulls and explicit ordering
-    within the result limit, applying DISTINCT only when requested.
-14. **Cypher depth**: The parser MUST require positive literal ordered bounds for directed ranges and reject
-    statements whose maximum total hops across all patterns exceed 3.
+7. **Graph selection**: After repository-wide resolution the graph MUST omit endpoints and edges filtered by
+   namespace or history (default current documents across all namespaces).
+8. **Directed paths**: The graph MUST list distinct paths to selected depth (1–3) by length then directed hop
+   keys, stopping branches after revisiting a document on that path.
+9. **Rule seed**: For rule seeds the first hop MUST follow `CAP-DOCS-document-lookup#rule-refs`, later hops
+   joining by document.
+10. **Review summary**: Each hop MUST appear once in authored direction, counted by physical source, source
+    rule, relation, target and unresolved reason, naming cited target rules and their errors.
+11. **Citation detail**: Hop expansion MUST page all contributing occurrences in source order with written
+    target, field, workspace-relative path, line, column and character span.
+12. **Changed evidence**: For changed hop evidence detail MUST reject the handle, exit 2 and advise repeating
+    traversal.
+13. **Cypher rows**: Within result limits the graph MUST preserve requested columns, row multiplicity, nulls and
+    explicit order, applying DISTINCT only on request.
+14. **Cypher depth**: The parser MUST require positive ordered literal bounds for directed ranges and reject
+    statements whose maximum total across all patterns exceeds 3 hops.
 15. **Engine availability**: IF the optional engine cannot load, THEN query MUST exit 2 with an installation remedy.
-16. **Oversized citation**: IF one occurrence exceeds the detail budget, THEN detail MUST mark omitted text,
-    retain the source locator and count the item as returned for paging.
+16. **Oversized citation**: For an over-budget occurrence detail MUST mark omitted text, retain the source
+    locator and count it as returned for paging.
 17. **Query input**: The parser MUST refuse a statement or JSON parameter object over 8,192 UTF-8 bytes each.
-18. **String fidelity**: IF an input string contains an embedded NUL, THEN query MUST reject that parameter or
-    indexed graph property before the engine can silently shorten it.
-19. **Oversized hop**: IF the hops of one path exceed the full data budget, THEN paths MUST mark the result
-    truncated and omit the largest hops, keeping their handle, count, relation, target and rule errors and
-    proposal flag so the caller can still open detail.
-20. **Change inputs**: The change report MUST compare HEAD with the working tree including eligible untracked
-    documents by default or with the selected commit index under `--staged`.
-21. **Snapshot isolation**: Each projection MUST read every document, replacement statement and document setting from
-    its own captured input.
-22. **Snapshot refusal**: IF capture or revalidation cannot list or read an input or detects a changed snapshot, THEN
-    the command MUST exit 2 with `DOCS_GRAPH_SNAPSHOT` for read errors or `DOCS_GRAPH_CHANGED` for a changed input
-    without a report.
+18. **String fidelity**: Before engine truncation query MUST reject parameters and indexed graph properties
+    containing embedded NUL.
+19. **Oversized hop**: IF one path's hops exceed the full data budget, THEN paths MUST signal truncation and
+    omit largest hops, retaining handle, count, relation, target and rule errors and proposal flag for detail.
+20. **Change inputs**: Changes MUST compare HEAD to the working tree including eligible untracked documents or,
+    with `--staged`, to the selected commit index.
+21. **Snapshot isolation**: Each projection MUST read all documents, replacement statements and document
+    settings from its own capture.
+22. **Snapshot refusal**: During capture or revalidation, listing or read failures (`DOCS_GRAPH_SNAPSHOT`) and
+    input changes (`DOCS_GRAPH_CHANGED`) MUST cause exit 2 without a report.
 23. **Read isolation**: The command MUST leave files and Git state unchanged.
-24. **Relationship changes**: The report MUST order losses of resolution before other semantic changes and list
+24. **Relationship changes**: Reports MUST list resolution losses first, other semantic changes next and
     location-only moves last.
 25. **Repeated citations**: The report MUST count each distinct transition by physical source, source rule, fragment
     and both sides' relation, spelling, endpoint, resolution and supersession semantics.
-26. **Snapshot citation detail**: WHEN expanding a transition, the report MUST page each contributing occurrence in
-    source order with the field and locator on each applicable side.
+26. **Snapshot citation detail**: Transition detail MUST page all contributing occurrences in source order with
+    field and locator on each applicable side.
 27. **Change evidence**: IF the evidence of a change group changes, THEN detail MUST reject the handle with exit 2.
-28. **Change report budget**: The report MUST page changes and detail within the existing graph limits, retaining a
-    usable handle or source locator for an oversized record.
-29. **Comparison membership**: The reader MUST apply the ordinary document walk's eligibility rules to every compared
-    input, including exclusion of hidden Markdown files.
-30. **Change pairing**: WHEN an unchanged citation changes its derived relation, the report MUST show both relations
-    in a single transition.
-31. **Comparison namespace**: IF the selected namespace is unknown on either side, THEN the report MUST reject the
-    request with `ARGUMENT_INVALID`.
-32. **Committable index**: IF the selected index contains any unmerged or intent-to-add entry, even outside
-    the document roots, THEN staged comparison MUST exit 2 with `DOCS_GRAPH_SNAPSHOT` without a report.
-33. **Interaction views**: The graph MUST derive element-by-action and step-by-element matrices and read-only Cypher interaction links from the same occurrences for the selected view.
-34. **Interaction selection**: IF the source or a resolved endpoint falls outside the view, THEN the graph MUST exclude that interaction from both presentations.
-35. **Matrix direction**: WHEN a matrix is requested for a UX element, the graph MUST select its authored rows for outgoing traversal or rows targeting it for incoming traversal.
-36. **Matrix input**: IF a matrix request names a resolved non-UX seed or an explicit depth, THEN the command MUST exit 2 with `ARGUMENT_INVALID`.
-37. **Route distinction**: WHEN summarizing a matrix cell, the graph MUST distinguish routes by physical source, item association, action, step bindings, state transition, destination and capability citations including their fragments and rule errors.
-38. **Route count**: WHEN counting a route in a cell, the graph MUST count each contributing row once before paging.
-39. **Matrix traceability**: WHEN expanding a route handle, detail MUST page all contributing occurrences in source order with their exact cells and source locations.
-40. **Matrix evidence change**: IF any contributing evidence of a route changes, THEN detail MUST reject the handle with exit 2 and `ARGUMENT_INVALID`.
-41. **Matrix budget**: WHEN paging matrices or their detail, the graph MUST apply the graph limits with a usable next offset and a handle or source locator for each oversized record.
+28. **Change report budget**: Changes and detail MUST page within graph limits, retaining usable handles or
+    source locators for oversized records.
+29. **Comparison membership**: Each input MUST follow ordinary document walk eligibility, excluding hidden
+    Markdown files.
+30. **Change pairing**: For unchanged citations changing derived relation, reports MUST show both relations in
+    one transition.
+31. **Comparison namespace**: A selected namespace unknown on either side MUST raise `ARGUMENT_INVALID`.
+32. **Committable index**: Any unmerged or intent-to-add entry in the selected index, even outside document
+    roots, MUST fail staged comparison with exit 2 and `DOCS_GRAPH_SNAPSHOT` without a report.
+33. **Interaction views**: Both matrices (element-by-action, step-by-element) and read-only Cypher interaction
+    links MUST use the same selected occurrences.
+34. **Interaction selection**: Both presentations MUST exclude interactions with source or resolved endpoint
+    outside the view.
+35. **Matrix direction**: For a UX element the matrix MUST select its authored rows for outgoing traversal
+    or rows targeting it for incoming traversal.
+36. **Matrix input**: A resolved non-UX matrix seed or explicit depth MUST cause exit 2 with `ARGUMENT_INVALID`.
+37. **Route distinction**: Matrix cells MUST distinguish routes by physical source, item association, action,
+    step bindings, state transition, destination and capability citations including fragments and rule errors.
+38. **Route count**: Route counts per cell MUST include each contributing row once before paging.
+39. **Matrix traceability**: Route detail MUST page all contributing occurrences in source order with exact
+    cells and source locations.
+40. **Matrix evidence change**: Changed route evidence MUST invalidate the handle in detail (exit 2,
+    `ARGUMENT_INVALID`).
+41. **Matrix budget**: Matrix and detail pages MUST respect graph limits with usable next offset and handle or
+    source locator per oversized record.
 42. **Engine independence**: Matrix listing and expansion MUST work without the optional Cypher engine.
-43. **Path continuation**: WHEN paths remain after a page of ordinary paths, the graph MUST report the exact total
-    and the next offset.
+43. **Path continuation**: Nonfinal ordinary path pages MUST report exact total and next offset.
 44. **Page progress**: WHEN the offset is below the total, a page of ordinary paths MUST contain at least one path.
-45. **Hidden history**: WHEN paths have depth 1 and the view omits historical documents joined to the seed by one hop
-    in the selected direction, ordinary paths MUST report their count, and text output MUST print the command that
-    includes them.
-46. **Filtered seed**: IF the selected view omits the seed, THEN the command MUST exit 2 with `ARGUMENT_INVALID` naming
-    each filter that omits it and a command without that filter.
-47. **Rule-seeded evidence**: WHEN the seed names a rule, the count and detail of a first hop MUST cover only the
-    citations that the rule selects.
-48. **Single evidence command**: WHEN given a handle from paths, a matrix or a change report, detail MUST page its
-    contributing occurrences without the options of the listing.
+45. **Hidden history**: At depth 1, if the view hides historical documents one hop from the seed in the
+    selected direction, ordinary paths MUST report their count and text output MUST print the command including them.
+46. **Filtered seed**: For a filtered seed the command MUST exit 2 with `ARGUMENT_INVALID` naming each excluding
+    filter and a command without it.
+47. **Rule-seeded evidence**: For rule seeds first-hop counts and detail MUST cover only rule-selected
+    citations.
+48. **Single evidence command**: Given a path, matrix or change report handle, detail MUST page contributing
+    occurrences without listing options.
 
-A loss means a resolved document, rule or entry becomes unresolved.
-Resolving a formerly missing or ambiguous document without its cited rule or entry is a change.
-Tie breaks use source ID, path, the earlier relation (or later on addition), then compact JSON bytes of
-`[source_rule, fragment, before, after]` with each present side encoded as an array in §4.3 field order.
-A filtered endpoint removes the occurrence from that view.
-An unresolved target alone does not make a comparison fail. Changes run without the optional query engine.
-For the capture, pairing and handle derivation see `DESIGN-document-graph-refresh`.
+Loss means a resolved document, rule or entry stops resolving. Resolving a missing or ambiguous document without
+its cited rule or entry still counts as change. Break ties by source ID, path, earlier relation (later for
+additions), then compact JSON bytes of `[source_rule, fragment, before, after]` with present sides as arrays in
+§4.3 field order. Filtered endpoints exclude occurrences. Unresolved targets alone do not fail comparison.
+Changes need no query engine. See `DESIGN-document-graph-refresh` for capture, pairing and handles.
 
-A directed hop key orders the source ID, path and source rule before the relation, target ID or written name,
-target path and unresolved reason. A hop handle is `h-` and 16 hexadecimal characters of the SHA-256 digest over that
-key, the rule of an incoming rule seed and the occurrences ordered by character span and occurrence ID. An occurrence ID
-combines its physical source path, starting offset and ordinal in that document. Matrix handles start with `m-` and
-change handles with `c-`. The view is no part of a hop or route handle, because a view shows all citations of a document
-pair, or all rows of a route, or none. Detail rebuilds the evidence from Markdown and compares the complete handle.
-A handle expires when its citations change in text or position, or when they resolve differently: another target path, rule
-error or supersession scope, or another text or line of a matrix step or item. An edit to an unrelated document or an
-unrelated commit keeps it valid.
-A unique alias selects its owner's physical path even if other files share that owner's canonical ID.
-A limit outside 1–500 fails with `ARGUMENT_INVALID`. Graph reads may reuse the index memo without writing it.
-No database or handle registry persists across invocations.
+Directed hop keys order source ID, path, source rule, relation, target ID or written name, target path and
+unresolved reason. A hop handle joins `h-` and 16 hex characters of SHA-256 over that key, any incoming rule
+seed's rule and occurrences ordered by character span then occurrence ID (physical source path, starting offset,
+ordinal within document). Matrix handles start `m-`, change handles `c-`. Hop and route handles exclude view
+because it selects all or no citations per document pair or rows per route.
+
+Detail rebuilds Markdown evidence and compares full handles. Changed citation text, position or resolution
+expires handles, including changes to target path, rule error, supersession scope or matrix step/item text or
+line. Unrelated document edits and commits preserve validity. Unique aliases select physical owners even for
+duplicate canonical IDs.
+Limits outside 1–500 raise `ARGUMENT_INVALID`. Graph reads may reuse the index memo read-only. No database or
+handle registry persists across calls.
 
 ### 3.11 Choices by subject
 
@@ -602,83 +552,59 @@ For `devkit docs resolve KN-<slug>#<key>` the `KNOWLEDGE_ENTRY` line and JSON re
 
 ### 3.13 Independent lookup batches
 
-1. **Batch validation**: IF a batch has invalid structure or any request fails a source-independent
-   argument check, THEN the command MUST refuse the whole batch with `ARGUMENT_INVALID` and exit 2
-   before reading documents.
+1. **Batch validation**: IF structure or any source-independent argument check fails, THEN reject the batch
+   before reading documents. The command MUST exit 2 with `ARGUMENT_INVALID`.
    Test: `packages/devkit-docs/tests/unit/features/documents/test_batch.py`.
-2. **Ordered answers**: WHEN a valid batch can load its workspace, the command MUST return one
-   outcome per position in input order starting at 1, including duplicates, empty pages and lookup failures.
+2. **Ordered answers**: After successful workspace load a valid batch MUST return one outcome per input position
+   in order from 1, including duplicates, empty pages and lookup failures.
    Test: `packages/devkit-docs/tests/integration/features/documents/test_graph.py`.
-3. **Independent choices**: WHEN batching selections against the same sources, the reader MUST
-   preserve each standalone page's ordered passages, requested text, statuses, scopes, bases, match
-   reasons, consumers, purposes and visible notices.
+3. **Independent choices**: On unchanged sources batches MUST preserve each standalone page’s ordered passages,
+   requested text, statuses, scopes, bases, match reasons, consumers, purposes and visible notices.
    Test: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`.
-4. **Independent traversals**: WHEN batching ordinary paths on unchanged sources, the graph MUST
-   preserve each standalone traversal's direction, visibility, order, handles and page budgets,
-   including the oversized-hop fallback.
+4. **Independent traversals**: On unchanged sources ordinary path batches MUST preserve standalone direction,
+   visibility, order, handles and page budgets including oversized-hop fallback.
    Test: `packages/devkit-docs/tests/integration/features/documents/test_graph.py`.
-5. **Batch diagnostics**: WHEN several requests report the same condition after visibility and
-   selection, the command MUST emit one advisory naming exactly the affected positions in order.
+5. **Batch diagnostics**: For each shared condition after visibility and selection, emit one advisory. It MUST
+   name exactly the affected positions in order.
    Test: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`.
-6. **Batch continuation**: WHEN a page has more results, the command MUST give a continuation
-   for that request alone using its original selection and next offset.
+6. **Batch continuation**: Each nonfinal page MUST give a request-only continuation with original selection and
+   next offset.
    Test: `packages/devkit-docs/tests/integration/features/documents/test_graph.py`.
-7. **Fresh batch**: WHEN a later invocation starts, the reader MUST use current evidence under
-   the standalone freshness rules.
+7. **Fresh batch**: Each invocation MUST use current evidence under standalone freshness rules.
    Test: `packages/devkit-docs/tests/e2e/features/documents/test_graph.py`.
-8. **Batch exit**: WHEN a batch returns results, the command MUST exit with the highest individual
-   exit code under the invocation's strictness setting.
+8. **Batch exit**: Batches with results MUST return the highest individual exit code under invocation
+   strictness.
    Test: `packages/devkit-docs/tests/e2e/features/documents/test_choices.py`.
 
-A condition includes its source, reason, severity, code and remedy. Section 3.1 still governs which
-index warnings reach each reader. Choices exclude hidden scan failures. Graph paths retain the
-repository-wide index warnings of an ordinary traversal. A missing choice owner remains a warning.
-Resolution, visibility and unknown namespace errors affect only their own requests. A shared load failure prevents all
-answers and uses the ordinary command error envelope.
+Conditions comprise source, reason, severity, code and remedy. Under §3.1, choices suppress hidden scan failures
+and warn on missing owners. Graph paths keep ordinary repository-wide index warnings. Resolution, visibility and
+unknown namespace errors stay request-local. Shared load failures return only the ordinary command error
+envelope.
 
 ## 4. Interfaces & Data Contracts
 
 ### 4.1 Usage
 
+See the [command reference](../../../reference/development/reference/docs.md#usage).
+Use `devkit docs resolve ID...` for paths and rule or entry lines, `refs ID [--direction in|out] [--supersedes]`
+for citations or replaced scope and `list [KIND]...` for filtered browsing (§3.4).
+`devkit docs graph` offers `schema`, `paths ID [--direction in|out] [--depth N]`, `detail HANDLE`, `changes` and
+bounded Cypher `query` (§§3.10, 4.3).
+
 ```bash
 devkit docs choices --owner CAP-DLV-adaptive-development --namespace global
-devkit docs choices --subject delegation --all-namespaces --text --format json
-devkit docs choices --area delivery --limit 0
-devkit docs choices --namespace mobile
-devkit docs graph schema
-devkit docs graph changes --staged --history --namespace global --offset 0 --limit 50 --format json
-devkit docs graph paths CAP-DOCS-document-model#outcome-traces --direction in --depth 2
-devkit docs graph paths CAP-DOCS-document-model --direction in --limit 50 --offset 50   # the next page
-devkit docs graph detail h-8eaf6e86e4d93f09           # the citations behind a listed hop
-devkit docs refs ADR-example --supersedes            # the decisions it supersedes, with replaced scope
-devkit docs refs ADR-example --supersedes --direction in  # the ADRs superseding it
-devkit docs resolve CAP-CORE-search UC-find-docs     # the path of each ID
-devkit docs resolve 'CAP-CORE-search#ranking'       # the path and line of one rule
-devkit docs refs 'CAP-CORE-search#ranking' --direction in  # who cites that rule
-devkit docs refs CAP-CORE-search                      # what it references
-devkit docs refs CAP-CORE-search --direction in       # what references it
-devkit docs list usecase --status active --area core  # browse
-devkit docs knowledge --all-namespaces
-devkit docs terms pivot --topic animation
-devkit docs list knowledge --topic animation
-devkit docs resolve KN-animation-glossary#pivot
-devkit docs list capability --file src/engine/        # documents owning a code path
-devkit docs list spec --history --all-namespaces      # completed bundles too, every package
-devkit docs list milestone --history                 # include done/dropped milestones
-devkit docs list feedback --where severity=critical -n 0   # open critical feedback (settled ones are historical)
-devkit docs list feedback --status resolved            # resolved feedback, without --history
-devkit docs list capability --active-work             # capabilities an active proposal or spec targets
+devkit docs refs ADR-example --supersedes
+devkit docs resolve CAP-CORE-search UC-find-docs
+devkit docs refs 'CAP-CORE-search#ranking' --direction in
 ```
 
-`devkit docs choices --batch JSON` and `devkit docs graph paths --batch JSON` accept a nonempty
-array of request objects in place of all selection, seed and paging flags. See the
-[command reference](../../../reference/development/reference/docs.md#batch-independent-lookups)
-for fields, limits and retry examples. Matrix queries remain separate.
+`devkit docs choices --batch JSON` and `devkit docs graph paths --batch JSON` replace selection, seed and paging
+flags with a nonempty request-object array. Excludes matrices. See
+[fields, limits and retries](../../../reference/development/reference/docs.md#batch-independent-lookups).
 
-For standalone `choices` without paths, supply one of `--owner`, `--subject` and `--area` or select a namespace
-explicitly. Add one `--mode KEY` for an explanation. With `--path FILE` (repeatable), supply a mode
-and at most one feature owner. Namespace selection follows `list`. Use `--text` to
-include exact passage text. Section 3.5 covers `--offset` and `--limit`.
+Without paths, standalone `choices` requires `--owner`, `--subject`, `--area` or explicit namespace selection
+as in `list`. Add one `--mode KEY` to explain. Repeatable `--path FILE` requires a mode and allows only an
+optional feature owner as seed. `--text` includes exact passages. See §3.5 for `--offset` and `--limit`.
 
 `devkit docs knowledge` and `devkit docs terms [SPELLING] [--topic TOPIC]` accept
 `--namespace NAME` or `--all-namespaces` and §3.5 paging. Text prints one `[TOPIC]`
@@ -689,33 +615,26 @@ Term rows add `address`, `name`, `meaning`, `path` and `line` (ID declaration or
 
 ### 4.2 Text Output
 
-Each batch block starts with `[REQUEST: position=1]` using its input position. A failure still
-has a header. Successful blocks retain ordinary rows, page-local numbering and continuation lines.
-Stderr messages include the affected positions, for example `requests=1,3`.
+Each batch block, failures included, starts with `[REQUEST: position=1]` for its input position. Success retains
+ordinary rows, page-local numbering and continuations. Stderr identifies positions (`requests=1,3`).
+
+- `resolve` emits `[DOCUMENT: <id> kind= status= path=]`,
+  `[CAP_RULE: <document ID>#<slug> document=<document ID> document_status= path= line= name=]` for either
+  rule-bearing kind or `[KNOWLEDGE_ENTRY: <id> document= path= line= name=]`. Append `alias=<alias>` for document
+  aliases including in compound IDs.
+- `refs` emits `[REF: <id> path= status= fields= count=]` (§3.3).
+- `list` emits
+  `[DOCUMENT: <id> kind= status= path= [overlay fields] active_work= tasks= task_kind= planning_effort= dev_effort= severity= scope= target= namespace= title=]`.
+  Show `tasks=` only for specs. See §3.4 for proposal, feedback, namespace and active-work conditions and §3.6
+  for overlay fields such as `planning_branch=`.
+- Use `-` for empty, `yes`/`no` for booleans and JSON strings for values containing whitespace, quotes,
+  brackets, `=` or backslash. Paging follows §3.5.
 
 ```text
-[KNOWLEDGE_ENTRY: KN-animation-glossary#pivot document=KN-animation-glossary path=docs/reference/knowledge/animation/glossary.md line=10 name=Pivot]
-[DOCUMENT: UC-find-docs kind=usecase status=active path=docs/behavior/usecases/core/UC-find-docs.md]
 [REF: UC-find-docs path=docs/behavior/usecases/core/UC-find-docs.md status=active fields=body,usecases count=2]
 [REF: UC-removed path=- status=- fields=body count=1]
 [DOCUMENT: SPEC-search kind=spec status=draft path=specs/2026-10/20261002-search/spec.md tasks=1/2 title="Search"]
-[DOCUMENT: PROP-search kind=proposal status=draft path=docs/work/proposals/PROP-search/proposal.md task_kind=feature planning_effort=medium dev_effort=medium title="Search"]
-[DOCUMENT: FB-slow-sync kind=feedback status=open path=specs/2026-10/feedback/20261013-slow-sync.md severity=critical scope=upstream target="devkit sync" title="Sync blocks"]
-[PAGE: total=42 offset=0 limit=20 count=20 next=20 hidden=3]
-[NEXT_CMD: uv run devkit docs list spec --limit 20 --offset 20]
-[HISTORY_CMD: uv run devkit docs list spec --history]
 ```
-
-`resolve` prints `[DOCUMENT: <id> kind= status= path=]`, with `alias=<alias>` appended when the argument was an
-alias, and for a rule ID
-`[CAP_RULE: <document ID>#<slug> document=<document ID> document_status= path= line= name=]` for a rule of either kind
-that has rules, with `alias=<alias>` appended
-when the document part was an alias; `list` prints
-`[DOCUMENT: <id> kind= status= path= [overlay fields] tasks= task_kind= planning_effort= dev_effort= severity= scope= target= namespace= title=]`, `tasks=` only on spec lines, `task_kind=`, `planning_effort=` and `dev_effort=` only on proposal lines, `severity=`, `scope=` and
-`target=` only on feedback lines, `namespace=` only with registered namespaces, and the overlay fields (3.6), such as
-`planning_branch=`, only on documents an overlay names; with `--active-work` only, `active_work=<work IDs>` follows the
-overlay fields. Values follow devkit's sentinel conventions: `-` for empty, `yes`/`no` for booleans, a JSON
-string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 
 `refs --supersedes` prints `[REF: <id> path= status= scope=whole|partial line= text=]` per pair, then the page lines.
 
@@ -819,35 +738,34 @@ omission raises `ARGUMENT_INVALID`. The byte limit covers graph data, excluding 
 
 ### 4.4 Exit Codes
 
-Successful lookups exit `0`. Argument errors, unavailable graph engines, failed graph queries and
-unverifiable comparisons exit `2`. An unresolved or duplicated document, rule or entry ID also exits `2` outside
-`choices`. In `choices`, a valid owner key that cannot be resolved gives a warning.
-Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
+Success and notices exit `0`, warnings `0` (`1` under `--strict`). Argument errors, unavailable graph engines,
+failed graph queries, unverifiable comparisons and unresolved or duplicate document, rule or entry IDs outside
+`choices` exit `2`. Unresolvable valid `choices` owner keys warn.
 
 ### 4.5 Error Codes
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
-| `DOCS_CHOICES_INCOMPLETE` | `WARNING` | `devkit_docs.base.errors.ChoicesIncompleteWarning` | `choices` cannot verify a source, owner, passage, adoption, scope, basis, path declaration or purpose link. Restore access to the reported source or repair missing, conflicting, ambiguous or cyclic links. |
-| `DOCS_GRAPH_SNAPSHOT` | `ERROR` | `AdvisoryError` | Capture or revalidation failed. Repair access, resolve conflicts and stage or remove any intent-to-add entries before retrying. |
+| `DOCS_CHOICES_INCOMPLETE` | `WARNING` | `devkit_docs.base.errors.ChoicesIncompleteWarning` | `choices` cannot verify source, owner, passage, adoption, scope, basis, path declaration or purpose link. Restore access or repair missing, conflicting, ambiguous or cyclic links. |
+| `DOCS_GRAPH_SNAPSHOT` | `ERROR` | `AdvisoryError` | Capture or revalidation failed. Repair access, resolve conflicts and stage or remove intent-to-add entries before retry. |
 | `DOCS_GRAPH_CHANGED` | `ERROR` | `AdvisoryError` | Inputs changed during comparison. Retry once they are stable. |
 | `CONFIG_INVALID` | `ERROR` | `ConfigError` | A captured project configuration is malformed TOML. Repair the indicated snapshot. |
-| `DOCS_GRAPH_ENGINE` | `ERROR` | `AdvisoryError` | The engine could not load or execute the query. |
-| `DOCS_GRAPH_TIMEOUT` | `ERROR` | `AdvisoryError` | Query execution exceeded its deadline or was interrupted. |
+| `DOCS_GRAPH_ENGINE` | `ERROR` | `AdvisoryError` | Engine load or query failed. |
+| `DOCS_GRAPH_TIMEOUT` | `ERROR` | `AdvisoryError` | Query timed out or was interrupted. |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |
-| `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID; `[TARGET]` lists them. |
+| `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | Multiple documents declare this ID. `[TARGET]` lists them. |
 | `DOCS_ENTRY_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedEntryError` | Missing or malformed key in the resolved document. |
-| `DOCS_ENTRY_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateEntryError` | The resolved glossary declares a key more than once. |
-| `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.UnresolvedRuleError` | `resolve`, `refs`, `graph paths`: a rule ID whose fragment is not a valid slug or names no rule of the resolved capability. |
-| `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`, `graph paths`: several rules of the document share the slug; `[TARGET]` lists their lines. |
-| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | Outside `choices`, the index reports a directory or entry it cannot inspect under `docs/` or `specs/`. It also reports and omits unreadable files and files with malformed frontmatter. A missing optional root produces no warning. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
-| `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `AreaRollupUseCase` raises it: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); its fix lists the areas those documents carry. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | Invalid batch structure, a repeated batch flag, an outer selector with a batch, a tokenless spelling, invalid topic or topic used with other list kinds, invalid or competing choice seeds, an invalid mode, path or selector combination, a choice query without a seed, path or explicit namespace selection, an invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
-| `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list` or graph data commands: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
-| `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
-| `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work`, `show` and the area rollup's `active_work` option: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#provider-failure-isolation`); the area rollup's `blockers` option: a `devkit.docs.blockers` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#blocker-provider-failure-isolation`). Its result is left out and the detail names it (`extension: <name>`). A command's exit code is that of any other warning (4.4); the rollup returns it under `notices`. |
-| `DOCS_ACTIVE_WORK_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.ActiveWorkPartialNotice` | `list --active-work`, `show` and the area rollup's `active_work` option: a provider skipped sources (`CAP-DOCS-document-lookup#skipped-sources-reported`); `[DETAIL]` lists `<source>: <reason>`. A command's exit code is unchanged, also under `--strict`. |
-| `DOCS_BLOCKERS_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.BlockersPartialNotice` | The area rollup's `blockers` option: a blocker provider skipped sources (`CAP-DOCS-document-lookup#skipped-blocker-sources-reported`); `[DETAIL]` lists `<source>: <reason>`. The rollup returns it under `notices`. |
-| `REMARK_INVALID` | `WARNING` | `devkit_docs.features.remarks.models.errors.RemarkInvalidWarning` | The area rollup's `with_remarks` option: a remark file of the area is no valid remark and is skipped (`CAP-DOCS-volatile-remarks#remark-reads`). The rollup returns it under `notices`. |
-| `DOCS_LIST_STATUS_UNKNOWN` | `NOTICE` | `devkit_docs.base.errors.ListStatusUnknownNotice` | `list --status`: a value no indexed document of the selected kinds (every kind without `KIND`) carries as its shown status (3.6), whatever its history or namespace; `[FIX]` lists the statuses that do occur. The filter still applies and the exit code is unchanged. |
-| `DOCS_LIST_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.base.errors.ListAreaNoMatchNotice` | `list --area`: no document the other filters select, historical included, has an area containing the text (`CAP-DOCS-document-lookup#area-without-a-match`); `[FIX]` lists the areas those documents carry. The filter still applies and the exit code is unchanged. |
+| `DOCS_ENTRY_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateEntryError` | Repeated key in resolved glossary. |
+| `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.UnresolvedRuleError` | `resolve`, `refs`, `graph paths` encounter an invalid slug or missing rule in a resolved capability. |
+| `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`, `graph paths` encounter repeated slugs within a document. `[TARGET]` lists lines. |
+| `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | Outside `choices`, warn on uninspectable directories or entries under `docs/` or `specs/`. Warn and omit unreadable files and malformed frontmatter. Missing optional roots are silent. `refs` retains warnings before `DOCS_ID_UNRESOLVED` (JSON `notices` in `{"error": ...}`). Keep parseable workspaces indexed and visible for repair despite conflicting records, unregistered namespaces or identity collisions. |
+| `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | No indexed frontmatter `area` match across selected namespaces including history. `AreaRollupUseCase` suggests their areas (`CAP-DOCS-document-lookup#unknown-area`). |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | Invalid batch structure, repeated batch flag or outer selector with batch. Tokenless spelling or invalid topic or list kind for topic. Invalid or competing choice seeds, mode, path or selector combination, or no seed, path or explicit namespace selection for choices. Invalid graph request or stale handle. Rule or non-decision ID for `refs --supersedes`. Negative `--limit` or `--offset`. `--where` missing `=`, field or value. Unknown `--namespace` or combined with `--all-namespaces` in `list` (also area `namespace` and `all_namespaces`). |
+| `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | Malformed `[tool.docs]` including namespaces in `list` or graph data commands (`CAP-DOCS-namespaces`). |
+| `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file` violates `CAP-TRACE-code-entrypoints` path contract. |
+| `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | Load, call or result failure for `list` (`devkit.docs.status_overlay`, including invalid or reserved fields, §3.6), `list --active-work`, `show` or rollup `active_work` (`devkit.docs.active_work`, `CAP-DOCS-document-lookup#provider-failure-isolation`), or rollup `blockers` (`devkit.docs.blockers`, `CAP-DOCS-document-lookup#blocker-provider-failure-isolation`). Omit its result and identify `extension: <name>` in detail. CLI exits per §4.4. Rollup returns `notices`. |
+| `DOCS_ACTIVE_WORK_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.ActiveWorkPartialNotice` | Skipped provider sources in `list --active-work`, `show` or rollup `active_work` (`CAP-DOCS-document-lookup#skipped-sources-reported`). `[DETAIL]` lists `<source>: <reason>`. Exit unchanged even under `--strict`. |
+| `DOCS_BLOCKERS_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.BlockersPartialNotice` | Skipped provider sources in rollup `blockers` (`CAP-DOCS-document-lookup#skipped-blocker-sources-reported`). `[DETAIL]` lists `<source>: <reason>` under `notices`. |
+| `REMARK_INVALID` | `WARNING` | `devkit_docs.features.remarks.models.errors.RemarkInvalidWarning` | Rollup `with_remarks` skips invalid area remarks and reports under `notices` (`CAP-DOCS-volatile-remarks#remark-reads`). |
+| `DOCS_LIST_STATUS_UNKNOWN` | `NOTICE` | `devkit_docs.base.errors.ListStatusUnknownNotice` | `list --status` value absent from shown statuses (§3.6) across selected kinds (default all), history and namespaces. `[FIX]` lists observed statuses. Filter and exit unchanged. |
+| `DOCS_LIST_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.base.errors.ListAreaNoMatchNotice` | `list --area` substring absent after other filters, including history (`CAP-DOCS-document-lookup#area-without-a-match`). `[FIX]` lists remaining areas. Filter and exit unchanged. |
