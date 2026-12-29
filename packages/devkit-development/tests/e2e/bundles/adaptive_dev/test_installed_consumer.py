@@ -21,6 +21,7 @@ from typing import Any
 
 import pytest
 from distsupport import wheels as wheel_support
+from spec_support.context_sources import check_links, check_spans, installed
 
 # No conftest here provides the shared session cache fixture; expose it to this module by name.
 wheel_cache = wheel_support.wheel_cache
@@ -333,6 +334,24 @@ def test_installed_adaptive_dev_with_spec(tmp_path: Path, installation: Installa
     for role in KERNEL_ROLES:
         assert (consumer.root / f".devkit/managed/development/adaptive/roles/{role}.md").is_file()
     context = json.loads(consumer.cli("get-context", "development"))
+    rendered = installed(
+        consumer.root,
+        {
+            "development": context["constitution"],
+            "docs": json.loads(consumer.cli("get-context", "docs"))["constitution"],
+        },
+    )
+    # Mutate only the consumer view. Trigger.cfg makes the corresponding
+    # change to delivery while keeping obligations and the target available.
+    key = "development/context/adaptive-dev.md"
+    changed = rendered[key].replace("before defining success", "after defining success")
+    assert "development/context/project-steering.md" in rendered
+    with pytest.raises(AssertionError, match=r"adaptive-dev.md: .*before defining success.*Outcome.*Delivery.tla"):
+        check_spans({**rendered, key: changed})
+    missing = rendered.copy()
+    del missing["development/skills/adaptive-dev/references/extensions.md"]
+    with pytest.raises(AssertionError, match=r"missing reference .*extensions.md"):
+        check_links(missing)
     assert "context/adaptive-dev.md" in context["constitution"]
     assert "context/sdd.md" in context["constitution"]
     assert "Adaptive Development" not in context["constitution"]

@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:43:34.246590Z'
+status: completed
+summary: Verified 56 scenarios and 157 source spans. Named-role timing and mandatory dependencies on held paths now have counterexamples. Explicit association removals fail despite aggregate coverage. No live development behavior changed.
+findings: []
+assumptions:
+- The bounded model and reviewed file checks do not establish an agent's understanding. Review any Knowledge guidance change before updating source mappings and rerun model, source, wheel and rules checks on the combined tree.
+checks:
+  tests: PASS just test-affected --base main --tier all mode=full 11747 passed, 17 skipped at e7f808f7d10926829ee6acc8c0ab64758cf3b88e. Docs-only delta at 62e870d164e0786f0492490fed81ba52641439aa passed 21 affected tests and 28 routing tests.
+  build: PASS Clean consumer from workspace wheels, 6 tests. uv run devkit docs model check INV-development-context-verification --workers 3 matched all 85 entries in 24.7 s, digest 69feef8eca0d6869c8e6a768bad755193328c5c541a95fc983ecbdafb9cffd27.
+  lint: PASS just lint-check, just check on unchanged Python and uv run devkit rules check --ci --base main, 28 rules.
+diff_scope:
+  base: f7c170c511f832f751e2d58d526dbb694c760d38
+  head: ac9c5434f492e70daeea6a8ae4f490476f10a346

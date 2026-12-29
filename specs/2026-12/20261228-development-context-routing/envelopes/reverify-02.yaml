@@ -1,0 +1,26 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:25:15.907191Z'
+status: completed
+review: review-02.yaml
+summary: round 2; Essential handoff removals now fail individually. Separate overlay, coordinator and delegated design mutations report their own consumers. Recurrence and the expanded source audit require fresh independent round 3 under resolution-01.
+findings:
+- issue: 'recurs: review-01.yaml #3; Removing a required role association still passes the complete inventory check.'
+  evidence: packages/devkit-development/tests/integration/bundles/test_context_sources.py:73-104 omits essential/subagents/implementer.md. Changing context_spans.tsv:153 to Delegate alone passed the complete inventory. Changing the role handoff then omitted Implementer despite Delivery.tla:9 and Expected.tla:56.
+  failure_condition: Removing the Implementer association from the essential subagent leaves aggregate coverage intact and drops the affected case from a later handoff diagnostic.
+  suggested_action: Check essential handoffs independently and test omissions for implementer, reviewer and Scout.
+  resolution: resolved
+  severity: P1
+- issue: The revised mapping omits overlay consumers and design cases governed by delegation.
+  evidence: packages/devkit-development/tests/support/spec_support/context_spans.tsv:49,53 and test_context_sources.py:63-88. In-memory mutations of extensions.md:8 omitted Planner and Implementer from diagnostics. Changing delegation.md:16 omitted Outcome.
+  failure_condition: The file digest changes but the diagnostic misdirects review when the overlay or design trigger changes.
+  suggested_action: Keep coordinator-only entry reads. Add Planner and Implementer for the overlay passage and design cases for delegation. Check the associations and mutate each passage.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 28 integration cases including role-worker, Implementer, nested reviewer and Scout mutations, and 81 model configurations
+diff_scope:
+  base: 1de5176f525fa2928de35ffe17b42b83264404d8
+  head: f3d01b42cb02abfbfb40b37d17737c5e09a68e07

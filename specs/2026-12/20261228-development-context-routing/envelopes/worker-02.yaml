@@ -1,0 +1,20 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:44:02.082427Z'
+status: completed
+summary: Recovered worker-01 and verified 56 scenarios, 157 source spans and the clean installed guidance. Code review round 4 passed. Independent reconcile round 2 verified all 92 targets including the held-route correction. No scope extensions or sync outputs. No integration.
+findings: []
+assumptions:
+- Emulated confinement through explicit worktree paths, scoped commits and matching reviewer HEAD, index and tree snapshots. No outside reads reported. Coverage is finite and semantic review remains necessary.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main --tier all mode=full 11747 passed, 17 skipped at e7f808f7d10926829ee6acc8c0ab64758cf3b88e. Docs-only delta at 62e870d164e0786f0492490fed81ba52641439aa passed 21 affected tests and 28 routing tests.
+  build: PASS Clean consumer from workspace wheels, 6 tests. uv run devkit docs model check INV-development-context-verification --workers 3 matched all 85 entries in 24.7 s, digest 69feef8eca0d6869c8e6a768bad755193328c5c541a95fc983ecbdafb9cffd27.
+  lint: PASS just lint-check, just check on unchanged Python and uv run devkit rules check --ci --base main, 28 rules.
+  mutations: PASS 17 probes failed before source repair. Original role order failed Safe. HeldForced returned holds before repair, now violates Minimal when the mandatory queue forms.
+diff_scope:
+  base: f7c170c511f832f751e2d58d526dbb694c760d38
+  head: 8fff722f9e43194382fe94244b4ec1877db23a2e
+activity_effort: high
