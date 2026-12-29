@@ -1,0 +1,25 @@
+kind: worker
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:18:54.196486Z'
+status: failed
+summary: Verified bounded routing and the installed consumer. High review round 2 found an unresolved recurring source association gap. Hold integration for Host-directed recovery.
+findings: []
+assumptions:
+- Emulated confinement with absolute worktree paths, reviewed staged paths and matching read-only role snapshots.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main --tier all mode=full 11728 passed 17 skipped in 359.43 s including installed wheel on source 77285899bceb9077a6f4edf871d73565bd26bf31
+  model: PASS uv run devkit docs model check INV-development-context-verification --workers 3, 81/81 in 34.8 s, 2592 distinct states in Direct and Progress
+  lint: PASS just lint-check, just check and uv run devkit rules check --ci --base main at 77285899bceb9077a6f4edf871d73565bd26bf31
+  review: 'FAIL review-02.yaml #1 recurs from review-01.yaml #3. Also address #2.'
+diff_scope:
+  base: f7c170c511f832f751e2d58d526dbb694c760d38
+  head: 494553a2d4f1efc2d4d6710ee7ca2a09cda3195d
+problem:
+  cause: 'Recurring P1 at review-02.yaml #1. The required association check misses an essential subagent. Finding #2 additionally omits overlay and design consumers.'
+  attempts:
+  - Isolated trigger and stale mutations, corrected coordinator scope, added required association checks and two removal tests. A fresh reviewer reproduced an unguarded association and two incomplete diagnostics.
+  recovery: Host-directed recovery under review-loop section 4. Require essential, overlay and delegation associations with mutation fixtures. Commit a resolution with the fixes, close review-02 and run a fresh independent review, reconciliation and final checks.
+activity_effort: high
