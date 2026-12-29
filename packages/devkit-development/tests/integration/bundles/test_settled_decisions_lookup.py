@@ -177,7 +177,10 @@ def test_decision_lookup_never_searches_or_loads_a_model(shop: Path, asset: str,
     assert_rule(guide, "keyword or embedding search", "even on retry")
     assert "docs search" not in guide and "`rg`" not in guide
     missing = None if available else ModelNotFoundError("absent")
-    with patch("devkit_dist.features.search.services.index.load_embedder", side_effect=missing) as loader:
+    with (
+        patch("devkit_dist.features.search.services.index.load_embedder", side_effect=missing) as loader,
+        patch("devkit_docs.features.documents.usecases.search.SearchIndex") as index,
+    ):
         # 환불 at checkout has no word overlap with the decision. A missing owner prompts paged metadata.
         by_file, decisions = (
             next(command for command in _commands() if marker in command) for marker in ("list --file", "list decision")
@@ -187,6 +190,11 @@ def test_decision_lookup_never_searches_or_loads_a_model(shop: Path, asset: str,
         assert [page["total"] for page in pages] == [2, 2]
         assert {page["documents"][0]["id"] for page in pages} == {"ADR-order-form", "ADR-late-cancellation"}
         assert all("summary" in page["documents"][0] for page in pages)
+        # Retry after discovering the owner. Its choices leave tooltip focus open.
+        lookup = next(command for command in _commands() if "choices --owner" in command)
+        assert _owners(_run(shop, lookup)) == {FEATURE}
+        assert not _run(shop, "docs choices --subject tooltip-focus")["items"]
+        index.assert_not_called()
         loader.assert_not_called()
 
 

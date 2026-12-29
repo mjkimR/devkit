@@ -1,0 +1,47 @@
+---
+name: knowledge-usage
+description: Read before looking up an external term, symptom, method or pattern in Knowledge or applying a finding. Explains how to distinguish senses and check sources.
+---
+
+# Check an external explanation
+
+1. Separate the observation from any question about project choices.
+   For project choices follow entry and owner metadata, references, original clauses and consumer exceptions.
+   Even on retry, use no keyword or embedding search for those choices.
+   For a gap, page through permitted metadata and name any unchecked owner.
+   A verified absence leaves the choice open.
+   For example, linked tooltips can work in a demonstration.
+   Which occurrence regains focus when the same link appears twice is a separate project question.
+2. If the brief settles the external question, reuse its evidence.
+   For a local question, go directly to local evidence.
+   Otherwise, within your read scope, keep the reported symptom locally and add a neutral English rewrite.
+   Let the CLI expand terms and bound the combined results.
+
+   ```sh
+   uv run devkit docs search "여백을 자르면 발이 흔들린다" \
+     --query "character feet shift after trimming transparent sprite margins" \
+     --kind knowledge --limit 5 --explain
+   uv run devkit docs terms pivot
+   ```
+
+3. Before narrowing by topic, open each accessible meaning with `uv run devkit docs show '<address>'`.
+   Keep the exact entry key, for example `KN-animation#pivot`.
+   Compare the character placement origin with the rotation center of a machine.
+   The report concerns frame placement, so check `uv run devkit docs terms pivot --topic animation`.
+   Use the matching address to read the claim and its evidence rows even if the hit shows a summary.
+4. For a material, run `uv run devkit docs resolve MAT-example` and read the cited passage.
+   Check publication requirements separately from local resolution.
+   For retained research, use `git show HEAD:<repository-relative-path>` at the consumer revision
+   for the report and each supporting file the claim needs.
+   If a report, passage or dependency exists only locally, return it as a candidate without citing or committing it.
+   For a URL, open the cited section within access and disclosure limits.
+   Compare each source's date or revision, assumptions and exceptions with the task.
+   An offset from a top-left origin for unrotated sprites leaves rotated frames unverified.
+5. Distinguish an empty selection from a failed lookup, skipped source or duplicate key.
+   For missing, stale or conflicting evidence, name the disputed claim and the remaining gap.
+   If authorized, check the applicable primary passage and retain other reliable evidence.
+   Use only public terms outside the project.
+   If access fails, report what remains unchecked and continue independent work.
+6. Stop when the evidence settles the question.
+   Cite the supported observation and limits, state the local prediction and identify any project authority separately.
+   Keep requested experiments and tests.

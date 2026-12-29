@@ -554,3 +554,32 @@ def test_constitution_reads_planned_direction_as_intended() -> None:
         "`uv run devkit docs list --file <path>`",
         "`uv run devkit docs show <ID>`",
     )
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#external-knowledge-cue")
+@pytest.mark.contract("CAP-HARN-agent-guidance#evidence-and-adoption")
+@pytest.mark.contract("CAP-HARN-agent-guidance#curation-beyond-scope")
+@pytest.mark.contract("CAP-HARN-agent-guidance#retained-research-citation")
+def test_installed_knowledge_guidance_keeps_method_and_role_limits(synced_template: Path) -> None:
+    common = GetContext().execute(synced_template, "development").constitution
+    assert common
+    assert_rule(
+        common,
+        "In either approach",
+        "term, symptom, method or pattern",
+        "external question open",
+        "knowledge-usage",
+        "get-context docs",
+        "assignment and permissions",
+    )
+    method = (synced_template / REFERENCE_FIRST).read_text()
+    assert_rule(method, "observation, conditions and local prediction", "separate from project adoption")
+    assert_rule(method, "retained research", "passage and supporting files", "committed revision")
+    assert_rule(method, "local-only", "without citing or committing")
+    assert_rule(method, "knowledge-writing", "planning", "authorized proposal", "development", "assigned paths")
+    assert_rule(method, "adaptive", "current iteration", "host's discretion")
+    assert_rule(method, "exceeds scope", "proposed change, destination, passage and version limits")
+    scout = (synced_template / ".devkit/managed/development/roles/scout.md").read_text()
+    before, assignment = scout.split("6. Use external material only when")
+    assert "knowledge-usage" not in before and "For early evidence, return now" in before
+    assert_rule(assignment, "task_goal", "only for that external assignment", "knowledge-usage", "read scope")

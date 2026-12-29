@@ -73,6 +73,8 @@ hub_only = ["pyproject.toml"]
 # Docs instructions the adaptive-dev guidance routes an adaptive consumer to without invoking SDD: `references/documents.md`
 # and `adaptive/roles/documenter.md` send document work through `get-context docs` and the relevant writing instruction.
 REQUIRED_DOCS_INSTRUCTIONS = {
+    "knowledge-usage",
+    "knowledge-writing",
     # Base conventions for any project document the adaptive Host or documenter writes.
     "document-writing",
     # Owner of retirement, archiving, moves, split and reclassification that `references/documents.md` points to.
@@ -341,6 +343,11 @@ def test_installed_adaptive_dev_with_spec(tmp_path: Path, installation: Installa
             "docs": json.loads(consumer.cli("get-context", "docs"))["constitution"],
         },
     )
+    assert "knowledge-usage" in context["constitution"]
+    method = rendered["development/context/reference-first.md"]
+    for name in ("knowledge-usage", "knowledge-writing"):
+        assert name in method and name in rendered["docs/AGENTS.md"]
+        assert "Read before" in rendered[f"docs/instructions/{name}.md"]
     # Mutate only the consumer view. Trigger.cfg makes the corresponding
     # change to delivery while keeping obligations and the target available.
     key = "development/context/adaptive-dev.md"

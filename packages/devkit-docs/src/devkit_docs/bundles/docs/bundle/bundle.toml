@@ -17,6 +17,16 @@ source = "instructions/contract-authoring.md"
 
 
 [[assets]]
+id = "knowledge-usage"
+kind = "instruction"
+source = "instructions/knowledge-usage.md"
+
+[[assets]]
+id = "knowledge-writing"
+kind = "instruction"
+source = "instructions/knowledge-writing.md"
+
+[[assets]]
 id = "living-spec-writing"
 kind = "instruction"
 source = "instructions/living-spec-writing.md"
@@ -202,6 +212,8 @@ assets = [
     "invariant-writing",
     "architecture-writing",
     "living-spec-writing",
+    "knowledge-usage",
+    "knowledge-writing",
     "decision-writing",
     "intent-writing",
     "document-reference",

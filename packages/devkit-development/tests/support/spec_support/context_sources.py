@@ -33,6 +33,7 @@ OVERLAY = "After this file, read the extension overlays the brief lists, in orde
 OUTCOME = "before defining success, framing options or choosing the first experiment"
 SOURCES = {
     "CAP-HARN-agent-guidance": "behavior/capabilities/harness/CAP-HARN-agent-guidance.md",
+    "CAP-DOCS-docs-bundle": "behavior/capabilities/documents/CAP-DOCS-docs-bundle.md",
     "CAP-DLV-adaptive-development": "behavior/capabilities/delivery/CAP-DLV-adaptive-development.md",
     "ADR-project-steering-reading": "direction/decisions/2026-12/20261226-project-steering-reading.md",
     "ADR-invariant-models": "direction/decisions/2026-12/20261226-invariant-models.md",
@@ -52,7 +53,26 @@ CUES = {
         ),
         ("Never switch approaches on a default change", "Repair Handoff"),
         ("before starting or delegating an optional experiment", METHOD),
+        ("leaves an external question open", METHOD + " Typo Scout Handoff"),
     ),
+    "development/context/reference-first.md": (
+        ("For reusable external explanations", METHOD),
+        ("without keyword or embedding search, even on retry", METHOD),
+    ),
+    "development/roles/scout.md": (
+        ("For early evidence, return now", "Scout"),
+        ("Only for that external assignment", "Scout"),
+    ),
+    "docs/AGENTS.md": (("For an open external question", "Skill Plain"),),
+    "docs/instructions/knowledge-usage.md": (
+        ("Even on retry, use no keyword or embedding search", "Scout Resume Typo"),
+        ("If the brief settles the external question", METHOD),
+        ("go directly to local evidence", "Local"),
+    ),
+    "docs/instructions/knowledge-writing.md": (
+        ("If access or write scope falls short", "Skill Plain Planning Handoff"),
+    ),
+    "contract/CAP-DOCS-docs-bundle": (("an open external question", "Skill Plain " + METHOD),),
     "development/context/adaptive-dev.md": (
         (OUTCOME, "Outcome Choice First"),
         (
@@ -111,6 +131,7 @@ CUES = {
     "essential/subagents/moonshot-designer.md": (("Read no repository content", "Brief"),),
     "contract/CAP-HARN-agent-guidance": (
         ("before the action it governs", "Skill Plain"),
+        ("leaves an external question open", METHOD + " Typo Scout Handoff"),
         ("before editing, including before an affected reproduction test", "Resume Typo"),
         (
             "before framing options. Early Scout evidence remains independent",
