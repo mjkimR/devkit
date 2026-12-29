@@ -1,0 +1,19 @@
+kind: scout
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T16:08:40.554520Z'
+status: completed
+summary: The decision-only Scout found no rule choosing which occurrence of a repeated link regains focus. Consumer 2c6840773e29fd63516b627c9b6f645ee804d6cc contains only Knowledge and materials.
+findings: []
+assumptions:
+- Fresh emulated read-only Scout. Before and after matched HEAD, index and tree da1548e04c9f173c2dd49eaffbddfaaca5d01eca. No outside reads reported.
+unverified_areas:
+- Focus behavior and ordering remain open. No governing owner appears in this consumer.
+checks:
+  snapshot: PASS requested revisions and consumer inventory
+  entry: PASS src/tooltip.py including history returned no owner
+  decisions: PASS all-namespace historical capability, invariant and decision metadata and choices empty
+diff_scope:
+  base: 999bbf844cac9163cf459bbaf01de9ae745a74fc
+  head: 999bbf844cac9163cf459bbaf01de9ae745a74fc

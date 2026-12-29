@@ -1,41 +1,29 @@
 ---
-id: PROP-knowledge-curation
+id: SPEC-knowledge-curation
 title: Collect and apply external knowledge during development
-summary: "Guide agents to reuse and refresh sourced knowledge while preserving the boundary between external evidence and project decisions."
-status: accepted
-created_at: 2026-12-28
-target_area: behavior/capabilities/delivery/
-priority: high
-size: M
-planning_effort: medium
-dev_effort: medium
-depends_on: [SPEC-knowledge-retrieval]
-boundaries:
-  owns:
-    - docs/behavior/capabilities/delivery/
-    - docs/behavior/capabilities/harness/
-    - docs/behavior/capabilities/documents/
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/
-    - packages/devkit-development/tests/integration/bundles/
-    - packages/devkit-development/tests/support/spec_support/
-    - packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
-    - packages/devkit-docs/tests/integration/bundles/docs/
-  excludes:
-    - packages/devkit-dist/src/devkit_dist/features/search/
-    - packages/devkit-docs/src/devkit_docs/features/documents/
-    - docs/direction/decisions/
-task_kind: feature
-workflow: sdd-proposal
+summary: Guide agents to reuse and refresh sourced knowledge while preserving the boundary between external evidence and project decisions.
+status: completed
+created: 2026-12-29
+depends_on:
+  - SPEC-knowledge-retrieval
+related_capabilities: [CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance]
+related_usecases: [UC-find-the-right-documents]
+workflow: sdd-spec-feature
 ---
 
-# [PROP-knowledge-curation] Collect and apply external knowledge during development
+# [SPEC-knowledge-curation] Collect and apply external knowledge during development
+
+## 1. Problem Statement & Motivation
 
 **Purpose.** Coding agents should actively find and use external terminology, methods and patterns when a task calls for them.
 They should turn useful research into knowledge another agent can find from a differently worded question.
 Assumed: Reuse fails if the next agent cannot tell which behavior a source demonstrates and which choices belong to the project.
 
-## 1. Background & Hypothesis
+Handed off from proposal PROP-knowledge-curation on 2026-12-29.
+- **Preserved Materials**: `docs/reference/materials/2026-12/20261229-knowledge-curation`
+- Target Docs Blueprint: `PROP-knowledge-curation-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 `SPEC-knowledge-retrieval` is complete. `UC-find-the-right-documents` extension 1i can already
 take an agent from a symptom to one glossary entry. A research report can survive as a material
@@ -43,9 +31,81 @@ under `CAP-DLV-deep-research` §1. Neither helps an agent that never thinks to l
 
 Both approaches use `CAP-HARN-agent-guidance#reference-first` when a method is uncertain.
 A short cue at that decision point should make relevant sources easier to reuse without requiring
-a catalog read on every task. See the [retrieval checks and options](materials/curation.md).
+a catalog read on every task. See the [retrieval checks and options](../../../docs/reference/materials/2026-12/20261229-knowledge-curation/curation.md).
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1** As an agent investigating a symptom, I want to find an applicable explanation and verify its
+  source without mistaking an example for a decision (`UC-find-the-right-documents`).
+- **US-2** As an author correcting a claim, I want a later reader to find each version's limits from the same address.
+
+## 3. Non-Goals
+
+- **Scope Excluded**: Changing project authority, granting research or write access, or starting or suggesting
+  the explicit research entry automatically.
+- **Scope Excluded**: Requiring searches on unrelated edits, converting the materials archive in bulk,
+  implementing retrieval commands or defining the document schema.
+- **Scope Excluded**: Adding a skill, dependency edge, workflow gate or mandatory Adaptive record.
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] Find a term from an unfamiliar symptom
+
+Given the sprite report in §5, a trim-offset explanation and two meanings of *pivot*,
+when an SDD planner or an Adaptive agent investigates the movement without invoking a skill,
+then the installed
+cue reaches the same usage instruction. Replay its example with both meanings in the permitted
+scope. Require the original query and rewrite. Repeat the unchanged query and check the same
+ordered set of at most five distinct addresses including the trim explanation.
+Before filtering, require two pivot addresses. Open both meanings. Distinguish the machine rotation center
+from the character placement origin. Explain why placement fits the sprite and confirm the
+animation filter selects that entry.
+Follow the address to its evidence and check the coordinate assumptions. A rotated frame remains
+unverified without matching evidence. A spelling-only edit requires no search or catalog read.
+
+Before editing, read `global/intent/adaptive-evidence` Priority and Left open and
+`CAP-HARN-agent-guidance#reference-first`. The owner accepts time to assess relevant sources.
+Keep source and method choice open. Check a settled brief, a local-only question and missing access.
+Expect no redundant search, no leaked private detail and no loss of requested tests or experiments.
+
+### [AC-02] Separate observations from project decisions
+
+Given a source demonstrating linked tooltips, when the same link occurs twice,
+then the agent identifies
+which occurrence receives focus on return as a separate question. Read `ADR-direct-scout-discovery` §4
+and `CAP-HARN-agent-guidance#supplementary-search` before editing. Replay owner lookup and a missing
+link with and without a model. Verify no search or model call for the decision, even on retry.
+Accept paging through metadata when necessary. A confirmed missing rule leaves the choice open.
+An unchecked owner remains a named gap. Neither result grants authority.
+
+Check the installed Scout with a decision-only brief and a separate external evidence assignment.
+Only the latter reaches Knowledge usage within its read scope. Under
+`CAP-DLV-deep-research#no-suggestion`, neither route offers or starts the explicit research entry.
+Verify the SDD caller still checks decisive clauses and Adaptive retains its choice of method.
+
+### [AC-03] Reuse a correction in a fresh task
+
+Given two conflicting source versions and a second unaffected claim, when an authorized agent corrects
+the applicable explanation,
+then a second agent finds the revision under different wording and verifies
+both version boundaries from committed inputs alone. Verify the cited passage in the committed
+material, including any supporting file it needs. Repeat with an uncommitted report and with
+only the cited passage changed locally. Both return a candidate without adding a citation or
+committing the report. Before editing, read `CAP-DLV-deep-research#research-completion`,
+`global/intent/documents-in-development` Priority and
+`ADR-knowledge-entry-references` §§4–5. Compare the raw material, unrelated evidence,
+canonical addresses, current incoming references and files before and after. Expect one explanation
+per sense and no index file. Verify a display edit preserves the key. Promotion pays the cost of
+repairing current citations in the same change. Check both short and standalone forms.
+
+With read-only scope or incomplete repair authority, require an unchanged tree and the sourced
+candidate returned to the caller. Check that Planning confines any record to its proposal and that
+Adaptive needs no SDD records. If one version is inaccessible, retain verified limits and identify
+the missing passage without inventing a correction.
+
+## 5. Lookup and refresh design
+
+### Conditions
 
 **What starts the lookup?** An unresolved external question about a term, symptom, method or pattern.
 Reuse what the brief already establishes. Go directly to local evidence for a local question.
@@ -61,9 +121,7 @@ Retain each version's conditions and evidence. An unchecked version remains an o
 A contributor without the necessary paths passes the claim, proposed destination and evidence
 back to the caller for a later authorized change.
 
-## 3. Proposed Design & Impact
-
-### Planning decisions
+### Procedure
 
 1. **Reach both approaches.** Point from development's shared method guidance to the docs instruction
    when a reusable external explanation could help. Include unfamiliar terminology and symptoms
@@ -123,15 +181,7 @@ change, version limits and passage in the return to the caller. Development uses
 record and paths. Adaptive uses the result in the current iteration under existing Host discretion.
 No suggestion creates a task, grants write access or requires a new record.
 
-## Non-Goals
-
-- **Scope Excluded**: Changing project authority, granting research or write access, or starting or suggesting
-  the explicit research entry automatically.
-- **Scope Excluded**: Requiring searches on unrelated edits, converting the materials archive in bulk,
-  implementing retrieval commands or defining the document schema.
-- **Scope Excluded**: Adding a skill, dependency edge, workflow gate or mandatory Adaptive record.
-
-## 4. Lifecycle & Retirement Criteria
+### Verification and retirement
 
 Verify the installed guidance in both approaches and with docs alone. Run the cases below against
 local fixtures with known sources. Check guidance reachability and CLI behavior mechanically.
@@ -139,56 +189,3 @@ Review the agent's conclusions separately. A ranked hit alone cannot demonstrate
 Recheck affected context verification mappings on the combined tree as described in `PROP-knowledge-curation-target`.
 If an example becomes policy or a source loses its limits, revise the guidance before adoption.
 Removing the cues and instructions leaves all original and curated documents usable.
-
-## Acceptance Criteria
-
-### [AC-01] Find a term from an unfamiliar symptom
-
-Given the sprite report in §3, a trim-offset explanation and two meanings of *pivot*, when an SDD
-planner or an Adaptive agent investigates the movement without invoking a skill, then the installed
-cue reaches the same usage instruction. Replay its example with both meanings in the permitted
-scope. Require the original query and rewrite. Repeat the unchanged query and check the same
-ordered set of at most five distinct addresses including the trim explanation.
-Before filtering, require two pivot addresses. Open both meanings. Distinguish the machine rotation center
-from the character placement origin. Explain why placement fits the sprite and confirm the
-animation filter selects that entry.
-Follow the address to its evidence and check the coordinate assumptions. A rotated frame remains
-unverified without matching evidence. A spelling-only edit requires no search or catalog read.
-
-Before editing, read `global/intent/adaptive-evidence` Priority and Left open and
-`CAP-HARN-agent-guidance#reference-first`. The owner accepts time to assess relevant sources.
-Keep source and method choice open. Check a settled brief, a local-only question and missing access.
-Expect no redundant search, no leaked private detail and no loss of requested tests or experiments.
-
-### [AC-02] Separate observations from project decisions
-
-Given a source demonstrating linked tooltips, when the same link occurs twice, then the agent identifies
-which occurrence receives focus on return as a separate question. Read `ADR-direct-scout-discovery` §4
-and `CAP-HARN-agent-guidance#supplementary-search` before editing. Replay owner lookup and a missing
-link with and without a model. Verify no search or model call for the decision, even on retry.
-Accept paging through metadata when necessary. A confirmed missing rule leaves the choice open.
-An unchecked owner remains a named gap. Neither result grants authority.
-
-Check the installed Scout with a decision-only brief and a separate external evidence assignment.
-Only the latter reaches Knowledge usage within its read scope. Under
-`CAP-DLV-deep-research#no-suggestion`, neither route offers or starts the explicit research entry.
-Verify the SDD caller still checks decisive clauses and Adaptive retains its choice of method.
-
-### [AC-03] Reuse a correction in a fresh task
-
-Given two conflicting source versions and a second unaffected claim, when an authorized agent corrects
-the applicable explanation, then a second agent finds the revision under different wording and verifies
-both version boundaries from committed inputs alone. Verify the cited passage in the committed
-material, including any supporting file it needs. Repeat with an uncommitted report and with
-only the cited passage changed locally. Both return a candidate without adding a citation or
-committing the report. Before editing, read `CAP-DLV-deep-research#research-completion`,
-`global/intent/documents-in-development` Priority and
-`ADR-knowledge-entry-references` §§4–5. Compare the raw material, unrelated evidence,
-canonical addresses, current incoming references and files before and after. Expect one explanation
-per sense and no index file. Verify a display edit preserves the key. Promotion pays the cost of
-repairing current citations in the same change. Check both short and standalone forms.
-
-With read-only scope or incomplete repair authority, require an unchanged tree and the sourced
-candidate returned to the caller. Check that Planning confines any record to its proposal and that
-Adaptive needs no SDD records. If one version is inaccessible, retain verified limits and identify
-the missing passage without inventing a correction.

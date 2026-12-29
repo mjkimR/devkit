@@ -1,13 +1,16 @@
 ---
 id: CAP-DOCS-docs-bundle
 title: Docs Bundle
-summary: "The auto-selected docs:core bundle of devkit-docs ships the shared writing instructions, document rule assets, templates and the doc-writer role for essential's implementer, and the opt-in docs-skeleton preset seeds absent document files, without SDD obligations."
+summary: "The auto-selected docs:core bundle of devkit-docs ships Knowledge lookup and curation guidance, shared writing instructions, document rule assets, templates and the doc-writer role for essential's implementer, and the opt-in docs-skeleton preset seeds absent document files, without SDD obligations."
 area: documents
 status: active
 created_at: 2026-12-09
 usecases:
   - UC-adopt-in-an-existing-repository
 entrypoints:
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/AGENTS.md
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/knowledge-usage.md
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/knowledge-writing.md
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/roles/doc-writer.md
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/
@@ -19,7 +22,7 @@ entrypoints:
 
 ## 1. Summary
 
-The `docs` bundle is the half of devkit-docs an agent reads: the shared writing instructions, the document rule
+The `docs` bundle is the half of devkit-docs an agent reads: Knowledge usage, shared writing instructions, the document rule
 assets, the document templates, the steering context and the `doc-writer` role file for the `essential` bundle's
 `implementer` subagent. Its `core` preset is auto-selected; its `docs-skeleton` preset seeds an absent `docs/` tree
 only when a project selects it. The bundle works under either development approach (`ADR-document-system`). The
@@ -31,7 +34,7 @@ Applies: global/intent/documents-in-development
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: the `docs:core` and `docs:docs-skeleton` assets, the writing instructions' headers and ownership,
+- **In-Scope**: the `docs:core` and `docs:docs-skeleton` assets, Knowledge lookup and curation, instruction headers and ownership,
   reading the root and namespace steering registers, the template conventions, the seeded skeleton and the
   `doc-writer` role.
 - **Out-of-Scope**:
@@ -47,7 +50,7 @@ Applies: global/intent/documents-in-development
 
 ### 3.1 Bundle assets
 
-The devkit-docs wheel MUST register the auto-selected `docs:core` bundle. It owns the writing instructions, the
+The devkit-docs wheel MUST register the auto-selected `docs:core` bundle. It owns `knowledge-usage`, `knowledge-writing`, the other writing instructions, the
 document rule assets including `RULE-knowledge-reference-change`, the formal templates, the reference page template, the docs-pointer and the `doc-writer` role
 file for the `implementer` subagent. The devkit-docs wheel MUST require devkit-essential with an exact version pin, so
 every devkit-docs installation also receives `essential:subagents` with the generic subagents and the orchestration
@@ -113,6 +116,32 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 5. **Knowledge templates**: The docs bundle MUST ship unseeded `knowledge.md` and `knowledge-glossary.md`
    in `.devkit/managed/docs/templates/` with shared fields, type prompts and evidence rows for
    `CAP-DOCS-document-model#knowledge-header`.
+
+6. **Knowledge cue**: The docs context MUST point readers with an open external question and
+   authors with a reusable finding to the relevant on-demand instruction.
+   Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+7. **Knowledge lookup guidance**: The `knowledge-usage` instruction MUST demonstrate a bounded
+   Knowledge-only lookup combining a reported symptom with a neutral English rewrite.
+   Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+8. **Sense selection**: WHEN a spelling has several meanings, `knowledge-usage` MUST direct
+   readers to compare accessible meanings before narrowing by topic and following the selected address.
+   Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+9. **Source applicability**: WHEN an agent applies an explanation, `knowledge-usage` MUST direct
+   it to check the supporting passage, version, assumptions and exceptions against the task.
+   Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+10. **Evidence gaps**: IF an external claim is missing, disputed or stale, THEN `knowledge-usage`
+   MUST distinguish what the available sources support from what remains to investigate within scope.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+11. **Knowledge placement**: WHEN an author curates a reusable finding, `knowledge-writing` MUST
+   direct the author to match the topic and sense before updating an explanation or choosing between
+   a short glossary entry and a typed page.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+12. **Claim refresh**: WHEN a source changes, `knowledge-writing` MUST direct the author to revise
+   only the affected claims with separate evidence and limits for each applicable version.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+13. **Reuse check**: WHEN a finding changes, `knowledge-writing` MUST direct authors to trace a differently
+   worded query back to the revised evidence.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 
 ### 3.3 Installed layout
 

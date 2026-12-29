@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T16:17:55.817177Z'
+status: completed
+summary: Verified CAP-DOCS-docs-bundle §3.2 and CAP-HARN-agent-guidance §3 against all twelve drafts, guidance sources and consumer contracts. Both active targets recorded. No missing reflection, contradiction or delivered planned rule found.
+findings: []
+assumptions:
+- Emulated boundaries through scoped read-only commands and matching HEAD, index and tree snapshots. No writes or outside reads.
+unverified_areas:
+- Reviewer did not independently rerun tests or reader exercises.
+checks:
+  scope: PASS HEAD matched, only Unit records and status changed since green-01
+  reflection: PASS CAP-DOCS-docs-bundle.md:120–144 and CAP-HARN-agent-guidance.md:306–320 match target-docs.md:22–38 and 55–65. Scout steps 5–6 keep early return. 160 reviewed spans and unchanged model obligations.
+  tests: SKIP envelopes/green-01.yaml at 999bbf844cac9163cf459bbaf01de9ae745a74fc reports 11778 passed and 17 skipped
+  build: SKIP envelopes/green-01.yaml at 999bbf844cac9163cf459bbaf01de9ae745a74fc reports clean consumers, generated artifacts and 85 model expectations
+  lint: SKIP envelopes/green-01.yaml at 999bbf844cac9163cf459bbaf01de9ae745a74fc reports lint, types, rules and sync passed. Caller reports CI rules at reviewed head.
+diff_scope:
+  base: e624a2f9f2da9625dde8c53440881e4b1c1e69e5
+  head: 3bdb31e64140db94e34fe9c0334072f8b8a83adf

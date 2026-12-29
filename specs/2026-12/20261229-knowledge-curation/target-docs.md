@@ -2,7 +2,7 @@
 id: PROP-knowledge-curation-target
 title: Knowledge guidance and verification
 status: draft
-proposal: PROP-knowledge-curation
+proposal: SPEC-knowledge-curation
 created_at: 2026-12-29
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md

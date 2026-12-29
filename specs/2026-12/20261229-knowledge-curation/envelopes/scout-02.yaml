@@ -1,0 +1,30 @@
+kind: scout
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T16:08:40.379288Z'
+status: completed
+summary: A separate external reader classified both proposed rotation passages as local-only candidates at fixture 34117736e8eb03f86ecd9b29ccd57c8f74aa75c6.
+findings:
+- issue: The version 3 report is untracked. The version 2 rotation claim replaces only the local Placement passage.
+  evidence: Consumer docs/reference/materials/draft.md:9 absent in HEAD and atlas.md:9 differs from HEAD.
+  failure_condition: A published passage with supporting evidence establishes rotation.
+  resolution: open
+- issue: The committed placement limits are top-left unrotated only. The supporting file establishes offsets.
+  evidence: Consumer docs/reference/materials/atlas.md:8-9 and samples.txt:1.
+  failure_condition: The supporting file covers other rotations or origins.
+  resolution: open
+- issue: With only version 1 accessible retain its 4-pixel result. Without citation repair authority return the change, destination, passage and limits without editing.
+  evidence: Consumer docs/reference/knowledge/animation/KN-trim.md:10-14 and installed knowledge-writing.md steps 2 and 4.
+  failure_condition: A verified version 2 measurement or complete repair authority becomes available.
+  resolution: open
+assumptions:
+- Fresh emulated read-only Scout. Before and after matched HEAD, index and tree da1548e04c9f173c2dd49eaffbddfaaca5d01eca. No outside reads reported.
+unverified_areas:
+- Neither rotation claim is supported by retained evidence. No project choice.
+checks:
+  scope: PASS main and consumer HEAD checks
+  references: PASS incoming references to MAT-atlas and KN-animation#pivot paginated to end
+diff_scope:
+  base: 999bbf844cac9163cf459bbaf01de9ae745a74fc
+  head: 999bbf844cac9163cf459bbaf01de9ae745a74fc

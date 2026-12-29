@@ -90,6 +90,10 @@ def _check_sources(entries: dict[str, tuple[str, str]]) -> None:
     required = {
         "contract/CAP-HARN-agent-guidance": domain["s"] | set((DIRECTION + " " + METHOD + " " + HELPERS).split()),
         "contract/CAP-DLV-adaptive-development": domain["a"],
+        "contract/CAP-DOCS-docs-bundle": set(METHOD.split())
+        | {"Skill", "Plain", "Planning", "Handoff", "Scout", "Resume", "Typo"},
+        "docs/instructions/knowledge-usage.md": set(METHOD.split()) | {"Scout", "Resume", "Typo"},
+        "docs/instructions/knowledge-writing.md": {"Skill", "Plain", "Planning", "Handoff"},
         "contract/ADR-project-steering-reading": set(DIRECTION.split()),
         "contract/agent-autonomy": set(HELPERS.split()),
         "contract/adaptive-evidence": set(METHOD.split()),
@@ -195,6 +199,9 @@ def _check_sources(entries: dict[str, tuple[str, str]]) -> None:
     ("source", "case"),
     [
         ("contract/CAP-HARN-agent-guidance", "Blocked"),
+        ("contract/CAP-DOCS-docs-bundle", "Experiment"),
+        ("docs/instructions/knowledge-usage.md", "Scout"),
+        ("docs/instructions/knowledge-writing.md", "Handoff"),
         ("development/adaptive/roles/planner.md", "Planner"),
         ("essential/subagents/implementer.md", "Implementer"),
         ("essential/subagents/role-worker.md", "Planner"),
@@ -221,6 +228,16 @@ def test_one_missing_source_among_other_matches(source: str, case: str) -> None:
 @pytest.mark.parametrize(
     ("source", "passage", "affected"),
     [
+        ("development/AGENTS.md", "leaves an external question open", METHOD + " Typo Scout Handoff"),
+        ("development/context/reference-first.md", "For reusable external explanations", METHOD),
+        ("development/roles/scout.md", "Only for that external assignment", "Scout"),
+        ("docs/AGENTS.md", "For an open external question", "Skill Plain"),
+        ("docs/instructions/knowledge-usage.md", "go directly to local evidence", "Local"),
+        (
+            "docs/instructions/knowledge-writing.md",
+            "If access or write scope falls short",
+            "Skill Plain Planning Handoff",
+        ),
         ("essential/subagents/implementer.md", "read it before any other action", "Delegate Implementer"),
         ("essential/subagents/reviewer.md", "read it before any other action", "Nested NestedLoss"),
         ("essential/subagents/scout.md", "read it before any other action", "Scout"),
