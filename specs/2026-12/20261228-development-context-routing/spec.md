@@ -219,4 +219,3 @@ body. Recheck affected classifications, transitions and examples, then rerun ins
 on the combined tree. If that guidance lands later, the same checks identify mappings for its author
 to refresh. Never pre-adopt draft wording. A removed obligation needs a cited reason to retire its cases
 or the location of equivalent coverage.
-
