@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T17:21:12.255203Z'
+status: completed
+summary: Ordered batches for choices and ordinary graph paths preserve standalone evidence and position-specific repair. Both independent reviews closed after verified fixes. The final replay retained all filtered rows with no extra retries.
+findings: []
+assumptions:
+- On d8a006445 the installed CLI repeated the plan protocol under concurrent test load, existing 4176418-byte parse memo and intact OS caches. Preparation 0.016–0.224 ms. Choices 266971 to 267238 bytes with headers, 250128 filtered. Paths 4732 to 4953, 2804 filtered. One replay tool call. Serial collection timings do not measure session savings.
+- The reference uses the live owner of the kinds rule. Graph index diagnostics remain repository-wide. Only choices suppress hidden scan warnings. The separate feedback record covers file editor eligibility.
+checks:
+  tests: PASS just test-affected --base main --tier all at d8a0064456fe11c0fbafb008492a13e760d3fd68, mode=partial 360 paths, 6144 passed in 169.05s. Later retry table verified against both CLI outcomes.
+  build: PASS uv build --offline --wheel packages/devkit-docs, all eight modified modules byte-identical to source at d8a0064456fe11c0fbafb008492a13e760d3fd68
+  lint: PASS just lint-check and just check on repaired code 1123dd1f874f92eb7b9245cafbad82c225b789ff, devkit rules check --ci --base main, sync --check and git diff --check from a904997095c23c453df8d4b2b9050d238a8f606a
+  replay: PASS d8a0064456fe11c0fbafb008492a13e760d3fd68 median savings without/with explicit warm-up 7.303/8.051s for 12 choices and 5.894/5.867s for 10 paths. Identical blocks, no extra retries. Strict recovery 0/1/0 and 0/2/0, independent offset 1 of 36 and 64, detail 8 occurrences.
+diff_scope:
+  base: 1d9d1696f31cf92274b6e74f058fe910872c366a
+  head: d02a194daf9de854132056d8e27f5abfd00dfafa
