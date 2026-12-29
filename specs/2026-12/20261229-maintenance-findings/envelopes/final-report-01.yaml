@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-29T08:53:07.461417Z'
+status: completed
+summary: Delivered all eleven approved findings. Fixed the spelling issue from independent review and confirmed declaration reuse preserves the paired outputs. No unresolved decisions or deferred work.
+findings: []
+assumptions:
+- Timings are specific to the local six-owner corpus. The default affected-test tier deferred 27 E2E files.
+checks:
+  tests: PASS 8324 affected cases, both embedded rule suites, 25 paired lookups and 50 Git comparisons
+  build: PASS built and integrity-checked wheels for devkit-agt, devkit-docs and devkit-development offline
+  lint: PASS just lint-check, just check, 28 local rules and sync --check
+diff_scope:
+  base: a377a71dd6b6d6854bea0f65d23d822f1f59dab0
+  head: 8b3ff9f3a73c1c8bb20a81faf2fd6044a3c1585e
