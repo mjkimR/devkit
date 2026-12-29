@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:14:21.215788Z'
+status: completed
+summary: Knowledge-only search exposes exact evidence per address. Planning projected lexical baseline hit 4 of 6 at five. The mounted command with supplied rewrites recovered 6 of 6 in lexical and installed hybrid modes. The unrelated control and untranslated symptom alone stayed empty. Host authorized the command and paging catalog correction.
+findings: []
+assumptions:
+- Synthetic trial, not a multilingual model guarantee. Default and mixed searches keep path keys. Explicit Knowledge consumers should group by address.
+checks:
+  tests: PASS just test-affected --base main --tier all, 6086 tests at bb85c29b784ec02e3c257e9bb21bdddc46f481ea, plus 13 retrieval tests and the trial replay
+  build: PASS uv build --offline --package devkit-docs --wheel at bb85c29b784ec02e3c257e9bb21bdddc46f481ea, checked all three Knowledge modules
+  lint: PASS just lint-check, just check and changed-package recheck, 28 CI rules, sync --check
+diff_scope:
+  base: 533311b32da1ab1c535a9391a9bf74b2d46feb32
+  head: 0a73dbe7299e986cec29df4c6e1c1623e774b312
