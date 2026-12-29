@@ -2,7 +2,7 @@
 id: MS-external-knowledge
 title: Find and reuse external knowledge in development
 summary: "Coding agents can find relevant industry terms and practices from a task description, verify their sources and limits, and reuse updated knowledge without generating index files."
-status: planned
+status: done
 created_at: 2026-12-28
 depends_on: []
 proposals:
@@ -40,5 +40,5 @@ deterministic execution in §3.
 
 ## Completion review
 
-Decomposition: pending
-Direct proposal work: pending
+Decomposition: confirmed
+Direct proposal work: confirmed
