@@ -75,6 +75,7 @@ AC-04 namespace collisions, invalid selectors, history, choice independence and 
 Run `just lint-check`, `just check`, `uv run devkit rules check` and `just test-affected --base main --tier all`.
 
 ### Planned Boundaries:
+- `docs/behavior/capabilities/harness/CAP-HARN-command-mount.md` (Host-authorized command and paging inventory only)
 - `docs/behavior/capabilities/documents/`
 - `docs/behavior/usecases/documents/UC-find-the-right-documents.md`
 - `docs/reference/development/reference/docs.md`

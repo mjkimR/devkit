@@ -24,6 +24,7 @@ from devkit_docs.features.documents.repositories.index import DocumentIndex
 class Passage:
     text: str
     line: int
+    column: int = 0
 
 
 @dataclass(frozen=True)
@@ -75,7 +76,7 @@ def _page(document: Document, text: str, body: tuple[Passage, ...]) -> Sense:
         if name not in nodes or not isinstance(nodes[name][1], yaml.SequenceNode):
             return ()
         return tuple(
-            Passage(item.value, start + item.start_mark.line)
+            Passage(item.value, start + item.start_mark.line, item.start_mark.column)
             for item in nodes[name][1].value
             if isinstance(item, yaml.ScalarNode) and item.value.strip()
         )
@@ -84,7 +85,11 @@ def _page(document: Document, text: str, body: tuple[Passage, ...]) -> Sense:
         document,
         document.id,
         line("id"),
-        (Passage(document.title, line("title")), *items("terms"), *_values(body, "Equivalent:")),
+        (
+            Passage(document.title, line("title"), nodes["title"][0].start_mark.column if "title" in nodes else 0),
+            *items("terms"),
+            *_values(body, "Equivalent:"),
+        ),
         Passage(document.summary, line("summary")),
         items("when"),
         body,

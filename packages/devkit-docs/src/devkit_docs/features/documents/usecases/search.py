@@ -186,7 +186,7 @@ def expand_query(
         for item in sorted(external, key=lambda item: item.address):
             if item.address not in matches:
                 continue
-            for spelling in item.spellings:
+            for spelling in sorted(item.spellings, key=lambda row: (row.line, row.column)):
                 tokens = tuple(tokenize(spelling.text))
                 if tokens and tokens not in seen and not _contains(words, tokens):
                     extra.append(spelling.text)

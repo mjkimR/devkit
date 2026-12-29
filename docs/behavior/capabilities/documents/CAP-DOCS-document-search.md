@@ -145,7 +145,8 @@ devkit docs search "cache policy" --kind decision --kind capability --history
 ```
 
 `[SEARCH: query= mode= count=]` comes first, then one `[HIT: <id> score= pinned= kind= status= path= title=]` per
-document, best first. `score` has four decimals; a hit also carries `namespace=` (before `title`) in a workspace that
+canonical address for Knowledge-only search or per path otherwise, best first.
+`score` has four decimals; a hit also carries `namespace=` (before `title`) in a workspace that
 registers namespaces.
 
 With extras, the header adds `queries=N` for the total supplied member count unless explained.
@@ -176,8 +177,8 @@ lists every supplied member in order as `{query, expanded, vote}`. The query pre
 original spelling and whitespace. The vote is the first original ordinal with this expansion.
 
 With `--explain`, each returned hit adds two arrays, empty when there is no corresponding evidence.
-`contributions` holds `{ordinal, rank}` for each voting expansion that ranked this path, including
-a pinned path. `pins` holds `{ordinal, reason}` for every matching original, taking the first
+`contributions` holds `{ordinal, rank}` for each voting expansion that ranked the hit, including a rankable pin.
+The key is the canonical address for Knowledge-only search and the path otherwise. `pins` holds `{ordinal, reason}` for every matching original, taking the first
 reason in `id`, `alias`, `path`, `filename` order. Both use input order. Ordinals and ranks
 start at one, including when the positional query stands alone.
 

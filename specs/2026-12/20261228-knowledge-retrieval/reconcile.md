@@ -2,6 +2,10 @@
 reconcile_id: REC-knowledge-retrieval
 status: pending
 targets:
+  - file: docs/behavior/capabilities/harness/CAP-HARN-command-mount.md
+    resolution: modified
+  - file: docs/behavior/capabilities/documents/CAP-DOCS-namespaces.md
+    resolution: modified
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md
     resolution: modified
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-search.md
@@ -30,6 +34,11 @@ The mounted commands in devkit-docs and the integration checks in
 - `UC-find-the-right-documents` covers checking the passage and limits. Sections 1g and 1h
   still direct agents to declared choices. The quick reference and migration guide distinguish
   address grouping from file inventories. No planned marker, waiver or deferred task applies.
+
+- `CAP-DOCS-namespaces` and `CAP-HARN-command-mount` list both commands with existing
+  namespace and paging defaults. The Host authorized the catalog correction during reconciliation.
+  Entrypoint derivation also suggested a broad documents directory, package mount, tests and
+  migration text. Keep the specific command and use-case entrypoints instead.
 
 ## Responsibility checks
 

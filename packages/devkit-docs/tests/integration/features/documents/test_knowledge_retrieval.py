@@ -314,3 +314,16 @@ def test_leading_dash_continuation(trial: Path) -> None:
     page = CliRunner().invoke(cli, command[3:])
     assert page.exit_code == 0
     assert "KN-equipment#pivot" in page.stdout and "offset=1" in page.stdout
+
+
+def test_page_additions_preserve_header_order_and_display_title(trial: Path, write: Write) -> None:
+    write(
+        PAGE,
+        TRIM.replace("terms: [sprite displacement]\n", "").replace(
+            "title: Trim offset", "terms: [sprite displacement]\ntitle: Trim offset"
+        ),
+    )
+    result = ranked(trial, "자르기 오프셋", *EXPLAIN)
+    assert result["expanded"] == "자르기 오프셋 sprite displacement Trim offset"
+    assert [row["term"] for row in result["queries"][0]["additions"]] == ["sprite displacement", "Trim offset"]
+    assert 'name="Trim offset"' in invoke(trial, "terms", "sprite displacement")
