@@ -1,0 +1,32 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T17:21:37.343853Z'
+status: completed
+summary: Delivered independent choices and graph paths batches with inline evidence, strict diagnostics and position-specific recovery. Code and reconciliation findings fixed and verified. Recorded FB-implementer-editor-eligibility. No integration or publication.
+findings: []
+assumptions:
+- Emulated boundaries through explicit paths, per-operation approvals, scoped commits and identical reviewer snapshots. Sequential writes with parallel code review lenses. No outside project reads reported.
+- The reference uses the live kinds rule owner. Standalone graph warnings remain repository-wide. The replay measured serial collection under concurrent load with an existing parse memo.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main --tier all at d8a0064456fe11c0fbafb008492a13e760d3fd68, mode=partial 360 paths, 6144 passed in 169.05s. Later retry table verified against both CLI outcomes.
+  build: PASS uv build --offline --wheel packages/devkit-docs, all eight modified modules byte-identical to source at d8a0064456fe11c0fbafb008492a13e760d3fd68
+  lint: PASS just lint-check and just check on repaired code 1123dd1f874f92eb7b9245cafbad82c225b789ff, devkit rules check --ci --base main, sync --check and git diff --check from a904997095c23c453df8d4b2b9050d238a8f606a
+  replay: PASS d8a0064456fe11c0fbafb008492a13e760d3fd68 median savings without/with explicit warm-up 7.303/8.051s for 12 choices and 5.894/5.867s for 10 paths. Identical blocks, no extra retries. Strict recovery 0/1/0 and 0/2/0, independent offset 1 of 36 and 64, detail 8 occurrences.
+diff_scope:
+  base: 1d9d1696f31cf92274b6e74f058fe910872c366a
+  head: 732091d720e1fb8e1f8532bd5bcee49a26ce773f
+scope_extensions:
+- path: packages/devkit-docs/src/devkit_docs/features/documents/repositories/choices.py
+  task: 2
+  reason: Pass captured namespace names into the index for AC-01
+  requirements:
+  - AC-01
+- path: packages/devkit-docs/src/devkit_docs/features/documents/services/namespaces.py
+  task: 2
+  reason: Reuse namespace conflict validation before the AC-02 read
+  requirements:
+  - AC-02
+activity_effort: medium

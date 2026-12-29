@@ -17,7 +17,7 @@ from devkit_docs.features.documents.repositories.index import DocumentIndex, is_
 from devkit_docs.utils.paths import covers
 
 
-def snapshot(root: Path) -> tuple[DocumentIndex, dict[str, str]]:
+def snapshot(root: Path, *, namespace_names: set[str] | None = None) -> tuple[DocumentIndex, dict[str, str]]:
     texts: dict[str, str] = {}
 
     def capture(path: Path) -> str:
@@ -27,7 +27,7 @@ def snapshot(root: Path) -> tuple[DocumentIndex, dict[str, str]]:
             texts[relative] = text
         return text
 
-    return DocumentIndex.load(root, read=capture), texts
+    return DocumentIndex.load(root, read=capture, namespace_names=namespace_names), texts
 
 
 def location(path: str) -> tuple[str, list[str]]:

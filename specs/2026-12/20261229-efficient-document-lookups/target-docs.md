@@ -2,7 +2,7 @@
 id: PROP-efficient-document-lookups-target
 title: Document lookup batching and evidence display
 status: draft
-proposal: PROP-efficient-document-lookups
+proposal: SPEC-efficient-document-lookups
 created_at: 2026-12-29
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md

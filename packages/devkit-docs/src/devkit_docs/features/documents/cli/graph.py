@@ -24,14 +24,17 @@ from devkit_dist.adapters.cli import (
 )
 
 from devkit_docs.adapters.cli import COMMAND
+from devkit_docs.features.documents.cli.batch import BATCH, emit, requests
 from devkit_docs.features.documents.cli.commands import NAMESPACE, OFFSET, WORKSPACE, echo_browsing_page
 from devkit_docs.features.documents.models.graph import DEFAULT_LIMIT, MAX_HOPS, MAX_LIMIT, View
 from devkit_docs.features.documents.models.ids import Kind, kind_of
 from devkit_docs.features.documents.usecases.graph import (
+    GraphPathsBatchUseCase,
     GraphPathsUseCase,
     GraphQueryUseCase,
     GraphResult,
     GraphSchemaUseCase,
+    PathRequest,
 )
 from devkit_docs.features.documents.usecases.graph_detail import GraphDetailUseCase
 
@@ -208,7 +211,8 @@ def _echo_matrix(data: dict[str, Any], args: list[str]) -> None:
 
 
 @graph_cmd.command(name="paths")
-@click.argument("seed", metavar="ID")
+@BATCH
+@click.argument("seed", metavar="[ID]", required=False)
 @click.option("--direction", default="out", show_default=True, help="out follows authored links, in finds citations")
 @click.option("--depth", type=int, help=f"Maximum citation hops (1 to {MAX_HOPS}, default 1)")
 @click.option("--matrix", help="List UX routes by element-action or step-element, without --depth")
@@ -220,7 +224,8 @@ def _echo_matrix(data: dict[str, Any], args: list[str]) -> None:
 @FORMAT_OPTION
 @boundary
 def paths_cmd(
-    seed: str,
+    batch: tuple[str, ...],
+    seed: str | None,
     direction: str,
     depth: int | None,
     matrix: str | None,
@@ -232,29 +237,40 @@ def paths_cmd(
     output_format: str,
 ) -> None:
     """Trace ID or CAP-X#slug or INV-x#slug. A rule filters the first hop only. Open a hop or route with graph detail HANDLE."""
+    if batch:
+        queries = requests(
+            batch, {"seed": str, "direction": str, "depth": int, "history": bool}, PathRequest, required="seed"
+        )
+        results = GraphPathsBatchUseCase().execute(resolve_root(workspace_root), queries)
+        emit(results, lambda position, data: _render_paths(queries[position - 1], data, workspace_root))
+        return
+    if seed is None:
+        raise click.MissingParameter(ctx=click.get_current_context(), param_type="argument", param_hint="ID")
     root = resolve_root(workspace_root)
-    view = View(namespace, history)
-
-    def render(data: dict[str, Any]) -> None:
-        command = ["graph", "paths", seed, "--direction", direction]
-        if matrix is not None:
-            _echo_matrix(data, _page_args([*command, "--matrix", matrix], limit, view, workspace_root))
-            return
-        if depth is not None:
-            command.extend(["--depth", str(depth)])
-        _echo_paths(data, direction, depth or 1)
-        args = _page_args(command, limit, view, workspace_root)
-        if "hidden" not in data:
-            echo_page(COMMAND, data["total"], offset, limit, len(data["paths"]), args)
-            return
-        history = _page_args(command, limit, View(namespace, history=True), workspace_root)
-        echo_browsing_page(data["total"], offset, limit, len(data["paths"]), data["hidden"], args, history)
-
+    query = PathRequest(seed, direction, depth, limit, offset, namespace, history, matrix)
     _run(
-        lambda: GraphPathsUseCase().execute(root, view, seed, direction, depth, limit, matrix=matrix, offset=offset),
+        lambda: GraphPathsUseCase().execute(root, query),
         output_format,
-        render,
+        lambda data: _render_paths(query, data, workspace_root),
     )
+
+
+def _render_paths(query: PathRequest, data: dict[str, Any], workspace_root: str | None) -> None:
+    seed, direction, depth, matrix = query.seed, query.direction, query.depth, query.matrix
+    limit, offset, view = query.limit, query.offset, query.view
+    command = ["graph", "paths", seed, "--direction", direction]
+    if matrix is not None:
+        _echo_matrix(data, _page_args([*command, "--matrix", matrix], limit, view, workspace_root))
+        return
+    if depth is not None:
+        command.extend(["--depth", str(depth)])
+    _echo_paths(data, direction, depth or 1)
+    args = _page_args(command, limit, view, workspace_root)
+    if "hidden" not in data:
+        echo_page(COMMAND, data["total"], offset, limit, len(data["paths"]), args)
+        return
+    history = _page_args(command, limit, View(view.namespace, history=True), workspace_root)
+    echo_browsing_page(data["total"], offset, limit, len(data["paths"]), data["hidden"], args, history)
 
 
 def _citation(item: dict[str, Any], prefix: str = "") -> dict[str, Any]:

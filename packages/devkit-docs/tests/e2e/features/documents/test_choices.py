@@ -81,3 +81,18 @@ cli.main(["docs", "graph", "schema", "--format", "json"], standalone_mode=False)
     assert stock["items"][0]["subject"] == "stock" and not stock["purposes"]
     assert schema["labels"] == ["Document", "Unresolved", "Interaction", "ContentItem", "Step"]
     assert "ADVANCES" not in schema["relationships"]
+
+
+def test_choice_batch_strict_exits_and_distinct_causes(workspace: Path) -> None:
+    missing = {"owner": "CAP-C-missing"}
+    rows = [missing, {"area": "documents"}, missing, {"owner": "CAP-C-other"}]
+    command = [sys.executable, "-m", "devkit_dist", "docs", "choices", "--batch", json.dumps(rows)]
+    result = subprocess.run([*command, "--strict", "--format", "json"], cwd=workspace, capture_output=True, check=False)
+    assert result.returncode == 1 and not result.stderr
+    data = json.loads(result.stdout)
+    assert [row["exit_code"] for row in data["results"]] == [1, 0, 1, 1]
+    assert [notice["positions"] for notice in data["notices"]] == [[1, 3], [4]]
+    assert all(notice["code"] == "DOCS_CHOICES_INCOMPLETE" for notice in data["notices"])
+    text = subprocess.run(command, cwd=workspace, capture_output=True, check=True, text=True)
+    assert text.stdout.count("[PAGE: total=0") == 4
+    assert text.stderr.count("[WARN]") == 2 and "requests=1,3" in text.stderr

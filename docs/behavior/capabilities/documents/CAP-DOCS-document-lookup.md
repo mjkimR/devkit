@@ -600,6 +600,42 @@ Use `devkit docs list knowledge --topic <topic>`. Document rows retain their sha
 For `devkit docs resolve KN-<slug>#<key>` the `KNOWLEDGE_ENTRY` line and JSON record give `id`,
 `document`, `path`, `line`, `name` and optional `alias`. Document errors take precedence.
 
+### 3.13 Independent lookup batches
+
+1. **Batch validation**: IF a batch has invalid structure or any request fails a source-independent
+   argument check, THEN the command MUST refuse the whole batch with `ARGUMENT_INVALID` and exit 2
+   before reading documents.
+   Test: `packages/devkit-docs/tests/unit/features/documents/test_batch.py`.
+2. **Ordered answers**: WHEN a valid batch can load its workspace, the command MUST return one
+   outcome per position in input order starting at 1, including duplicates, empty pages and lookup failures.
+   Test: `packages/devkit-docs/tests/integration/features/documents/test_graph.py`.
+3. **Independent choices**: WHEN batching selections against the same sources, the reader MUST
+   preserve each standalone page's ordered passages, requested text, statuses, scopes, bases, match
+   reasons, consumers, purposes and visible notices.
+   Test: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`.
+4. **Independent traversals**: WHEN batching ordinary paths on unchanged sources, the graph MUST
+   preserve each standalone traversal's direction, visibility, order, handles and page budgets,
+   including the oversized-hop fallback.
+   Test: `packages/devkit-docs/tests/integration/features/documents/test_graph.py`.
+5. **Batch diagnostics**: WHEN several requests report the same condition after visibility and
+   selection, the command MUST emit one advisory naming exactly the affected positions in order.
+   Test: `packages/devkit-docs/tests/integration/features/documents/test_choices.py`.
+6. **Batch continuation**: WHEN a page has more results, the command MUST give a continuation
+   for that request alone using its original selection and next offset.
+   Test: `packages/devkit-docs/tests/integration/features/documents/test_graph.py`.
+7. **Fresh batch**: WHEN a later invocation starts, the reader MUST use current evidence under
+   the standalone freshness rules.
+   Test: `packages/devkit-docs/tests/e2e/features/documents/test_graph.py`.
+8. **Batch exit**: WHEN a batch returns results, the command MUST exit with the highest individual
+   exit code under the invocation's strictness setting.
+   Test: `packages/devkit-docs/tests/e2e/features/documents/test_choices.py`.
+
+A condition includes its source, reason, severity, code and remedy. Section 3.1 still governs which
+index warnings reach each reader. Choices exclude hidden scan failures. Graph paths retain the
+repository-wide index warnings of an ordinary traversal. A missing choice owner remains a warning.
+Resolution, visibility and unknown namespace errors affect only their own requests. A shared load failure prevents all
+answers and uses the ordinary command error envelope.
+
 ## 4. Interfaces & Data Contracts
 
 ### 4.1 Usage
@@ -634,7 +670,12 @@ devkit docs list feedback --status resolved            # resolved feedback, with
 devkit docs list capability --active-work             # capabilities an active proposal or spec targets
 ```
 
-For `choices` without paths, supply one of `--owner`, `--subject` and `--area` or select a namespace
+`devkit docs choices --batch JSON` and `devkit docs graph paths --batch JSON` accept a nonempty
+array of request objects in place of all selection, seed and paging flags. See the
+[command reference](../../../reference/development/reference/docs.md#batch-independent-lookups)
+for fields, limits and retry examples. Matrix queries remain separate.
+
+For standalone `choices` without paths, supply one of `--owner`, `--subject` and `--area` or select a namespace
 explicitly. Add one `--mode KEY` for an explanation. With `--path FILE` (repeatable), supply a mode
 and at most one feature owner. Namespace selection follows `list`. Use `--text` to
 include exact passage text. Section 3.5 covers `--offset` and `--limit`.
@@ -647,6 +688,10 @@ registered namespaces) and `topic`. Topic rows add `pages` and `entries`.
 Term rows add `address`, `name`, `meaning`, `path` and `line` (ID declaration or entry heading).
 
 ### 4.2 Text Output
+
+Each batch block starts with `[REQUEST: position=1]` using its input position. A failure still
+has a header. Successful blocks retain ordinary rows, page-local numbering and continuation lines.
+Stderr messages include the affected positions, for example `requests=1,3`.
 
 ```text
 [KNOWLEDGE_ENTRY: KN-animation-glossary#pivot document=KN-animation-glossary path=docs/reference/knowledge/animation/glossary.md line=10 name=Pivot]
@@ -679,6 +724,10 @@ consumer across the selection, then the page lines. In an explanation each choic
 its `[MATCH: ...]` facts with a one-based page row. `[PURPOSE: ...]` facts precede consumers.
 
 ### 4.3 JSON Keys (`--format json`)
+
+Batch JSON contains `results`, `errors` and `notices`. Each result gives `position`, `exit_code`
+and `data` (the standalone payload without `notices`, or null for a failure). Each collected
+advisory adds a `positions` array. Collection preserves first occurrence order.
 
 | Command | Keys |
 | --- | --- |
@@ -793,7 +842,7 @@ Warnings exit `0` (`1` under `--strict`). Notices always exit `0`.
 | `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`, `graph paths`: several rules of the document share the slug; `[TARGET]` lists their lines. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | Outside `choices`, the index reports a directory or entry it cannot inspect under `docs/` or `specs/`. It also reports and omits unreadable files and files with malformed frontmatter. A missing optional root produces no warning. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. A parseable workspace with conflicting records, an unregistered namespace or an identity collision remains indexed and visible for repair. |
 | `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `AreaRollupUseCase` raises it: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); its fix lists the areas those documents carry. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | A tokenless spelling, invalid topic or topic used with other list kinds, invalid or competing choice seeds, an invalid mode, path or selector combination, a choice query without a seed, path or explicit namespace selection, an invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | Invalid batch structure, a repeated batch flag, an outer selector with a batch, a tokenless spelling, invalid topic or topic used with other list kinds, invalid or competing choice seeds, an invalid mode, path or selector combination, a choice query without a seed, path or explicit namespace selection, an invalid graph request or stale handle, a rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list` or graph data commands: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
 | `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
 | `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work`, `show` and the area rollup's `active_work` option: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#provider-failure-isolation`); the area rollup's `blockers` option: a `devkit.docs.blockers` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#blocker-provider-failure-isolation`). Its result is left out and the detail names it (`extension: <name>`). A command's exit code is that of any other warning (4.4); the rollup returns it under `notices`. |

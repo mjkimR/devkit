@@ -127,7 +127,7 @@ discretion. Compare the [original priority](../../../../direction/intents/docume
 `ADR-direct-scout-discovery` §4 and the Adaptive delegation limits.
 Both had role instructions and setup context. This was one paired question with different
 preparation, no blind rating and no evidence of a session-wide token reduction.
-See `envelopes/scout-01.yaml` and `envelopes/scout-02.yaml` for coverage limits.
+See historical Git `a904997095c23c453df8d4b2b9050d238a8f606a:docs/work/proposals/PROP-efficient-document-lookups/envelopes/scout-01.yaml` and historical Git `a904997095c23c453df8d4b2b9050d238a8f606a:docs/work/proposals/PROP-efficient-document-lookups/envelopes/scout-02.yaml` for coverage limits.
 
 ## Decision check for Development
 

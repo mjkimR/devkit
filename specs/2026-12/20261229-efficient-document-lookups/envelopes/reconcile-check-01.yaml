@@ -1,0 +1,24 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T17:18:39.252852Z'
+status: completed
+summary: Independent reviewer checked CAP-DOCS-document-lookup, UC-find-the-right-documents and the docs command reference. All targets recorded. Distinguish command errors from item errors in the retry table.
+findings:
+- issue: Distinguish pre-read ARGUMENT_INVALID from an individual lookup error in the batch code table.
+  evidence: docs/reference/development/reference/docs.md:395 recommends resubmitting the array while CAP-DOCS-document-lookup:633-637 and packages/devkit-docs/tests/integration/features/documents/test_choices.py:1778-1794 show an unknown namespace can affect position 4 alone.
+  failure_condition: A valid batch includes an unregistered namespace. Following the code table alone can replay successful requests.
+  suggested_action: Limit whole-array retries to pre-read command failures. For errors with positions keep successful answers and retry only affected requests.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex emulated read-only reviewer with identical HEAD, index and worktree snapshots. No outside project reads reported.
+unverified_areas:
+- The independent reviewer did not repeat the all-tier rerun or timings.
+checks:
+  tests: SKIP reviewer relied on envelopes/reverify-01.yaml at 1123dd1f874f92eb7b9245cafbad82c225b789ff for 65 focused checks
+  lint: SKIP reviewer relied on envelopes/reverify-01.yaml at 1123dd1f874f92eb7b9245cafbad82c225b789ff for changed file lint
+diff_scope:
+  base: 1d9d1696f31cf92274b6e74f058fe910872c366a
+  head: d8a0064456fe11c0fbafb008492a13e760d3fd68

@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T17:19:33.705669Z'
+status: completed
+summary: Closes reconcile-check-01. Implementer rechecked all eight CAP-DOCS-document-lookup rules, UC-find-the-right-documents steps and scenarios 16–17, and docs command examples and codes. The table now distinguishes command-level refusal from position-specific retry.
+findings: []
+assumptions:
+- Wording-only correction with no change to behavior or ownership. The use case adds the graph adapter. Helpers and tests remain outside entrypoints.
+checks:
+  tests: PASS CLI examples and explicit checks of whole-array refusal and isolated unknown namespace
+  lint: PASS devkit rules check --staged
+diff_scope:
+  base: 1d9d1696f31cf92274b6e74f058fe910872c366a
+  head: 7c65a7f955a034a40ef1aee3e3466d14a908ce19

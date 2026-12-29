@@ -37,8 +37,11 @@ class NamespaceScope:
     namespace_of: Callable[[Document], str]
 
     @classmethod
-    def of(cls, index: DocumentIndex, name: str | None, every: bool) -> NamespaceScope:
-        namespaces = read_docs_config(index.root).namespaces
+    def of(
+        cls, index: DocumentIndex, name: str | None, every: bool, *, namespaces: tuple[Namespace, ...] | None = None
+    ) -> NamespaceScope:
+        if namespaces is None:
+            namespaces = read_docs_config(index.root).namespaces
         selection = select(namespaces, index.root, Path.cwd(), name, every)
         return cls(namespaces, selection, namespace_resolver(index, namespaces))
 

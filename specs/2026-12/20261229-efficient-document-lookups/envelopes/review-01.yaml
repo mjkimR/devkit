@@ -1,0 +1,23 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T17:14:10.389802Z'
+status: completed
+summary: Both lenses confirmed standalone parity, grouped diagnostics and delivery gains. No loosened checks. The strict JSON rejection omits identifiable request coordinates.
+findings:
+- issue: Duplicate keys and nonfinite constants lose the affected request position, and nonfinite constants lose the field.
+  evidence: '(lens: edge) packages/devkit-docs/src/devkit_docs/features/documents/cli/batch.py:50-53 and packages/devkit-docs/tests/unit/features/documents/test_batch.py:21-36. The strict decoder reports only the key or constant before enumerating requests.'
+  failure_condition: A repeated seed key or a NaN depth in a second graph request cannot be located using the returned diagnostic.
+  suggested_action: Preserve strict validation and recover identifiable positions and fields only on the failure path. Prove no reader runs for either case.
+  resolution: open
+  severity: P1
+assumptions:
+- 'lenses: contract = spec-review Steps 1-2 (0 findings), edge = Steps 3-4 (1 finding). Codex emulated read-only roles, identical HEAD, index and worktree snapshots. No outside project reads.'
+- Graph paths retain repository-wide index warnings. Choices suppress hidden scan warnings per the standalone contract.
+checks:
+  tests: SKIP caller verified 6141 affected tests on 435040d344eda276a602d9f5c811c08236fc8f68, only plan and task evidence changed since
+  lint: SKIP caller verified lint, types and CI rules
+diff_scope:
+  base: 1d9d1696f31cf92274b6e74f058fe910872c366a
+  head: d3741913c96e24e31501f8b9334a25788b2e05f8
