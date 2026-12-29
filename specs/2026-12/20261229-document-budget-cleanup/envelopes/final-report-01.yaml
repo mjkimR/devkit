@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-29T01:34:22.562422Z'
+status: completed
+summary: Seven warnings cleared. The four current guides retain 338 rule identities and evidence while saving 36,222 bytes. Three exact ceilings preserve historical inventories. All five review findings resolved and independent reconciliation passed.
+findings: []
+assumptions:
+- git diff --check main..HEAD reports only the inverse of unrelated context routing whitespace cleanup on main. git diff --check main...HEAD passes.
+checks:
+  tests: PASS just test-affected --base main --tier all, 68 tests at 09fb909b7f0b9577c1a1f4afad76fdaf5cf24f2e
+  build: PASS devkit docs resolve built the document index and returned four active owners. No runtime changes.
+  lint: PASS just lint-check and just check at 55d96393199de5620e27106d8fbb09d447c45004, only Markdown and envelope changes since. CI 28 and hygiene 31 clean, sync clean, branch diff clean.
+diff_scope:
+  base: a258cf549fb2b25a0d1269dfbf09ca9a923b8beb
+  head: a6eb277d78a17709ddcce42ef9aa2fcc95db5317
