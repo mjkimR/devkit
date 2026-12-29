@@ -249,8 +249,8 @@ relations and statements separately (`CAP-DOCS-document-lookup`). `RULE-decision
 metadata, statements and pointers (`CAP-GOV-spec-rules` §3.17). `RULE-document-reference` resolves
 partial replacement citations. Review determines extent by meaning.
 
-Under `sdd`, the approach owns revision (`ADR-document-system`). Diff review alone enforces
-`ADR-decision-ledger` for accepted ADRs.
+Under `sdd`, the approach owns revision (`ADR-document-system`). For accepted ADRs, diff review alone
+distinguishes decision changes from editorial edits under `ADR-decision-ledger`.
 
 - **Decision change**: Reversals, invalidation, narrowing, widening or changes to scope, driver weights,
   consequences or decision meaning MUST use a new wholly or partially superseding ADR.
@@ -588,7 +588,7 @@ binding. Each indexed citation in that cell follows `CAP-DOCS-document-model#gra
    and citation offsets for snapshot readers. Deletion is safe. The next writing load rebuilds.
 4. **Memo writes**: Only default-reader workspace walks outside non-writing scopes MUST write,
    by lock-free atomic replacement only for changed entries (added, changed or removed files or discarded
-   memo). Supplied lists or readers allow memo reads only (`ADR-document-system`).
+   memo). Loads with supplied file lists or readers read the memo and never write it (`ADR-document-system`).
 5. **Memo silence**: IF a memo is unreadable, malformed, non-regular, unwritable, has a mismatched version
    or fingerprint or an entry that cannot be rebuilt, THEN the index MUST return a fresh build's results with
    one log line visible under `-v`, no advisory, notice or exit change. Never remove or replace a

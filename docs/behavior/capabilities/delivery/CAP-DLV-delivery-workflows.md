@@ -98,7 +98,8 @@ Applies: global/intent/spec-history
 5. **Decision boundaries and authority**: `plan-accept`, `proposal-handoff` and `dev-integration` independently allow
    `ask` (default) or `auto`. Report policy delegation as policy. Only explicit user decisions count as consent.
    `accept-plan --by user|policy` and `accept --direct --by user|policy` record acceptance and status together.
-   `policy` requires `plan-accept=auto` on the retained base. Acceptance merges Planning without accepting Development results.
+   `policy` requires `plan-accept=auto` on the retained base. Only `accept-plan` merges Planning.
+   Neither route accepts Development results.
    Under `ask` the Host may combine acceptance and handoff in conversation before invoking the CLI. Verified local
    effects retain readiness, exact report, SHA, worktree and cleanup guards. Publication and host permissions stay
    separate. `workflow return` voids decision records and envelopes from that stage onward. Policy skips no checks.

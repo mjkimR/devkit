@@ -86,7 +86,8 @@ Applies: global/intent/spec-history
    `DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`, `DOCS_RULE_DUPLICATE`,
    `DOCS_ENTRY_UNRESOLVED` or `DOCS_ENTRY_DUPLICATE`. `resolve` MUST then exit `2`.
 3. **Resolved rules**: WHEN given `<document ID>#<slug>` (`CAP-DOCS-document-model` §3.6), `resolve` MUST
-   interleave `[CAP_RULE: ...]` with `[DOCUMENT: ...]` in argument order. Each rule line gives canonical rule ID,
+   print one `[CAP_RULE: ...]` line per resolved rule argument among `[DOCUMENT: ...]` lines in argument order.
+   Each rule line gives canonical rule ID,
    document ID, declared `status` as `document_status`, path, line, bold name and any document `alias=<alias>`. Rules have no
    own `status` here (`ADR-rule-references`).
 
@@ -158,10 +159,10 @@ citations. `--supersedes` lists supersession pairs instead.
 3. **Order**: kind order (the table of `CAP-DOCS-document-model`), then, for feedback, `severity` (`critical`,
    `blocked`, `workaround`, `noise`, then any other or missing value, case-insensitive), then ID, then path.
 4. **Line fields**: `kind`, `status`, `path`, overlay fields (§3.6), then comma-separated work IDs in
-   `active_work` only with `--active-work` (§3.7). `tasks` counts devkit checklist items (`<checked>/<total>` in
-   adjacent `tasks.md`, `-` for other kinds or missing file). Proposals alone add `task_kind`, `planning_effort`,
-   `dev_effort`, feedback alone `severity`, `scope`, `target` (`-` if absent). Finish with `namespace` only where
-   registered, then `title`.
+   `active_work` only with `--active-work` (§3.7). Only specs show `tasks` (devkit checklist counts
+   `<checked>/<total>` from adjacent `tasks.md`, `-` if missing). Only proposals add `task_kind`, `planning_effort` and
+   `dev_effort`. Only feedback adds `severity`, `scope` and `target`. Both use `-` for absent fields. Finish with
+   `namespace` only in workspaces with registered namespaces, then `title`.
 
 5. **Area without a match**: IF no area contains nonempty `--area` among documents passing other filters
    (`KIND`, `--status`, `--where`, `--file`, namespace, including history), THEN `list` MUST add one
@@ -198,7 +199,8 @@ citations. `--supersedes` lists supersession pairs instead.
    `DOCS_LIST_STATUS_UNKNOWN` (§3.4).
 3. **Extra fields**: `list` MUST append other overlay fields after `path` and include them in JSON.
 4. **Precedence**: For each document and field the last overlay setting it MUST win.
-5. **Reserved fields**: Overlays MAY set `status` but MUST NOT set `id`, `kind`, `path`, `title`, `area`,
+5. **Reserved fields**: Overlays MAY set `status` but MUST NOT set other `list` fields
+   including `id`, `kind`, `path`, `title`, `area`,
    `summary`, `namespace`, `historical`, `tasks`, `active_work` (§3.7, even without `--active-work`), proposal or
    feedback fields.
 6. **Failure isolation**: IF loading, calling or reading fails, the result fails to map document IDs to
@@ -257,8 +259,8 @@ In `devkit_docs.features.evidence.usecases.area`, `AreaRollupUseCase().execute(r
    collection warns `RULE_EVIDENCE_UNCOLLECTED` with `null` counts. Unavailable sources warn
    `EVIDENCE_SOURCE_UNAVAILABLE` as in `devkit docs show` (`CAP-DOCS-contract-evidence` §4).
 6. **Related decisions**: The rollup MUST list accepted decisions referencing or tracing an area document or
-   rule (`CAP-DOCS-document-model#outcome-traces`), excluding superseded decisions. Count traces into the area,
-   including planned and stale subtotals (`CAP-DOCS-document-model#trace-state`).
+   rule (`CAP-DOCS-document-model#outcome-traces`), excluding superseded decisions. For each decision, count
+   traces into the area, including planned and stale subtotals (`CAP-DOCS-document-model#trace-state`).
 7. **Related operations guides**: The rollup MUST list operations documents referencing area documents or listed
    in an area document’s `related_operations`.
 8. **Area active work**: With `active_work`, the rollup MUST report work items per area document including
@@ -553,8 +555,8 @@ For `devkit docs resolve KN-<slug>#<key>` the `KNOWLEDGE_ENTRY` line and JSON re
 1. **Batch validation**: IF structure or any source-independent argument check fails, THEN reject the batch
    before reading documents. The command MUST exit 2 with `ARGUMENT_INVALID`.
    Test: `packages/devkit-docs/tests/unit/features/documents/test_batch.py`.
-2. **Ordered answers**: After successful workspace load a valid batch MUST return outcomes in one-based input
-   order including duplicates, empty pages and lookup failures.
+2. **Ordered answers**: After successful workspace load a valid batch MUST return one outcome per input position
+   in order from 1, including duplicates, empty pages and lookup failures.
    Test: `packages/devkit-docs/tests/integration/features/documents/test_graph.py`.
 3. **Independent choices**: On unchanged sources batches MUST preserve each standalone page’s ordered passages,
    requested text, statuses, scopes, bases, match reasons, consumers, purposes and visible notices.
@@ -583,7 +585,7 @@ envelope.
 
 ### 4.1 Usage
 
-For more examples see the [command reference](../../../reference/development/reference/docs.md#usage).
+See the [command reference](../../../reference/development/reference/docs.md#usage).
 Use `devkit docs resolve ID...` for paths and rule or entry lines, `refs ID [--direction in|out] [--supersedes]`
 for citations or replaced scope and `list [KIND]...` for filtered browsing (§3.4).
 `devkit docs graph` offers `schema`, `paths ID [--direction in|out] [--depth N]`, `detail HANDLE`, `changes` and
