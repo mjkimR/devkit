@@ -1,0 +1,39 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:02:23.307128Z'
+status: completed
+review: review-01.yaml
+summary: Implementer reproduced all four failures before repair. Block scanning preserves inline code, YAML merge precedence retains source positions, alternate spellings stay in source order and dash-prefixed searches replay safely. No scope change.
+findings:
+- issue: Inline code is lost from meanings and searchable text.
+  evidence: services/knowledge.py:94-98 masks pivotSize in a code span. Probe found no lexical hit.
+  failure_condition: A technical term is written as inline code.
+  suggested_action: Preserve inline code while excluding fences and comments. Test display and search.
+  resolution: resolved
+  severity: P1
+- issue: Merged YAML fields disappear or raise KeyError on parent pins.
+  evidence: services/knowledge.py:58-79,132-137 ignores merged terms and situations and assumes a direct id node.
+  failure_condition: YAML supplies the id, terms or when through a merge key.
+  suggested_action: Resolve field locations for merged values and test both pages and parent pins.
+  resolution: resolved
+  severity: P1
+- issue: Expansion groups Terms before Equivalent irrespective of declaration order.
+  evidence: services/knowledge.py:123. An Equivalent line before Terms was appended last.
+  failure_condition: Interleaved alternate spelling fields.
+  suggested_action: Collect and explain additions in source order.
+  resolution: resolved
+  severity: P1
+- issue: A leading dash in a spelling breaks the next command.
+  evidence: cli/knowledge.py:63-72. The continuation of terms --limit 1 -- --pivot exits 2.
+  failure_condition: A spelling starting with a dash matches several pages.
+  suggested_action: Retain the option terminator and replay the continuation.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 12 retrieval tests including four reproduced regressions and installed hybrid
+  types: PASS just check devkit-docs
+diff_scope:
+  base: fefdef2cda8953553201ad6aa89eed6806f1a465
+  head: b3dce483dcb37c47dc5e6a6ccbbc1b64294397ea
