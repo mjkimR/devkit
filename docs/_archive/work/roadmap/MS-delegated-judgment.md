@@ -2,7 +2,7 @@
 id: MS-delegated-judgment
 title: Check the limits of delegation and the use of corrections
 summary: "Review how agents apply a changing grant and a prior correction. Distinguish case evidence from unmeasured improvements across real tasks."
-status: planned
+status: done
 created_at: 2026-12-27
 depends_on: []
 ---
@@ -58,5 +58,5 @@ existing cases and controlled exercises. No direct proposal was assigned to this
 
 ## Completion review
 
-Decomposition: pending
-Direct proposal work: pending
+Decomposition: confirmed
+Direct proposal work: confirmed
