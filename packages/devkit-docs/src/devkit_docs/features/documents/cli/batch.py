@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Sequence
 from copy import copy
 from typing import Any
@@ -18,7 +19,7 @@ from devkit_dist.adapters.cli import (
     output_settings,
     render_json,
 )
-from devkit_dist.features.project.models.strict_json import strict_json_loads
+from devkit_dist.features.project.models.strict_json import DuplicateKeyError, NonFiniteConstantError, strict_json_loads
 
 BATCH = click.option("--batch", multiple=True, metavar="JSON", help="One nonempty JSON array of independent requests")
 
@@ -32,6 +33,30 @@ def _invalid(reason: str) -> ArgumentError:
         target_files=["--batch"],
         fix="Pass --batch once with a nonempty JSON array of request objects and put all selection and page options inside it.",
     )
+
+
+def _location(raw: str, error: DuplicateKeyError | NonFiniteConstantError) -> str:
+    """Recover coordinates only for diagnostics. Never use this representation for execution."""
+    marker = object()
+    try:
+        rows = json.loads(raw, object_pairs_hook=tuple, parse_constant=lambda _: marker)
+    except (ValueError, RecursionError):
+        return ""
+    if not isinstance(rows, list):
+        return ""
+    for position, row in enumerate(rows, 1):
+        if not isinstance(row, tuple):
+            continue
+        seen: set[str] = set()
+        for key, value in row:
+            if isinstance(error, DuplicateKeyError):
+                matches = key == error.key and key in seen
+            else:
+                matches = value is marker or (isinstance(value, list) and marker in value)
+            if matches:
+                return f"position={position} field={key!r} "
+            seen.add(key)
+    return ""
 
 
 def requests[T](
@@ -49,6 +74,8 @@ def requests[T](
             raise _invalid(f"unexpected outer argument {name}")
     try:
         rows = strict_json_loads(batch[0], reject_constants=True)
+    except (DuplicateKeyError, NonFiniteConstantError) as exc:
+        raise _invalid(f"{_location(batch[0], exc)}{exc}") from exc
     except (ValueError, RecursionError) as exc:
         raise _invalid(str(exc)) from exc
     if not isinstance(rows, list) or not rows:

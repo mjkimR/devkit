@@ -484,3 +484,22 @@ def test_batch_budgets_apply_to_each_traversal(project: Path) -> None:
         assert row["data"] == expected
         assert len(json.dumps(row["data"], separators=(",", ":")).encode()) <= 65536
         assert _data(project, "detail", row["data"]["hops"][0]["handle"])["occurrences"][0]["omitted"]
+
+
+@pytest.mark.parametrize(
+    ("invalid", "field"),
+    [
+        ('{"seed":"UC-b","seed":"UC-c"}', "seed"),
+        ('{"seed":"UC-b","depth":NaN}', "depth"),
+        ('{"seed":"UC-b","limit":-Infinity}', "limit"),
+    ],
+)
+def test_strict_batch_error_locates_the_bad_request(project: Path, invalid: str, field: str) -> None:
+    from unittest.mock import patch
+
+    with patch("devkit_docs.features.documents.usecases.graph.capture_index") as capture:
+        raw = '[{"seed":"UC-a"},' + invalid + "]"
+        error = _data(project, "paths", "--batch", raw, code=2)["error"]
+        assert error["code"] == "ARGUMENT_INVALID"
+        assert "position=2" in error["message"] and f"field={field!r}" in error["message"]
+        capture.assert_not_called()
