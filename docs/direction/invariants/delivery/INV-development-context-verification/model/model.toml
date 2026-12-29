@@ -490,3 +490,21 @@ config = "WitnessSddDelegation.cfg"
 module = "Routing"
 expect = "invariant"
 violates = "NoWitness"
+
+[[run]]
+config = "RoleLate.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "RoleFirst"
+
+[[run]]
+config = "NestedLate.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "RoleFirst"
+
+[[run]]
+config = "OverlayEarly.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "OverlayAfterRole"

@@ -3,12 +3,20 @@ EXTENDS Cases
 CONSTANT Fault
 \* Interpret the shipping steps independently of Expected. In each ordered
 \* list a document appears only when the route treats it as a dependency.
+Context(c) ==
+    (IF Fault \in {"Late","Missing"} THEN <<>> ELSE <<"common">>) \o
+    (IF Fault = "Selected" THEN <<>> ELSE IF c.mode = "s" THEN <<"sdd">> ELSE <<"adaptive">>)
 Entry(c) ==
-    CASE c.entry = "skill" -> <<"skill">>
-      [] c.entry = "playbook" -> <<"playbook">>
-      [] c.role \in {"planner","implementer"} /\ c.mode = "a" -> <<"role","overlay">>
-      [] c.entry \in {"delegate","nested"} \/ c.action = "repair" -> <<"role">>
-      [] OTHER -> <<>>
+    CASE c.entry = "skill" -> Context(c) \o <<"skill">>
+      [] c.entry = "playbook" -> Context(c) \o <<"playbook">>
+      [] c.role \in {"planner","implementer"} /\ c.mode = "a" ->
+          CASE Fault = "RoleLate" -> Context(c) \o <<"role","overlay">>
+            [] Fault = "OverlayEarly" -> <<"overlay","role">> \o Context(c)
+            [] OTHER -> <<"role">> \o Context(c) \o <<"overlay">>
+      [] c.entry \in {"delegate","nested"} \/ c.action = "repair" ->
+          IF Fault = "NestedLate" /\ c.fact = "loss"
+          THEN Context(c) \o <<"role">> ELSE <<"role">> \o Context(c)
+      [] OTHER -> Context(c)
 Author(c) ==
     IF c.action = "author" THEN
         <<"docs","instruction">> \o (IF c.fact = "background" /\ Fault # "Background" THEN <<"background">> ELSE <<>>)
@@ -31,9 +39,7 @@ Direction(c) ==
     THEN <<"steering","inventory">> ELSE <<>>
 Route(c) ==
     IF c.role = "moonshot" THEN <<>>
-    ELSE (IF Fault \in {"Late","Missing"} THEN <<>> ELSE <<"common">>) \o
-         (IF Fault = "Selected" THEN <<>> ELSE IF c.mode = "s" THEN <<"sdd">> ELSE <<"adaptive">>) \o
-         Entry(c) \o Product(c) \o Author(c) \o Helpers(c) \o Method(c) \o Direction(c)
+    ELSE Entry(c) \o Product(c) \o Author(c) \o Helpers(c) \o Method(c) \o Direction(c)
 Volunteer(c) ==
     CASE Fault = "Forbidden" -> <<"repository">>
       [] c.fact = "voluntary" -> <<"shared">>

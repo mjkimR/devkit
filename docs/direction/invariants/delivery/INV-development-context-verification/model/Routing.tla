@@ -124,7 +124,14 @@ Minimal ==
         /\ (checked => Listed(current.fact) \subseteq Policy(current.id).required)
 \* timely-evidence: compare the saved pre-action observation even after a late read.
 Timely == phase \notin {"done","resume"} \/ Policy(current.id).required \subseteq before
-Ordered == /\ ("second" \in seen[actor] => "first" \in seen[actor])
+\* Essential's named role is the first input of a fresh assignment.
+\* Generic briefs and the repository-free designer have no named role.
+RoleFirst ==
+    current.id \in {"Delegate","Nested","NestedLoss","Scout","Planner","Implementer"}
+    => (seen[actor] = {} \/ "role" \in seen[actor])
+OverlayAfterRole == "overlay" \in seen[actor] => "role" \in seen[actor]
+Ordered == /\ RoleFirst /\ OverlayAfterRole
+           /\ ("second" \in seen[actor] => "first" \in seen[actor])
            /\ ("first" \in seen[actor] => "extensions" \in seen[actor])
            /\ ("instruction" \in seen[actor] => "docs" \in seen[actor])
            /\ ("background" \in seen[actor] => "instruction" \in seen[actor])
