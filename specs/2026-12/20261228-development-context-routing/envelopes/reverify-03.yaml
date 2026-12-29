@@ -1,0 +1,20 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:32:33.607385Z'
+status: completed
+review: review-03.yaml
+summary: round 3; The original route failed Safe with the independent named-role ordering check. Host directed this additional remedy and fresh independent round 4 because the ordering change goes beyond the source fixes. RoleLate, NestedLate and OverlayEarly retain every input and fail on the misplaced read.
+findings:
+- issue: The simulated handoff reads common and selected context before the mandatory role file.
+  evidence: packages/devkit-development/tests/support/spec_support/context_sources.py:31,107-110 maps the role-first clause to Delegate, Implementer, Planner, Nested, NestedLoss and Scout. The essential subagents require reading that file first. Delivery.tla:6-10,32-36 queues the role after common and adaptive. Routing.tla:126-131 checks neither role-first nor role-before-overlay.
+  failure_condition: A fresh Planner or Implementer can read other guidance or even the overlay before its named role contract and still satisfy Safe, despite CAP-DLV-adaptive-development rule 19 and Essential.
+  suggested_action: Queue the named role first for affected actors, independently check that order and role-before-overlay and add a mutation delaying the role with every required read retained. Preserve coordinator-only entry obligations and the brief-only exception.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 28 integration and 6 installed cases, 84 model entries with replay measurements. First affected run passed 11747 with 17 skips during the model edit. A fresh full affected run started at e7f808f7d10926829ee6acc8c0ab64758cf3b88e.
+diff_scope:
+  base: 3c6cdf3a6d3e1725529d07dc88ef9504472060fd
+  head: e7f808f7d10926829ee6acc8c0ab64758cf3b88e
