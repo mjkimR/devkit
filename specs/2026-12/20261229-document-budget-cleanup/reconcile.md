@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-document-budget-cleanup
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md
     resolution: modified

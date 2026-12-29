@@ -2,7 +2,7 @@
 id: SPEC-document-budget-cleanup
 title: Keep capability guides within their reading budgets
 summary: Tighten four current capability documents without losing contracts or changing rule IDs. Preserve three completed inventories with exact historical byte limits.
-status: in-progress
+status: completed
 created: 2026-12-29
 related_capabilities: [CAP-DLV-delivery-workflows, CAP-DOCS-document-lookup, CAP-DOCS-document-model, CAP-GOV-spec-rules]
 related_usecases: []
