@@ -1,0 +1,20 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T16:15:18.933211Z'
+status: completed
+summary: PASS. AC-01 through AC-03 are supported by installed guidance, CLI and fixture tests and independent Scout observations. Decision lookup, Adaptive discretion, publication limits and existing routing remain intact. No checks were weakened.
+findings: []
+assumptions:
+- Emulated boundaries through scoped commands and matching HEAD, index and tree snapshots. No writes or outside reads. Only Unit status and records changed after green-01.
+unverified_areas:
+- No independent rerun of current checks. Reader exercises address only the supplied fixtures.
+checks:
+  scope: PASS compared range, initial plan, boundaries, scenarios, source guidance, tests and records
+  tests: SKIP caller reports 11778 passed and 17 skipped in envelopes/green-01.yaml at 999bbf844cac9163cf459bbaf01de9ae745a74fc
+  build: SKIP clean consumers, generated artifacts and 85 model expectations in envelopes/green-01.yaml at 999bbf844cac9163cf459bbaf01de9ae745a74fc
+  lint: SKIP lint, types, rules and sync in envelopes/green-01.yaml at 999bbf844cac9163cf459bbaf01de9ae745a74fc plus CI rules at 7220e051519481c10e4c0b37ca47a7fba58b7325
+diff_scope:
+  base: e624a2f9f2da9625dde8c53440881e4b1c1e69e5
+  head: 7220e051519481c10e4c0b37ca47a7fba58b7325
