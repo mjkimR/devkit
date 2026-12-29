@@ -30,8 +30,11 @@ separates from an existing symbol. Opt-in rules check the markers and report equ
 1. **Marker lines**: A shared symbol MUST carry the lines `SHARED`, `USE_WHEN` and `NOT_WHEN` in this order directly above its definition and decorators.
 2. **Marker fields**: The `SHARED` line MUST name the symbol, one configured `topic` and a `summary`, and MAY name a `kind`.
 3. **Svelte marker**: WHERE a marker stands in a `.svelte` file, it MUST carry the file name without extension and stand at the top of the script block.
-4. **Visibility**: The map MUST show a marked symbol only if its file lies under a configured path without `for` or with a `for` directory that contains the
-   `--for` directory.
+4. **Visibility**: The map MUST show a marked symbol only when a configured path names the file or a containing directory
+   and either omits `for` or sets it to a directory containing the `--for` directory. A name that the file system
+   accepts under a different case or Unicode normalization MUST match the file as listed. Both forms MUST exclude
+   Git-ignored files, pinned copies and files in dependency and cache directories excluded from workspace discovery.
+   When both a file and its symlink qualify, the map MUST show the symbol once under the file's own name.
 5. **First screen**: WHEN neither `--topic` nor `--functions` is given, the map MUST print each topic that has visible symbols with its count and symbol
    names, then each feature or top-level directory of the target package with its count of unmarked functions.
 6. **Topic view**: WHERE `--topic` is given, the map MUST print the marker lines, path and line of each visible symbol of the named topics.

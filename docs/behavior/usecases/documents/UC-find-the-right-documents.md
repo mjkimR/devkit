@@ -128,8 +128,11 @@ created_at: 2026-10-13
 - For scoped choices, the agent can distinguish project commitments from package refinements and
   planned direction. It can trace each match and its declared purposes separately. A partial selection identifies the gap and preserves independently usable results.
 - In a batch, each result stays attributable even when an adjacent lookup fails.
-- **Minimal guarantee**: every lookup reads only and changes no file. The index omits unreadable
-  files with `DOCS_DOCUMENT_INVALID`. A scoped choice lookup reports a visible source problem as
+- **Minimal guarantee**: lookups leave source documents unchanged. An ordinary workspace scan with the
+  default reader can update the derived parse memo only when entries change
+  (`CAP-DOCS-document-model#memo-writes`). Loads with a supplied file list or reader, explicit Knowledge
+  lookups and graph reads leave that memo untouched. Active work and blocker providers are read-only.
+  The index omits unreadable files with `DOCS_DOCUMENT_INVALID`. A scoped choice lookup reports a visible source problem as
   `DOCS_CHOICES_INCOMPLETE`. Other documents stay usable. The system reports unresolved or
   duplicated IDs by code.
 
