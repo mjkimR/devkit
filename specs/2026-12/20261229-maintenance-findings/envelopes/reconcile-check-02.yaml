@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-29T08:52:40.730952Z'
+status: completed
+summary: Closes reconcile-check-01. The Host rechecked the full reflection including CAP-HARN-shared-code and UC-find-the-right-documents. The visibility rule now includes external links. No other missing targets or unresolved discrepancies.
+findings: []
+checks:
+  reflection: PASS verified both targets and formal responsibilities
+  links: PASS direct and directory selectors each showed zero external and one internal marker
+diff_scope:
+  base: a377a71dd6b6d6854bea0f65d23d822f1f59dab0
+  head: d919c384294be0a65fd1faa56c31f0b10370450d
+activity_effort: medium

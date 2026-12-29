@@ -2,7 +2,7 @@
 id: SPEC-maintenance-findings
 title: Apply the eleven maintenance sweep decisions
 summary: Align shared symbol selection, reuse declaration analysis within a batch, consolidate Adaptive Git queries, and strengthen tests and guidance.
-status: in-progress
+status: completed
 created: 2026-12-29
 related_capabilities: [CAP-HARN-shared-code, CAP-DOCS-document-lookup, CAP-DLV-adaptive-kernel]
 related_usecases: [UC-find-the-right-documents]

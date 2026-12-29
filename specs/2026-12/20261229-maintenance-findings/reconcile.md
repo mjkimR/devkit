@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-maintenance-findings
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/harness/CAP-HARN-shared-code.md
     resolution: modified
