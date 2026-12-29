@@ -86,3 +86,30 @@ Keep empty pages explicit and continuations request-local, including history and
   reporting paired medians, bytes, startup, preparation, retries and dependent reads.
 - Run `just lint-check`, `just check`, `just test-affected --base main --tier all`,
   the documents CLI E2E tests and rules. Reuse unchanged source checks for record-only commits.
+
+### Delivery measurements
+
+On `435040d344eda276a602d9f5c811c08236fc8f68`, replayed `MAT-lookup-replay` with
+`uv run --no-sync devkit docs` on unchanged inputs. Ordinary flags on that same head
+were the control. A single tool call ran the serial replay. Both strategies fit one tool
+call per independent group. Each process started fresh with a 4,173,866-byte parse memo.
+No OS cache flush. In each condition pair one ran ordinary then batch, pair two reversed
+that order. For warm-up, discard one identical strategy run immediately before each observation.
+
+| Workload | Warm-up | Ordinary seconds | Batch seconds | Median paired seconds saved |
+| --- | --- | --- | --- | ---: |
+| 12 choices | No | 6.582, 8.155 | 1.984, 1.937 | 5.408 |
+| 10 paths | No | 7.574, 7.150 | 2.210, 2.192 | 5.161 |
+| 12 choices | Yes | 9.615, 9.354 | 2.230, 2.209 | 7.265 |
+| 10 paths | Yes | 7.643, 7.324 | 2.386, 2.257 | 5.162 |
+
+Monotonic times include generation (0.014–0.136 ms), startup, validation, rendering,
+capture, splitting by numbered headers, decoding and whole-line filtering.
+Every block equaled its standalone output. Each batch took one start. Choices grew from
+266,971 to 267,238 bytes with headers and kept 250,128 choice and match bytes in both.
+Paths grew from 4,566 to 4,787 bytes and kept 2,789 hop and path bytes in both.
+No timed warnings, errors or retries. The strict JSON recovery check gave item exits
+0/1/0 for choices and 0/2/0 for paths with only position 2 affected. Both standalone offset-one
+retries matched their individual batch pages (36 choices, 63 paths). One independent detail
+call expanded eight occurrences. No extra repair calls. Background checks overlapped these
+runs. No change to Scout assignments, model turns or end-to-end elapsed time was measured.
