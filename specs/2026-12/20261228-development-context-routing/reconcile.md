@@ -28,6 +28,8 @@ targets:
     resolution: modified
   - file: docs/direction/invariants/delivery/INV-development-context-verification/model/Incomplete.cfg
     resolution: modified
+  - file: docs/direction/invariants/delivery/INV-development-context-verification/model/HeldForced.cfg
+    resolution: modified
   - file: docs/direction/invariants/delivery/INV-development-context-verification/model/Late.cfg
     resolution: modified
   - file: docs/direction/invariants/delivery/INV-development-context-verification/model/Lost.cfg
@@ -197,16 +199,20 @@ formal_docs:
 `INV-development-context-verification` owns the result for a simulated action.
 All eight drafts from `PROP-development-context-routing-target` are active.
 The first seven map to `model.toml`. The inventory test checks the eighth against
-56 case-specific witnesses. The 84 configurations also cover successful runs,
+56 case-specific witnesses. The 85 configurations also cover successful runs,
 named safety faults, progress and a stall. The complete run generated the updated
-`record.json` in 49.5 seconds. See [verification](materials/verification.md)
+`record.json` in 24.7 seconds. See [verification](materials/verification.md)
 for the trace guide, replay measurements and maintenance procedure.
 
-The model inputs agree with the invariant at `e7f808f7d`. `Cases.tla` supplies the
+The model inputs agree with the invariant under the digest in `record.json`. `Cases.tla` supplies the
 shared inputs. `Expected.tla` classifies the reads and `Delivery.tla` gives the
 independent routes. `Routing.tla` compares evidence before each action, including
 a second action after an interruption. The declared bounds leave the relevance
 of instructions and the need to reopen design to human judgment.
+Rule 6 applies even when the actor cannot finish. The mandatory queue is checked
+before the first read. The inventory check covers the actual topic dependencies
+after scanning. Voluntary reads stay outside the mandatory queue. `HeldForced`
+fails before the unsafe link can hold the action.
 No delivered target carries a planned marker or replaces another rule.
 
 ## Owners and evidence
@@ -218,7 +224,8 @@ No delivered target carries a planned marker or replaces another rule.
   product entry documents. Planner and Implementer read their role overlays.
   Essential supplies separate role handoffs. Each named role contract
   precedes the other reads, including after context loss. An assigned overlay
-  follows its role file. The three order faults keep every input in the queue. A changed passage invalidates review
+  follows its role file. The three handoff order faults keep every input in the queue.
+  A changed passage invalidates review
   evidence without deciding its meaning.
 - The states in the invariant describe trace observations. No application entity
   or lifecycle changes. The finite domain introduces no shared glossary term.

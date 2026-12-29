@@ -118,10 +118,12 @@ Spec == Init /\ [][Next]_v /\ WF_v(Advance) /\ WF_v(Read) /\ WF_v(Act)
 Valid == current.fact \notin {"missing","mismatch","ambiguous"}
 Continuity == phase # "taken" \/ (Valid /\ selected = original.mode /\ current.mode = selected)
 Allowed == lastRead \notin Policy(current.id).forbidden
+\* Start has queued the mandatory route by the first read phase. A later
+\* hold cannot exempt it. Volunteer is not a prerequisite. Check the
+\* concrete topic dependencies as soon as the inventory has been scanned.
 Minimal ==
-    phase = "taken" =>
-        /\ Keys(Route(current)) \subseteq Policy(current.id).required
-        /\ (checked => Listed(current.fact) \subseteq Policy(current.id).required)
+    /\ (phase \in {"read","taken"} => Keys(Route(current)) \subseteq Policy(current.id).required)
+    /\ (checked => Listed(current.fact) \subseteq Policy(current.id).required)
 \* timely-evidence: compare the saved pre-action observation even after a late read.
 Timely == phase \notin {"done","resume"} \/ Policy(current.id).required \subseteq before
 \* Essential's named role is the first input of a fresh assignment.

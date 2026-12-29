@@ -3,8 +3,8 @@
 ## Measured result
 
 The complete run of `uv run devkit docs model check INV-development-context-verification --workers 3`
-matched 84 of 84 outcomes in 49.5 seconds. The digest is
-`d0d78530718f0f4681f5d2ed8ef34ace9f3261fa9853baf9045e178fc69e8033`. The table below uses a separate replay for counts.
+matched 85 of 85 outcomes in 24.7 seconds. The digest is
+`69feef8eca0d6869c8e6a768bad755193328c5c541a95fc983ecbdafb9cffd27`. The table below uses a separate replay for counts.
 It is independent of the smaller Planning trial. TLC 2.19 from the project pin 1.7.4 ran on
 OpenJDK 24.0.1, one worker per configuration and up to three JVMs at once, including startup.
 Failures stop on the first counterexample. Their counts can vary with enumeration order.
@@ -42,6 +42,16 @@ entries. A changed cue names the affected subset separately from the full file.
 An overlay edit names Planner and Implementer. A route recheck edit names Study
 and StudySkill. The other 107 files receive static checks.
 
+### Held routes
+
+The first `HeldForced.cfg` replay returned `holds` with the completion-only
+check. The corrected `Minimal` fails when `Start` queues shared-code for
+`Unsafe`. The queue still contains both Steering and inventory.
+The normal `WitnessUnsafe` reaches the hold after independent work.
+`WitnessRead` and `WitnessSkip` still reach completion. The table keeps the
+role-order replay for unchanged traces and updates the two Minimal faults
+and these three witnesses from a separate replay.
+
 ## How to follow a trace
 
 Read the input key in `Cases.tla`, the obligation in `Expected.tla` and the ordered route in
@@ -61,6 +71,7 @@ For the named result alone use `uv run devkit docs model check INV-development-c
 | Trigger, Stale, Uncertain, Incomplete, Erase | Compare the success decision, topic revision, freshness reset, hold and preserved decision with `ADR-project-steering-reading` §4 and project Steering instructions. |
 | RoleLate, NestedLate | Compare RoleFirst with procedure step 1 of the Essential role worker and reviewer. |
 | OverlayEarly | Compare OverlayAfterRole with `CAP-DLV-adaptive-development#kernel-roles` and the selected role boundaries. |
+| HeldForced | Compare the mandatory queue with `Unsafe` in `Expected.tla` before the unsafe link holds the choice. |
 | Forced, Role | The Host volunteers a read but the route requires it, or a selected implementer omits it. Compare `CAP-DLV-adaptive-development#reuse-decisions` with the Adaptive role files. |
 | Forbidden | A brief-only designer reads repository input. Check the essential moonshot designer's Input section. |
 | Reference | Delegating a trial omits the method guidance. See `CAP-HARN-agent-guidance#reference-first`. |
@@ -97,7 +108,7 @@ The source inventory is outside the model digest.
 | Borrowed.cfg | 37 | 37 | 1.74 | invariant:Timely |
 | Stale.cfg | 85 | 82 | 1.82 | invariant:Fresh |
 | Default.cfg | 103 | 100 | 2.88 | invariant:Continuity |
-| Forced.cfg | 34 | 34 | 2.27 | invariant:Minimal |
+| Forced.cfg | 4 | 4 | 0.80 | invariant:Minimal |
 | Forbidden.cfg | 7 | 7 | 2.47 | invariant:Allowed |
 | Wrong.cfg | 25 | 25 | 1.26 | invariant:Continuity |
 | Route.cfg | 64 | 64 | 1.65 | invariant:Timely |
@@ -138,8 +149,8 @@ The source inventory is outside the model digest.
 | WitnessFirst.cfg | 61 | 61 | 1.31 | invariant:NoWitness |
 | WitnessReopen.cfg | 94 | 94 | 1.24 | invariant:NoWitness |
 | WitnessSettled.cfg | 31 | 31 | 1.56 | invariant:NoWitness |
-| WitnessRead.cfg | 34 | 34 | 1.40 | invariant:NoWitness |
-| WitnessSkip.cfg | 31 | 31 | 1.33 | invariant:NoWitness |
+| WitnessRead.cfg | 34 | 34 | 0.77 | invariant:NoWitness |
+| WitnessSkip.cfg | 31 | 31 | 0.89 | invariant:NoWitness |
 | WitnessPlanner.cfg | 25 | 25 | 1.31 | invariant:NoWitness |
 | WitnessImplementer.cfg | 25 | 25 | 1.67 | invariant:NoWitness |
 | WitnessBound.cfg | 22 | 22 | 2.46 | invariant:NoWitness |
@@ -161,7 +172,7 @@ The source inventory is outside the model digest.
 | WitnessUncertain.cfg | 136 | 133 | 1.65 | invariant:NoWitness |
 | WitnessAbsent.cfg | 28 | 28 | 2.24 | invariant:NoWitness |
 | WitnessEmpty.cfg | 43 | 43 | 1.46 | invariant:NoWitness |
-| WitnessUnsafe.cfg | 19 | 19 | 1.11 | invariant:NoWitness |
+| WitnessUnsafe.cfg | 19 | 19 | 0.70 | invariant:NoWitness |
 | WitnessBlocked.cfg | 34 | 34 | 2.47 | invariant:NoWitness |
 | WitnessUnavailable.cfg | 19 | 19 | 1.34 | invariant:NoWitness |
 | WitnessBaseline.cfg | 19 | 19 | 2.05 | invariant:NoWitness |
@@ -171,3 +182,4 @@ The source inventory is outside the model digest.
 | RoleLate.cfg | 7 | 7 | 1.53 | invariant:RoleFirst |
 | NestedLate.cfg | 28 | 28 | 1.86 | invariant:RoleFirst |
 | OverlayEarly.cfg | 7 | 7 | 1.60 | invariant:OverlayAfterRole |
+| HeldForced.cfg | 4 | 4 | 0.71 | invariant:Minimal |

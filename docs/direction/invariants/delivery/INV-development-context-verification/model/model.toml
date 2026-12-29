@@ -508,3 +508,9 @@ config = "OverlayEarly.cfg"
 module = "Routing"
 expect = "invariant"
 violates = "OverlayAfterRole"
+
+[[run]]
+config = "HeldForced.cfg"
+module = "Routing"
+expect = "invariant"
+violates = "Minimal"

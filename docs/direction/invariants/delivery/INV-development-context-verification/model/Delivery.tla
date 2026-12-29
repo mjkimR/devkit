@@ -30,6 +30,7 @@ Product(c) ==
 Helpers(c) ==
     IF c.fact = "function" \/ c.fact = "assigned" \/
        (c.fact = "helper" /\ Fault # "Role") \/ (Fault = "Forced" /\ c.fact = "voluntary")
+       \/ (Fault = "HeldForced" /\ c.fact = "symlink")
     THEN <<"shared">> ELSE <<>>
 Method(c) ==
     IF c.action \in {"trial","delegateTrial"} /\ Fault # "Reference"
