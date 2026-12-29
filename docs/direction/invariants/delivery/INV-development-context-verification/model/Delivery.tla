@@ -14,12 +14,11 @@ Author(c) ==
         <<"docs","instruction">> \o (IF c.fact = "background" /\ Fault # "Background" THEN <<"background">> ELSE <<>>)
     ELSE IF c.action = "reproduce" /\ Fault # "Original" THEN <<"original">> ELSE <<>>
 Product(c) ==
-    IF c.mode = "s" THEN <<>>
+    IF c.mode = "s" \/ c.role # "host" \/ c.entry = "playbook" THEN <<>>
     ELSE (IF Fault = "Order" THEN <<"extensions","second","first">> ELSE <<"extensions","first","second">>) \o
          (IF c.action # "study" THEN <<"routes">>
-          ELSE IF Fault = "Route" THEN <<>>
-          ELSE IF c.fact = "document" THEN <<"routes","studyDoc">>
-          ELSE <<"routes","studySkill">>)
+          ELSE (IF Fault = "Route" THEN <<>> ELSE <<"routes">>) \o
+               (IF c.fact = "document" THEN <<"studyDoc">> ELSE <<"studySkill">>))
 Helpers(c) ==
     IF c.fact = "function" \/ c.fact = "assigned" \/
        (c.fact = "helper" /\ Fault # "Role") \/ (Fault = "Forced" /\ c.fact = "voluntary")

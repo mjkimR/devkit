@@ -3,12 +3,21 @@
 ## Measured result
 
 The complete run of `uv run devkit docs model check INV-development-context-verification --workers 3`
-matched 81 of 81 outcomes in 32.8 seconds. The digest is
-`1375ce663f355f2e02ca6bf8a9198b0d077162cf6f2ef14cac58565650d39a1e`. The table below uses a separate replay for counts.
+matched 81 of 81 outcomes in 34.8 seconds. The digest is
+`037a91ee931da8725f3d814cadf5b7f267a85a2f2b93e161da4a6f23ddc5564e`. The table below uses a separate replay for counts.
 It is independent of the smaller Planning trial. TLC 2.19 from the project pin 1.7.4 ran on
 OpenJDK 24.0.1, one worker per configuration and up to three JVMs at once, including startup.
 Failures stop on the first counterexample. Their counts can vary with enumeration order.
 
+The traces at `80e7fa011` failed Stale and Erase on the initial Design.
+The corrected traces fail at action two. Edited retains prose revision 1 instead of 2.
+Retired sets protection false after dropping prose.
+The study fault retains the matching document and skips only the fresh route decision.
+As a negative control, removing routes from Transient in an isolated replay of Route.cfg
+let the old observation satisfy that check. TLC then exhausted 66 distinct states without
+a violation, which would fail the manifest expectation.
+The planner witness has common and Adaptive context, role, overlay and shared-code evidence.
+The baseline witness has only its playbook and both contexts. Neither has coordinator entry reads.
 The source and installed checks cover 157 reviewed spans. On the same tree, changing
 “before defining success” to “after defining success” in the Adaptive context left both
 approach references and the Steering target intact. Checking just those references
@@ -59,84 +68,84 @@ The source inventory is outside the model digest.
 
 | Configuration | Generated | Distinct | Seconds | Expected result |
 | --- | ---: | ---: | ---: | --- |
-| Decisions.cfg | 18 | 18 | 1.64 | holds |
-| Direct.cfg | 2703 | 2676 | 1.74 | holds |
-| Transfer.cfg | 114 | 111 | 1.61 | holds |
-| Progress.cfg | 2,703 | 2,676 | 3.60 | holds |
-| Stall.cfg | 12 | 12 | 1.69 | temporal |
-| Missing.cfg | 13 | 13 | 1.55 | invariant:Timely |
-| Late.cfg | 13 | 13 | 1.95 | invariant:Timely |
-| Borrowed.cfg | 37 | 37 | 1.95 | invariant:Timely |
-| Stale.cfg | 25 | 25 | 1.68 | invariant:Fresh |
-| Default.cfg | 103 | 100 | 1.69 | invariant:Continuity |
-| Forced.cfg | 34 | 34 | 1.77 | invariant:Minimal |
-| Forbidden.cfg | 7 | 7 | 1.90 | invariant:Allowed |
-| Wrong.cfg | 25 | 25 | 1.84 | invariant:Continuity |
-| Route.cfg | 61 | 61 | 1.90 | invariant:Timely |
-| Original.cfg | 34 | 34 | 1.65 | invariant:Timely |
-| Trigger.cfg | 28 | 28 | 1.71 | invariant:Fresh |
-| Reference.cfg | 31 | 31 | 1.61 | invariant:Timely |
-| Role.cfg | 34 | 34 | 1.55 | invariant:Timely |
-| Erase.cfg | 40 | 40 | 1.64 | invariant:Fresh |
-| Selected.cfg | 16 | 16 | 1.58 | invariant:Timely |
-| Background.cfg | 25 | 25 | 1.63 | invariant:Timely |
-| Order.cfg | 19 | 19 | 1.66 | invariant:Ordered |
-| Lost.cfg | 22 | 22 | 1.60 | invariant:FreshStart |
-| Uncertain.cfg | 67 | 67 | 1.76 | invariant:FreshStart |
-| Incomplete.cfg | 55 | 55 | 1.92 | invariant:Fresh |
-| WitnessDirect.cfg | 16 | 16 | 1.82 | invariant:NoWitness |
-| WitnessSkill.cfg | 28 | 28 | 1.87 | invariant:NoWitness |
-| WitnessPlain.cfg | 25 | 25 | 1.63 | invariant:NoWitness |
-| WitnessPlaybook.cfg | 19 | 19 | 1.65 | invariant:NoWitness |
-| WitnessDelegate.cfg | 37 | 37 | 1.80 | invariant:NoWitness |
-| WitnessNested.cfg | 19 | 19 | 1.69 | invariant:NoWitness |
-| WitnessResume.cfg | 37 | 37 | 1.77 | invariant:NoWitness |
-| WitnessTypo.cfg | 34 | 34 | 1.65 | invariant:NoWitness |
-| WitnessPlanning.cfg | 49 | 49 | 1.59 | invariant:NoWitness |
-| WitnessAgain.cfg | 94 | 91 | 1.53 | invariant:NoWitness |
-| WitnessDesign.cfg | 46 | 46 | 1.89 | invariant:NoWitness |
-| WitnessScout.cfg | 19 | 19 | 1.73 | invariant:NoWitness |
-| WitnessBrief.cfg | 10 | 10 | 2.43 | invariant:NoWitness |
-| WitnessFunction.cfg | 22 | 22 | 2.57 | invariant:NoWitness |
-| WitnessWrite.cfg | 19 | 19 | 2.46 | invariant:NoWitness |
-| WitnessExperiment.cfg | 22 | 22 | 2.42 | invariant:NoWitness |
-| WitnessClear.cfg | 16 | 16 | 3.41 | invariant:NoWitness |
-| WitnessKnown.cfg | 16 | 16 | 2.98 | invariant:NoWitness |
-| WitnessAdaptive.cfg | 31 | 31 | 3.33 | invariant:NoWitness |
-| WitnessStudy.cfg | 67 | 67 | 2.81 | invariant:NoWitness |
-| WitnessStudySkill.cfg | 67 | 67 | 2.78 | invariant:NoWitness |
-| WitnessOutcome.cfg | 61 | 61 | 2.59 | invariant:NoWitness |
-| WitnessChoice.cfg | 61 | 61 | 2.01 | invariant:NoWitness |
-| WitnessFirst.cfg | 61 | 61 | 1.89 | invariant:NoWitness |
-| WitnessReopen.cfg | 94 | 94 | 1.96 | invariant:NoWitness |
-| WitnessSettled.cfg | 31 | 31 | 2.00 | invariant:NoWitness |
-| WitnessRead.cfg | 34 | 34 | 1.94 | invariant:NoWitness |
-| WitnessSkip.cfg | 31 | 31 | 1.80 | invariant:NoWitness |
-| WitnessPlanner.cfg | 37 | 37 | 1.66 | invariant:NoWitness |
-| WitnessImplementer.cfg | 37 | 37 | 1.84 | invariant:NoWitness |
-| WitnessBound.cfg | 34 | 34 | 1.83 | invariant:NoWitness |
-| WitnessUnbound.cfg | 31 | 31 | 1.53 | invariant:NoWitness |
-| WitnessLocal.cfg | 34 | 34 | 1.60 | invariant:NoWitness |
-| WitnessResearch.cfg | 34 | 34 | 1.67 | invariant:NoWitness |
-| WitnessEvidence.cfg | 31 | 31 | 1.63 | invariant:NoWitness |
-| WitnessRepair.cfg | 109 | 106 | 1.74 | invariant:NoWitness |
-| WitnessHandoff.cfg | 138 | 135 | 1.49 | invariant:NoWitness |
-| WitnessLoss.cfg | 91 | 91 | 1.53 | invariant:NoWitness |
-| WitnessMissingTask.cfg | 4 | 4 | 1.72 | invariant:NoWitness |
-| WitnessMismatch.cfg | 4 | 4 | 1.51 | invariant:NoWitness |
-| WitnessAmbiguous.cfg | 4 | 4 | 2.14 | invariant:NoWitness |
-| WitnessReuse.cfg | 88 | 85 | 2.56 | invariant:NoWitness |
-| WitnessAdded.cfg | 121 | 118 | 2.20 | invariant:NoWitness |
-| WitnessEdited.cfg | 91 | 88 | 2.15 | invariant:NoWitness |
-| WitnessRemoved.cfg | 118 | 115 | 2.13 | invariant:NoWitness |
-| WitnessRetired.cfg | 88 | 85 | 2.10 | invariant:NoWitness |
-| WitnessUncertain.cfg | 136 | 133 | 1.93 | invariant:NoWitness |
-| WitnessAbsent.cfg | 28 | 28 | 1.91 | invariant:NoWitness |
-| WitnessEmpty.cfg | 43 | 43 | 1.71 | invariant:NoWitness |
-| WitnessUnsafe.cfg | 19 | 19 | 1.19 | invariant:NoWitness |
-| WitnessBlocked.cfg | 34 | 34 | 1.76 | invariant:NoWitness |
-| WitnessUnavailable.cfg | 19 | 19 | 1.79 | invariant:NoWitness |
-| WitnessBaseline.cfg | 31 | 31 | 1.67 | invariant:NoWitness |
-| WitnessNestedLoss.cfg | 40 | 40 | 1.58 | invariant:NoWitness |
-| WitnessAdaptiveStart.cfg | 34 | 34 | 1.55 | invariant:NoWitness |
-| WitnessSddDelegation.cfg | 19 | 19 | 1.52 | invariant:NoWitness |
+| Decisions.cfg | 18 | 18 | 1.28 | holds |
+| Direct.cfg | 2619 | 2592 | 1.39 | holds |
+| Transfer.cfg | 114 | 111 | 1.33 | holds |
+| Progress.cfg | 2,619 | 2,592 | 1.49 | holds |
+| Stall.cfg | 12 | 12 | 1.33 | temporal |
+| Missing.cfg | 13 | 13 | 1.30 | invariant:Timely |
+| Late.cfg | 13 | 13 | 1.31 | invariant:Timely |
+| Borrowed.cfg | 37 | 37 | 1.33 | invariant:Timely |
+| Stale.cfg | 85 | 82 | 1.40 | invariant:Fresh |
+| Default.cfg | 103 | 100 | 0.92 | invariant:Continuity |
+| Forced.cfg | 34 | 34 | 0.93 | invariant:Minimal |
+| Forbidden.cfg | 7 | 7 | 0.93 | invariant:Allowed |
+| Wrong.cfg | 25 | 25 | 0.94 | invariant:Continuity |
+| Route.cfg | 64 | 64 | 1.01 | invariant:Timely |
+| Original.cfg | 34 | 34 | 1.20 | invariant:Timely |
+| Trigger.cfg | 28 | 28 | 1.08 | invariant:Fresh |
+| Reference.cfg | 31 | 31 | 1.13 | invariant:Timely |
+| Role.cfg | 22 | 22 | 0.98 | invariant:Timely |
+| Erase.cfg | 85 | 82 | 1.11 | invariant:Fresh |
+| Selected.cfg | 16 | 16 | 1.29 | invariant:Timely |
+| Background.cfg | 25 | 25 | 1.14 | invariant:Timely |
+| Order.cfg | 19 | 19 | 1.03 | invariant:Ordered |
+| Lost.cfg | 22 | 22 | 1.03 | invariant:FreshStart |
+| Uncertain.cfg | 67 | 67 | 1.06 | invariant:FreshStart |
+| Incomplete.cfg | 55 | 55 | 0.93 | invariant:Fresh |
+| WitnessDirect.cfg | 16 | 16 | 0.99 | invariant:NoWitness |
+| WitnessSkill.cfg | 28 | 28 | 1.03 | invariant:NoWitness |
+| WitnessPlain.cfg | 25 | 25 | 1.00 | invariant:NoWitness |
+| WitnessPlaybook.cfg | 19 | 19 | 1.08 | invariant:NoWitness |
+| WitnessDelegate.cfg | 37 | 37 | 1.03 | invariant:NoWitness |
+| WitnessNested.cfg | 19 | 19 | 1.14 | invariant:NoWitness |
+| WitnessResume.cfg | 37 | 37 | 1.23 | invariant:NoWitness |
+| WitnessTypo.cfg | 34 | 34 | 1.20 | invariant:NoWitness |
+| WitnessPlanning.cfg | 49 | 49 | 1.16 | invariant:NoWitness |
+| WitnessAgain.cfg | 94 | 91 | 0.94 | invariant:NoWitness |
+| WitnessDesign.cfg | 46 | 46 | 0.94 | invariant:NoWitness |
+| WitnessScout.cfg | 19 | 19 | 0.85 | invariant:NoWitness |
+| WitnessBrief.cfg | 10 | 10 | 0.87 | invariant:NoWitness |
+| WitnessFunction.cfg | 22 | 22 | 0.94 | invariant:NoWitness |
+| WitnessWrite.cfg | 19 | 19 | 0.91 | invariant:NoWitness |
+| WitnessExperiment.cfg | 22 | 22 | 0.98 | invariant:NoWitness |
+| WitnessClear.cfg | 16 | 16 | 0.95 | invariant:NoWitness |
+| WitnessKnown.cfg | 16 | 16 | 0.98 | invariant:NoWitness |
+| WitnessAdaptive.cfg | 31 | 31 | 1.01 | invariant:NoWitness |
+| WitnessStudy.cfg | 67 | 67 | 0.98 | invariant:NoWitness |
+| WitnessStudySkill.cfg | 67 | 67 | 0.98 | invariant:NoWitness |
+| WitnessOutcome.cfg | 61 | 61 | 1.02 | invariant:NoWitness |
+| WitnessChoice.cfg | 61 | 61 | 1.07 | invariant:NoWitness |
+| WitnessFirst.cfg | 61 | 61 | 1.21 | invariant:NoWitness |
+| WitnessReopen.cfg | 94 | 94 | 1.12 | invariant:NoWitness |
+| WitnessSettled.cfg | 31 | 31 | 1.05 | invariant:NoWitness |
+| WitnessRead.cfg | 34 | 34 | 1.01 | invariant:NoWitness |
+| WitnessSkip.cfg | 31 | 31 | 1.04 | invariant:NoWitness |
+| WitnessPlanner.cfg | 25 | 25 | 1.02 | invariant:NoWitness |
+| WitnessImplementer.cfg | 25 | 25 | 1.00 | invariant:NoWitness |
+| WitnessBound.cfg | 22 | 22 | 0.93 | invariant:NoWitness |
+| WitnessUnbound.cfg | 19 | 19 | 0.95 | invariant:NoWitness |
+| WitnessLocal.cfg | 22 | 22 | 0.92 | invariant:NoWitness |
+| WitnessResearch.cfg | 34 | 34 | 0.97 | invariant:NoWitness |
+| WitnessEvidence.cfg | 31 | 31 | 0.96 | invariant:NoWitness |
+| WitnessRepair.cfg | 109 | 106 | 0.99 | invariant:NoWitness |
+| WitnessHandoff.cfg | 126 | 123 | 0.94 | invariant:NoWitness |
+| WitnessLoss.cfg | 91 | 91 | 0.97 | invariant:NoWitness |
+| WitnessMissingTask.cfg | 4 | 4 | 0.89 | invariant:NoWitness |
+| WitnessMismatch.cfg | 4 | 4 | 0.92 | invariant:NoWitness |
+| WitnessAmbiguous.cfg | 4 | 4 | 0.96 | invariant:NoWitness |
+| WitnessReuse.cfg | 88 | 85 | 1.06 | invariant:NoWitness |
+| WitnessAdded.cfg | 121 | 118 | 1.04 | invariant:NoWitness |
+| WitnessEdited.cfg | 91 | 88 | 1.05 | invariant:NoWitness |
+| WitnessRemoved.cfg | 118 | 115 | 0.99 | invariant:NoWitness |
+| WitnessRetired.cfg | 88 | 85 | 1.00 | invariant:NoWitness |
+| WitnessUncertain.cfg | 136 | 133 | 1.09 | invariant:NoWitness |
+| WitnessAbsent.cfg | 28 | 28 | 0.98 | invariant:NoWitness |
+| WitnessEmpty.cfg | 43 | 43 | 1.01 | invariant:NoWitness |
+| WitnessUnsafe.cfg | 19 | 19 | 1.02 | invariant:NoWitness |
+| WitnessBlocked.cfg | 34 | 34 | 1.09 | invariant:NoWitness |
+| WitnessUnavailable.cfg | 19 | 19 | 1.03 | invariant:NoWitness |
+| WitnessBaseline.cfg | 19 | 19 | 1.08 | invariant:NoWitness |
+| WitnessNestedLoss.cfg | 40 | 40 | 1.03 | invariant:NoWitness |
+| WitnessAdaptiveStart.cfg | 34 | 34 | 0.97 | invariant:NoWitness |
+| WitnessSddDelegation.cfg | 19 | 19 | 1.02 | invariant:NoWitness |

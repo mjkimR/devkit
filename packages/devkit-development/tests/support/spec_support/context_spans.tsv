@@ -3,7 +3,7 @@ contract/ADR-invariant-models	all	37466b954e067451d5f8e117de4f0c0c8ef91441e2228d
 contract/ADR-project-steering-reading	Planning Again Design Scout Brief Outcome Choice First Reopen Settled Repair Handoff Loss Reuse Added Edited Removed Retired Uncertain Absent Empty Unsafe Blocked Unavailable	f84a208c81a38b822ec545f532a6499321aca557e5a468edd3b649729f83522b
 contract/CAP-DLV-adaptive-development	Adaptive Study StudySkill Outcome Choice First Reopen Settled Read Skip Planner Implementer Bound Unbound Local Research Evidence Handoff Loss Mismatch Added Removed Uncertain Empty Blocked Baseline AdaptiveStart	54f125722d9c6863f3387dd2c487992264de5d46d87bf062903cb31a5a97ea35
 contract/CAP-DOCS-invariant-models	static	3481485101930a0101335fa33052583f16e5a182ff26b9c8a09ac896dc7fb65e
-contract/CAP-HARN-agent-guidance	Direct Skill Plain Playbook Delegate Nested Resume Typo Planning Again Design Scout Brief Function Write Experiment Clear Known Repair MissingTask Ambiguous Reuse Edited Retired Absent Unsafe Unavailable NestedLoss SddDelegation Local Research AdaptiveStart Evidence Planner Implementer Read Skip Added Retired Removed Reopen Loss Handoff First Choice Outcome	07679c456cb1e753349ece8cbe5d1c96319e5da3cd6dee8c43845c22afaf7758
+contract/CAP-HARN-agent-guidance	Direct Skill Plain Playbook Delegate Nested Resume Typo Planning Again Design Scout Brief Function Write Experiment Clear Known Repair MissingTask Ambiguous Reuse Edited Retired Absent Unsafe Unavailable NestedLoss SddDelegation Local Research AdaptiveStart Evidence Planner Implementer Read Skip Added Removed Reopen Loss Handoff First Choice Outcome Bound Unbound Settled Uncertain Empty Blocked	07679c456cb1e753349ece8cbe5d1c96319e5da3cd6dee8c43845c22afaf7758
 contract/adaptive-evidence	Experiment Clear Known Local Research Evidence AdaptiveStart SddDelegation	326d0a007933fa8232fe6a50010246307dc958d9d1ed0aaaf7898489f2c97a5f
 contract/agent-autonomy	Function Write Read Skip Planner Implementer Bound Unbound	9e0aa359c16083689b3c0d652e1bc705fd6dab0425642e30d0964f43bfb99b6a
 contract/deterministic-checks	all	7114768cc6a782db70cad635e45af3ef0d3267f382c5884e160e0a0d53506476
@@ -50,7 +50,7 @@ development/skills/adaptive-dev/references/delegation.md	Bound Unbound Planner I
 development/skills/adaptive-dev/references/discovery.md	static	bd1a78fb34dbad32a1cf7452dbc8ecac1ed8fd35edd9fffb23781506aea604fa
 development/skills/adaptive-dev/references/documents.md	static	59bd02583717ba4a338a61cd00f543cca22fd915c985b04c3ff983cddc681c38
 development/skills/adaptive-dev/references/evidence-and-iteration.md	Outcome Choice First Research AdaptiveStart Local Evidence	7b25f681a2dd8f5f5141d421e2564c975104dbeb915ab33be9fa5adcf196ed89
-development/skills/adaptive-dev/references/extensions.md	adaptive	75f6e39717a1dc1a080ede7da97862f4104a728637276088dd2c27c854710c9a
+development/skills/adaptive-dev/references/extensions.md	Adaptive Study StudySkill Outcome Choice First Reopen Settled Read Skip Research Evidence Loss Added Removed Uncertain Empty Blocked AdaptiveStart	75f6e39717a1dc1a080ede7da97862f4104a728637276088dd2c27c854710c9a
 development/skills/adaptive-dev/references/steering.md	static	e878e1373558177e7e04b11787f57b3824113b32af2493b6a1618418413b887a
 development/skills/adaptive-dev/references/tiers.md	static	af1479f271d3119c9ac857b698810e71a90cdd129795c2ac48d80c2f0a91c111
 development/skills/spec-delegate/SKILL.md	Delegate Nested Scout	3fb23edce135d759dbcd20b8cc9bc6c5821d081a34c305116d2bcbd084a05d97

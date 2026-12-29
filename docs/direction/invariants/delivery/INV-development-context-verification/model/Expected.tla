@@ -5,7 +5,8 @@ EXTENDS Cases, FiniteSets
 \* CAP-HARN-agent-guidance rules 1, 17, 19, 26, 32-33, 39-44
 \* CAP-DLV-adaptive-development rules 87, 89-90; selected role instructions.
 S == {"common", "sdd"}
-A == {"common", "adaptive", "extensions", "first", "second", "routes"}
+LocalContext == {"common", "adaptive"}
+A == LocalContext \cup {"extensions", "first", "second", "routes"}
 SD == S \cup {"inventory", "steering"}
 AD == A \cup {"inventory", "steering"}
 Inputs == SD \cup AD \cup {"docs","instruction","background","playbook","original",
@@ -51,15 +52,15 @@ Table == {
     Ob("Settled", A \cup {"skill"}, {}, {}),
     Ob("Read", A \cup {"skill"}, {"shared"}, {}),
     Ob("Skip", A \cup {"skill"}, {"shared"}, {}),
-    Ob("Planner", A \cup {"role","overlay","shared"}, {}, {}),
-    Ob("Implementer", A \cup {"role","overlay","shared"}, {}, {}),
-    Ob("Bound", A \cup {"role","shared"}, {}, {}),
-    Ob("Unbound", A \cup {"role"}, {"shared"}, {}),
-    Ob("Local", A \cup {"role","reference"}, {}, {}),
+    Ob("Planner", LocalContext \cup {"role","overlay","shared"}, {}, {}),
+    Ob("Implementer", LocalContext \cup {"role","overlay","shared"}, {}, {}),
+    Ob("Bound", LocalContext \cup {"role","shared"}, {}, {}),
+    Ob("Unbound", LocalContext \cup {"role"}, {"shared"}, {}),
+    Ob("Local", LocalContext \cup {"role","reference"}, {}, {}),
     Ob("Research", A \cup {"skill","reference"}, {}, {}),
     Ob("Evidence", A \cup {"skill"}, {}, {}),
     Ob("Repair", SD \cup {"role"}, {}, {}),
-    Ob("Handoff", AD \cup {"role"}, {}, {}),
+    Ob("Handoff", LocalContext \cup {"role","inventory","steering"}, {}, {}),
     Ob("Loss", AD, {}, {}),
     Ob("MissingTask", S, {}, {}),
     Ob("Mismatch", A, {}, {}),
@@ -74,7 +75,7 @@ Table == {
     Ob("Empty", AD \cup {"skill"}, {}, {}),
     Ob("Unsafe", SD, {}, {}),
     Ob("Blocked", AD \cup {"skill"}, {}, {}),
-    Ob("Baseline", A \cup {"playbook"}, {}, {}),
+    Ob("Baseline", LocalContext \cup {"playbook"}, {}, {}),
     Ob("NestedLoss", S \cup {"role"}, {}, {}),
     Ob("AdaptiveStart", A \cup {"skill","reference"}, {}, {}),
     Ob("SddDelegation", S \cup {"reference"}, {}, {}),

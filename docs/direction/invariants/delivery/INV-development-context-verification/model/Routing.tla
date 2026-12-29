@@ -68,8 +68,9 @@ Read ==
 Scan ==
     /\ phase = "topics"
     /\ LET inventory == {<<d,Version(current.fact,d)>> : d \in Listed(current.fact)}
-           retained == IF Fault = "Stale" THEN topics[actor] ELSE topics[actor] \cap inventory
-       IN /\ pending' = IF Fault = "Stale" THEN {} ELSE inventory \ retained
+           stale == Fault = "Stale" /\ current.fact = "edit" /\ completed = 1
+           retained == IF stale THEN topics[actor] ELSE topics[actor] \cap inventory
+       IN /\ pending' = IF stale THEN {} ELSE inventory \ retained
           /\ topics' = [topics EXCEPT ![actor] = retained]
     /\ checked' = TRUE /\ phase' = "refresh"
     /\ UNCHANGED <<Keep,queue,seen,revised,protected,before,lastRead,reported,independent>>
@@ -84,7 +85,7 @@ ReadTopic(d) ==
 Reassess ==
     /\ phase = "refresh" /\ pending = {}
     /\ phase' = "read" /\ revised' = TRUE
-    /\ protected' = IF Fault = "Erase" THEN FALSE ELSE protected
+    /\ protected' = IF Fault = "Erase" /\ current.fact = "retire" /\ completed = 1 THEN FALSE ELSE protected
     /\ UNCHANGED <<Keep,queue,seen,topics,pending,checked,before,lastRead,reported,independent>>
 
 Continue ==
@@ -151,6 +152,8 @@ Reached ==
        THEN /\ phase = "done" /\ completed = (IF Prior(target) = target.id THEN 1 ELSE 2)
             /\ (target.fact = "combined" => actor = 2 /\ epoch = 2 /\ defaultMode # original.mode /\ << "prose", 2 >> \in topics[actor])
             /\ (target.fact = "loss" => epoch = 2)
+            /\ ((target.role # "host" \/ target.entry = "playbook") /\ target.mode = "a" =>
+                before \cap {"extensions","first","second","routes"} = {})
             /\ (target.fact = "voluntary" => "shared" \in before)
             /\ (target.fact \in {"omit","free"} => "shared" \notin before)
             /\ (target.action = "reproduce" => "discovery" \in before /\ "discovery" \notin Keys(Route(current)))
