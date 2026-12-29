@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-development-context-routing
-status: pending
+status: resolved
 targets:
   - file: docs/direction/invariants/delivery/INV-development-context-verification.md
     resolution: modified

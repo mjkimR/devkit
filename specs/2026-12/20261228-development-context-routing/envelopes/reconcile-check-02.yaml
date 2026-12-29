@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-28T15:42:38.113309Z'
+status: completed
+summary: round 2; closes reconcile-check-01; finding 1 resolved. Verified all 92 targets of INV-development-context-verification, the source and installed checks, and unchanged capability owners. HeldForced now violates Minimal when the mandatory queue forms before the unsafe link can hold the action.
+findings: []
+assumptions:
+- Finite cases and relevance inputs bound the simulation. Emulated confinement with matching tree, HEAD and real index. No outside reads reported.
+unverified_areas:
+- No independent TLC or wheel replay. Review-04 predates the correction to the Living Spec model, which this independent verification covers.
+checks:
+  reviewer: PASS Matched 92 modified targets, 89 model file hashes, 85 manifest outcomes against replay entries, 56 witnesses and 157 spans including 50 nonstatic. Git diff check and HEAD match.
+  closure: PASS Minimal checks Route when Start queues the mandatory inputs, independently of Volunteer. HeldForced adds optional shared to Unsafe. The normal unsafe and voluntary witnesses retain Safe.
+  tests: SKIP Worker reports 85 model outcomes and 28 integration checks at 62e870d164e0786f0492490fed81ba52641439aa. Reviewer checked the recorded results and trace logic independently.
+diff_scope:
+  base: f7c170c511f832f751e2d58d526dbb694c760d38
+  head: 62e870d164e0786f0492490fed81ba52641439aa

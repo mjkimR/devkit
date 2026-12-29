@@ -2,7 +2,7 @@
 id: SPEC-development-context-routing
 title: Verify development context routing with TLA+
 summary: Check whether SDD and Adaptive workflows supply the right guidance before each action. Detect missing, stale or unnecessarily mandatory reads and drift from shipped instructions.
-status: in-progress
+status: completed
 created: 2026-12-28
 related_capabilities: [CAP-HARN-agent-guidance, CAP-DLV-adaptive-development, CAP-DOCS-invariant-models]
 related_usecases: []
