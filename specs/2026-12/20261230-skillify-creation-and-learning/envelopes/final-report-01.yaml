@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T05:12:17.036938Z'
+status: completed
+summary: One repository creator accepts demonstrated work, requirements and mixed inputs. Unverified steps carry a method and pass condition. New skills learn only after explicit ON. Six sample projections and both reversals preserved their mandatory checks and explicit invocation.
+findings: []
+assumptions:
+- No prior generated skills exist. The current-format test switches in place. Any prior-layout example in review history was synthetic and required no migration.
+- Native checks at 49841b51315121b147828a86fff215443809a2e4. Later changes cover records only. Bundle validation and projection exercise cover this content-only change.
+unverified_areas:
+- Fresh readers used isolated Codex fixture copies. The clean input checked cached data. Real generator behavior, clock and timings were untested. Consent, Knowledge supplements and declined changes were walkthroughs. No shared Knowledge or user-global assets changed.
+checks:
+  tests: PASS just test-affected --base d118cace4f66517c4042994d06cd376517dd90f1 350 passed, --tier e2e 6 passed. 66 targeted checks, two fixture probes, 16 fresh comparisons.
+  build: PASS essential bundle validate, skills preset plan, sync and drift checks. Projection receipts and user-only Codex policies verified.
+  lint: PASS just lint-check, just check, asset hygiene and just rules-check --ci --base d118cace4f66517c4042994d06cd376517dd90f1
+diff_scope:
+  base: d118cace4f66517c4042994d06cd376517dd90f1
+  head: 35269500deeec5aebd50e05c5c833d5374112d08
