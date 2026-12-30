@@ -2,7 +2,7 @@
 id: SPEC-essential-kit-prefix
 title: Prefix essential skill names with kit-
 summary: Rename all eight user-invoked essential skills and update their consumers and upgrade instructions.
-status: planned
+status: completed
 created: 2026-12-30
 related_capabilities: [CAP-DIST-essential-bundle, CAP-DLV-maintenance-sweep]
 related_usecases: [UC-run-a-maintenance-sweep]
