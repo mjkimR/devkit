@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-knowledge-evidence-applicability
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md
     resolution: modified

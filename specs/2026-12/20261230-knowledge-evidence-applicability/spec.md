@@ -2,7 +2,7 @@
 id: SPEC-knowledge-evidence-applicability
 title: Assess evidence and applicability before reusing a Knowledge claim
 summary: Help readers distinguish what a source establishes from whether a method helps their objective. Keep adoption with the responsible project owner.
-status: in-progress
+status: completed
 created: 2026-12-30
 related_capabilities: [CAP-DOCS-docs-bundle]
 related_usecases: []
