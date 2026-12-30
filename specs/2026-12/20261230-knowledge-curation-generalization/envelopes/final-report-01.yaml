@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T06:03:59.842365Z'
+status: completed
+summary: Ordinary work, SDD and Adaptive use read-only lookup. Curation needs a user request or an explicitly enabled workflow step. The optional kit-knowledge skill uses the same criteria as authorized skill learning. Comparing 342e660c and the delivered sources, constitutions with explicit curation limits increased from zero to two and the manifest gained one user-only skill.
+findings: []
+assumptions:
+- An invocation uses the current conversation by default. A designated material narrows the input. Installation does not start curation.
+unverified_areas:
+- No live agent trial on private case material. Installed guidance and actual CLI retrieval were exercised with fixtures.
+checks:
+  tests: PASS just test-affected mode=full 11348 passed and 4 skipped at e5fad2fbb and 7481d4d78. Targeted tests 349 passed including project/global installation. After the final contract clarification, 53 context, docs and installed consumer E2E tests passed at 7d29783e3, plus 85 expected context model runs.
+  build: PASS Essential bundle validate and plan --preset skills, sync --check and just check
+  lint: PASS just lint-check, devkit rules check --ci --base main, asset hygiene and git diff --check
+diff_scope:
+  base: ce33449ce12849ce1eb74acabed1458c0340f11f
+  head: c6c072c68a2d7e0be0e4428034eecd091cc2204e
