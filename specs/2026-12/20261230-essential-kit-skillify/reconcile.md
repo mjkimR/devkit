@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-essential-kit-skillify
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md
     resolution: modified

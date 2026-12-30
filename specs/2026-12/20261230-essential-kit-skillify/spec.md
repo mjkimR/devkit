@@ -2,7 +2,7 @@
 id: SPEC-essential-kit-skillify
 title: Turn current work into a repository skill that improves with use
 summary: Add an explicit Essential skill to capture a task in the repository’s own bundle. After later runs, curate verified Knowledge and ask before changing the procedure.
-status: in-progress
+status: completed
 created: 2026-12-30
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
