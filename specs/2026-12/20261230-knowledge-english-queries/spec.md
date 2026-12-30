@@ -2,7 +2,7 @@
 id: SPEC-knowledge-english-queries
 title: Default to two English queries for Knowledge discovery
 summary: "Guide agents to search with a neutral English rewrite and a distinct English alternative. Add original wording only when exact matching helps."
-status: planned
+status: in-progress
 created: 2026-12-30
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance, CAP-DIST-agent-projections]
 related_usecases: [UC-find-the-right-documents]

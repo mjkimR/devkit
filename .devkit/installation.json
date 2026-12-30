@@ -1392,7 +1392,7 @@
     },
     ".agents/agents/scout.md": {
       "mode": 420,
-      "sha256": "001ef8cfe3a00427d84ae56ce53b702f509407e719ef80b373bfd4d420d72892"
+      "sha256": "276403bd4c839280f7f11421e31132b899bd58693f07e3a900cd3b39b6ee94f2"
     },
     ".agents/agents/triage.md": {
       "mode": 420,
@@ -1872,7 +1872,7 @@
     },
     ".claude/agents/scout.md": {
       "mode": 420,
-      "sha256": "0e52306024a486fa9f0c27a18016681a0bf15b15911028ff510414e4350c8d54"
+      "sha256": "1a58512680d2cfb34fa77444287edfbed842ff43f7515ddb512a5c7a54cb13de"
     },
     ".claude/agents/triage.md": {
       "mode": 420,
@@ -2328,7 +2328,7 @@
     },
     ".codex/agents/scout.toml": {
       "mode": 420,
-      "sha256": "dded499b954ddfc6b68fcbc7910ca17a76cd2dc7448fe654de7a9ca50efa16d8"
+      "sha256": "ac7dcba00d2feb1e0fc1346291090a3532618ae132e0146b959f7910a26094bc"
     },
     ".codex/agents/triage.toml": {
       "mode": 420,
@@ -2560,7 +2560,7 @@
     },
     ".devkit/managed/development/AGENTS.md": {
       "mode": 420,
-      "sha256": "b7d7ca635bdd46a3c72776b79e9b9fbbfdc4ece8254897c7e2174364705be1bd"
+      "sha256": "28a6aab4c5415384a528eb7f0645528368ef066b5c54323c99dc992b286c00e6"
     },
     ".devkit/managed/development/adaptive/roles/clarifier.md": {
       "mode": 420,
@@ -2672,7 +2672,7 @@
     },
     ".devkit/managed/development/roles/scout.md": {
       "mode": 420,
-      "sha256": "5b7679eec81e44ffb8a42ca471a86ed40474a311265a013833d0b9a2cecc27d0"
+      "sha256": "7b75363be03cebc56bc4b3edcd154f3946e0901343a233edac0d829298bad24b"
     },
     ".devkit/managed/development/roles/ux-reviewer.md": {
       "mode": 420,
@@ -3156,7 +3156,7 @@
     },
     ".devkit/managed/docs/AGENTS.md": {
       "mode": 420,
-      "sha256": "c4c114a8dd6c617b5260034133d1129b3d2b23c251077f6d443ff556d43f492b"
+      "sha256": "d84085d91673adefda050f7f181e097c097240912e7426d0a07d4a8f4dbd016a"
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
@@ -3204,7 +3204,7 @@
     },
     ".devkit/managed/docs/instructions/knowledge-usage.md": {
       "mode": 420,
-      "sha256": "1ea3113d3518afe358f29334fb3b28ea0be1fd47a160e35e0c95389ccc26cff1"
+      "sha256": "e8593fb04b4f9e06567452b23ce38d35f287e454366e44635c8d1f2923682f26"
     },
     ".devkit/managed/docs/instructions/knowledge-writing.md": {
       "mode": 420,
@@ -3520,7 +3520,7 @@
     },
     ".devkit/managed/essential/subagents/scout.md": {
       "mode": 420,
-      "sha256": "c555438fb5fbfaffede25a37d2d6b27f8e90ea8fed4206e8921221ccf5525f74"
+      "sha256": "846ca1f32b9405f7204043a2e19e0fdb444b1f5e458514dce95d1533f8e1c371"
     },
     ".devkit/managed/harness/AGENTS.md": {
       "mode": 420,

@@ -129,9 +129,8 @@ def test_the_subagents_preset_projects_each_generic_subagent(synced: Path, name:
             prompt,
             "knowledge-usage",
             "before `rg`, grep or listing files",
-            "--query",
-            "English rewrite",
-            "--kind knowledge",
+            '"<neutral English rewrite>" --query "<distinct English alternative>"',
+            "--kind knowledge --limit 5 --explain",
         )
         assert_rule(prompt, "prior observations, experiments", "repository-only assignment", "--kind knowledge")
         assert_rule(prompt, "unfamiliar terms", "patterns", "search Knowledge first", "--kind knowledge")

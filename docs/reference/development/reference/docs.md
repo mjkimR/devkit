@@ -53,8 +53,9 @@ raw benchmark in Materials. Explain the verified result in Knowledge with the ex
 revision and limits. Check a published result against its own conditions before combining them.
 
 ```bash
-uv run devkit docs search "여백을 자르면 발이 흔들림" \
-  --query "feet shift after trimming transparent sprite margins" --kind knowledge --limit 5 --explain
+uv run devkit docs search "character feet shift after trimming transparent sprite margins" \
+  --query "how to keep animation frames aligned when cropping sprites" \
+  --kind knowledge --limit 5 --explain
 uv run devkit docs terms pivot
 uv run devkit docs show 'KN-animation-glossary#pivot'
 uv run devkit docs resolve 'KN-animation-glossary#pivot' MAT-trim-trial --format json
@@ -86,8 +87,11 @@ The `id` identifies the parent file. Check `section`, `line` and `reason` to see
 match came from. A dense result points to metadata for the whole sense. With `--explain`,
 `[ADDITION]` lines or JSON query `additions` show each added term and its origin.
 Project spellings take priority. A spelling shared across senses adds no Knowledge alternatives
-until you narrow the selection. For discovery, supply your own neutral English rewrite alongside the original
-before broad file searches. For known addresses, go directly to the source.
+until you narrow the selection. Before broad file searches, start with a neutral English rewrite.
+Use `--query` for a distinct English formulation of the same question, even for English input.
+Only when permitted and useful for an exact match, add the relevant original fragment with another
+`--query`, for example a registered local term or error message.
+For known addresses, go directly to the source.
 Use the declared choice route below for governing decisions.
 
 Fill in English `id`, `type`, `title`, `summary`, `when` and optional `terms`, `related` and `aliases`.

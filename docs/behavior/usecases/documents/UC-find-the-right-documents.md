@@ -84,8 +84,9 @@ created_at: 2026-10-13
   to the responsible person and continues independent work
   (`CAP-DOCS-documentation-ownership#unresolved-authority`).
 - **1i.** The agent needs an explanation of a symptom from internal or external evidence. It first
-  searches Knowledge with the original wording and a neutral English rewrite, comparing meanings
-  before narrowing by topic. It opens the exact address and resolves any cited Materials alongside it.
+  searches Knowledge with two distinct English formulations of the same question. It can add a permitted
+  original fragment when exact wording helps. It compares meanings before narrowing by topic.
+  It opens the exact address and resolves any cited Materials alongside it.
   The agent checks the citation, source passage and limits, then resumes at step 3. Project choices still follow 1g.
 - **1j.** An invalid topic or a topic used with mixed search kinds gives `ARGUMENT_INVALID`.
   The agent corrects the selection and resumes at 1i. An empty result succeeds and permits another query.
@@ -168,7 +169,7 @@ created_at: 2026-10-13
 
 - **Covers**: 1i, 1j
 - **Given**: pivot has animation and equipment meanings, and a sprite jumps after trimming
-- **When**: the agent searches with the symptom and an English rewrite, compares both senses and selects animation
+- **When**: the agent searches with two English descriptions of the symptom, compares both senses and selects animation
 - **Then**: the matching page address opens the placement passage and its unrotated, top-left limits.
   A valid topic with no matches exits 0. A reserved topic exits 2 with `ARGUMENT_INVALID`.
 

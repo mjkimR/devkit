@@ -19,13 +19,17 @@ description: Read before looking up a term, symptom, method or pattern in Knowle
    A repository-only assignment still starts here for prior observations or experiments within scope.
    For example, to explain a repeated failure from earlier trials, search for the symptom before scanning logs.
    Use only queries whose inputs and search scope your assignment permits. Keep private details local.
-   Write a neutral English query yourself. Keep the original wording as a supplemental query.
-   For an English report, use a concise equivalent. The CLI deduplicates queries and expands terms.
+   Even for an English report, start with a neutral English rewrite.
+   Add a distinct English alternative with `--query`. Use different terms or a different perspective on the same question.
+   Omit the original report by default.
+   Only when exact wording helps and disclosure is permitted, append the relevant original fragment as another `--query`.
+   For example, use an exact error, a proper name or a registered local term such as `--query "발 고정점"`.
+   The CLI deduplicates queries and expands terms.
    Compare up to five explained hits. If a spelling needs clarification, check its senses with `docs terms`.
 
    ```sh
-   uv run devkit docs search "여백을 자르면 발이 흔들린다" \
-     --query "character feet shift after trimming transparent sprite margins" \
+   uv run devkit docs search "character feet shift after trimming transparent sprite margins" \
+     --query "how to keep animation frames aligned when cropping sprites" \
      --kind knowledge --limit 5 --explain
    uv run devkit docs terms pivot
    ```
