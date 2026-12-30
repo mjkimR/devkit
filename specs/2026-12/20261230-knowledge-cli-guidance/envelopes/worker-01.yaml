@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T13:24:09.763269Z'
+status: completed
+summary: Completed Knowledge CLI guidance and citation checks through final report. Synced .devkit/installation.json (sync output). Closed code and reconciliation findings across six targets, including Host-authorized CAP-DIST-agent-projections. Integration remains with the Host.
+findings: []
+assumptions:
+- Codex emulated boundaries. Fixed cwd, per-operation approvals, literal scope comparison and matching reviewer snapshots substitute for native enforcement. No outside project reads reported.
+- One shared development cue covers Planning and Adaptive. The generic Scout uses project-supplied commands. Host observed two successful reader probes before the final terminology cue.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base main --tier all -- -n 4 full fallback at f636b85b2c0b713763bfab8672532417f8896203 with 11863 passed and 24 skipped. Later documentation and one digest rechecked by 185 focused tests at ae58eb827da57a953170b0ebf1f785855fb31231.
+  model: PASS INV-development-context-verification 85/85 at ae58eb827da57a953170b0ebf1f785855fb31231
+  build: PASS installed consumer wheel
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base main and uv run devkit sync --check
+  scope: PASS sequential tasks, no Tier B extensions, source reviewed and reverified, all six Living Spec targets reconciled
+diff_scope:
+  base: 405290fa624937e888a041b0e2802b9a8069d840
+  head: 233b055de6e301db870c83c1dcded31fdcf9ee5b
+activity_effort: medium
