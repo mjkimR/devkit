@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-30T06:53:27.778482Z'
+status: completed
+summary: Completed the scoped PID reuse repair. The original replay improved from nine failures to all eleven passing. Two further tests cover reuse after poll and a replacement creating a group before orphaning a child.
+findings: []
+assumptions:
+- Use OS confirmation for missing groups and PIDs. A kernel still reporting a zombie can delay completion until it is reaped.
+unverified_areas:
+- The original conflicting PID and native Linux behavior remain unverified. FB-exec-new-group-leader-identity covers separate synthetic initial discovery.
+checks:
+  tests: PASS just test-affected mode=full 605 paths, 11365 passed and 4 skipped. uv run pytest -q on isolated_execution unit and integration paths 63 passed, on isolated_execution E2E path 21 passed on macOS. Package source 006868b5f017155999573b18a01f74ba6e7b3764 unchanged.
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base e40a6e23d8c53665f593af4353f8e1bebb33cd69 and uv run devkit sync --check
+  build: PASS uv build --wheel --package devkit-agt --out-dir scratch/build-final
+diff_scope:
+  base: e40a6e23d8c53665f593af4353f8e1bebb33cd69
+  head: ee2d6bac2b72707ea87cad1ac0ae9d5f0eae6edc
