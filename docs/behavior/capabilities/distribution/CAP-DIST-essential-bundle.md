@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-essential-bundle
 title: Essential Bundle
-summary: "The essential bundle defines presets, generic subagent placement, orchestration and user-invoked skills including repository skill capture. Subagent projection, role contracts and code sweep behavior belong elsewhere."
+summary: "The essential bundle defines presets, generic subagent placement, orchestration and user-invoked skills including repository skill capture and selective documentation review. Subagent projection, role contracts and code sweep behavior belong elsewhere."
 area: distribution
 status: active
 entrypoints:
@@ -13,6 +13,7 @@ entrypoints:
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/moonshot.md
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-moonshot/SKILL.md
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-skillify/SKILL.md
+  - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md
 created_at: 2026-12-11
 usecases:
   - UC-run-a-maintenance-sweep
@@ -26,6 +27,7 @@ The content-only `devkit-essential` wheel registers `essential`, which carries g
 without document rules or a runtime dependency (`ADR-essential-delegation-package`). Its default `subagents` preset
 deploys the five generic subagents and managed orchestration and moonshot guidance. Its opt-in `skills` preset
 projects user-invoked skills including `kit-orchestrate`, `kit-moonshot` and `kit-skillify`.
+With `kit-docs-enrich` a maintainer can find and selectively fill gaps in existing guidance.
 With `kit-skillify` a developer can capture a verified task in a repository skill that runs independently.
 The `kit-moonshot` skill calls the `moonshot-designer` subagent. Other workflows can use the same designer and guidance independently.
 devkit-docs and devkit-catalog depend on the wheel with an exact pin
@@ -45,7 +47,7 @@ Applies: global/intent/skill-learning
 
 - **In-Scope**: the `essential` bundle's registration and presets, the placement of the generic subagents, the
   orchestration stance document and the contents of the `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-review-triage`,
-  `kit-polish-skill`, `kit-retro`, `kit-product-review` and `kit-skillify` skills and the shared moonshot guidance.
+  `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify` and `kit-docs-enrich` skills and the shared moonshot guidance.
 - **Out-of-Scope**: generic subagent projection, host settings and contract text (`CAP-DIST-agent-projections`), the
   `kit-code-sweep` skill's sweep behavior (`CAP-DLV-maintenance-sweep`), the wheel's dependency position
   (`CAP-DIST-content-packages`) and the spec and adaptive workflows that read the stance document
@@ -64,7 +66,7 @@ Applies: global/intent/skill-learning
    and require no context load.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 3. **Skills preset**: WHEN a project selects `essential:skills`, devkit MUST project the skills `kit-orchestrate`, `kit-moonshot`,
-   `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review` and `kit-skillify`, each with
+   `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify` and `kit-docs-enrich`, each with
    `invocation = "user"` and `context_prerequisite = false`. The default selection MUST NOT include them.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py`.
 4. **Orchestration stance wording**: The orchestration stance document MUST name no skill and use no spec term (Unit,
@@ -417,6 +419,28 @@ The repository provider owns the generated skill. The conditional setup rule als
     separately from unsaved or unverified results and identify what would unblock each gap.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 
+### Selective documentation review
+
+87. **Documentation review entry**: Only on explicit invocation, `kit-docs-enrich` MUST review the supplied
+    focus or one consequential path by default, disclosing the scope left unchecked.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py` (invocation).
+88. **Reader evidence**: The skill MUST distinguish missing answers, discovery problems, stale guidance and
+    unresolved evidence by checking the reader's entry, mode, filters and applicable sources.
+89. **Human choices**: The skill MUST propose Intent only for an attributable human choice covering later cases
+    after checking the original terms, replacements and whether a rule already answers the choice and cost.
+90. **Reusable findings**: The skill MUST keep verified findings with their matching sense, evidence and limits,
+    separate from raw observations and adoption decisions.
+91. **Proposal challenge**: The skill MUST challenge concrete proposals with a separate read-only reviewer
+    where permitted and available, otherwise disclosing the limitation and performing a second pass itself.
+92. **Useful changes**: By default the skill MUST offer at most five ranked groups of minimal changes, each
+    with the reader question, risk, source, destination and wording, stopping when none justify maintenance.
+93. **Edit authority**: The skill MUST leave files untouched without selection or prior authorization covering
+    the change under the project workflow.
+94. **Evidence refresh**: Before editing, the skill MUST recheck the sources, target and authority, preserving
+    the governing contract when the implementation is wrong.
+95. **Reader verification**: After editing, the skill MUST report checks and the outcome of repeating the lookup
+    from the reader's entry with different wording and the original mode and filters.
+
 ### Choice scope
 
 Scope: all
@@ -441,8 +465,13 @@ distinct review concerns. The active workflow retains its permissions, roles and
 | Selection | Deploys |
 | --- | --- |
 | `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot-designer`; `.devkit/managed/essential/orchestration.md` and the adjacent `orchestration/` directory, plus `.devkit/managed/essential/moonshot.md` |
-| `essential:skills` (opt-in) | `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify` |
+| `essential:skills` (opt-in) | `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify`, `kit-docs-enrich` |
 | `essential:all` | both presets; `all` is the built-in selection, not a declared preset |
+
+Invoke `/kit-docs-enrich [focus]` or `$kit-docs-enrich [focus]` in Codex.
+An area, path or question narrows the review. The numbered proposals support individual selection.
+The conversation keeps significant unresolved leads separate. No project documents or tools are required.
+Projects with devkit docs use the skill's conditional structured lookup guide.
 
 Invoke `/kit-skillify [focus]` or `$kit-skillify [focus]` on Codex during a task.
 The optional focus narrows capture to part of the task. A global creator still writes only to a repository source.
