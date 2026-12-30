@@ -2,7 +2,7 @@
 id: SPEC-knowledge-curation-generalization
 title: Share evidence-based Knowledge curation across workflows
 summary: Record verified internal or external explanations and corrections as they emerge within scope. Share search, evidence, placement and approval rules while preserving workflow-specific triggers and opt-in skill learning.
-status: planned
+status: in-progress
 created: 2026-12-30
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance, CAP-DIST-essential-bundle]
 related_usecases: []

@@ -13,38 +13,14 @@
 
 ## Knowledge criteria
 
-Given a question or finding, a permitted search scope and any authority to record additions, use these criteria.
-They grant no permission, select no destination for new findings and decide no policy.
-
 1. If docs support is missing, explain the missing docs package or core preset.
    Leave findings unsaved and continue independent work.
-   Where devkit docs is installed, run `uv run devkit get-context docs` and follow `knowledge-usage`
-   for lookup and `knowledge-writing` before curation.
-   Search across permitted namespaces and topics before narrowing. Use `--all-namespaces` only if all are permitted.
-   Run `uv run devkit docs search "<symptom>" --query "<other wording>" --kind knowledge` and
-   `uv run devkit docs terms "<spelling>"`. Check variants and the `uv run devkit docs knowledge` inventory.
-   Inspect plausible senses with `uv run devkit docs show '<address>'` and follow their supporting passages.
+2. Run `uv run devkit get-context docs` and follow `knowledge-usage` across permitted topics and namespaces.
    For read-only lookup stop here, even when the environment permits writes.
-   Check `uv run devkit docs refs '<address>' --direction in` through the last page before changing a sense.
-2. Verify each reusable claim against a citable passage, revision, conditions and limits.
-   For a local trial, cite existing Materials or, if authorized, retain a minimal non-sensitive observation
-   in Materials with the revision, conditions, check and result. Check that readers can access the passage.
-   Conversation alone cannot support an evidence row.
-   For incomplete lookup, unavailable evidence or insufficient write scope, return an unsaved candidate
-   with the claim, destination, evidence and gap. Do not duplicate it elsewhere.
-3. Skip repeated evidence. For a conflict or changed judgment, set aside the affected claim and evidence for a decision.
-   Within write scope automatically save and report verified nonconflicting additions and simple supplements.
-   A simple supplement adds evidence or a separately verified case while retaining every claim, limit and action.
-   Update the matching sense in place even in another topic. Preserve keys and cross-link related entries.
-   Only after ruling out a matching sense, use the installed template for a new page or glossary entry.
-   Attach evidence rows and limits to the claims they support.
-   Preserve unrelated edits and verify the current source before writing.
-4. After any edit, run the applicable rules (`uv run devkit rules check` where installed).
-   Search with different wording and follow the hit to the revised passage and evidence.
-   Separately run `uv run devkit docs resolve '<address>'` and `uv run devkit docs show '<address>'`
-   on the exact page ID or glossary address including `#<key>`. A parent hit cannot verify an entry.
-   Repeat the incoming reference check through the last page and verify affected citations.
-   Zero incoming references are valid for a new finding. Repair within scope and retry failed checks.
+   Only when this skill calls for curation or the user requests maintenance, follow `knowledge-writing`
+   for eligibility, evidence, placement, write authority and verification.
+   Pass the actual permissions and the destination for new findings.
+   Return unsaved candidates and gaps to the caller. Bring conflicts and changed judgments to Changes.
 
 ## Changes
 
@@ -83,7 +59,7 @@ Propose a safeguard only for a remaining risk.
 
 1. After the work and checks, review the outcome once in this session.
    Skip review if no actual work ran.
-   Only now apply the Knowledge criteria to reusable observations with the actual write permissions.
+   Only now apply the Knowledge criteria to new or changed findings with the actual write permissions.
    Keep unverified steps and assumptions out of Knowledge.
    Place only novel experience in the shared
    `skill-learning` topic under `docs/reference/knowledge/` at the project root.

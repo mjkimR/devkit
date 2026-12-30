@@ -53,6 +53,7 @@ CUES = {
         ),
         ("Never switch approaches on a default change", "Repair Handoff"),
         ("before starting or delegating an optional experiment", METHOD),
+        ("verifies a new or changed finding", METHOD + " Skill Plain Planning Handoff"),
         ("leaves a question open about an internal or external finding", METHOD + " Typo Scout Handoff"),
     ),
     "development/context/reference-first.md": (
@@ -63,7 +64,10 @@ CUES = {
         ("For early evidence, return now", "Scout"),
         ("For internal or authorized external findings", "Scout"),
     ),
-    "docs/AGENTS.md": (("For an open question about an internal or external finding", "Skill Plain"),),
+    "docs/AGENTS.md": (
+        ("For an open question about an internal or external finding", "Skill Plain"),
+        ("verifies a new or changed finding", "Skill Plain"),
+    ),
     "docs/instructions/knowledge-usage.md": (
         ("Even on retry, use no keyword or embedding search", "Scout Resume Typo"),
         ("If the brief settles the question", METHOD),
@@ -71,6 +75,8 @@ CUES = {
     ),
     "docs/instructions/knowledge-writing.md": (
         ("If access or write scope falls short", "Skill Plain Planning Handoff"),
+        ("honor disabled learning", "Skill Plain"),
+        ("automatically save and report verified nonconflicting additions", "Skill Plain Planning Handoff"),
     ),
     "contract/CAP-DOCS-docs-bundle": (
         ("an open question about an internal or external finding", "Skill Plain " + METHOD),

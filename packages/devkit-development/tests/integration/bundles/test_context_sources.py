@@ -236,6 +236,9 @@ def test_one_missing_source_among_other_matches(source: str, case: str) -> None:
         ("development/context/reference-first.md", "For reusable internal or external findings", METHOD),
         ("development/roles/scout.md", "For internal or authorized external findings", "Scout"),
         ("docs/AGENTS.md", "For an open question about an internal or external finding", "Skill Plain"),
+        ("docs/AGENTS.md", "verifies a new or changed finding", "Skill Plain"),
+        ("development/AGENTS.md", "verifies a new or changed finding", METHOD + " Skill Plain Planning Handoff"),
+        ("docs/instructions/knowledge-writing.md", "honor disabled learning", "Skill Plain"),
         ("docs/instructions/knowledge-usage.md", "go directly to local evidence", "Local"),
         (
             "docs/instructions/knowledge-writing.md",

@@ -11,7 +11,7 @@ Carry out requested experiments, tests and required verification whether or not 
    For project choices follow owner links and exceptions without keyword or embedding search, even on retry.
    Before citing retained research, verify the passage and supporting files in the consumer's committed revision.
    Return local-only findings as candidates without citing or committing the report.
-   Before curating a reusable finding, read `knowledge-writing` in the same docs context.
+   For a verified finding, follow the development context’s `knowledge-writing` cue even if no experiment runs.
    In SDD Planning keep findings inside the authorized proposal and in Development use the assigned paths.
    In Adaptive use the current iteration at the Host's discretion.
    If the complete correction exceeds scope, return the proposed change, destination, passage and version limits to the caller.

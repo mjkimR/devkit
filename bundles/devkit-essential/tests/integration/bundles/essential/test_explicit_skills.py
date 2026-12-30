@@ -459,9 +459,13 @@ def test_skillify_copies_lookup_for_every_skill_and_review_only_on_request() -> 
     assert_rule(criteria, "read-only lookup stop here", "permits writes")
     assert_rule(changes, "requested maintenance", "never ask for a learning choice", "evidence labels")
     assert "skill-learning" not in criteria
-    assert_rule(criteria, "knowledge-usage", "knowledge-writing", "docs search", "docs terms", "docs knowledge")
-    assert_rule(criteria, "skip repeated evidence", "conflict", "automatically save and report", "another topic")
-    assert_rule(criteria, "different wording", "docs resolve", "docs show", "incoming reference", "#<key>")
+    assert_rule(capture, "never route skill observations through ordinary curation", "even with write access")
+    assert_rule(criteria, "docs support is missing", "unsaved", "continue independent work")
+    assert_rule(criteria, "knowledge-usage", "permitted topics and namespaces", "knowledge-writing")
+    assert criteria.index("knowledge-usage") < criteria.index("stop here") < criteria.index("knowledge-writing")
+    assert_rule(criteria, "only when this skill calls for curation", "eligibility", "write authority", "verification")
+    assert_rule(criteria, "actual permissions", "unsaved candidates", "conflicts", "changed judgments")
+    assert "devkit docs search" not in criteria
     assert_rule(review, "after the work and checks", "actual write permissions")
     assert_rule(review, "only novel experience", "skill-learning")
     assert_rule(changes, "before proposing a safeguard", "obsolete steps", "mandatory checks", "remaining risk")
@@ -536,6 +540,7 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
         body = (projected / "SKILL.md").read_text()
         assert body == router.read_text()
         assert evidence + procedure in body
+        assert_rule(body, "keep skill observations out of ordinary curation", "even with write access")
         assert set(LINK.findall(body)) == {"references/reuse.md"}
         guide = (projected / "references/reuse.md").read_text()
         assert guide == reference.read_text()

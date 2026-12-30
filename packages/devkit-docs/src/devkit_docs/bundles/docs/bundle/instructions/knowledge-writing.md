@@ -1,32 +1,48 @@
 ---
 name: knowledge-writing
-description: Read before curating reusable internal or external findings, organizing materials or correcting Knowledge. Covers placement by sense, version limits, promotion and verification.
+description: Read before organizing materials or assessing a new or changed finding. Covers evidence, placement, authority, correction and verification.
 ---
 
 # Keep one explanation per sense
 
-1. Save raw material without judging necessity or reuse.
-   When curating internal or external findings, verify each claim against its source and limits.
-   For a team benchmark, retain the raw run in Materials and cite its measured result with the workload and revision.
+For internal or external findings, save raw evidence in Materials within scope without judging necessity or reuse.
+For a team benchmark, keep the raw run there even when no explanation follows.
+
+1. Respect the caller's trigger, timing, topic for new entries and approval process.
+   Keep lookup read-only and honor disabled learning. Never start a retrospective from these criteria.
+   Assess a finding when you can explain it independently of the task, including new support or a changed limit.
+   Require neither a separate request, task completion nor a prediction of future reuse.
+   Skip mere lookup, a routine pass, raw logs, repeats and unverified inference.
+2. Before writing, use `knowledge-usage` to search variants with `devkit docs search` and `devkit docs terms`.
+   Check the topic and sense across permitted topics and namespaces with `uv run devkit docs knowledge`.
+   Use `--all-namespaces` only when all are permitted.
+   Open plausible matches with `uv run devkit docs show '<address>'` before choosing a destination.
+   Check incoming citations with `uv run devkit docs refs '<address>' --direction in` through the last page.
+3. For internal or external findings, verify each claim against a passage or result accessible to readers.
+   Record its revision, conditions and limits. Distinguish observations from inferences and demonstrated causes.
+   For a local trial, cite the retained material by ID and passage, including the check and observed result.
+   Conversation alone cannot support an evidence row.
    Keep project adoption decisions with their owners.
-   Use `knowledge-usage` to check the source passage and compare existing situations, spellings and addresses.
-   Browse `uv run devkit docs knowledge` in the permitted namespace and check the topic and sense.
-   Leave raw reports and one-off observations in place.
-   Cite an existing material by ID once its passage is ready for citation.
-2. Before moving a claim, inspect `uv run devkit docs refs '<address>' --direction in` through the last page.
-   Check authority for the complete edit, including current citation repairs.
-   If access or write scope falls short, leave the tree unchanged.
-   Return the claim, proposed change and destination, source passage, version limits and gaps to the caller.
-3. Update a matching sense in place.
+   Check authority for the complete edit, including citation repairs, before saving anything.
+   If access or write scope falls short, lookup is incomplete or evidence is missing, leave the tree unchanged.
+   In that case return an unsaved candidate with the proposed change, destination, source passage, version limits and gaps
+   within disclosure limits. Never duplicate a blocked finding elsewhere.
+4. Skip repeated evidence. Within scope, automatically save and report verified nonconflicting additions
+   and simple supplements without separate approval.
+   A simple supplement adds evidence or a separately verified case while retaining every claim, limit and action.
+   Hold conflicts, changed judgments and procedure changes for authorized resolution before editing.
+   Recheck current sources and permissions before applying a decision. Preserve unrelated edits.
+   Update a matching sense in place even in another topic. Link related entries.
+   Preserve the entry key through display edits.
+   Keep distinct senses separate. Only for a new sense, use the caller's topic or the topic that fits the finding in ordinary work.
    For a short definition use `.devkit/managed/docs/templates/knowledge-glossary.md`.
-   Keep distinct senses separate and preserve the entry key through display edits.
    For examples or detailed limits choose concept, method, pattern, standard or case using
    `.devkit/managed/docs/templates/knowledge.md`.
    Retain useful earlier spellings in `Terms:` on an entry or `terms` on a page.
    Reserve `aliases` for document identity.
    On promotion move the explanation and evidence and repair all current citations together.
    Leave historical citations intact.
-4. When a source changes, correct only the verified claim.
+5. When a source changes, correct only the verified claim.
    Preserve unrelated claims and attach evidence to each claim or group.
    Keep each applicable version's conditions separate.
    If a version is inaccessible, retain verified limits and identify the missing passage without inferring a correction.
@@ -37,8 +53,11 @@ description: Read before curating reusable internal or external findings, organi
    Evidence: https://example.org/atlas#placement | Placement | 2 | 2026-12-28 | Unrotated frames, normalized coordinates
    ```
 
-5. Run `uv run devkit rules check` and repair any findings within scope until it passes.
-   Recheck incoming references and repeat the lookup with different wording.
-   Follow the returned address back to the revised passage.
-   On a miss, review the sense's situations and spellings and retry.
-   Report any remaining gap without creating an index.
+6. Run `uv run devkit rules check` and repair any findings within scope until it passes.
+   Repeat the lookup with different wording. Follow the hit to the revised passage and evidence.
+   Separately run `uv run devkit docs resolve '<address>'` and `uv run devkit docs show '<address>'`
+   on the exact page ID or glossary address including `#<key>`. A parent hit cannot verify an entry.
+   Repeat the incoming reference check through the last page and verify affected citations.
+   Zero incoming references are valid for a new finding.
+   On a miss, review the sense's situations and spellings and retry within scope.
+   Report changes and any remaining gap without creating an index.

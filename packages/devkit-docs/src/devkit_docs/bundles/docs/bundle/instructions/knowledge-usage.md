@@ -44,5 +44,7 @@ description: Read before looking up a term, symptom, method or pattern in Knowle
    Use only public terms outside the project.
    If access fails, report what remains unchecked and continue independent work.
 6. Stop when the evidence settles the question.
+   Keep lookup read-only. If the work establishes a new or changed finding, follow the docs context’s
+   `knowledge-writing` cue within the caller's timing and permissions.
    Cite the supported observation and limits, state the local prediction and identify any project authority separately.
    Keep requested experiments and tests.

@@ -2560,7 +2560,7 @@
     },
     ".devkit/managed/development/AGENTS.md": {
       "mode": 420,
-      "sha256": "ebeee6e45d31b776f8926f0e8f257bccdc1463ea08ef4ee0bab1c2b0c6f604aa"
+      "sha256": "cac8717c1924a5257c93bd08f3cd2ca852203f06859894247f0b10718d17683a"
     },
     ".devkit/managed/development/adaptive/roles/clarifier.md": {
       "mode": 420,
@@ -2604,7 +2604,7 @@
     },
     ".devkit/managed/development/context/reference-first.md": {
       "mode": 420,
-      "sha256": "9a55d6a531c10676a884bb7eb182d5014b0b828937567e8225a751c63fa81490"
+      "sha256": "797f83727f6f34c6c4563fc3246f99ec6c4bd84bb74969d15dae17858dbe9c5a"
     },
     ".devkit/managed/development/context/sdd.md": {
       "mode": 420,
@@ -3156,7 +3156,7 @@
     },
     ".devkit/managed/docs/AGENTS.md": {
       "mode": 420,
-      "sha256": "679894b52143e186a6db0bef2573db235e31e1d8b7c456a338cb19139d802acd"
+      "sha256": "b2556f489d764cb09d99e85f904d35e207fe423469dd6c987b4aafe8c8c1affc"
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
@@ -3204,11 +3204,11 @@
     },
     ".devkit/managed/docs/instructions/knowledge-usage.md": {
       "mode": 420,
-      "sha256": "93e8d9be9d305944ced65bc2393e5127daccccf37b3dd55b62ed79d9088cc03d"
+      "sha256": "73b1d7c52d4c49055b6865a7cd9fc23289f8b9265ddde9a43325134220529204"
     },
     ".devkit/managed/docs/instructions/knowledge-writing.md": {
       "mode": 420,
-      "sha256": "f3bd4d64e911e5816c06c0f8907be9b0fe13435b5d5ac355ac111674d20274fe"
+      "sha256": "61e5a6fb86c77799d1ad69ff57f453f86c1ddb3ac8a649d62bafbe5a4a75ec05"
     },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,
