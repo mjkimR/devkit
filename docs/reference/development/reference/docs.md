@@ -42,7 +42,11 @@ capabilities and invariant documents with rule-status counts, its other document
 Outcome traces name them and the related operations guides) with the opt-in options `with_evidence`, `active_work`,
 `blockers` and `with_remarks`.
 
-## Find and maintain external knowledge
+## Find and maintain Knowledge
+
+Use the same evidence standard for internal and external findings. For example, keep a team's
+raw benchmark in Materials. Explain the verified result in Knowledge with the exact workload,
+revision and limits. Check a published result against its own conditions before combining them.
 
 ```bash
 uv run devkit docs list knowledge --topic animation
@@ -73,7 +77,7 @@ rank whole files. A topic requires Knowledge alone. Follow the hit's `address` w
 The `id` identifies the parent file. Check `section`, `line` and `reason` to see where a
 match came from. A dense result points to metadata for the whole sense. With `--explain`,
 `[ADDITION]` lines or JSON query `additions` show each added term and its origin.
-Project spellings take priority. A spelling shared across senses adds no external alternatives
+Project spellings take priority. A spelling shared across senses adds no Knowledge alternatives
 until you narrow the selection. Supply a rewrite when the source uses a different language.
 Use the declared choice route below for governing decisions.
 
@@ -83,6 +87,7 @@ Give the entry an English `Definition:`, one or more `When:` lines and any alter
 For a page choose concept, method, pattern, standard or case. Give each claim evidence.
 
 ```text
+Evidence: `MAT-trim-trial` | Frame offsets | build 42 | 2026-12-28 | Unrotated sprites only
 Evidence: https://example.org/manual | Placement | 2 | 2026-12-28 | Unrotated sprites only
 ```
 
@@ -95,7 +100,7 @@ Before promoting a sense, check incoming citations. Transfer the explanation, eq
 repair current citations including quick references, then remove the old entry. Retire an empty glossary
 after repairing its document links. Check the staged change with `uv run devkit rules check --staged`.
 The companion rule reports selected deletions with remaining citation locations.
-Keep project adoption decisions with their owners. See `CAP-DOCS-documentation-ownership#external-meaning`.
+Keep project adoption decisions with their owners. See `CAP-DOCS-documentation-ownership#knowledge-senses`.
 
 ## Find applicable choices
 

@@ -319,6 +319,10 @@ def test_installed_citation_and_repair_limits(atlas: Path) -> None:
     folder = atlas / ".devkit/managed/docs/instructions"
     usage = (folder / "knowledge-usage.md").read_text()
     writing = (folder / "knowledge-writing.md").read_text()
+    assert_rule(usage, "internal and external findings", "read permissions")
+    assert_rule(usage, "project choices", "owner metadata")
+    assert_rule(writing, "without judging necessity or reuse", "internal or external findings", "team benchmark")
+    assert_rule(writing, "verify each claim", "project adoption decisions with their owners")
     assert_rule(usage, "linked tooltips", "same link appears twice", "separate project question")
     assert_rule(usage, "passage", "supporting file", "exists only locally", "without citing or committing")
     assert_rule(usage, "revision", "assumptions and exceptions", "rotated frames unverified")

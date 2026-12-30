@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T00:38:51.092756Z'
+status: completed
+summary: All 33 changed docs paths match the reflection, including 22 Intents, five capabilities, a use case, an ADR and four support files. Both bundles preserve collection without triage and equal evidence standards.
+findings: []
+assumptions:
+- Emulated read-only reviewer verified by matching snapshots.
+checks:
+  diff: PASS reviewed 58 paths at assigned revision
+  targets: PASS 33 changed documents and six link destinations, no delivered rule left planned
+  hierarchy: PASS five groups, 17 children, four choices per record, SDD parent query
+  evidence: PASS documents and both bundles agree on permissions, limits and adoption
+  tests: SKIP full fallback run by Host
+diff_scope:
+  base: fa49f26b3185ef9e0f05facdfd80684cd26b9077
+  head: cb212546b22a97652e01a77f527d5e408d562250

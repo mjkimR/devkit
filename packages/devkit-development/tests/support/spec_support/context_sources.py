@@ -53,26 +53,28 @@ CUES = {
         ),
         ("Never switch approaches on a default change", "Repair Handoff"),
         ("before starting or delegating an optional experiment", METHOD),
-        ("leaves an external question open", METHOD + " Typo Scout Handoff"),
+        ("leaves a question open about an internal or external finding", METHOD + " Typo Scout Handoff"),
     ),
     "development/context/reference-first.md": (
-        ("For reusable external explanations", METHOD),
+        ("For reusable internal or external findings", METHOD),
         ("without keyword or embedding search, even on retry", METHOD),
     ),
     "development/roles/scout.md": (
         ("For early evidence, return now", "Scout"),
-        ("Only for that external assignment", "Scout"),
+        ("For internal or authorized external findings", "Scout"),
     ),
-    "docs/AGENTS.md": (("For an open external question", "Skill Plain"),),
+    "docs/AGENTS.md": (("For an open question about an internal or external finding", "Skill Plain"),),
     "docs/instructions/knowledge-usage.md": (
         ("Even on retry, use no keyword or embedding search", "Scout Resume Typo"),
-        ("If the brief settles the external question", METHOD),
+        ("If the brief settles the question", METHOD),
         ("go directly to local evidence", "Local"),
     ),
     "docs/instructions/knowledge-writing.md": (
         ("If access or write scope falls short", "Skill Plain Planning Handoff"),
     ),
-    "contract/CAP-DOCS-docs-bundle": (("an open external question", "Skill Plain " + METHOD),),
+    "contract/CAP-DOCS-docs-bundle": (
+        ("an open question about an internal or external finding", "Skill Plain " + METHOD),
+    ),
     "development/context/adaptive-dev.md": (
         (OUTCOME, "Outcome Choice First"),
         (
@@ -131,7 +133,7 @@ CUES = {
     "essential/subagents/moonshot-designer.md": (("Read no repository content", "Brief"),),
     "contract/CAP-HARN-agent-guidance": (
         ("before the action it governs", "Skill Plain"),
-        ("leaves an external question open", METHOD + " Typo Scout Handoff"),
+        ("leaves a question open about an internal or external finding", METHOD + " Typo Scout Handoff"),
         ("before editing, including before an affected reproduction test", "Resume Typo"),
         (
             "before framing options. Early Scout evidence remains independent",

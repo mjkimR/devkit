@@ -48,6 +48,10 @@ Move existing files manually to the grouped paths above. Compare occupied destin
 
 ## 1. Documentation Directory Map
 
+For the reasons behind these groups, start with [document use](direction/intents/documents/documents-in-development.md).
+To trace a specific purpose through its parent group, run a query such as
+`uv run devkit docs choices --subject docs-knowledge --mode sdd --text`.
+
 | Directory | Focus Area | Description |
 | :--- | :--- | :--- |
 | **`system/architecture/`** | System Architecture | System blueprints (C4 L1-L3, runtime sequences, deployment infrastructure, cross-cutting concepts) |
@@ -62,7 +66,8 @@ Move existing files manually to the grouped paths above. Compare occupied destin
 | **`reference/operations/`** | Operations | Formal OPS IDs for symptom/evidence → existing action owner → normal-state observation (flat `OPS-<slug>.md`; support under `<ID>/artifacts/`) |
 | **`work/roadmap/`** | Milestones | Planned and active milestone themes (`MS-<slug>.md`); see `work/roadmap/README.md` |
 | **`_archive/`** | Archive | Retired Living Spec documents and done or dropped milestones, kept resolvable under the same kind directories (`_archive/behavior/capabilities/...`, `_archive/work/roadmap/...`) |
-| **`reference/materials/`** | Reference & Spikes | Technical spikes, benchmarks, external libraries, competitor analysis reports |
+| **`reference/materials/`** | Reference & Spikes | Raw material saved without assessing future use |
+| **`reference/knowledge/`** | Knowledge | Verified findings from internal and external sources |
 | **`work/proposals/`** | Proposals | Pre-spec proposals that plan uncertain work (`PROP-<slug>`) |
 | **`reference/development/`** | Development & Collaboration | Local environment setup, Git workflow, commit/PR conventions, CI/CD pipelines, and CLI/API quick references in `reference/development/reference/` |
 | **`reference/background/`** | Background | Project-wide background read on demand, one ID-free file per topic with `title` and `summary` frontmatter: `glossary.md` (ubiquitous terminology), `ux-objects.md` (UX object register) and `glossary.yaml` (search synonyms); `devkit get-context docs` lists each `.md` file's title and summary |

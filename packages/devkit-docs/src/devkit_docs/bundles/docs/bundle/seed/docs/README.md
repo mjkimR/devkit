@@ -29,7 +29,8 @@ A design or glossary cannot change the interface.
 | **`system/designs/`** | Implementation design: formal DESIGN IDs for mechanisms, worked examples and datasheets, one `<area>/DESIGN-<slug>/design.md` bundle each; independent details are peer bundles, parent-owned support lives in the bundle |
 | **`system/domain/`** | Domain models: formal DOMAIN IDs for concepts, identities, relationships and the meaning of lifecycle states, at `<area>/DOMAIN-<slug>.md` |
 | **`reference/operations/`** | Operations: formal OPS IDs for symptom/evidence → existing action owner → normal-state observation |
-| **`reference/materials/`** | Research evidence and experiments |
+| **`reference/materials/`** | Raw evidence saved without judging future use |
+| **`reference/knowledge/`** | Verified internal and external findings with their sources and limits |
 | **`reference/development/`** | Setup, verification and collaboration |
 | **`reference/background/`** | Background: `glossary.md`, `glossary.yaml` and project topics |
 
