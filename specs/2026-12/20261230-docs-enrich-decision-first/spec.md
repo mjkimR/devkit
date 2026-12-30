@@ -49,8 +49,7 @@ Read `global/intent/documentation-drift` Priority and Ask first, `ADR-reconcile-
 Given five independent verified fixes and a lower-ranked policy question,
 When the maintainer requests the default review,
 Then show at most five ranked groups in total.
-Check that When the maintainer invokes the review,
-Then the maintainer sees the question, the scope, the counts and notice of any omitted fix.
+The maintainer sees the question, the scope, the counts and notice of any omitted fix.
 Give one short change and target per numbered fix or tight cluster.
 Omit empty categories. On “details for 2”, return that item's reader question, lookup trace, consequence, source lines
 and exact draft without repeating the whole review. Never treat a detail request as approval.
@@ -71,7 +70,8 @@ Agents retain discretion over reversible wording within scope.
 
 Given two numbered fixes and one open question,
 When comparing plain invocation, “apply all”, “apply except 2”,
-“only 2” and an answer to the question alone. Then the authorized batch subsets are respectively none, both, first, second and none.
+“only 2” and an answer to the question alone,
+Then the authorized batch subsets are respectively none, both, first, second and none.
 No selection of the batch settles the question or authorizes an undisplayed change.
 A grant to repair links in one guide at invocation covers only matching repairs after checks.
 Hold an edit whose refreshed basis no longer supports the grant. Preserve concurrent work.
