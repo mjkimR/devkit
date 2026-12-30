@@ -76,7 +76,7 @@ Name the conditions, the alternative actually tested and the observed outcome. E
 for that conclusion. For example, a single successful run demonstrates feasibility under those conditions.
 Repeated comparisons with a fixed workload can support a more precise claim about that workload.
 Say when a comparison is missing. Include material costs, harms and contrary results where known.
-Distinguish an unmeasured effect from a measured absence of harm. Limit the explanation to the verified
+Distinguish an unmeasured effect from a trial that measured it and detected no harm. Limit the explanation to the verified
 observation. If evidence for the requested edit is incomplete, return an unsaved candidate within
 disclosure limits. Hold conflicting changes for authorized resolution before editing.
 
@@ -91,7 +91,8 @@ identify the intended outcome, fixed constraints and available alternative. If t
 unknown, leave applicability open. Compare these with the source's population or workload,
 duration, baseline, measures and costs where relevant. Explain which result transfers, why, and where the local
 prediction depends on an unchecked assumption. If the gap could change the recommendation, name the smallest
-comparison that would address it without starting it. Keep the prediction in the task response and leave adoption to the owner
+comparison that would address it. This step grants no permission to run a trial. Preserve separately
+requested experiments and required checks. Keep the prediction in the task response and leave adoption to the owner
 under `CAP-DOCS-documentation-ownership#adoption-boundary`.
 
 ### Illustrative cases
@@ -138,14 +139,15 @@ Review time remains unknown. Contrast this with a timed run showing no observed 
 If a second trial reverses the precision result, identify the evidence and limits for each trial and the
 unresolved disagreement. Hold any conflicting edit for authorized resolution. When the requested change
 lacks supporting evidence, return an unsaved candidate without partial edits. A verified nonconflicting
-addition within authority still proceeds. Check `CAP-DOCS-docs-bundle#curation-decisions`,
+addition in a separate complete request still proceeds. Check `CAP-DOCS-docs-bundle#curation-decisions`,
 `CAP-DOCS-docs-bundle#incomplete-curation` and `CAP-DOCS-docs-bundle#additive-updates`.
 
 ### [AC-03] Check transfer against the actual choice
 
 Given the parallel benchmark, the reader keeps delegation fixed and identifies assignment size as
 the choice. The reader names both unmeasured outcomes and the comparison in §3 without running it.
-Speed alone leaves the best size open. As a positive control, a reader seeking higher precision on
+Speed alone leaves the best size open. A separately requested trial still stands under
+`global/intent/adaptive-evidence` Left open. As a positive control, a reader seeking higher precision on
 the same labeled set can cite the observed gain, state the recall cost and leave its acceptability
 to the owner. If the goal is unknown, the reader makes no prediction of fit.
 Check `CAP-DOCS-docs-bundle#source-applicability` and `CAP-DOCS-documentation-ownership#adoption-boundary`.
