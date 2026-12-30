@@ -32,9 +32,14 @@ The embedding model is English-only, so dense ranking reads only `metadata`. A r
 | `dense` | Cosine similarity of the query vector and each document's `metadata` vector | the `search` extra |
 | `hybrid` | Reciprocal Rank Fusion (`k = 60`) of the lexical and the dense ranking | the `search` extra |
 
-The lexical ranking keeps documents whose BM25 score is positive and at least `min_score`, the dense ranking those whose cosine similarity is positive and at least `min_similarity` (both `0` by default); a hybrid hit appears in at least one of the two, and its score is the fused value, `sum(1 / (60 + rank))`. Results are ordered by score, then id. A static model gives most unrelated texts a positive similarity, so a caller that shows hybrid results SHOULD set `min_similarity`; `devkit playbook search` uses `0.35`, which kept the hybrid gain while dropping the long tail.
+The lexical ranking keeps documents whose BM25 score is positive and at least `min_score`, the dense ranking those whose cosine similarity is positive and at least `min_similarity` (both `0` by default); a hybrid hit appears in at least one of the two, and its base score is the fused value, `sum(1 / (60 + rank))`. Results are ordered by score, then id. A static model gives most unrelated texts a positive similarity, so a caller that shows hybrid results SHOULD set `min_similarity`; `devkit playbook search` uses `0.35`, which kept the hybrid gain while dropping the long tail.
 
 `auto` lets callers search without caring what is installed: `SearchIndex.resolve_mode` loads the model on the first `auto` search and resolves to `hybrid`, or to `lexical` when numpy, tokenizers or the model package is not installed (`SEARCH_EXTRA_MISSING`, `SEARCH_MODEL_NOT_FOUND`). Only `auto` falls back: an explicit `dense` or `hybrid` without the extra MUST raise. A broken model package MUST raise `SEARCH_MODEL_INVALID` in every mode that loads the model (`auto`, `dense`, `hybrid`); `lexical` never loads it. A caller MUST report the resolved mode with its results, so the kind of ranking is never hidden.
+
+A caller may supply `hybrid_boost` to `SearchIndex`. For a nonempty hybrid ranking the callback receives
+the query and the ordered base hits. Add the returned nonnegative score for each matching ID before
+ordering and cross-query voting. Ignore unknown IDs and negative additions.
+Without a callback the base scores stand. Lexical and dense searches skip the callback.
 
 Dense ranking does not replace BM25: alone it ranked slightly below BM25, while hybrid raised recall, leaving the first hit unchanged. It finds documents whose wording differs from the query's.
 
