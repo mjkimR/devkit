@@ -1,0 +1,27 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T04:56:51.779586Z'
+status: completed
+review: review-01.yaml
+summary: Implementer verified both review-01 repairs. Setup and Changes restrict unselected checks to an authorized isolated fixture while preserving activation. Both source switches leave an unselected consumer without a projection. Every input now reaches a separate report section, including blocked and retry paths.
+findings:
+- issue: Verification of an approved edit to an unselected skill can activate its preset, contrary to AC-07.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-skillify/SKILL.md:20–22,42–49 routes approved edits to references/setup.md:79–80,99–105, which registers and adds missing presets. The test covers reversals only on selected presets.
+  failure_condition: A user approves an extension or learning switch to an unselected match. Following setup can expose that preset and other assets without approval.
+  suggested_action: Restrict registration and preset addition to authorized initial setup. Preserve unselected sources and verify using an isolated authorized fixture where available. Report the live projection gap and cover an approved edit to an unselected match.
+  resolution: resolved
+  severity: P1
+- issue: The completion report is under the ON-with-actual-work step and bypassed on a distribution retry.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-skillify/SKILL.md:48–49,89–92 ends retries early and nests the detailed report in the conditional review. references/setup.md:105–111 handles only blocked or loading-only checks.
+  failure_condition: A reader skipping review for OFF or requirements alone, or stopping after a successful retry, can omit the distinction between distribution readiness and unverified steps.
+  suggested_action: Make reporting unconditional, direct retry and blocked paths to it and check placement for OFF, requirements-only ON and retries.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS 66 integration tests and two six-case distribution probes using the revised references
+  lint: PASS asset hygiene and sync check
+diff_scope:
+  base: 3290b4ed19bdcdf496b7e3a5b14327006ab5b463
+  head: c224c4bb50e1b03ee0e832e517cca1c166a1fadf
