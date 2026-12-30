@@ -1,0 +1,21 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T15:17:24.936824Z'
+status: completed
+summary: Installed guidance now asks how well evidence supports each benefit or harm and whether the available alternative addresses the actual goal. Review and reconciliation passed all five scenarios. Inventory maintenance follows the user’s model rerun decision.
+findings: []
+assumptions:
+- Reused the full selection for unchanged code after the module docstring edit. Syntax outside that docstring was identical. Targeted checks covered the edited sources.
+- The three proposed entrypoints were tests or fixtures. The capability already lists all three installed source entrypoints.
+unverified_areas:
+- Scenario coverage does not measure reader reliability.
+checks:
+  tests: PASS with reruns. Full selection at 07922aad5 had 11836 passed, 24 skipped, 27 failures in two release files. Both files passed 39/39 with recipe uv 0.12.8. Final source, model coverage, wheel, model inputs and distribution tests passed 81/81 on 908baaa7f.
+  build: PASS just check and installed consumer wheel, repeated package checks on 908baaa7f
+  lint: PASS just lint-check, rules check, rules check --ci --base 6609e864187a15dd97fc262f7c15927455416863 and sync --check
+  model: SKIP Host verified 85/85 TLC configurations on unchanged model at 07922aad5. Worker verified the source mapping and model coverage.
+diff_scope:
+  base: 6b3ee886459d1a4a8cf09bdbaaeca8a95c594451
+  head: 0946e4bc9c7f78553b10d0c4d8d64812bc3e4dcd
