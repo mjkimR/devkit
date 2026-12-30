@@ -1,4 +1,4 @@
-# Planning evidence for `PROP-essential-kit-skillify`
+# Planning evidence for `SPEC-essential-kit-skillify`
 
 Checked at `8a9cc27676caca04af2caecf0d39687396725623`. The setup Scout inspected sources.
 These are development checks to perform, not results of an installation trial.

@@ -1,37 +1,28 @@
 ---
-id: PROP-essential-kit-skillify
+id: SPEC-essential-kit-skillify
 title: Turn current work into a repository skill that improves with use
-summary: "Add an explicit Essential skill to capture a task in the repository’s own bundle. After later runs, curate verified Knowledge and ask before changing the procedure."
-status: accepted
-created_at: 2026-12-30
-target_area: behavior/capabilities/distribution/
-priority: high
-size: L
-planning_effort: medium
-dev_effort: medium
-boundaries:
-  owns:
-    - bundles/devkit-essential/
-    - docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md
-    - docs/direction/intents/distribution/
-    - docs/system/architecture/ARCH-05-1-containers.md
-    - docs/system/architecture/ARCH-05-2-components.md
-    - guides/install/bundle-recommendations.md
-  excludes:
-    - docs/direction/decisions/
-    - packages/devkit-docs/
-    - docs/behavior/capabilities/documents/
-task_kind: feature
-workflow: sdd-proposal
+summary: Add an explicit Essential skill to capture a task in the repository’s own bundle. After later runs, curate verified Knowledge and ask before changing the procedure.
+status: planned
+created: 2026-12-30
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-essential-kit-skillify] Turn current work into a repository skill that improves with use
+# [SPEC-essential-kit-skillify] Turn current work into a repository skill that improves with use
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-essential-kit-skillify on 2026-12-30.
+- **Preserved Materials**: `docs/reference/materials/2026-12/20261230-essential-kit-skillify`
+- Target Docs Blueprint: `PROP-essential-kit-skillify-target` (Living Spec targets for this plan and reconcile.md)
 
 **Purpose.** Developers can ask during a task to turn what works into a skill they can use again in that repository.
 Later runs should improve the skill without interrupting the work. A skill that silently changes how the next task
 runs would leave developers without control over their own procedure.
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
 A developer who discovers a repeatable fix has to carry it from the conversation into a maintained procedure.
 `kit-retro` stops at recommendations and writes no files
@@ -45,61 +36,18 @@ per sense and separates evidence from project adoption (`ADR-knowledge-evidence-
 and `CAP-DOCS-documentation-ownership#knowledge-senses` and
 `CAP-DOCS-documentation-ownership#adoption-boundary`, lines 158–164).
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-None. A fresh session can demonstrate whether the repository skill works without its creator.
+- **US-1**: As a developer/agent, I want to implement Turn current work into a repository skill that improves with use so that system capabilities are extended.
 
-## 3. Proposed Design & Impact
+## 3. Non-Goals
 
-Add one explicitly invoked skill, `/kit-skillify [focus]` (`$kit-skillify` on Codex). It captures the current
-task or the part the developer names. The repository owns the resulting skill and its future changes.
-Each generated skill carries its own instructions for reviewing the result once the task and its checks finish.
+- Extracting common agent guidance, granting general write authority or changing other workflows.
+- Rewriting Knowledge storage, search, evidence rules or project adoption policy.
+- Changing `kit-retro` or `kit-polish-skill`.
+- Adding external services or a runtime for capturing sessions or improving skills.
 
-For example, during a repair a developer asks `/kit-skillify regenerate API fixtures`. The agent finishes the
-repair and checks the fixtures. It keeps the regeneration command and comparison step, omits the broken fixture's
-name and describes a cache reset only for the stale-cache symptom. On a later run, a test shows that the generator
-already clears the cache. The agent presents the evidence and asks whether to remove the reset for that generator
-version. Declining leaves the working fixtures and the original procedure intact.
-
-### Knowledge management
-
-Use the installed `knowledge-usage` and `knowledge-writing` instructions for discovery, evidence, sense
-identity, updates and verification. They already cover internal and external sources. Given a question or
-observation, search across permitted topics, follow applicable findings and inspect their supporting passages.
-Reuse an existing explanation. Add a new one only for a distinct, verified, reusable sense.
-
-The proposed policy distinguishes what can be saved from what needs judgment. With authority to record
-additions, save and report nonconflicting evidence automatically. Leave conflicting evidence and revised
-judgments for review. Check that readers can both find the result and cite its exact address. These criteria
-supply no permission to write and no decision to adopt a finding.
-
-### Skillify behavior
-
-During capture and execution, consult Knowledge before choices the procedure and project leave open.
-After the main work and checks, review the experience once. Apply the criteria above within the current
-write scope. Use the repository's `skill-learning` topic for novel experience only. Bring conflicts and
-changed judgments to the developer together with proposed procedure changes. An observation can justify a
-proposal. Only an approved procedure change can alter a required action on later runs.
-
-### Planning decisions
-
-- The user chose an explicit Essential entry and one repository-owned procedure that works without the creator.
-  Keep capture and later reuse in one feature. The first task supplies the evidence for the second.
-  Use `kit-skillify` for the Essential entry. Name the output for its repository task and check for name collisions.
-- The invocation asks for a first capture within existing permissions. It authorizes no replacement of an existing
-  skill, change in activation or expansion of write access. Default a newly created local skill to explicit use
-  so merely selecting the provider cannot start its procedure. Preserve existing triggers when reusing a skill.
-- The user asked to keep Knowledge management independent of the workflow that supplies the question,
-  timing, context and permissions. Keep these responsibilities distinct in the skill text. Another workflow
-  could apply the same criteria without inheriting this skill's trigger, topic or procedure review.
-  Any extraction into common agent guidance is separate work.
-- The user chose automatic, reported evidence additions and one decision round for behavior changes after work.
-  Apply that distinction during capture and on subsequent runs. A tool permission or setup decision remains separate.
-  Keep no separate learning log between runs. The repository sources hold everything a later invocation needs.
-- The comparison in [Planning evidence](materials/skill-capture.md) favors carrying the review instructions in the
-  generated skill. Each skill can evolve independently. Future creator changes leave existing procedures intact.
-
-## Acceptance Criteria
+## 4. Acceptance Criteria & Behavioral Contracts
 
 Read the user's choices in Planning decisions and the draft `global/intent/skill-learning` in the blueprint
 before changing [AC-02] through [AC-08]. The user set no cost bound. Skill and topic names are design choices.
@@ -206,15 +154,67 @@ classify the same addition or conflict and require both checks after writing. Wi
 yield a candidate and no edit. The criteria alone select no topic for new experience, start no reflection,
 impose no session timing and confer no authority to change a procedure.
 
-## Non-Goals
+## 5. Carried Proposal Notes
 
-- Extracting common agent guidance, granting general write authority or changing other workflows.
-- Rewriting Knowledge storage, search, evidence rules or project adoption policy.
-- Changing `kit-retro` or `kit-polish-skill`.
-- Adding external services or a runtime for capturing sessions or improving skills.
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
 
-## 4. Lifecycle & Retirement Criteria
+### 2. Technical Spike Questions
+
+None. A fresh session can demonstrate whether the repository skill works without its creator.
+
+### 3. Proposed Design & Impact
+
+Add one explicitly invoked skill, `/kit-skillify [focus]` (`$kit-skillify` on Codex). It captures the current
+task or the part the developer names. The repository owns the resulting skill and its future changes.
+Each generated skill carries its own instructions for reviewing the result once the task and its checks finish.
+
+For example, during a repair a developer asks `/kit-skillify regenerate API fixtures`. The agent finishes the
+repair and checks the fixtures. It keeps the regeneration command and comparison step, omits the broken fixture's
+name and describes a cache reset only for the stale-cache symptom. On a later run, a test shows that the generator
+already clears the cache. The agent presents the evidence and asks whether to remove the reset for that generator
+version. Declining leaves the working fixtures and the original procedure intact.
+
+#### Knowledge management
+
+Use the installed `knowledge-usage` and `knowledge-writing` instructions for discovery, evidence, sense
+identity, updates and verification. They already cover internal and external sources. Given a question or
+observation, search across permitted topics, follow applicable findings and inspect their supporting passages.
+Reuse an existing explanation. Add a new one only for a distinct, verified, reusable sense.
+
+The proposed policy distinguishes what can be saved from what needs judgment. With authority to record
+additions, save and report nonconflicting evidence automatically. Leave conflicting evidence and revised
+judgments for review. Check that readers can both find the result and cite its exact address. These criteria
+supply no permission to write and no decision to adopt a finding.
+
+#### Skillify behavior
+
+During capture and execution, consult Knowledge before choices the procedure and project leave open.
+After the main work and checks, review the experience once. Apply the criteria above within the current
+write scope. Use the repository's `skill-learning` topic for novel experience only. Bring conflicts and
+changed judgments to the developer together with proposed procedure changes. An observation can justify a
+proposal. Only an approved procedure change can alter a required action on later runs.
+
+#### Planning decisions
+
+- The user chose an explicit Essential entry and one repository-owned procedure that works without the creator.
+  Keep capture and later reuse in one feature. The first task supplies the evidence for the second.
+  Use `kit-skillify` for the Essential entry. Name the output for its repository task and check for name collisions.
+- The invocation asks for a first capture within existing permissions. It authorizes no replacement of an existing
+  skill, change in activation or expansion of write access. Default a newly created local skill to explicit use
+  so merely selecting the provider cannot start its procedure. Preserve existing triggers when reusing a skill.
+- The user asked to keep Knowledge management independent of the workflow that supplies the question,
+  timing, context and permissions. Keep these responsibilities distinct in the skill text. Another workflow
+  could apply the same criteria without inheriting this skill's trigger, topic or procedure review.
+  Any extraction into common agent guidance is separate work.
+- The user chose automatic, reported evidence additions and one decision round for behavior changes after work.
+  Apply that distinction during capture and on subsequent runs. A tool permission or setup decision remains separate.
+  Keep no separate learning log between runs. The repository sources hold everything a later invocation needs.
+- The comparison in [Planning evidence](../../../docs/reference/materials/2026-12/20261230-essential-kit-skillify/skill-capture.md) favors carrying the review instructions in the
+  generated skill. Each skill can evolve independently. Future creator changes leave existing procedures intact.
+
+### 4. Lifecycle & Retirement Criteria
 
 Keep the creator and the generated skill's review behavior together through verification. A successful first
 capture alone cannot demonstrate reuse. The deciding check is a later run without the creator that retains a
 verified finding and leaves an unapproved procedure change unapplied.
+

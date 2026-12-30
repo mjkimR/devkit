@@ -2,7 +2,7 @@
 id: PROP-essential-kit-skillify-target
 title: Target Living Spec Structure for PROP-essential-kit-skillify
 status: draft
-proposal: PROP-essential-kit-skillify
+proposal: SPEC-essential-kit-skillify
 created_at: 2026-12-30
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md
