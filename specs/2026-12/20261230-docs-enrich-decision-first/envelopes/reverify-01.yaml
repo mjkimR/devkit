@@ -1,0 +1,20 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T14:57:57.117055Z'
+status: completed
+review: review-01.yaml
+summary: Author compared AC-02 and AC-04 with the approved cases. Each has one trigger and retains the five-group limit, detail request and all five grant outcomes. The skill, tests and capability are unchanged.
+findings:
+- issue: AC-02 repeats the invocation trigger mid-sentence.
+  evidence: specs/2026-12/20261230-docs-enrich-decision-first/spec.md:52
+  failure_condition: Reading the expected result interrupts the five-group limit with a second When clause.
+  suggested_action: Remove the redundant trigger and keep every expected result. Align the AC-04 Then line.
+  resolution: resolved
+  severity: P3
+checks:
+  scope: PASS git diff --exit-code 6baa8c6bc HEAD for the essential bundle and its capability
+diff_scope:
+  base: 6baa8c6bc37c535d7e297e9e20a5f4c131dcde53
+  head: 9ec01d85d194af1097b003724c8bb07818aeac87

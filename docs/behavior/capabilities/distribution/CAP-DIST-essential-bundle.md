@@ -433,7 +433,7 @@ The repository provider owns the generated skill. The conditional setup rule als
 87. **Documentation review entry**: Only on explicit invocation, `kit-docs-enrich` MUST start a selected focus
     immediately, limiting discovery to necessary sources and disclosing unchecked scope.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-    Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`.
+   Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
 88. **Reader evidence**: The skill MUST distinguish missing answers, discovery problems, stale guidance and
     unresolved evidence by checking the reader's entry, mode, filters and applicable sources.
 89. **Human choices**: The skill MUST propose Intent only for an attributable human choice covering later cases
@@ -446,7 +446,7 @@ The repository provider owns the generated skill. The conditional setup rule als
     individually selectable verified fixes with destinations from open questions with each distinct option's
     scope and consequence and a recommendation where supported.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-    Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`.
+   Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
 93. **Edit authority**: The skill MUST leave files untouched without selection or prior authorization covering
     the change under the project workflow.
 94. **Evidence refresh**: Before editing, the skill MUST recheck the sources, target and authority, preserving
@@ -456,15 +456,15 @@ The repository provider owns the generated skill. The conditional setup rule als
 96. **Unclear review focus**: WHEN invoked without a clear focus, the skill MUST wait for the user's choice
     after asking once in one line with a reasoned recommendation before deep discovery.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-    Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`.
+   Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
 97. **Review detail**: WHEN asked about an item, the skill MUST provide its reader question, lookup trace,
     risk, exact source locations and proposed wording within disclosure limits.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-    Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`.
+   Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
 98. **Empty documentation review**: WHEN nothing merits upkeep, the skill MUST stop after a brief result
     stating the checked scope and any material limitations.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-    Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`.
+   Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
 
 ### Skill creation and learning
 
