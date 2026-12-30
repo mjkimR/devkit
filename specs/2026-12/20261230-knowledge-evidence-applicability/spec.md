@@ -86,3 +86,12 @@ acceptability to the owner. With no known goal, make no prediction of fit.
 Existing examples pass `uv run devkit rules check` unchanged. Verify the installed template, writer guidance and
 reader comparison in the distribution test. A reviewer separately checks all four cases on installed text,
 including the same observation from each origin, and records unsupported inferences or lost outcomes.
+
+### [AC-05] Distinguish a changed passage from a changed model
+
+**Given** the user's verification instruction in this task and `CAP-DOCS-invariant-models#inputs`,
+**When** a maintainer reviews a changed passage in the context inventory,
+**Then** the support module directs them to review the mapping, update affected hashes and run both source
+and installed wheel checks. Wording alone with unchanged inputs and modeled behavior requires zero TLC runs.
+A change in either requires a rerun, with any changed behavior reflected in the model first.
+Verify the module docstring against the input contract and check that no executable statement changes.

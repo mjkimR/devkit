@@ -17,6 +17,7 @@ No conflicts or new ADR. For AC-01 through AC-04 apply `global/intent/docs-knowl
 - AC-03 follows `CAP-DOCS-docs-bundle#source-applicability`, `CAP-DOCS-documentation-ownership#adoption-boundary`
   and `global/intent/adaptive-evidence` Left open.
 - AC-04 preserves `CAP-DOCS-docs-bundle#knowledge-cue` and `CAP-DOCS-docs-bundle#evidence-gaps`.
+- AC-05 follows the user's verification instruction and `CAP-DOCS-invariant-models#inputs`.
 
 ## 2. Architecture Overview & Impact
 
@@ -64,3 +65,9 @@ still reads it through Method. Clear choices and verification keep their existin
 planning, Scout, handoff, resume and typo cases retain their inputs. The extra questions apply inside
 the existing passage check and introduce no read prerequisite, experiment or curation trigger.
 Check source coverage, model witnesses and the installed wheel under the affected selection.
+
+For AC-05, compare the module docstring of `context_sources.py` with `CAP-DOCS-invariant-models#inputs`
+and `DESIGN-invariant-model-record`. Check the syntax tree outside the docstring for equality.
+Repeat the source inventory, model coverage and installed wheel tests. Reuse the full run for unchanged code.
+The user limited this clarification to the instructions for maintainers. The manifest, covered invariant,
+model files, checker pin and modeled reads stay unchanged.
