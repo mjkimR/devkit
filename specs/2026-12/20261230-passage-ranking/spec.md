@@ -2,7 +2,7 @@
 id: SPEC-passage-ranking
 title: Rank document search results with passage evidence
 summary: Use titles, summaries, headings, passages and references to improve document and Knowledge retrieval while keeping scoped pins, glossary expansion and per-query evidence.
-status: planned
+status: in-progress
 created: 2026-12-30
 related_capabilities: [CAP-DOCS-document-search, CAP-SRCH-document-search]
 related_usecases: []

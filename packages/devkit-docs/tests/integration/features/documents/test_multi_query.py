@@ -252,12 +252,13 @@ def test_empty_batch_result_and_strict_warnings(corpus: Path, write: Write) -> N
     assert text.stdout.startswith("[SEARCH: query=missing mode=lexical count=0]")
 
 
-def test_hybrid_promotes_a_matching_heading_before_voting(workspace: Path, write: Write) -> None:
+@pytest.mark.parametrize("prefix", ["", "\n", "\n\n\n"])
+def test_hybrid_promotes_a_matching_heading_before_voting(workspace: Path, write: Write, prefix: str) -> None:
     import numpy as np
 
     for key, text in (
         ("a", "sprite\n\ntrim"),
-        ("z", "## Sprite\n\nTrim"),
+        ("z", prefix + "## Sprite\n\nTrim"),
     ):
         write(f"docs/{key}.md", f"---\nid: UC-{key}\ntitle: Example\n---\n{text}\n")
     index = DocumentIndex.load(workspace)

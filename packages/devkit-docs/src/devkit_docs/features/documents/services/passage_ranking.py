@@ -96,6 +96,7 @@ class _Fields:
         result: list[tuple[set[str], set[str]]] = []
         heading: set[str] = set()
         for paragraph in self._body.split("\n\n"):
+            paragraph = paragraph.lstrip("\n")
             if paragraph.startswith("#"):
                 heading = _terms(paragraph.partition("\n")[0])
             matched = {

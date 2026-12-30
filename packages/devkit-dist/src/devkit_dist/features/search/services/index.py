@@ -99,7 +99,7 @@ class SearchIndex:
         The lexical ranking keeps documents whose BM25 score is positive and at
         least ``min_score``; the dense ranking those whose cosine similarity is
         positive and at least ``min_similarity``. A hybrid hit is in at least one
-        of the two and scores its fused value.
+        of the two and scores its fused value plus any caller boost.
         """
         return self._search(query, self.resolve_mode(mode), min_score, min_similarity)
 
