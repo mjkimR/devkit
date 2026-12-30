@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T02:32:20.772869Z'
+status: completed
+summary: Delivered opt-in Skillify with repository setup and independent reuse. Fresh readers preserved the required reset after refusal, finished quietly on repetition and deferred a verified supplement until after checks.
+findings: []
+assumptions:
+- Tested a local offline package in a non-Git fixture. The sample package uses orchard and tasks as replaceable names.
+unverified_areas:
+- No personal installation, network installation or live host UI. Partial setup, stale approval and interrupted sync were instruction exercises. The non-Git fixture had no change history for the Knowledge reference change rule.
+checks:
+  tests: PASS just test-affected --base 016848b5e1932e5055c87a5d99c2b5901c1a1720 (363 at 96b8d72a1c8c1c8f6fe59fbe2576c7a1fc35ae15) and --tier e2e (6 at 6f09986a84b02001c1a5751cb8fd1ede6064e017, unchanged installed consumer path)
+  build: PASS just check plus just check devkit-essential after repair. Built and validated local fixture provider, planned tasks, synced and verified the receipt and Codex projection.
+  lint: PASS just lint-check, just lint-check devkit-essential after repair, sync --check and 28 CI rules
+diff_scope:
+  base: 016848b5e1932e5055c87a5d99c2b5901c1a1720
+  head: 10aba702022a02ed49b4bd291fa4fe8d9c0099d5
