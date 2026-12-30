@@ -2,7 +2,7 @@
 id: PROP-skillify-creation-and-learning-target
 title: Target Living Spec Structure for PROP-skillify-creation-and-learning
 status: draft
-proposal: PROP-skillify-creation-and-learning
+proposal: SPEC-skillify-creation-and-learning
 created_at: 2026-12-30
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md
