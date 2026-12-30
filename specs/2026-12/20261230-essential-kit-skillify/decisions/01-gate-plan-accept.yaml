@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-essential-kit-skillify
+by: user
+at: '2026-12-30T02:08:53.654970Z'

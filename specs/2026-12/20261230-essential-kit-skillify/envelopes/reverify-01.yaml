@@ -1,0 +1,21 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T02:29:19.907470Z'
+status: completed
+review: review-01.yaml
+summary: Implementer rechecked both caller phases. Lookup now receives read permissions only. A fresh reader retained the Linux trial until the required comparison and classified it as a supplement during Review.
+findings:
+- issue: Generated skills can save a new observation during Lookup before the task and checks finish.
+  evidence: SKILL.md:40-44 copies references/reuse.md. Its Lookup at line 5 invokes the criteria including writes at lines 26-39. Review at lines 48-50 does not reserve those writes for after checks.
+  failure_condition: A fresh reader with write access verifies a supplement before a second choice and saves it during lookup.
+  suggested_action: Pass only the question and read permissions during Lookup. Keep observations in conversation until Review after checks. Exercise this in a fresh run.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS 60 explicit skill tests including both timing assertions, fresh projected consumer
+  lint: PASS just lint-check devkit-essential, just check devkit-essential, rules hygiene and sync --check
+diff_scope:
+  base: 8202acdd5c0de0ad8c06c455714f66207855440a
+  head: 6f09986a84b02001c1a5751cb8fd1ede6064e017

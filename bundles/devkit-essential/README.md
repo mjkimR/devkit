@@ -13,7 +13,7 @@ require it with an exact pin.
 | Preset | Default | Contents |
 | --- | --- | --- |
 | `essential:subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot-designer`; `.devkit/managed/essential/orchestration.md` and its `orchestration/` directory, plus `.devkit/managed/essential/moonshot.md` |
-| `essential:skills` | no | User-invoked skills `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro` and `kit-product-review` |
+| `essential:skills` | no | User-invoked skills `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review` and `kit-skillify` |
 
 The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context`. Select
 `essential:skills` when you want its skills. A user-global skill of the same name can shadow the project copy, so make
@@ -196,3 +196,14 @@ just test essential
 - `CAP-DIST-content-packages`: the wheel's dependency position.
 - `ARCH-05-4-distribution-components`: distribution components.
 - Reference: [distribution](../../docs/reference/development/reference/distribution.md).
+
+
+## Capture a working procedure
+
+During a repair, try `$kit-skillify regenerate API fixtures` in Codex or `/kit-skillify regenerate API fixtures`.
+With no focus, it captures the current task. Finish the repair and its checks before saving the skill.
+The skill lives in your repository’s content bundle. A global creator still writes only there.
+
+On later runs the repository skill consults applicable Knowledge and runs its own checks without the creator.
+With write access it saves and reports verified additions. You decide on conflicts, changed judgments and
+procedure changes together after the work. Declining a change keeps the existing steps in force.

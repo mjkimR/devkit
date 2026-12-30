@@ -34,6 +34,7 @@ SKILLS = (
     "kit-polish-skill",
     "kit-retro",
     "kit-product-review",
+    "kit-skillify",
 )
 EXPLICIT = (
     "kit-moonshot",
@@ -42,6 +43,7 @@ EXPLICIT = (
     "kit-polish-skill",
     "kit-retro",
     "kit-product-review",
+    "kit-skillify",
 )
 SUBAGENTS = {"role-worker", "scout", "reviewer", "implementer", "moonshot-designer"}
 MAX_BYTES = 12288
@@ -55,7 +57,8 @@ DEVKIT_CONDITION = re.compile(r"\b(if|when|where|unless)\b[^.;:]*?(\.devkit/|\bd
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 # Sections whose heading states the devkit condition for every block under it: a bundle is installed only by devkit.
 CONDITIONAL_HEADINGS = {
-    "kit-code-sweep/references/docs-drift.md": "## 3. checks where the docs or development bundles are installed"
+    "kit-code-sweep/references/docs-drift.md": "## 3. checks where the docs or development bundles are installed",
+    "kit-skillify/references/setup.md": "## 2. when devkit is missing or incomplete",
 }
 SELF_CONTAINED = "CAP-DIST-essential-bundle#self-contained-skills"
 DECISION_BRIEF = "CAP-DIST-essential-bundle#decision-brief"
@@ -400,3 +403,48 @@ def test_polish_matches_isolated_comparisons_to_changed_decisions() -> None:
     assert_rule(checks, "failure", "who may repair")
     assert_rule(checks, "two fresh", "parallel", "isolated inputs")
     assert_rule(checks, "restore any regression", "rerun affected cases")
+
+
+@pytest.mark.contract(SELF_CONTAINED)
+def test_skillify_carries_the_lookup_and_review_into_each_local_procedure() -> None:
+    capture = _skill("kit-skillify")
+    assert_rule(capture, "conversation only", "work and checks finish")
+    assert_rule(capture, "already matches", "reuse its source", "single decision batch")
+    assert_rule(capture, "mandatory checks", "lookup fails")
+    assert_rule(capture, "copy", "references/reuse.md", "new skill's own")
+    assert_rule(capture, "before a context-dependent choice", "unlinked", "after the task and checks", "once")
+    reuse = (BUNDLE / "skills/kit-skillify/references/reuse.md").read_text()
+    assert "kit-skillify" not in reuse
+    assert_rule(reuse, "read permissions", "conversation until Review", "save nothing during Lookup")
+    assert_rule(reuse, "choices left open", "required reset", "prescribed comparison")
+    criteria, review = reuse.split("## Review")
+    assert "skill-learning" not in criteria
+    assert_rule(criteria, "knowledge-usage", "knowledge-writing", "docs search", "docs terms", "docs knowledge")
+    assert_rule(criteria, "skip repeated evidence", "conflict", "automatically save and report", "another topic")
+    assert_rule(criteria, "different wording", "docs resolve", "docs show", "incoming reference", "#<key>")
+    assert_rule(review, "after the work and checks", "actual write permissions")
+    assert_rule(review, "only novel experience", "skill-learning")
+    assert_rule(review, "obsolete steps", "mandatory checks", "remaining risk")
+    assert_rule(review, "conflicts", "changed judgments", "one decision batch", "before and after", "dependencies")
+    assert_rule(review, "recheck", "approved", "declined", "deferred", "stale", "without another round")
+    assert_rule(review, "bundle validate", "bundle plan", "sync --check", "fresh use")
+
+
+@pytest.mark.contract(SELF_CONTAINED)
+def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) -> None:
+    setup = (BUNDLE / "skills/kit-skillify/references/setup.md").read_text()
+    assert_rule(setup, "interrupted sync", "sync --recover", "lock and receipt", "sync --locked")
+    assert_rule(setup, "only missing setup", "permission")
+    assert_rule(setup, "collision", "never overwrite", "managed files or projections")
+    assert_rule(setup, "sync --check", "receipt", "actual host copy")
+    package, header, asset = re.findall(r"```toml\n(.*?)```", setup, re.DOTALL)
+    provider = tomllib.loads(package)["project"]["entry-points"]["devkit.bundles"]
+    root = tmp_path / "src" / provider["orchard"] / "bundle"
+    skill = root / "skills/regenerate-fixtures"
+    skill.mkdir(parents=True)
+    (root / "bundle.toml").write_text(header + "\n" + asset)
+    (skill / "SKILL.md").write_text("---\nname: regenerate-fixtures\ndescription: Refresh fixtures.\n---\n")
+    bundle = load_bundle(root)
+    assert bundle.name == "orchard"
+    assert bundle.select(["tasks"]) == {"regenerate-fixtures"}
+    assert bundle.assets[0].invocation == "user"

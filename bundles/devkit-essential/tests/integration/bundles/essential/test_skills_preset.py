@@ -29,6 +29,7 @@ SKILLS = (
     "kit-polish-skill",
     "kit-retro",
     "kit-product-review",
+    "kit-skillify",
 )
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer")
 HOSTS = ("claude-code", "codex", "antigravity")
@@ -80,11 +81,12 @@ def _assert_user_only_skills(target: Path, host: str) -> None:
             installed = root / skill / "orchestration" / pattern.name
             assert installed.read_bytes() == pattern.read_bytes(), (host, skill, pattern.name)
 
-    review = BUNDLE / "skills/kit-product-review"
-    for resource in review.rglob("*.md"):
-        if resource.name != "SKILL.md":
-            installed = root / "kit-product-review" / resource.relative_to(review)
-            assert installed.read_bytes() == resource.read_bytes(), (host, resource)
+    for name in ("kit-product-review", "kit-skillify"):
+        skill = BUNDLE / "skills" / name
+        for resource in skill.rglob("*.md"):
+            if resource.name != "SKILL.md":
+                installed = root / name / resource.relative_to(skill)
+                assert installed.read_bytes() == resource.read_bytes(), (host, resource)
 
 
 def _projected_subagents(target: Path, host: str) -> list[str]:

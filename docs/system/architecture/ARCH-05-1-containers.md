@@ -197,7 +197,7 @@ a development dependency only.
 Content-only wheel with no runtime dependency. It owns the auto-selected `essential` bundle: the default `subagents`
 preset carries the generic `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot-designer` subagents and the
 shared orchestration and moonshot guidance, and the opt-in `skills` preset carries the user-invoked `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`,
-`kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro` and `kit-product-review` skills (`CAP-DIST-essential-bundle`,
+`kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review` and `kit-skillify` skills (`CAP-DIST-essential-bundle`,
 `ADR-essential-delegation-package`).
 devkit-docs and devkit-catalog require it at an exact pin; devkit-development gets it through devkit-docs.
 
