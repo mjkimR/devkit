@@ -34,7 +34,7 @@ description: Read before looking up a term, symptom, method or pattern in Knowle
    Check publication requirements separately from local resolution.
    For retained research, use `git show HEAD:<repository-relative-path>` at the consumer revision
    for the report and each supporting file the claim needs.
-   If a report, passage or dependency exists only locally, return it as a candidate without citing or committing it.
+   If a report, passage or dependency exists only locally, report the gap without citing or committing it.
    For a URL, open the cited section within access and disclosure limits.
    Compare each source's date or revision, assumptions and exceptions with the task.
    An offset from a top-left origin for unrotated sprites leaves rotated frames unverified.
@@ -44,7 +44,7 @@ description: Read before looking up a term, symptom, method or pattern in Knowle
    Use only public terms outside the project.
    If access fails, report what remains unchecked and continue independent work.
 6. Stop when the evidence settles the question.
-   Keep lookup read-only. If the work establishes a new or changed finding, follow the docs context’s
-   `knowledge-writing` cue within the caller's timing and permissions.
+   Keep lookup read-only even when you verify a correction and have write access.
+   Only for requested or explicitly enabled curation, follow `knowledge-writing`.
    Cite the supported observation and limits, state the local prediction and identify any project authority separately.
    Keep requested experiments and tests.

@@ -229,14 +229,13 @@ def test_installed_symptom_and_both_senses_before_topic(atlas: Path) -> None:
         assert name in context["constitution"] and instructions[name].is_file()
     assert_rule(
         context["constitution"],
-        "ordinary work",
-        "investigation, comparison, experiment or diagnosis",
-        "new or changed finding",
+        "create, supplement or correct Knowledge",
         "knowledge-writing",
-        "timing and learning choice",
+        "only on explicit user request",
+        "workflow explicitly enables automatic curation",
     )
     usage = instructions["knowledge-usage"].read_text()
-    assert_rule(usage, "lookup read-only", "new or changed finding", "knowledge-writing")
+    assert_rule(usage, "lookup read-only", "verify a correction", "write access", "knowledge-writing")
     example = dedent(usage.split("```sh\n")[1].split("```")[0]).replace("\\\n", " ")
     search, both = (shlex.split(line)[4:] for line in example.strip().splitlines())
     assert search == [
@@ -346,6 +345,9 @@ def test_installed_citation_and_repair_limits(atlas: Path) -> None:
     assert_rule(writing, "independently of the task", "new support", "changed limit", "prediction of future reuse")
     assert_rule(writing, "mere lookup", "routine pass", "raw logs", "repeats", "unverified inference")
     assert_rule(writing, "honor disabled learning", "never start a retrospective")
+    assert_rule(writing, "only on explicit user request", "workflow explicitly enables automatic curation")
+    assert_rule(writing, "stop here", "without Knowledge edits or unsolicited candidates", "write access", "correction")
+    assert writing.index("stop here") < writing.index("docs search")
     assert_rule(writing, "knowledge-usage", "docs search", "docs terms", "docs knowledge", "permitted topics")
     assert_rule(writing, "accessible to readers", "observations", "inferences", "demonstrated causes")
     assert_rule(writing, "complete edit", "citation repairs", "unsaved candidate", "disclosure limits")

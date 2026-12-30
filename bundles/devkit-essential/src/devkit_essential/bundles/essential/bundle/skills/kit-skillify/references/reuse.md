@@ -17,7 +17,7 @@
    Leave findings unsaved and continue independent work.
 2. Run `uv run devkit get-context docs` and follow `knowledge-usage` across permitted topics and namespaces.
    For read-only lookup stop here, even when the environment permits writes.
-   Only when this skill calls for curation or the user requests maintenance, follow `knowledge-writing`
+   Only when this skill calls for curation or the user requests Knowledge maintenance, follow `knowledge-writing`
    for eligibility, evidence, placement, write authority and verification.
    Pass the actual permissions and the destination for new findings.
    Return unsaved candidates and gaps to the caller. Bring conflicts and changed judgments to Changes.

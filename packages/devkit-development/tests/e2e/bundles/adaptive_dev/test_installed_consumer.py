@@ -345,7 +345,8 @@ def test_installed_adaptive_dev_with_spec(tmp_path: Path, installation: Installa
     )
     assert "knowledge-usage" in context["constitution"]
     assert "knowledge-writing" in context["constitution"]
-    assert "new or changed finding" in context["constitution"]
+    assert "only on explicit user request" in context["constitution"]
+    assert "workflow explicitly enables automatic curation" in context["constitution"]
     method = rendered["development/context/reference-first.md"]
     for name in ("knowledge-usage", "knowledge-writing"):
         assert name in method and name in rendered["docs/AGENTS.md"]

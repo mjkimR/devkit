@@ -573,13 +573,20 @@ def test_installed_knowledge_guidance_keeps_method_and_role_limits(synced_templa
         "assignment and permissions",
     )
     assert_rule(
-        common, "in either approach", "new or changed finding", "knowledge-writing", "timing and learning choice"
+        common,
+        "in either approach",
+        "keep findings read-only",
+        "investigation, comparison, experiment or diagnosis",
+        "knowledge-writing",
+        "only on explicit user request",
+        "workflow explicitly enables automatic curation",
     )
     assert_rule(common, "authorized proposal", "assigned paths", "current iteration")
     method = (synced_template / REFERENCE_FIRST).read_text()
     assert_rule(method, "observation, conditions and local prediction", "separate from project adoption")
     assert_rule(method, "retained research", "passage and supporting files", "committed revision")
     assert_rule(method, "local-only", "without citing or committing")
+    assert_rule(method, "verified result or correction alone never triggers", "knowledge-writing")
     assert_rule(method, "knowledge-writing", "planning", "authorized proposal", "development", "assigned paths")
     assert_rule(method, "adaptive", "current iteration", "host's discretion")
     assert_rule(method, "exceeds scope", "proposed change, destination, passage and version limits")

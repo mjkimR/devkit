@@ -39,6 +39,7 @@ SKILLS = (
     "kit-retro",
     "kit-product-review",
     "kit-skillify",
+    "kit-knowledge",
     "kit-docs-enrich",
 )
 EXPLICIT = (
@@ -49,6 +50,7 @@ EXPLICIT = (
     "kit-retro",
     "kit-product-review",
     "kit-skillify",
+    "kit-knowledge",
     "kit-docs-enrich",
 )
 SUBAGENTS = {"role-worker", "scout", "reviewer", "implementer", "moonshot-designer"}
@@ -410,6 +412,17 @@ def test_polish_matches_isolated_comparisons_to_changed_decisions() -> None:
     assert_rule(checks, "failure", "who may repair")
     assert_rule(checks, "two fresh", "parallel", "isolated inputs")
     assert_rule(checks, "restore any regression", "rerun affected cases")
+
+
+@pytest.mark.contract(SELF_CONTAINED)
+def test_knowledge_invocation_requests_curation_under_existing_authority() -> None:
+    skill = _skill("kit-knowledge")
+    assert_rule(skill, "curation request", "no extra access", "disclosure", "write authority", "installed globally")
+    assert_rule(skill, "Materials the user designates", "current conversation", "never as a citation")
+    assert_rule(skill, "get-context docs", "missing", "leave Knowledge unchanged")
+    assert_rule(skill, "knowledge-usage", "knowledge-writing", "matching sense", "create, supplement or correct")
+    assert_rule(skill, "changed addresses", "verification results", "blocked items", "candidate")
+    assert skill.index("get-context docs") < skill.index("knowledge-writing")
 
 
 @pytest.mark.contract(SELF_CONTAINED)

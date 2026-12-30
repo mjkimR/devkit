@@ -53,7 +53,7 @@ CUES = {
         ),
         ("Never switch approaches on a default change", "Repair Handoff"),
         ("before starting or delegating an optional experiment", METHOD),
-        ("verifies a new or changed finding", METHOD + " Skill Plain Planning Handoff"),
+        ("only on explicit user request", METHOD + " Skill Plain Planning Handoff"),
         ("leaves a question open about an internal or external finding", METHOD + " Typo Scout Handoff"),
     ),
     "development/context/reference-first.md": (
@@ -66,7 +66,7 @@ CUES = {
     ),
     "docs/AGENTS.md": (
         ("For an open question about an internal or external finding", "Skill Plain"),
-        ("verifies a new or changed finding", "Skill Plain"),
+        ("only on explicit user request", "Skill Plain"),
     ),
     "docs/instructions/knowledge-usage.md": (
         ("Even on retry, use no keyword or embedding search", "Scout Resume Typo"),
