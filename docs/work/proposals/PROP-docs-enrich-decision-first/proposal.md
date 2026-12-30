@@ -2,7 +2,7 @@
 id: PROP-docs-enrich-decision-first
 title: Make kit-docs-enrich present decision-first triage
 summary: Let kit-docs-enrich narrow scope by kind or area before scanning, separate straightforward factual fixes from open human decisions, and keep full audit evidence on demand.
-status: reviewing
+status: accepted
 created_at: 2026-12-30
 target_area: behavior/capabilities/distribution/
 priority: high
