@@ -11,7 +11,7 @@ from devkit_agt.features.isolated_execution.repositories.runs import Runs as Run
 from devkit_agt.features.isolated_execution.services import lifecycle
 
 
-def test_reused_unobserved_leader_is_never_adopted_or_signalled(tmp_path, monkeypatch):
+def test_reused_unobserved_leader_is_never_adopted_or_signalled(tmp_path, monkeypatch, absent_processes):
     directory = tmp_path / "run"
     directory.mkdir()
     checkout = tmp_path / "checkout"
@@ -155,7 +155,7 @@ def test_prelaunch_cancellation_records_explicit_no_process_proof(tmp_path, monk
     assert not runtime.live_owned(result)
 
 
-def test_reused_unobserved_secondary_group_leader_is_never_signalled(tmp_path, monkeypatch):
+def test_reused_unobserved_secondary_group_leader_is_never_signalled(tmp_path, monkeypatch, absent_processes):
     directory = tmp_path / "run"
     directory.mkdir()
     checkout = tmp_path / "checkout"
@@ -266,7 +266,7 @@ def _supervise_unexecutable_native(tmp_path, monkeypatch):
     return json.loads((directory / "result.json").read_text())
 
 
-def test_unexecutable_native_command_is_a_command_failure(tmp_path, monkeypatch):
+def test_unexecutable_native_command_is_a_command_failure(tmp_path, monkeypatch, absent_processes):
     result = _supervise_unexecutable_native(tmp_path, monkeypatch)
     assert result["outcome"] == "failed", result
     assert result["phase"] == "failed"

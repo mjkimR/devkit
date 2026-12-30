@@ -117,3 +117,15 @@ def test_probe_denial_cannot_confirm_exit(tmp_path, monkeypatch, denied):
     state, signals = supervise(tmp_path, monkeypatch, scans, reap=0, denied=denied)
     assert state["outcome"] == "unknown"
     assert not signals
+
+
+def test_reused_member_first_seen_after_poll_survives_later_gap(tmp_path, monkeypatch):
+    old = row(201, 100, "old", 100)
+    new = row(201, 100, "new")
+    # No intervening snapshot of the exit. The new birth and membership
+    # establish a different child. A later partial scan misses that child.
+    scans = [[ROOT, old], [new], [], [new], [new], []]
+    state, signals = supervise(tmp_path, monkeypatch, scans, reap=0, cancel=4, hidden={2: [-100, 201]})
+    assert state["outcome"] == "cancelled"
+    assert state["managed"] == [ROOT, old, new]
+    assert signals == [(4, 201)]

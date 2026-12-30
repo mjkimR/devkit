@@ -10,7 +10,7 @@ from devkit_agt.features.isolated_execution.repositories.runs import Runs as Run
 
 
 @pytest.mark.parametrize("cancel_requested", [False, True])
-def test_terminal_requires_group_observation_after_reap(tmp_path, monkeypatch, cancel_requested):
+def test_terminal_requires_group_observation_after_reap(tmp_path, monkeypatch, absent_processes, cancel_requested):
     # ps enumerates/processes a non-atomic process list before poll reaps the
     # leader. A same-group orphan missing from that first pre-reap scan is
     # visible in the following scan. The established group must survive until
@@ -116,7 +116,7 @@ def test_interrupted_cleanup_remains_recorded_and_inspectable(tmp_path, monkeypa
 
 
 @pytest.mark.parametrize("stage", ["preparing", "native"])
-def test_discovery_failure_after_launch_never_creates_terminal_evidence(tmp_path, monkeypatch, stage):
+def test_discovery_failure_after_launch_never_creates_terminal_evidence(tmp_path, monkeypatch, absent_processes, stage):
     directory = tmp_path / "run"
     directory.mkdir()
     checkout = tmp_path / "checkout"
@@ -165,7 +165,7 @@ def test_discovery_failure_after_launch_never_creates_terminal_evidence(tmp_path
     assert result["ownership"]["groups"] == [100 if stage == "preparing" else 200]
 
 
-def test_retired_stage_pid_reuse_does_not_block_or_signal_new_stage(tmp_path, monkeypatch):
+def test_retired_stage_pid_reuse_does_not_block_or_signal_new_stage(tmp_path, monkeypatch, absent_processes):
     directory = tmp_path / "run"
     directory.mkdir()
     checkout = tmp_path / "checkout"

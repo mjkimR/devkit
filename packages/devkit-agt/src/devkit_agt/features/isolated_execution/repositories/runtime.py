@@ -129,31 +129,53 @@ def _discover(
     leader: int,
     table: dict[int, dict[str, Any]],
     *,
-    unreaped: bool = True,
-    groups: set[int] | None = None,
-    retire: bool = True,
+    unreaped: bool,
+    groups: set[int],
+    history: list[dict[str, Any]],
 ) -> None:
-    # Established session/group IDs remain owned while members exist, even if
-    # the leader was reaped between ps and poll. Retire only after observing emptiness.
-    if groups is None:
-        groups = {p["pgid"] for p in known.values() if p["pid"] == p["pgid"]}
-        if unreaped:
-            groups.add(leader)
-    for group in list(groups):
-        owner, current = known.get(group), table.get(group)
-        if (owner and current and not same(owner, current)) or (
-            retire and not any(p["pgid"] == group for p in table.values()) and not (unreaped and group == leader)
-        ):
+    """Reconcile current ownership without discarding earlier observations."""
+    validate_group_leaders(known, leader, table, groups, unreaped=unreaped)
+    # A non-atomic ps scan can miss every remaining group member. Signal
+    # zero checks existence without delivery. Only ESRCH proves absence.
+    visible = {row["pgid"] for row in table.values()}
+    for group in groups - visible:
+        if unreaped and group == leader:
+            continue
+        try:
+            os.killpg(group, 0)
+        except ProcessLookupError:
             groups.remove(group)
-    if leader not in known and leader in table and unreaped:
-        known[leader] = table[leader]
+
+    for pid in list(known):
+        if pid in groups:
+            # Keep the original leader birth even while only orphans remain.
+            continue
+        if pid in table:
+            if same(known[pid], table[pid]):
+                continue
+            # A different birth ends the old identity. The replacement must
+            # qualify on its own through ancestry or current group membership.
+        else:
+            try:
+                os.getpgid(pid)
+            except ProcessLookupError:
+                pass
+            else:
+                continue
+        del known[pid]
+
     changed = True
     while changed:
         changed = False
         for pid, row in table.items():
             parent = known.get(row["ppid"])
-            if pid not in known and ((parent and same(parent, table.get(row["ppid"]))) or row["pgid"] in groups):
+            if pid not in known and (
+                (unreaped and pid == leader)
+                or (parent and same(parent, table.get(row["ppid"])))
+                or row["pgid"] in groups
+            ):
                 known[pid] = row
+                history.append(row)
                 groups.add(row["pgid"])
                 changed = True
 
@@ -199,8 +221,7 @@ def supervise(directory: Path) -> None:
     paths = [p for p in env.get("PATH", os.defpath).split(os.pathsep) if not (Path(p).parent / "pyvenv.cfg").is_file()]
     env["PATH"] = str(checkout / ".venv" / "bin") + os.pathsep + os.pathsep.join(paths)
     log = (directory / "output.log").open("ab", buffering=0)
-    known: dict[int, dict[str, Any]] = {}
-    history: list[dict[str, Any]] = []
+    history: list[dict[str, Any]] = record["managed"]
     cancelled = False
     interrupted = False
     active: subprocess.Popen[bytes] | None = None
@@ -222,16 +243,19 @@ def supervise(directory: Path) -> None:
         )
         stopping: float | None = None
         groups = {active.pid}
-        known.clear()
+        known: dict[int, dict[str, Any]] = {}
         record["ownership"] = {"groups": sorted(groups), "quiescent": False}
         atomic(directory / "state.json", record)
-        while True:
+
+        def observe(child: subprocess.Popen[bytes]) -> dict[int, dict[str, Any]]:
             table = processes()
-            validate_group_leaders(known, active.pid, table, groups, unreaped=active.returncode is None)
-            _discover(known, active.pid, table, unreaped=active.returncode is None, groups=groups, retire=False)
-            record["managed"] = history + list(known.values())
+            _discover(known, child.pid, table, unreaped=child.returncode is None, groups=groups, history=history)
             record["ownership"] = {"groups": sorted(groups), "quiescent": False}
             atomic(directory / "state.json", record)
+            return table
+
+        while True:
+            table = observe(active)
             if (directory / "cancel").exists() or interrupted:
                 cancelled = True
                 stopping = stopping or time.monotonic()
@@ -244,26 +268,12 @@ def supervise(directory: Path) -> None:
             code = active.poll()
             if code is not None:
                 # The scan before poll cannot establish post-exit quiescence.
-                # Keep every established group through a fresh enumeration.
-                table = processes()
-                validate_group_leaders(known, active.pid, table, groups, unreaped=False)
-                if any(p["pid"] in table and not same(p, table[p["pid"]]) for p in known.values()):
-                    raise RuntimeError("managed process identity changed")
-                _discover(known, active.pid, table, unreaped=False, groups=groups)
-                record["managed"] = history + list(known.values())
-                record["ownership"] = {"groups": sorted(groups), "quiescent": False}
-                atomic(directory / "state.json", record)
-                living = [p for p in known.values() if same(p, table.get(p["pid"]))]
-                if not groups and not living:
-                    history.extend(known.values())
-                    known.clear()
+                observe(active)
+                if not groups and not known:
                     active = None
                     record["ownership"] = {"groups": [], "quiescent": True, "verified_at": time.time()}
                     atomic(directory / "state.json", record)
                     return code
-            # A changed identity is never signalled or treated as verified shutdown.
-            if code is not None and any(p["pid"] in table and not same(p, table[p["pid"]]) for p in known.values()):
-                raise RuntimeError("managed process identity changed")
             time.sleep(0.03)
 
     outcome = "setup_failed"
