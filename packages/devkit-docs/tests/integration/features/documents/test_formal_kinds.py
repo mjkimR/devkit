@@ -365,17 +365,16 @@ def test_retired_design_is_checked_when_only_source_deletion_is_staged(tmp_path:
 def test_all_roles_search_with_a_deterministic_local_embedding_model(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: SearchMode
 ) -> None:
-    from devkit_dist.features.search import Embedder, SearchDocument, SearchIndex
+    from functools import partial
+
+    from devkit_dist.features.search import Embedder, SearchIndex
     from distsupport.search import write_model
 
     from devkit_docs.features.documents.usecases import search
 
     embedder = Embedder.from_directory(write_model(tmp_path / "model", {"sample": [1.0, 0.0], "formal": [0.9, 0.1]}))
 
-    def ranking(documents: list[SearchDocument]) -> SearchIndex:
-        return SearchIndex(documents, embedder=embedder)
-
-    monkeypatch.setattr(search, "SearchIndex", ranking)
+    monkeypatch.setattr(search, "SearchIndex", partial(SearchIndex, embedder=embedder))
     write_files(
         tmp_path, {role_path(directory, f"{prefix}-sample"): doc(f"{prefix}-sample") for directory, prefix, _ in ROLES}
     )

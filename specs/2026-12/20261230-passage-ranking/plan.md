@@ -14,6 +14,7 @@ The experimental query union would lose per-member evidence. Use passage scores 
 
 Keep field extraction and scoring in the documents feature. Reuse SearchIndex for candidate eligibility,
 embedding reuse and reciprocal rank fusion. An optional per-member ordering step lets existing callers keep their scores.
+Extend `packages/devkit-dist/src/devkit_dist/features/search/services/index.py#SearchIndex` to boost eligible hits before voting.
 No new dependencies, cross-feature edges, persisted indexes, domain concepts or operational configuration.
 The passage helper is local to the document policy and needs no shared marker.
 

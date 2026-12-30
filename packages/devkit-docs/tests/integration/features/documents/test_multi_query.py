@@ -250,3 +250,25 @@ def test_empty_batch_result_and_strict_warnings(corpus: Path, write: Write) -> N
     text = _invoke(corpus, *args, "--strict")
     assert text.exit_code == 1 and "(DOCS_DOCUMENT_INVALID)" in text.stderr
     assert text.stdout.startswith("[SEARCH: query=missing mode=lexical count=0]")
+
+
+def test_hybrid_promotes_a_matching_heading_before_voting(workspace: Path, write: Write) -> None:
+    import numpy as np
+
+    for key, text in (
+        ("a", "sprite\n\ntrim"),
+        ("z", "## Sprite\n\nTrim"),
+    ):
+        write(f"docs/{key}.md", f"---\nid: UC-{key}\ntitle: Example\n---\n{text}\n")
+    index = DocumentIndex.load(workspace)
+    with patch("devkit_dist.features.search.services.index.load_embedder") as load:
+        load.return_value.encode.side_effect = lambda texts: np.ones((len(texts), 1))
+        full = search.search_documents(index, "sprite trim")
+        assert [h.document.id for h in full.hits] == ["UC-z", "UC-a"]
+        assert full.hits[0].contributions[0].rank == 1
+        pinned = search.search_documents(index, "UC-a", extra_queries=["sprite trim", "sprite trim"])
+        assert [h.document.id for h in pinned.hits] == ["UC-a", "UC-z"]
+        assert pinned.hits[0].pinned
+        assert [c.ordinal for c in pinned.hits[1].contributions] == [1, 2]
+        scoped = search.search_documents(index, "UC-a", accept=lambda d: d.id == "UC-z")
+        assert [h.document.id for h in scoped.hits] == ["UC-z"]

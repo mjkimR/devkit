@@ -39,6 +39,7 @@ from devkit_docs.base.errors import DocumentInvalidWarning, GlossaryInvalidError
 from devkit_docs.features.documents import Document, DocumentIndex, Kind, definition
 from devkit_docs.features.documents.repositories.index import read_only_index
 from devkit_docs.features.documents.services.knowledge import Sense, check_topic, declaration_line, senses
+from devkit_docs.features.documents.services.passage_ranking import PassageRanking
 from devkit_docs.features.documents.usecases.browse import NamespaceScope
 
 GLOSSARY_PATH = f"docs/{GROUPED['steering']}/glossary.yaml"
@@ -372,16 +373,16 @@ def search_documents(
     if knowledge_only:
         documents = {doc.id: doc for doc in candidates}
         documents.update({item.address: item.document for item in selected})
-        ranking = SearchIndex([_rankable(item) for item in selected])
+        rankable = [_rankable(item) for item in selected]
     else:
         documents = {doc.path: doc for doc in candidates}
-        ranking = SearchIndex(
-            [
-                SearchDocument(doc.path, metadata(doc), "\n".join([doc.title, doc.area, _body(index.root, doc)]))
-                for doc in candidates
-            ]
-        )
-    result = ranking.search_many([member.expanded for member in votes], mode=mode, min_similarity=min_similarity)
+        rankable = [
+            SearchDocument(doc.path, metadata(doc), "\n".join([doc.title, doc.area, _body(index.root, doc)]))
+            for doc in candidates
+        ]
+    expansions = [member.expanded for member in votes]
+    ranking = SearchIndex(rankable, hybrid_boost=PassageRanking(rankable, expansions, knowledge=knowledge_only))
+    result = ranking.search_many(expansions, mode=mode, min_similarity=min_similarity)
     ranked = {hit.id: hit for hit in result.hits}
     keys = sorted(pins, key=lambda key: (pins[key][0].ordinal, documents[key].path, key))
     keys.extend(key for key in ranked if key not in pins)
