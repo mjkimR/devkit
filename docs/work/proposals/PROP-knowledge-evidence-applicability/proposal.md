@@ -2,7 +2,7 @@
 id: PROP-knowledge-evidence-applicability
 title: Assess evidence and applicability before reusing a Knowledge claim
 summary: "Help readers distinguish what a source establishes from whether a method helps their objective. Keep adoption with the responsible project owner."
-status: draft
+status: accepted
 created_at: 2026-12-30
 target_area: behavior/capabilities/documents/
 priority: high
@@ -42,42 +42,57 @@ A reader can then reuse the narrower observation and identify what remains uncer
 
 ## 2. Technical Spike Questions
 
-- Can readers identify the comparison and its limits as reliably from a worked example as from named prompts?
-  Try both on the cases below before adding recurring labels.
-- When two claims cite the same passage but differ in strength, can readers tell which conclusion each limit
-  qualifies? If they cannot, separate the explanations even when the source is shared.
+Can worked examples make the comparison visible without recurring labels?
+Can a single passage support two conclusions of different strength?
+
+### Planning decisions
+
+Use a short conditional prompt and one worked example. In the desk comparison, named prompts and
+prose exposed the same missing measurements when they asked the same questions. The example alone
+left the choice of baseline implicit. Keep the alternative explicit and avoid making definitions
+carry comparison labels. This checks coverage on paper. Reader reliability remains unmeasured.
+
+Give each conclusion its own limit when the support differs, even for a shared passage. A clause can
+establish a requirement exactly while offering no evidence of fewer defects. Group only matching support
+and limits. See `materials/comparison.md` for the cases and the alternative reviewed.
 
 ## 3. Proposed Design & Impact
 
-The proposed changes belong in the source bundle under `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/`.
-The following choices remain open for review.
+Keep the guidance in `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/`.
+A writer explains a result once. Each reader judges its relevance to the current choice.
+The two rule drafts in `target-docs.md` extend `CAP-DOCS-docs-bundle` without changing lookup or storage.
 
 ### During authorized curation
 
-In `templates/knowledge.md` and `instructions/knowledge-writing.md`, prompt the writer to identify what the
-passage establishes. A manual can document a procedure. A standard can establish what its issuing body requires
+Use a conditional cue beside the claim in `templates/knowledge.md` across page types.
+Keep the full guidance in `instructions/knowledge-writing.md` at claim verification.
+Ask what the passage establishes. A manual can document a procedure. A standard can establish what its issuing body requires
 in a particular edition and clause. Neither alone establishes that following it improves an outcome.
 Keep a definition or clause citation brief. Apply the extra guidance whenever a claim asserts a benefit,
 harm or comparative advantage, regardless of page type.
 
-Use a sentence or two beside each such claim, sharing prose only where the support and limits coincide.
+Use brief prose beside each such claim.
 Name the conditions, the alternative actually tested and the observed outcome. Explain the strength of support
 for that conclusion. For example, a single successful run demonstrates feasibility under those conditions.
 Repeated comparisons with a fixed workload can support a more precise claim about that workload.
 Say when a comparison is missing. Include material costs, harms and contrary results where known.
-Distinguish an unmeasured effect from a measured absence of harm. Narrow an unsupported claim to the verified
-observation and leave open questions visible.
+Distinguish an unmeasured effect from a trial that measured it and detected no harm. Limit the explanation to the verified
+observation. If evidence for the requested edit is incomplete, return an unsaved candidate within
+disclosure limits. Hold conflicting changes for authorized resolution before editing.
 
 Use the same reasoning for internal trials and published sources under `ADR-knowledge-evidence-scope`.
 Keep the existing five-cell evidence rows and attach each source to the finding it supports.
 
 ### During read-only reuse
 
-In `instructions/knowledge-usage.md`, ask the reader to state the intended outcome, fixed constraints and
-available alternative before recommending a method. Compare these with the source's population or workload,
+In `instructions/knowledge-usage.md`, show a short worked example contrasting the measured outcome
+with the one a decision depends on. Before recommending a method on the strength of a finding,
+identify the intended outcome, fixed constraints and available alternative. If the objective is
+unknown, leave applicability open. Compare these with the source's population or workload,
 duration, baseline, measures and costs where relevant. Explain which result transfers, why, and where the local
 prediction depends on an unchecked assumption. If the gap could change the recommendation, name the smallest
-comparison that would address it. Keep the prediction in the task response and leave adoption to the owner
+comparison that would address it. This step grants no permission to run a trial. Preserve separately
+requested experiments and required checks. Keep the prediction in the task response and leave adoption to the owner
 under `CAP-DOCS-documentation-ownership#adoption-boundary`.
 
 ### Illustrative cases
@@ -105,26 +120,43 @@ Revisit the prompts if reviewers still infer a benefit from a description or nee
 
 ## Acceptance Criteria
 
+Read `global/intent/docs-knowledge` Priority and `ADR-knowledge-evidence-scope` §4 for all cases.
+Use the same evidence standard for retained local results and published sources in both SDD and Adaptive.
+Checking even a familiar local result costs a passage read. Wording and example choice stay open.
+
 ### [AC-01] Separate description from effectiveness
 
-Given a standard clause and a claim that compliance reduces defects, a reviewer following the template can
-cite the requirement alone and identify the missing defect comparison. A definition needs no effectiveness fields.
+During requested or explicitly enabled curation, give the writer a standard clause and the claim that
+compliance reduces defects. The template and writing guidance let the writer identify the requirement and
+the missing defect comparison separately, even with the same citation. A definition needs no comparison.
+A successful procedure check supports feasibility under the tested conditions. It leaves improvement open.
+Check `CAP-DOCS-document-model#evidence-coverage` and `CAP-DOCS-docs-bundle#curation-eligibility`.
 
 ### [AC-02] Preserve evidence strength and conflicting outcomes
 
-Given the retrieval example, the writer records both measures against the same baseline and limits the result
-to the tested set. Given a second trial with the opposite precision result, the writer identifies both trials
-and the unresolved difference. If review time was never measured, the writer marks its cost unknown.
+Given the retrieval case, the writer reports both measures against the same baseline on the tested set.
+Review time remains unknown. Contrast this with a timed run showing no observed difference.
+If a second trial reverses the precision result, identify the evidence and limits for each trial and the
+unresolved disagreement. Hold any conflicting edit for authorized resolution. When the requested change
+lacks supporting evidence, return an unsaved candidate without partial edits. A verified nonconflicting
+addition in a separate complete request still proceeds. Check `CAP-DOCS-docs-bundle#curation-decisions`,
+`CAP-DOCS-docs-bundle#incomplete-curation` and `CAP-DOCS-docs-bundle#additive-updates`.
 
 ### [AC-03] Check transfer against the actual choice
 
-Given the parallel benchmark, the reader preserves delegation, identifies assignment size as the choice,
-and names both lost decisions and duplicated context as unmeasured outcomes. The reader draws no conclusion
-about the best size from the speed result.
+Given the parallel benchmark, the reader keeps delegation fixed and identifies assignment size as
+the choice. The reader names both unmeasured outcomes and the comparison in §3 without running it.
+Speed alone leaves the best size open. A separately requested trial still stands under
+`global/intent/adaptive-evidence` Left open. As a positive control, a reader seeking higher precision on
+the same labeled set can cite the observed gain, state the recall cost and leave its acceptability
+to the owner. If the goal is unknown, the reader makes no prediction of fit.
+Check `CAP-DOCS-docs-bundle#source-applicability` and `CAP-DOCS-documentation-ownership#adoption-boundary`.
 
 ### [AC-04] Keep existing entries usable
 
-Given a valid older page with no comparison, the reader checks the passage, states any remaining gap and
-leaves the page unchanged. The distribution test verifies that the installed assets contain the prompts.
-Existing valid examples still pass `uv run devkit rules check` unchanged. A reviewer checks the reasoning in
-the first three scenarios separately from those automated checks.
+Given a valid older page without a comparison, the reader checks the passage, reports the gap and leaves
+the page unchanged. Even with write access, ordinary reuse produces no curation candidate
+(`CAP-DOCS-docs-bundle#knowledge-cue`). Existing valid examples with five-cell rows still pass
+`uv run devkit rules check` unchanged. Extend the distribution test to check the installed template cue,
+writer guidance and reader comparison. A reviewer separately walks through these cases against the installed
+text, including the same observation from either origin. Record any unsupported inference or lost outcome.
