@@ -63,11 +63,12 @@ Update slash commands, Codex mentions and saved prompts for `kit-orchestrate`, `
 
 Before upgrading, move any custom `.devkit/overrides/essential/skills/<old-name>/` and matching
 `.devkit/overrides/.baseline/essential/skills/<old-name>/` to a fresh backup outside the project.
-After upgrading, create each missing override with `uv run devkit override create essential:kit-<old-name>`.
+After upgrading, migrate any custom moonshot role or separate moonshot bundle as described below
+before creating overrides. The create command also syncs the project.
+For each saved skill, create a missing override with `uv run devkit override create essential:kit-<old-name>`.
 Reapply only your changes, preserving the new frontmatter name and invocation examples.
 Review them with `uv run devkit override diff essential:kit-<old-name>`.
-If you have a custom moonshot role or a separate moonshot bundle, follow the steps below before syncing.
-Otherwise, run `uv run devkit sync` for the project or `devkit sync --global` for a global installation.
+Run `uv run devkit sync` for the project or `devkit sync --global` for a global installation.
 Check that the host lists the prefixed skills. The old names have no aliases.
 
 ### Moonshot in essential
