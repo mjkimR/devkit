@@ -4,7 +4,7 @@
   Use no intermediary for lookup. Reconcile evidence before decisions and substantive briefs.
 - In adaptive development these steps are recommendations except for “Read project Steering” in `.devkit/managed/development/context/project-steering.md`. One line can be enough.
   Keep `adaptive-dev` `references/delegation.md` limits, user goals, constraints, decisions and truthful reports.
-- Explicit `/orchestrate` keeps its own rules. Hand off a longer lookup.
+- Explicit `/kit-orchestrate` keeps its own rules. Hand off a longer lookup.
   For a trivial action leave out the lines that this file adds when weighing its brief.
 
 ## Find what bears on the work
@@ -111,7 +111,7 @@ For `moonshot-designer` use the `spec` skill's `references/planning.md` instead.
 Goal: Shorten small-fix guidance.
 Purpose: Help agents find their options.
 Do not re-ask: Adaptive allows direct fixes despite less uniform runs (ADR-<slug> §4).
-Explicit /orchestrate with agents and no tighter limit delegates fixes despite extra time and tokens
+Explicit /kit-orchestrate with agents and no tighter limit delegates fixes despite extra time and tokens
 unless a single trivial action costs less than briefing and needs no handoff or independent check
 (ADR-<other-slug> §4). Wording stays open.
 ```

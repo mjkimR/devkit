@@ -130,7 +130,7 @@ Applies: global/intent/orchestration-purpose
     `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 12. **Milestone code-sweep offer**: WHEN an agent prepares a milestone completion candidate, the `spec` skill's
     milestone completion reference MUST have it run `devkit rules check -p hygiene` and review the planned inventory
-    it reports, and, WHERE the `code-sweep` skill is projected, offer the user to invoke it for its docs drift area.
+    it reports, and, WHERE the `kit-code-sweep` skill is projected, offer the user to invoke it for its docs drift area.
     Test: `packages/devkit-development/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
 13. **Non-blocking anti-rot findings**: IF the milestone completion review
     (`CAP-HARN-agent-guidance#milestone-code-sweep-offer`) finds stale planned direction or drift, THEN the agent MUST
@@ -200,7 +200,7 @@ Applies: global/intent/orchestration-purpose
     (`CAP-DLV-adaptive-development#truthful-verification`). A lasting answer is kept as
     `CAP-DOCS-documentation-ownership#kept-answer` already requires.
     Test: `packages/devkit-development/tests/integration/bundles/test_settled_decisions_guidance.py`.
-27. **Explicit orchestration unchanged**: WHERE the user invoked `/orchestrate`, the guidance on settled decisions MUST leave
+27. **Explicit orchestration unchanged**: WHERE the user invoked `/kit-orchestrate`, the guidance on settled decisions MUST leave
     its rules for splitting, early dispatch and handoff as they are. The lines this guidance adds to a brief do not count
     when the coordinator weighs a trivial action against its brief, and a longer lookup is exploration to hand off
     (`CAP-DIST-essential-bundle#active-delegation`, `CAP-DIST-essential-bundle#early-dispatch`).

@@ -1,9 +1,9 @@
 ---
-title: Active delegation under explicit orchestrate
-summary: Read before keeping work with the coordinator of an explicit /orchestrate or widening what it may keep; states that hands-on work is handed off even when that takes longer.
+title: Active delegation under explicit kit-orchestrate
+summary: Read before keeping work with the coordinator of an explicit /kit-orchestrate or widening what it may keep; states that hands-on work is handed off even when that takes longer.
 ---
 
-# Active delegation under explicit orchestrate
+# Active delegation under explicit kit-orchestrate
 
 Subject: delegation
 Scope: explicit
@@ -19,7 +19,7 @@ Advances: global/intent/orchestration-purpose
 
 ## Situation
 
-A user invokes `/orchestrate` on a host with subagents, and no assignment or workflow sets a tighter limit
+A user invokes `/kit-orchestrate` on a host with subagents, and no assignment or workflow sets a tighter limit
 (`CAP-DIST-essential-bundle#outside-limits`). The choice returns whenever the coordinator could finish a piece of
 hands-on work sooner itself. It also returns when a change to the skill, the shared stance or a rule would widen what
 the coordinator keeps.

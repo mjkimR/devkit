@@ -1,6 +1,6 @@
 # Coordinated review
 
-The agent running `orchestrate` alone controls dispatch, sequencing and the final decision.
+The agent running `kit-orchestrate` alone controls dispatch, sequencing and the final decision.
 If assigned a question, return the answer to that coordinator without delegating again.
 
 ## Prepare the assignments

@@ -105,7 +105,7 @@ def test_adaptive_decision_lookup_stays_optional_outside_the_steering_read() -> 
 def test_explicit_orchestration_keeps_its_rules() -> None:
     assert_rule(
         raw(CONTEXT),
-        "explicit `/orchestrate` keeps its own rules",
+        "explicit `/kit-orchestrate` keeps its own rules",
         "hand off a longer lookup",
         "trivial action",
         "leave out the lines that this file adds",

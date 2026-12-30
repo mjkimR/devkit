@@ -26,16 +26,23 @@ MANIFESTS = sorted(m for members in MEMBERS.values() for member in members for m
 assert MANIFESTS, "no bundle.toml under the workspace members"
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
 SKILLS = (
-    "orchestrate",
-    "moonshot",
-    "decision-brief",
-    "code-sweep",
-    "review-triage",
-    "polish-skill",
-    "retro",
-    "product-review",
+    "kit-orchestrate",
+    "kit-moonshot",
+    "kit-decision-brief",
+    "kit-code-sweep",
+    "kit-review-triage",
+    "kit-polish-skill",
+    "kit-retro",
+    "kit-product-review",
 )
-EXPLICIT = ("moonshot", "decision-brief", "review-triage", "polish-skill", "retro", "product-review")
+EXPLICIT = (
+    "kit-moonshot",
+    "kit-decision-brief",
+    "kit-review-triage",
+    "kit-polish-skill",
+    "kit-retro",
+    "kit-product-review",
+)
 SUBAGENTS = {"role-worker", "scout", "reviewer", "implementer", "moonshot-designer"}
 MAX_BYTES = 12288
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
@@ -48,7 +55,7 @@ DEVKIT_CONDITION = re.compile(r"\b(if|when|where|unless)\b[^.;:]*?(\.devkit/|\bd
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 # Sections whose heading states the devkit condition for every block under it: a bundle is installed only by devkit.
 CONDITIONAL_HEADINGS = {
-    "code-sweep/references/docs-drift.md": "## 3. checks where the docs or development bundles are installed"
+    "kit-code-sweep/references/docs-drift.md": "## 3. checks where the docs or development bundles are installed"
 }
 SELF_CONTAINED = "CAP-DIST-essential-bundle#self-contained-skills"
 DECISION_BRIEF = "CAP-DIST-essential-bundle#decision-brief"
@@ -167,7 +174,7 @@ def test_each_explicit_skill_runs_only_on_explicit_invocation(skill: str) -> Non
 
 @pytest.mark.contract(RETRO)
 def test_retro_limits_evidence_and_stops_without_creating_work() -> None:
-    text = _skill("retro")
+    text = _skill("kit-retro")
     assert_rule(text, "no argument", "latest task", "actually used")
     assert_rule(text, "free-form focus", "limit the review")
     assert_rule(text, "start [focus]", "in conversation only", "end observation")
@@ -181,19 +188,21 @@ def test_retro_limits_evidence_and_stops_without_creating_work() -> None:
 
 @pytest.mark.contract(DECISION_BRIEF)
 def test_decision_brief_ships_a_skill_local_challenger_role() -> None:
-    assert (BUNDLE / "skills/decision-brief/roles/challenger.md").is_file()
-    assert_rule(_skill("decision-brief"), "`role-worker`", "[roles/challenger.md](roles/challenger.md)", "role file")
+    assert (BUNDLE / "skills/kit-decision-brief/roles/challenger.md").is_file()
+    assert_rule(
+        _skill("kit-decision-brief"), "`role-worker`", "[roles/challenger.md](roles/challenger.md)", "role file"
+    )
 
 
 @pytest.mark.contract(POLISH_SKILL)
 def test_polish_skill_creates_its_scratch_directory_with_mktemp() -> None:
-    assert_rule(_skill("polish-skill"), "`<scratch>`", "`mktemp -d`", "create it once per run")
+    assert_rule(_skill("kit-polish-skill"), "`<scratch>`", "`mktemp -d`", "create it once per run")
 
 
 @pytest.mark.contract(POLISH_SKILL)
 def test_polish_skill_applies_the_authoring_rules_only_when_that_bundle_is_installed() -> None:
     assert_rule(
-        _skill("polish-skill"),
+        _skill("kit-polish-skill"),
         "if the repository holding the skill has the `authoring` bundle installed",
         "agent-asset-writing.md",
         "otherwise use [review-checklist.md](references/review-checklist.md) alone",
@@ -203,7 +212,7 @@ def test_polish_skill_applies_the_authoring_rules_only_when_that_bundle_is_insta
 @pytest.mark.contract(POLISH_SKILL)
 def test_polish_skill_edits_no_managed_or_projected_copy() -> None:
     assert_rule(
-        _skill("polish-skill"),
+        _skill("kit-polish-skill"),
         "if the repository has `.devkit/`",
         "`.devkit/managed/`",
         "projected skill root",
@@ -216,7 +225,7 @@ def test_polish_skill_edits_no_managed_or_projected_copy() -> None:
 
 @pytest.mark.contract(REVIEW_TRIAGE, "CAP-DIST-essential-bundle#optional-review-evidence")
 def test_triage_distinguishes_an_ambiguous_unit_from_a_bug_and_a_preference() -> None:
-    sections = dict(_sections(_skill("review-triage")))
+    sections = dict(_sections(_skill("kit-review-triage")))
     rubric = sections["## guardrails"]
     assert_rule(rubric, "`P1`", "broken contract", "reachable", "concrete trigger")
     assert_rule(rubric, "`P2`", "correctness hazard", "clear payoff", "low-complexity fix")
@@ -240,7 +249,7 @@ def test_triage_distinguishes_an_ambiguous_unit_from_a_bug_and_a_preference() ->
 
 @pytest.mark.contract("CAP-DIST-essential-bundle#code-reviewer-role", "CAP-DIST-essential-bundle#reviewer-return")
 def test_reviewers_return_evidence_and_leave_edits_to_the_fix_step() -> None:
-    text = _skill("review-triage")
+    text = _skill("kit-review-triage")
     assert_rule(text, "reviewers and verifiers read-only", "report only", "skip all edits and automatic follow-up")
     assert_rule(text, "independent of the author")
     assert_rule(text, "edit nothing", "ask the user nothing")
@@ -253,7 +262,7 @@ def test_reviewers_return_evidence_and_leave_edits_to_the_fix_step() -> None:
     "CAP-DIST-essential-bundle#bounded-review-rework", "CAP-DIST-essential-bundle#remaining-suggestions"
 )
 def test_triage_repairs_actionable_grades_but_only_a_verified_p1_triggers_follow_up() -> None:
-    sections = dict(_sections(_skill("review-triage")))
+    sections = dict(_sections(_skill("kit-review-triage")))
     repair, repeat = sections["## procedure"].split("5. Decide whether to repeat")
     assert_rule(repair, "verified `P1` before edits")
     assert_rule(repair, "fix confirmed `P1` and `P2`", "only grade")
@@ -275,7 +284,7 @@ def test_triage_repairs_actionable_grades_but_only_a_verified_p1_triggers_follow
 
 @pytest.mark.contract("CAP-DIST-essential-bundle#triage-fixes", "CAP-DIST-essential-bundle#remaining-suggestions")
 def test_triage_fixes_only_a_trivial_p3_and_reverts_it_when_a_check_fails() -> None:
-    repair = dict(_sections(_skill("review-triage")))["## procedure"].split("4. For a report-only request")[1]
+    repair = dict(_sections(_skill("kit-review-triage")))["## procedure"].split("4. For a report-only request")[1]
     assert_rule(
         repair,
         "confirmed `P3`",
@@ -290,7 +299,7 @@ def test_triage_fixes_only_a_trivial_p3_and_reverts_it_when_a_check_fails() -> N
 
 @pytest.mark.contract(REVIEW_TRIAGE, "CAP-DIST-essential-bundle#triage-follow-up")
 def test_supplied_direct_and_delegated_findings_are_graded_before_follow_up_filtering() -> None:
-    text = _skill("review-triage")
+    text = _skill("kit-review-triage")
     sections = dict(_sections(text))
     assert_rule(sections["## input"], "un-triaged", "skip step 2")
     collect, triage = sections["## procedure"].split("3. **Triage and re-process.**")
@@ -314,7 +323,7 @@ def test_supplied_direct_and_delegated_findings_are_graded_before_follow_up_filt
     REVIEW_TRIAGE, "CAP-DIST-essential-bundle#optional-review-evidence", "CAP-DIST-essential-bundle#triage-verification"
 )
 def test_verifier_checks_local_evidence_without_grades_even_for_correct_code() -> None:
-    procedure = dict(_sections(_skill("review-triage")))["## procedure"]
+    procedure = dict(_sections(_skill("kit-review-triage")))["## procedure"]
     verify = procedure.split("2. Verify every candidate")[1].split("3. Mark each prior")[0]
     assert_rule(verify, "verify directly", "multiple cross-file", "one fresh `reviewer`", "without substitution")
     assert_rule(verify, "strip all proposed grades (`P1`, `P2`, `P3`)", "your verdict")
@@ -327,7 +336,7 @@ def test_verifier_checks_local_evidence_without_grades_even_for_correct_code() -
 
 @pytest.mark.contract("CAP-DIST-essential-bundle#triage-summary", "CAP-DIST-essential-bundle#triage-follow-up")
 def test_triage_reports_open_items_separately_from_resolved_and_filtered_counts() -> None:
-    output = dict(_sections(_skill("review-triage")))["## output"]
+    output = dict(_sections(_skill("kit-review-triage")))["## output"]
     assert_rule(output, "only surviving open findings", "including zeros")
     assert_rule(output, "Summary: P1: <n>, P2: <m>, P3: <k> — <verdict>")
     assert "P2: <m> —" not in output
@@ -343,13 +352,13 @@ def test_triage_reports_open_items_separately_from_resolved_and_filtered_counts(
 
 @pytest.mark.contract("CAP-DIST-essential-bundle#skill-polish-verification")
 def test_polish_traces_authority_and_cost_before_proposing_changes() -> None:
-    skill = BUNDLE / "skills/polish-skill"
+    skill = BUNDLE / "skills/kit-polish-skill"
     checklist = (skill / "references/review-checklist.md").read_text()
     assert_rule(checklist, "recovery", "actor", "scope", "exception")
     assert_rule(checklist, "independent work", "same lookup", "shared writes")
     assert_rule(checklist, "unapplied proposals", "routing", "authority")
     assert_rule((skill / "roles/critic.md").read_text(), "repeated work", "isolation")
-    router = _skill("polish-skill")
+    router = _skill("kit-polish-skill")
     assert_rule(router, "unchanged callers", "automatic defaults", "exceptions", "both ends of a move")
     assert_rule(router, "restore", "automatically", "brief omits it")
     assert_rule(router, "reuse successful evidence", "inputs", "scope")
@@ -358,7 +367,7 @@ def test_polish_traces_authority_and_cost_before_proposing_changes() -> None:
 
 @pytest.mark.contract("CAP-DIST-essential-bundle#skill-purpose-check")
 def test_polish_reports_a_skill_that_can_miss_its_purpose() -> None:
-    skill = BUNDLE / "skills/polish-skill"
+    skill = BUNDLE / "skills/kit-polish-skill"
     checklist = (skill / "references/review-checklist.md").read_text()
     assert_rule(
         checklist,
@@ -377,14 +386,14 @@ def test_polish_reports_a_skill_that_can_miss_its_purpose() -> None:
         "even without findings",
         "exactly when",
     )
-    report = _skill("polish-skill")
+    report = _skill("kit-polish-skill")
     assert_rule(report, "`Purpose: met / at risk`", "reason", "even when the outcome is clean", "either round")
     assert_rule(report, "`Purpose: not checked`", "cause")
 
 
 @pytest.mark.contract("CAP-DIST-essential-bundle#skill-polish-verification")
 def test_polish_matches_isolated_comparisons_to_changed_decisions() -> None:
-    checks = (BUNDLE / "skills/polish-skill/references/behavior-check.md").read_text()
+    checks = (BUNDLE / "skills/kit-polish-skill/references/behavior-check.md").read_text()
     assert_rule(checks, "positive match", "near-miss", "only the name, description")
     assert_rule(checks, "explicit-only", "in-scope invocation", "out-of-scope", "supported action")
     assert_rule(checks, "prerequisite order", "actual brief")

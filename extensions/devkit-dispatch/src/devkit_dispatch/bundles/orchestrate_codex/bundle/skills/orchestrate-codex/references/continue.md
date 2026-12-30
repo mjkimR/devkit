@@ -5,7 +5,7 @@ Read this before a follow-up request, a sandbox change or a failed, timed-out or
 ## Follow-ups
 
 - For a follow-up, refinement, fix or next phase of the same task in the same workspace, resume the recorded session
-  so the run keeps its context; it keeps `$orchestrate` without another invocation.
+  so the run keeps its context; it keeps `$kit-orchestrate` without another invocation.
 - Start a fresh run only for an unrelated task, a different workspace or a finished milestone whose context would add
   noise.
 - Keep the recorded model slug, effort and sandbox unless the user or the task phase changes them. If the user asks

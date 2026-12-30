@@ -125,7 +125,7 @@ def test_launch_and_resume_grant_the_git_common_directory_and_the_uv_cache() -> 
 
 def test_the_brief_carries_the_codex_run_clauses() -> None:
     body = _body()
-    assert_rule(body, "start with `$orchestrate`", "keep every clause below")
+    assert_rule(body, "start with `$kit-orchestrate`", "keep every clause below")
     assert_rule(body, "work under this repository's own agent instructions", "agents.md")
     assert_rule(body, "make only the commits those instructions or this request call for", "never push or publish")
     assert_rule(body, "where the repository's workflow offers execution modes, run in `direct` mode")

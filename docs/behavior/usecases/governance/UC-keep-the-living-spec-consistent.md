@@ -56,7 +56,7 @@ created_at: 2026-10-13
 
 - **1a.** The agent prepares a milestone completion candidate: it runs `devkit rules check -p hygiene`, reviews the
   `SPEC_PLANNED_INVENTORY` notice for planned direction that delivered or dropped work left behind, and, where the
-  `code-sweep` skill is projected, offers the user to invoke it for its docs drift area, which runs only on the
+  `kit-code-sweep` skill is projected, offers the user to invoke it for its docs drift area, which runs only on the
   user's invocation (`CAP-DLV-maintenance-sweep`); each stale planned item or drift becomes feedback or follow-up
   work, and no finding alone holds the milestone open or fails a check (`CAP-HARN-agent-guidance`); resumes at
   step 1.

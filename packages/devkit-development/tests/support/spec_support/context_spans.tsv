@@ -4,7 +4,7 @@ contract/ADR-project-steering-reading	Planning Again Design Scout Brief Outcome 
 contract/CAP-DLV-adaptive-development	Adaptive Study StudySkill Outcome Choice First Reopen Settled Read Skip Planner Implementer Bound Unbound Local Research Evidence Handoff Loss Mismatch Added Removed Uncertain Empty Blocked Baseline AdaptiveStart	54f125722d9c6863f3387dd2c487992264de5d46d87bf062903cb31a5a97ea35
 contract/CAP-DOCS-docs-bundle	Experiment Clear Known Local Research Evidence AdaptiveStart SddDelegation Skill Plain Planning Handoff Scout Resume Typo	82cb12383c6660fe08d3afdf5b40bd56e89f1dceb4f663400125d0177d71adbb
 contract/CAP-DOCS-invariant-models	all	3481485101930a0101335fa33052583f16e5a182ff26b9c8a09ac896dc7fb65e
-contract/CAP-HARN-agent-guidance	Direct Skill Plain Playbook Delegate Nested Resume Typo Planning Again Design Scout Brief Function Write Experiment Clear Known Repair MissingTask Ambiguous Reuse Edited Retired Absent Unsafe Unavailable NestedLoss SddDelegation Local Research AdaptiveStart Evidence Planner Implementer Read Skip Added Removed Reopen Loss Handoff First Choice Outcome Bound Unbound Settled Uncertain Empty Blocked	6f82781532569e456d77d3337b51e77f66a89150b1d493b11409602b618c80d1
+contract/CAP-HARN-agent-guidance	Direct Skill Plain Playbook Delegate Nested Resume Typo Planning Again Design Scout Brief Function Write Experiment Clear Known Repair MissingTask Ambiguous Reuse Edited Retired Absent Unsafe Unavailable NestedLoss SddDelegation Local Research AdaptiveStart Evidence Planner Implementer Read Skip Added Removed Reopen Loss Handoff First Choice Outcome Bound Unbound Settled Uncertain Empty Blocked	a1a125bf01b8c96a52c0696d04e3b1910beb9176995ebcd5fe696a3f8f68549c
 contract/adaptive-evidence	Experiment Clear Known Local Research Evidence AdaptiveStart SddDelegation	326d0a007933fa8232fe6a50010246307dc958d9d1ed0aaaf7898489f2c97a5f
 contract/agent-autonomy	Function Write Read Skip Planner Implementer Bound Unbound	9e0aa359c16083689b3c0d652e1bc705fd6dab0425642e30d0964f43bfb99b6a
 contract/deterministic-checks	all	7114768cc6a782db70cad635e45af3ef0d3267f382c5884e160e0a0d53506476
@@ -20,7 +20,7 @@ development/context/adaptive-dev.md	Adaptive Study StudySkill Outcome Choice Fir
 development/context/project-steering.md	Planning Again Design Scout Brief Outcome Choice First Reopen Settled Repair Handoff Loss Reuse Added Edited Removed Retired Uncertain Absent Empty Unsafe Blocked Unavailable	cbd9ac36a3792c6812472df87e93470a51929cb4fbdbd831517e815238e0dde6
 development/context/reference-first.md	Experiment Clear Known Local Research Evidence AdaptiveStart SddDelegation	2e23e0d54e59a826f60046d8f4e6f46dc26d8d1da7ee0678177eb1b25d3c6e8d
 development/context/sdd.md	Direct Skill Plain Playbook Delegate Nested Resume Typo Planning Again Design Scout Brief Function Write Experiment Clear Known Repair MissingTask Ambiguous Reuse Edited Retired Absent Unsafe Unavailable NestedLoss SddDelegation	9e26f3b0a6d462e771a97ebb74d8740db1d6b9e63642dd05aec4f04b2fb068e6
-development/context/settled-decisions.md	Resume Typo Scout	3f587b638b9616b9b333b922ef365550f0a2a5f76e5e003ce85c8315ae432264
+development/context/settled-decisions.md	Resume Typo Scout	bcfc03af9c19cf17dd0775dd0ce4c67e1be2e75eb5ab4f98f5f8d1f8aeac15c2
 development/context/shared-code.md	Function Write Read Skip Planner Implementer Bound Unbound	25d292c945e34c91f61768dc42e7f0282a37580aa94f3d70d4bd91e44c4e798a
 development/guidance/development-pointer.md	all	3e9ea9e02b6172d59a9abbefa574e67bd707b21984f6869c10c6e37586b76b20
 development/playbooks/adr-consolidation/SKILL.md	static	e45cbf545bef8c1d9441fae92994bb2eb67dfc818cc8b4c07f346e79d447db1d
@@ -104,7 +104,7 @@ development/skills/spec/references/envelope.md	static	192b4185d62961f4b324202150
 development/skills/spec/references/feedback-retirement.md	static	68c4d1c336d774d6f4b975b1e0c5b01c4426be0e5453ac29056fc51ef22c0de0
 development/skills/spec/references/git-policy.md	static	2d3073589f162ba3dc84f5692697014399d41ca02999351e5dff7c60c41fff15
 development/skills/spec/references/lens-fan-out.md	static	28d45ea1b03bccc2253ab7147019d084979f30a014d9c693da722d01848079bd
-development/skills/spec/references/milestone-completion.md	static	de1ea6e4c8346a8741cdf4b1e2590c4cdee93cc811046a45574979d9d5a6c710
+development/skills/spec/references/milestone-completion.md	static	27bd262176ec83c45799fcf4e980d00b6376a8b08f3c25cbac192287093a13e5
 development/skills/spec/references/planning-folding.md	static	9d980a53aced99a0857f62da91651ca11cb88e9715d3fecefa5b5da4de54a85d
 development/skills/spec/references/planning.md	Planning Again Scout Brief	e45cd4cd482177d62989896873635d4addbb02329f59015eb873fdc9e6ca9348
 development/skills/spec/references/playbooks.md	Playbook	d2e9f68e83e5ce4263f7a9bb6ddbfc5fb5246110b426f6fe074cf87d35cd7e86

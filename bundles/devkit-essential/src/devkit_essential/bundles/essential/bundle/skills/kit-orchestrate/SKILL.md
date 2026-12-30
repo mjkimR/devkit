@@ -1,6 +1,6 @@
 ---
-name: orchestrate
-description: Coordinates subagents for the current task or a supplied task. Use only when the user explicitly invokes /orchestrate with or without a task.
+name: kit-orchestrate
+description: Coordinates subagents for the current task or a supplied task. Use only when the user explicitly invokes /kit-orchestrate with or without a task.
 ---
 
 # Orchestrate

@@ -1,9 +1,9 @@
 ---
-name: polish-skill
+name: kit-polish-skill
 description: >-
   Reviews a drafted agent skill and polishes its trigger description, wording,
   and router structure without changing its behavior. Use only when the user
-  explicitly invokes /polish-skill or $polish-skill.
+  explicitly invokes /kit-polish-skill or $kit-polish-skill.
 ---
 
 # Polish Skill

@@ -1,6 +1,6 @@
 ---
-name: product-review
-description: Reviews a product, service, workflow or proposed capability to decide what to keep, change, combine or stop. Use only when the user explicitly invokes /product-review or $product-review.
+name: kit-product-review
+description: Reviews a product, service, workflow or proposed capability to decide what to keep, change, combine or stop. Use only when the user explicitly invokes /kit-product-review or $kit-product-review.
 ---
 
 # Product review
@@ -50,7 +50,7 @@ If gaps remain, proceed to phase 5 with those facts marked unknown and the affec
 ## Run the review
 
 If assigned part of a review, stay within the coordinator's scope and return only that part.
-If the user also invoked `orchestrate`, read [coordination](references/orchestration.md) before investigation.
+If the user also invoked `kit-orchestrate`, read [coordination](references/orchestration.md) before investigation.
 Otherwise work solo, separating evidence gathering from idea generation.
 
 Read only the phases on the selected route.

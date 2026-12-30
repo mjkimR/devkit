@@ -162,14 +162,14 @@ def test_merge_procedure() -> None:
     "CAP-HARN-agent-guidance#non-blocking-anti-rot-findings",
 )
 def test_close_review_runs_a_non_blocking_anti_rot_review() -> None:
-    """The candidate reviews planned direction and offers the `code-sweep` skill without a gate."""
+    """The candidate reviews planned direction and offers the `kit-code-sweep` skill without a gate."""
     procedure = raw(PROCEDURE)
     assert_rule(
         procedure,
         "`devkit rules check -p hygiene`",
         "`spec_planned_inventory`",
         "`status: planned` documents",
-        "if the `code-sweep` skill is projected",
+        "if the `kit-code-sweep` skill is projected",
         "offer the user to invoke it",
         "docs drift area",
     )

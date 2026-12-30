@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T00:42:48.792465Z'
+status: completed
+summary: Renamed eight explicit skills and their callers. Verified upgrade from prior skill names on three project and global hosts. No aliases. The migration guide covers customized overrides.
+findings: []
+assumptions:
+- Local integration after the other active work finishes. No PR or publication requested.
+checks:
+  tests: PASS just test-affected full selection 11323 passed, 4 skipped. Focused suite 345 passed. Context model 85 runs.
+  build: PASS two installed-wheel consumer tests
+  lint: PASS just lint-check, just check and sync --check
+diff_scope:
+  base: fa49f26b3185ef9e0f05facdfd80684cd26b9077
+  head: a5a4dbc7aa7c84813481b89f6df02e86d8be3f56
+activity_effort: medium

@@ -1,4 +1,4 @@
-"""The ``code-sweep`` skill: a router over one checklist per area that decides findings and applies nothing."""
+"""The ``kit-code-sweep`` skill: a router over one checklist per area that decides findings and applies nothing."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import pytest
 from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).resolve().parents[4]
-SKILL = PACKAGE / "src/devkit_essential/bundles/essential/bundle/skills/code-sweep"
+SKILL = PACKAGE / "src/devkit_essential/bundles/essential/bundle/skills/kit-code-sweep"
 AREAS = ("mcp-surface", "cli-surface", "cleanup", "performance", "tests", "docs-drift", "docs-compress", "docs-split")
 MAX_BYTES = 12288
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
@@ -45,7 +45,7 @@ def test_the_router_links_one_reference_per_area_with_its_read_condition() -> No
 @pytest.mark.contract(f"{CAP}#entry")
 def test_only_an_explicit_invocation_runs_it_and_nothing_authorizes_a_change() -> None:
     text = _skill()
-    assert "Use only when the user explicitly invokes /code-sweep" in " ".join(text.split("---\n", 2)[1].split())
+    assert "Use only when the user explicitly invokes /kit-code-sweep" in " ".join(text.split("---\n", 2)[1].split())
     assert_rule(
         text,
         "run only when the user explicitly invokes this skill",

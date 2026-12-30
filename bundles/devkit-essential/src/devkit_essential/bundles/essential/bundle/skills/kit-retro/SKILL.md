@@ -1,8 +1,8 @@
 ---
-name: retro
+name: kit-retro
 description: >-
   Reviews the skills, tools and workflow used on a task for worthwhile changes.
-  Use only when the user explicitly invokes $retro or /retro.
+  Use only when the user explicitly invokes $kit-retro or /kit-retro.
 ---
 
 # Task retrospective

@@ -22,7 +22,7 @@ Advances: global/intent/agent-autonomy
 A user hands a goal to the Host in adaptive development. The choice returns for each piece of work, when the Host
 decides how to do it. It covers the Host or a delegate setting direction for an outcome or facing a design
 choice during a specific action, including on transfer or resume. It also returns when a change to a rule, skill, template, command or shared text would make one
-way of working mandatory for the Host. If the user invokes `/orchestrate`, `global/intent/explicit-delegation` applies
+way of working mandatory for the Host. If the user invokes `/kit-orchestrate`, `global/intent/explicit-delegation` applies
 instead for the division of work. The design reading still applies.
 
 ## Priority

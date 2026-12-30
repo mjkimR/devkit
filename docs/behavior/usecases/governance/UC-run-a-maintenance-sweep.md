@@ -5,7 +5,7 @@ summary: "A developer sees coverage gaps before deciding verified findings in on
 area: governance
 primary_actor: Developer
 supporting_actors:
-  - AI coding agent running the code-sweep skill
+  - AI coding agent running the kit-code-sweep skill
   - Subagents finding candidates in parallel, where the host supports them
 status: active
 capabilities:
@@ -20,16 +20,16 @@ created_at: 2026-12-10
 
 - **Goal**: find the accumulated maintenance cost in the areas the developer selects and decide what to do about
   each verified finding, so that the developer can apply agreed improvements with their evidence
-- **Scope**: the `code-sweep` skill of the `essential` bundle's `skills` preset, run by an AI coding agent with the
+- **Scope**: the `kit-code-sweep` skill of the `essential` bundle's `skills` preset, run by an AI coding agent with the
   repository's own tools; applying agreed findings stays with the developer
 - **Trigger**: before a release, after substantial growth, on request or after an agent offers it, the developer
-  invokes `/code-sweep`
-- **Preconditions**: the project selects `essential:skills`, so the `code-sweep` skill is projected, and no
-  user-global `code-sweep` skill shadows it unless the user accepts that (`CAP-DIST-essential-bundle`)
+  invokes `/kit-code-sweep`
+- **Preconditions**: the project selects `essential:skills`, so the `kit-code-sweep` skill is projected, and no
+  user-global `kit-code-sweep` skill shadows it unless the user accepts that (`CAP-DIST-essential-bundle`)
 
 ## 2. Main Success Scenario
 
-1. The developer invokes the `code-sweep` skill (`CAP-DLV-maintenance-sweep`).
+1. The developer invokes the `kit-code-sweep` skill (`CAP-DLV-maintenance-sweep`).
 2. The agent confirms applicable areas and scope with the developer and plans the selected paths,
    checklist groups and shared evidence against intake (`CAP-DLV-maintenance-sweep`).
 3. In each selected area the agent checks batches and shared evidence for cross-module claims, verifies
@@ -70,7 +70,7 @@ created_at: 2026-12-10
 
 ### Scenario 1: Every finding is decided
 - **Covers**: main success scenario
-- **Given**: the `code-sweep` skill is projected and the developer selects the cleanup and docs drift areas
+- **Given**: the `kit-code-sweep` skill is projected and the developer selects the cleanup and docs drift areas
 - **When**: the developer decides both findings the decision round presents
 - **Then**: both decisions are recorded, the skill applies neither, and the report outcome is `decided`
 

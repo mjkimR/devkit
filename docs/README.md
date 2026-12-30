@@ -37,7 +37,7 @@ No Invariant owns delegation here. Each Capability gives its rule and the ADR ex
 - Under `CAP-DLV-adaptive-development#host-discretion`, the Host can fix and test directly or delegate.
   `ADR-adaptive-host-discretion` §4 leaves the method open. Section 5 explains the cost of less
   uniform checks. `ADR-project-steering-reading` §4 fixes the timing of the design read.
-- Under explicit `/orchestrate` with subagents and no tighter parent or workflow limit,
+- Under explicit `/kit-orchestrate` with subagents and no tighter parent or workflow limit,
   delegate diagnosis, fix and test together if no decision intervenes
   (`CAP-DIST-essential-bundle#active-delegation`, `CAP-DIST-essential-bundle#unit-size`).
   `ADR-active-orchestrate-delegation` §4 sets that rule. Section 5 records the accepted cost in

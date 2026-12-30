@@ -112,7 +112,7 @@ def test_default_selection_deploys_caller_documents_and_projects_no_essential_sk
     assert not (synced / ".devkit/managed/essential/skills").exists()
     for root in SKILL_ROOTS:
         assert not (synced / root / "orchestration").exists(), root
-        assert not (synced / root / "moonshot").exists(), root
+        assert not (synced / root / "kit-moonshot").exists(), root
 
 
 @pytest.mark.contract(PRESET)

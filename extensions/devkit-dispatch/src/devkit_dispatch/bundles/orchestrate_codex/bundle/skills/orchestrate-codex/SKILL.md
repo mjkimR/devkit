@@ -65,7 +65,7 @@ user grants that path. A `read-only` dispatch passes no `--add-dir`.
 
 Write the brief so the run can work from it alone:
 
-1. Start with `$orchestrate` on its own line. You cannot see whether Codex resolves it, so keep every clause below
+1. Start with `$kit-orchestrate` on its own line. You cannot see whether Codex resolves it, so keep every clause below
    either way.
 2. Give the task, the absolute workspace and input paths, the desired outcome, the acceptance criteria or questions,
    the user's decisions and constraints, and unrelated changes to preserve.
@@ -94,7 +94,7 @@ in the background, wait for its completion notification and do not poll or start
   --effort medium \
   --add-dir "/absolute/git-common-dir" \
   --add-dir "/absolute/uv-cache-dir" <<'CODEX_PROMPT'
-$orchestrate
+$kit-orchestrate
 ...
 CODEX_PROMPT
 ```
