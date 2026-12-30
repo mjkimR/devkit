@@ -60,8 +60,23 @@ description: Read before looking up a term, symptom, method or pattern in Knowle
    If authorized, check the applicable primary passage and retain other reliable evidence.
    Use only public terms outside the project.
    If access fails, report what remains unchecked and continue independent work.
-6. Stop when the evidence settles the question.
+6. Before recommending a method from a finding, identify the intended outcome, fixed constraints and available alternative.
+   If the goal is unknown, leave applicability open.
+   Compare the choice with the source's population or workload, duration, baseline, measures and costs where relevant.
+   Even for an older entry, report a missing comparison if the passage leaves it open.
+   In the task response, explain which results transfer and why.
+   Separate observations from local predictions and name any unchecked assumptions.
+   If a gap could change the recommendation, name the smallest comparison that would address it.
+   Naming a comparison grants no permission to run it. Leave adoption to the project owner.
+
+   Suppose parallel agents finish independent tasks faster than one agent.
+   If delegation is required and a long task must retain earlier decisions, speed alone cannot settle assignment size.
+   A useful comparison keeps the task fixed and contrasts fewer large assignments with more small ones,
+   measuring decisions lost at handoffs and context duplicated across agents.
+
+7. Stop when the evidence settles the question.
    Keep lookup read-only even when you verify a correction and have write access.
+   Leave the entry unchanged and offer no curation candidate during ordinary reuse.
    Only for requested or explicitly enabled curation, follow `knowledge-writing`.
-   Cite the supported observation and limits, state the local prediction and identify any project authority separately.
+   Cite the supported observation and limits and identify any project authority separately.
    Keep requested experiments and tests.

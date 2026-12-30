@@ -1,0 +1,22 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T14:57:59.307366Z'
+status: completed
+summary: Independent review passed AC-01 through AC-04 on installed text with no unsupported inference or lost outcome. The affected run was pending at review time.
+findings: []
+assumptions:
+- Codex emulated reviewer used read-only access. Worker compared working tree, index and HEAD snapshots. No external reads or mutations reported.
+- The clause and successful run leave defect reduction open. Both retrieval measures, untimed versus null results, conflicting evidence, incomplete changes and independent additions retain separate outcomes.
+- Delegation remains fixed. Size depends on lost decisions and duplicated context. Requested trials stand. A precision gain carries a recall cost. No goal leaves fit open.
+- Both source origins require passage checks, and ordinary reuse leaves old entries unchanged without candidates. All 19 rows in eight unchanged files retain five cells.
+unverified_areas:
+- Reader reliability was not measured.
+checks:
+  review: PASS diff checks, both rule links and three installed asset hashes
+  tests: SKIP caller run pending at review, later reported eight failures requiring follow-up
+  lint: SKIP worker verified lint, types, rules and sync at 8203184f7b0f4896c3c2b7f532a9dba2c7998023
+diff_scope:
+  base: 6b3ee886459d1a4a8cf09bdbaaeca8a95c594451
+  head: 8203184f7b0f4896c3c2b7f532a9dba2c7998023

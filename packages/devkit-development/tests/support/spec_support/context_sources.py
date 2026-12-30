@@ -2,8 +2,15 @@
 
 The inventory is independent of discovery. One digest covers the full normalized
 file, including text outside an anchor. Trigger anchors localize a stale mapping.
-After reviewing a diff, update only the affected cases, anchors and lines in
-context_spans.tsv. Re-run the wheel check and model. No automatic acceptance.
+Review the mapping for every changed passage. Update only affected cases and
+anchors. Refresh the affected hashes in context_spans.tsv. Run the source and
+installed wheel checks even for wording changes. Never accept a new hash without review.
+
+Rerun TLC only when a model input or modeled behavior changes. Update the model
+first if the behavior changes. Inputs include the .tla and .cfg files, the covered
+invariant rules and Subject, the manifest's model list and run entries, and the
+checker's pinned version and SHA-256. Wording alone with unchanged inputs and
+modeled behavior needs no TLC rerun.
 """
 
 from __future__ import annotations

@@ -4,11 +4,11 @@ At `47c64342e89fdc02a6b709b824e80bf5a69bb100`, the Knowledge template asks how t
 result. The writing instruction checks passages, conditions and limits. The usage instruction separates
 observation, prediction and project authority. The distribution test verifies wording and a correction
 of version-specific units. None asks for the alternative relevant to a recommendation. See the source
-locations in `envelopes/scout-01.yaml`.
+locations in historical Git `6609e864187a15dd97fc262f7c15927455416863:docs/work/proposals/PROP-knowledge-evidence-applicability/envelopes/scout-01.yaml`.
 
 I tried recurring labels for comparison, outcome, limits and fit alongside prose asking what was
 actually compared, what changed and which change matters here. The following are hypothetical cases
-from `PROP-knowledge-evidence-applicability`. No reader trial or experiment was run.
+from `SPEC-knowledge-evidence-applicability`. No reader trial or experiment was run.
 
 | Input | Named prompts | Worked prose |
 | --- | --- | --- |

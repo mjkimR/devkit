@@ -3204,11 +3204,11 @@
     },
     ".devkit/managed/docs/instructions/knowledge-usage.md": {
       "mode": 420,
-      "sha256": "e8593fb04b4f9e06567452b23ce38d35f287e454366e44635c8d1f2923682f26"
+      "sha256": "8f467b8c1c5fb7297921cd4dffd5c3364145d0e4a6af0ebe182ed35b45bb5616"
     },
     ".devkit/managed/docs/instructions/knowledge-writing.md": {
       "mode": 420,
-      "sha256": "540d688f626e2adccb8eca24ac10dd831e7844706ca33418d2081857dd5650cb"
+      "sha256": "1a01ea87c2542ebe1adcc18c153aedacd154b29c1d06d840cf4e44537b74ff3b"
     },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,
@@ -3444,7 +3444,7 @@
     },
     ".devkit/managed/docs/templates/knowledge.md": {
       "mode": 420,
-      "sha256": "0f4f8ea9286a5c76a1093d45f42bc8eb59fe7cd583d858eb0e484dea73c36510"
+      "sha256": "df94677dafb10cf388e459257e0caefd1bd37727d74c37882a4c82d5644917b5"
     },
     ".devkit/managed/docs/templates/milestone.md": {
       "mode": 420,
