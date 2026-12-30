@@ -228,10 +228,14 @@ def test_one_missing_source_among_other_matches(source: str, case: str) -> None:
 @pytest.mark.parametrize(
     ("source", "passage", "affected"),
     [
-        ("development/AGENTS.md", "leaves an external question open", METHOD + " Typo Scout Handoff"),
-        ("development/context/reference-first.md", "For reusable external explanations", METHOD),
-        ("development/roles/scout.md", "Only for that external assignment", "Scout"),
-        ("docs/AGENTS.md", "For an open external question", "Skill Plain"),
+        (
+            "development/AGENTS.md",
+            "leaves a question open about an internal or external finding",
+            METHOD + " Typo Scout Handoff",
+        ),
+        ("development/context/reference-first.md", "For reusable internal or external findings", METHOD),
+        ("development/roles/scout.md", "For internal or authorized external findings", "Scout"),
+        ("docs/AGENTS.md", "For an open question about an internal or external finding", "Skill Plain"),
         ("docs/instructions/knowledge-usage.md", "go directly to local evidence", "Local"),
         (
             "docs/instructions/knowledge-writing.md",

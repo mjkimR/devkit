@@ -6,9 +6,7 @@ Carry out requested experiments, tests and required verification whether or not 
 1. Reuse existing observations. When a brief leaves the method open, reuse applicable evidence it supplies.
    If applicable evidence settles the choice, skip the search and go to step 3.
    If only local conditions can settle the question, go directly to local evidence.
-2. Search only if an external source can help resolve a remaining question.
-   Stay within your authority and use public search terms. Keep private inputs and project details local.
-   For reusable external explanations, see `knowledge-usage` in `uv run devkit get-context docs`.
+2. For reusable internal or external findings, see `knowledge-usage` in `uv run devkit get-context docs`.
    Keep the observation, conditions and local prediction separate from project adoption.
    For project choices follow owner links and exceptions without keyword or embedding search, even on retry.
    Before citing retained research, verify the passage and supporting files in the consumer's committed revision.
@@ -17,6 +15,8 @@ Carry out requested experiments, tests and required verification whether or not 
    In SDD Planning keep findings inside the authorized proposal and in Development use the assigned paths.
    In Adaptive use the current iteration at the Host's discretion.
    If the complete correction exceeds scope, return the proposed change, destination, passage and version limits to the caller.
+   Search externally only if an external source can help resolve a remaining question.
+   Stay within your authority and use public search terms. Keep private inputs and project details local.
    Before an optional experiment, prefer the reliable external reference best suited to the open question.
    Examples include standards or official documentation for contracts, research papers for a method's assumptions,
    reproducible community reports for version-specific failures, postmortems for operational pitfalls

@@ -556,7 +556,7 @@ def test_constitution_reads_planned_direction_as_intended() -> None:
     )
 
 
-@pytest.mark.contract("CAP-HARN-agent-guidance#external-knowledge-cue")
+@pytest.mark.contract("CAP-HARN-agent-guidance#knowledge-cue")
 @pytest.mark.contract("CAP-HARN-agent-guidance#evidence-and-adoption")
 @pytest.mark.contract("CAP-HARN-agent-guidance#curation-beyond-scope")
 @pytest.mark.contract("CAP-HARN-agent-guidance#retained-research-citation")
@@ -567,7 +567,7 @@ def test_installed_knowledge_guidance_keeps_method_and_role_limits(synced_templa
         common,
         "In either approach",
         "term, symptom, method or pattern",
-        "external question open",
+        "question open about an internal or external finding",
         "knowledge-usage",
         "get-context docs",
         "assignment and permissions",
@@ -582,4 +582,4 @@ def test_installed_knowledge_guidance_keeps_method_and_role_limits(synced_templa
     scout = (synced_template / ".devkit/managed/development/roles/scout.md").read_text()
     before, assignment = scout.split("6. Use external material only when")
     assert "knowledge-usage" not in before and "For early evidence, return now" in before
-    assert_rule(assignment, "task_goal", "only for that external assignment", "knowledge-usage", "read scope")
+    assert_rule(assignment, "task_goal", "internal or authorized external findings", "knowledge-usage", "read scope")

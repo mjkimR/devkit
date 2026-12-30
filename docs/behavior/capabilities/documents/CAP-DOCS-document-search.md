@@ -109,7 +109,7 @@ Applies: global/intent/documents-in-development
     before expansion and ranking. Apply `CAP-DOCS-document-lookup#ambiguous-source-identity`.
 16. **Independent vocabularies**: WHERE selection is Knowledge-only, search MUST match each contiguous
     token sequence in the original input against selected spellings. A project trigger takes priority.
-    A trigger shared by multiple selected addresses adds no external terms. For each unique match,
+    A trigger shared by multiple selected addresses adds no Knowledge terms. For each unique match,
     append missing spellings after project additions in address then source order, once per token
     sequence. Never match additions again. Preserve the votes of **Separate expansion**.
 17. **Knowledge hit context**: WHERE selection is Knowledge-only, search MUST identify each hit by

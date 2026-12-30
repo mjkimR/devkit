@@ -467,7 +467,7 @@ or order. They add no Document/Reference JSON keys, docs-to-spec import or impli
 4. **Entry extent**: WHEN reading a glossary, the parser MUST associate each unfenced column-zero
    `## <English name> {#<key>}` with the body until the next level-two heading or end of file.
    Ignore comments and fenced examples. Preserve the unique local key through display edits.
-5. **Evidence coverage**: Authors MUST identify a supporting passage and its limits for each external claim.
+5. **Evidence coverage**: Authors MUST identify a supporting passage and its limits for each Knowledge claim, whether internal or external.
 
 Knowledge is supporting material with no area, status, archive path, numbered rules or entrypoints.
 Require nonblank strings for `id`, `title`, `summary` and `type` and a nonempty list of nonblank

@@ -1,9 +1,9 @@
 ---
 name: knowledge-usage
-description: Read before looking up an external term, symptom, method or pattern in Knowledge or applying a finding. Explains how to distinguish senses and check sources.
+description: Read before looking up a term, symptom, method or pattern in Knowledge or applying a finding. Explains how to distinguish senses and check sources.
 ---
 
-# Check an external explanation
+# Check an internal or external finding
 
 1. Separate the observation from any question about project choices.
    For project choices follow entry and owner metadata, references, original clauses and consumer exceptions.
@@ -12,8 +12,8 @@ description: Read before looking up an external term, symptom, method or pattern
    A verified absence leaves the choice open.
    For example, linked tooltips can work in a demonstration.
    Which occurrence regains focus when the same link appears twice is a separate project question.
-2. If the brief settles the external question, reuse its evidence.
-   For a local question, go directly to local evidence.
+2. If the brief settles the question, reuse its evidence.
+   If only local conditions can settle the question, go directly to local evidence, including relevant internal trials in Knowledge.
    Otherwise, within your read scope, keep the reported symptom locally and add a neutral English rewrite.
    Let the CLI expand terms and bound the combined results.
 
@@ -29,7 +29,8 @@ description: Read before looking up an external term, symptom, method or pattern
    Compare the character placement origin with the rotation center of a machine.
    The report concerns frame placement, so check `uv run devkit docs terms pivot --topic animation`.
    Use the matching address to read the claim and its evidence rows even if the hit shows a summary.
-4. For a material, run `uv run devkit docs resolve MAT-example` and read the cited passage.
+4. For internal and external findings, check the cited passage within your read permissions.
+   For a material, run `uv run devkit docs resolve MAT-example` and read the cited passage.
    Check publication requirements separately from local resolution.
    For retained research, use `git show HEAD:<repository-relative-path>` at the consumer revision
    for the report and each supporting file the claim needs.

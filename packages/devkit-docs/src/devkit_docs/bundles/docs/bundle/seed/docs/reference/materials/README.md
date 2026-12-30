@@ -1,6 +1,8 @@
 # Reference and Research Materials
 
-Free-form store for **any reference material** relevant to the project, such as research findings, technical spikes, external API specifications, article clippings and benchmark results.
+Save raw material without deciding whether you need it or will reuse it.
+Keep reports, clippings and trial outputs in their original form.
+When you verify a reusable finding, explain it in Knowledge and cite the supporting passage.
 
 ---
 

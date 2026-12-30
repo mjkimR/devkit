@@ -21,6 +21,7 @@ Cite the entry as `KN-<slug>#<key>`.
 On promotion to a page, move the explanation and evidence and repair current citations in the same change.
 Leave historical citations intact.
 Give one evidence row per source with the date checked.
+Check internal and external sources alike. Keep project adoption decisions with their owners.
 Use a backticked material ID or an absolute HTTP(S) URL.
 Keep each cell free of pipes.
 -->

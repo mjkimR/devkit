@@ -20,5 +20,5 @@ records, decision revision and artifact retention.
 - Read the glossary before naming a domain concept; use `devkit docs list` before writing another document. For duplicate prevention outside decision discovery also use `devkit docs search`.
 - Run `devkit rules check` for document identity, frontmatter, structure and reference checks.
 - Templates: `.devkit/managed/docs/templates/{capability,invariant,usecase,ux,decision,intent,milestone,design,domain,operations,reference}.md`.
-- For an open external question, see `knowledge-usage`. Before organizing materials or recording or refreshing a reusable finding, read `knowledge-writing` (see `living-spec-writing` for placement and `.devkit/managed/docs/templates/{knowledge,knowledge-glossary}.md` for formats).
+- For an open question about an internal or external finding, see `knowledge-usage`. Before organizing materials or recording or refreshing a reusable finding, read `knowledge-writing` (see `living-spec-writing` for placement and `.devkit/managed/docs/templates/{knowledge,knowledge-glossary}.md` for formats).
 - For backlog work use `.devkit/managed/docs/templates/{queued-proposal,adaptive-spec}.md`.

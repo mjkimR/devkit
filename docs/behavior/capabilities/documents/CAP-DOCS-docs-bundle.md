@@ -117,7 +117,7 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
    in `.devkit/managed/docs/templates/` with shared fields, type prompts and evidence rows for
    `CAP-DOCS-document-model#knowledge-header`.
 
-6. **Knowledge cue**: The docs context MUST point readers with an open external question and
+6. **Knowledge cue**: The docs context MUST point readers with an open question about an internal or external finding and
    authors with a reusable finding to the relevant on-demand instruction.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 7. **Knowledge lookup guidance**: The `knowledge-usage` instruction MUST demonstrate a bounded
@@ -129,7 +129,7 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 9. **Source applicability**: WHEN an agent applies an explanation, `knowledge-usage` MUST direct
    it to check the supporting passage, version, assumptions and exceptions against the task.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
-10. **Evidence gaps**: IF an external claim is missing, disputed or stale, THEN `knowledge-usage`
+10. **Evidence gaps**: IF a Knowledge claim is missing, disputed or stale, THEN `knowledge-usage`
    MUST distinguish what the available sources support from what remains to investigate within scope.
     Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 11. **Knowledge placement**: WHEN an author curates a reusable finding, `knowledge-writing` MUST
