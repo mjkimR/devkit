@@ -129,3 +129,15 @@ def test_reused_member_first_seen_after_poll_survives_later_gap(tmp_path, monkey
     assert state["outcome"] == "cancelled"
     assert state["managed"] == [ROOT, old, new]
     assert signals == [(4, 201)]
+
+
+def test_replacement_forms_new_group_before_leaving_an_orphan(tmp_path, monkeypatch):
+    old = row(201, 100, "old", 100)
+    new = row(201, 100, "new")
+    leader = row(201, 201, "new")
+    orphan = row(202, 201, "orphan")
+    scans = [[ROOT, old], [new], [leader], [orphan], [orphan], []]
+    state, signals = supervise(tmp_path, monkeypatch, scans, reap=0, cancel=4)
+    assert state["outcome"] == "cancelled"
+    assert state["managed"] == [ROOT, old, new, orphan]
+    assert signals == [(4, 202)]
