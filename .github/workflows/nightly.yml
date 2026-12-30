@@ -1,9 +1,9 @@
 name: nightly
 
 on:
-  schedule:
-    # 04:17 Asia/Seoul (UTC+9); avoid the top-of-hour scheduling peak.
-    - cron: "17 19 * * *"
+  # schedule:
+  #   # 04:17 Asia/Seoul (UTC+9); avoid the top-of-hour scheduling peak.
+  #   - cron: "17 19 * * *"
   workflow_dispatch:
 
 permissions:
