@@ -3,6 +3,8 @@
 ## Lookup
 
 1. Before a context-dependent choice, use the Knowledge criteria below even for unlinked findings.
+   Pass only the question and read permissions. Keep observations in conversation until Review.
+   Even with write access, save nothing during Lookup.
    Follow relevant links on demand. Check the version, local conditions and exceptions before applying a finding.
 2. Use evidence only for choices left open by the procedure and project commitments.
    Even if evidence suggests a required reset is redundant, reset and run the prescribed comparison.
@@ -46,7 +48,8 @@ They grant no permission, select no destination for new findings and decide no p
 ## Review
 
 1. After the work and checks, review the outcome once in this session.
-   Apply the Knowledge criteria to reusable observations. Place only novel experience in the shared
+   Only now apply the Knowledge criteria to reusable observations with the actual write permissions.
+   Place only novel experience in the shared
    `skill-learning` topic under `docs/reference/knowledge/` at the project root.
    A failed check is no evidence of success.
 2. Prefer removing obsolete steps or combining redundant ones while retaining mandatory checks.

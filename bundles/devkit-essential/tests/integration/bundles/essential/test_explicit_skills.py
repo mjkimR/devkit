@@ -415,12 +415,14 @@ def test_skillify_carries_the_lookup_and_review_into_each_local_procedure() -> N
     assert_rule(capture, "before a context-dependent choice", "unlinked", "after the task and checks", "once")
     reuse = (BUNDLE / "skills/kit-skillify/references/reuse.md").read_text()
     assert "kit-skillify" not in reuse
+    assert_rule(reuse, "read permissions", "conversation until Review", "save nothing during Lookup")
     assert_rule(reuse, "choices left open", "required reset", "prescribed comparison")
     criteria, review = reuse.split("## Review")
     assert "skill-learning" not in criteria
     assert_rule(criteria, "knowledge-usage", "knowledge-writing", "docs search", "docs terms", "docs knowledge")
     assert_rule(criteria, "skip repeated evidence", "conflict", "automatically save and report", "another topic")
     assert_rule(criteria, "different wording", "docs resolve", "docs show", "incoming reference", "#<key>")
+    assert_rule(review, "after the work and checks", "actual write permissions")
     assert_rule(review, "only novel experience", "skill-learning")
     assert_rule(review, "obsolete steps", "mandatory checks", "remaining risk")
     assert_rule(review, "conflicts", "changed judgments", "one decision batch", "before and after", "dependencies")
