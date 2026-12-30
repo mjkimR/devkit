@@ -1,0 +1,32 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T05:00:30.484549Z'
+status: completed
+summary: Independent reviewer verified both Living Spec targets and no remaining planned markers. Two implementation gaps against the capability require repair.
+findings:
+- issue: OFF removes the required simplification check from requested maintenance.
+  evidence: docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:409–413,463–464 preserves simplification and requested maintenance. bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-skillify/SKILL.md:73–79 omits Review for OFF. references/reuse.md:49–56 lacks the check from lines 87–88.
+  failure_condition: An OFF skill can propose a requested safeguard without first checking whether removing obsolete steps or combining redundant ones addresses the risk.
+  suggested_action: Put the safeguard check in shared Changes, have enabled Review use it and verify OFF retains it without starting automatic review.
+  resolution: open
+  severity: P1
+- issue: The creator limits full unverified evidence instructions to untried steps.
+  evidence: docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:449–451 requires full verification criteria for every unsupported step. bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-skillify/SKILL.md:30–34 simply keeps failed and missing checks visible.
+  failure_condition: A mixed request retains a step with a failed or missing check without marking it unverified or explaining how to establish success.
+  suggested_action: Apply full unverified treatment to all steps without passing evidence and cover attempted steps in the test.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh reviewer with emulated boundaries. Tree, HEAD and index snapshots matched, no out-of-scope reads reported.
+unverified_areas:
+- Static review without rerunning the fresh readers.
+checks:
+  policy: PASS task and approach matched
+  head: PASS unchanged
+  reconciliation: FAIL two mismatches against CAP-DIST-essential-bundle
+  tests: SKIP no probes or reruns
+diff_scope:
+  base: d118cace4f66517c4042994d06cd376517dd90f1
+  head: 75304d43f09b3d43ff63f8beb250e4c58c15f3ce

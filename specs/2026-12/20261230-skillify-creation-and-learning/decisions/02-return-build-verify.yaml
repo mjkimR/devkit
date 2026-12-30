@@ -1,0 +1,8 @@
+request: return:build-verify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: build-verify
+note: Repair both reconciliation findings in the Skillify instructions and tests.
+by: host
+at: '2026-12-30T05:00:34.748391Z'
