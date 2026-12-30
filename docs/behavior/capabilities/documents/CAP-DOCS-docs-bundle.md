@@ -123,6 +123,7 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 6. **Knowledge cue**: The docs context MUST direct readers with an open question about an internal or external finding
    to read-only lookup and authors to `knowledge-writing` for curation only on user request or at a workflow step
    that explicitly enables automatic curation.
+   Without either trigger, lookup and reuse produce neither Knowledge edits nor unsolicited curation candidates.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 7. **Knowledge lookup guidance**: The `knowledge-usage` instruction MUST demonstrate a bounded
    Knowledge-only lookup combining a reported symptom with a neutral English rewrite.
