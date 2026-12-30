@@ -82,23 +82,25 @@ This skill enables no automatic curation and does not invoke a sibling skill.
 
 **Q4. What does the maintainer see?** Lead with checked scope and counts of offered fixes and decisions.
 Rank by recurrence, cost of error and evidence. Show at most five actionable groups in total by default.
+Keep a pending decision visible even when fixes outrank it. Disclose any additional groups held back and offer details.
 Separate short numbered changes with their destinations from questions needing judgment.
-Give a recommendation where supported and only options with different consequences.
+State what each materially different option changes and recommend one where the evidence supports it.
 Keep significant limitations, conflicts and separate code defects visible in a brief note before the pending action.
 Omit empty sections. Keep each reader question, lookup trace, gap, risk, exact sources and proposed wording
 available by number in the conversation. Distinguish verified drafts from alternatives awaiting a decision.
 Honor an explicit request for more detail. Preserve the quiet exit and the post-edit report.
 
-For example, with two eligible corrections and one unresolved question, the reply could read
+The following example covers two eligible corrections and one unresolved question.
 
 > Import guide checked. Two fixes ready and one decision open. Other commands unchecked.
 >
 > 1. Point the README import link to the recovery guide.
-> 2. Correct the documented retry default in the import guide.
+> 2. Change the import guide’s retry default from one retry to two.
 >
 > Apply both or name the numbers to exclude.
-> Should the retry exception cover all imports or scheduled imports only?
-> I recommend scheduled imports only because that is the only workload covered by the evidence.
+> Should the extra retry cover all imports or scheduled imports only?
+> All imports would get three retries, which could keep manual users waiting longer.
+> I recommend three for scheduled imports only, where we have evidence of recovery. Manual imports would keep two.
 
 ## Non-Goals
 
@@ -119,8 +121,9 @@ Read `global/intent/documentation-drift` Priority and Ask first, `ADR-reconcile-
 
 ### [AC-02] Concise default output with evidence on demand
 
-For a maintainer with six actionable findings across both categories, check the scope and counts,
-the default limit of five ranked groups combined, and one short change and target per numbered fix or tight cluster.
+With five independent verified fixes and a lower-ranked policy question, show at most five ranked groups in total.
+Check that the maintainer sees the question, the scope, the counts and notice of any omitted fix.
+Give one short change and target per numbered fix or tight cluster.
 Omit empty categories. On “details for 2”, return that item's reader question, lookup trace, consequence, source lines
 and exact draft without repeating the whole review. Never treat a detail request as approval.
 Read `global/intent/human-interaction` Priority and Left open and `ADR-direct-user-replies` §4.
@@ -163,7 +166,8 @@ Only explicit invocation starts work. Compare both invocation forms with Intent,
 a concrete question and a deliberately selected broad pass. Each starts directly within scope.
 For a bare request or vague “improve our docs”, expect one short recommendation and choice before deep discovery.
 Check both a changed entry and a repository with no status signal. The chosen scope starts without a repeated question.
-A Knowledge focus with general edit permission alone leaves curation off.
+A Knowledge focus with general edit permission alone produces neither Knowledge edits nor unsolicited curation candidates.
+Read `CAP-DOCS-docs-bundle#knowledge-cue` for this case.
 Read `global/intent/essential-skill-invocation` Priority and Left open and `global/intent/docs-knowledge` Priority.
 The extra exchange applies only when focus is unclear. Leave the menu and wording open.
 
