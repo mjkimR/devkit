@@ -16,6 +16,7 @@ from devkit_dist.features.search import (
     SearchContribution,
     SearchDocument,
     SearchExtraMissingError,
+    SearchHit,
     SearchIndex,
     SearchMode,
 )
@@ -149,3 +150,21 @@ def test_lexical_batch_never_imports_dense_dependencies() -> None:
         "assert not {'numpy', 'tokenizers'} & set(sys.modules)\n"
     )
     subprocess.run([sys.executable, "-c", probe], check=True)
+
+
+def test_hybrid_boost_precedes_each_vote_and_cannot_admit_filtered_hits(embedder: Embedder) -> None:
+    calls: list[str] = []
+
+    def boost(query: str, hits: Sequence[SearchHit]) -> dict[str, float]:
+        assert list(hits) == sorted(hits, key=lambda hit: (-hit.score, hit.id))
+        calls.append(query)
+        return {"B": 1.0, "absent": 2.0}
+
+    index = SearchIndex(DOCUMENTS, embedder=embedder, hybrid_boost=boost)
+    for mode in (SearchMode.DENSE, SearchMode.LEXICAL):
+        assert index.search("trim", mode=mode) == SearchIndex(DOCUMENTS, embedder=embedder).search("trim", mode=mode)
+    assert calls == []
+    result = index.search_many(["trim", "sprite", "trim"], mode=SearchMode.HYBRID)
+    assert calls == ["trim", "sprite"]
+    assert result.hits[0] == BatchSearchHit("B", 1.0, (SearchContribution(1, 1), SearchContribution(2, 1)))
+    assert {hit.id for hit in result.hits} == {"A", "B", "C"}

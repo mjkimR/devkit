@@ -1,0 +1,22 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T05:58:26.061031Z'
+status: completed
+summary: Independent reviewer reproduced lost heading evidence after a leading blank line. Scope, pins, distinct votes and modes otherwise preserved.
+findings:
+- issue: Leading blank line hides the first matching heading.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/passage_ranking.py:98
+  failure_condition: A blank line follows frontmatter before the first heading.
+  suggested_action: Recognize this Markdown layout and add a regression case.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated isolation with read-only reviewer and matching host snapshots.
+checks:
+  probe: PASS reproduced reversal with constant embeddings
+  tests: SKIP author ran 219 tests at f975ebfeb
+diff_scope:
+  base: ce33449ce12849ce1eb74acabed1458c0340f11f
+  head: f975ebfeb15e2f86303528f20689f2a5c0abeb01

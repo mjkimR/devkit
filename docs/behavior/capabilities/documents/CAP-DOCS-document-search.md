@@ -19,7 +19,7 @@ created_at: 2026-10-13
 
 `devkit docs search` finds documents by meaning when the exact ID is not known. The ranking is devkit's
 (`CAP-SRCH-document-search`); devkit-docs adds the document search policy on top
-(`ADR-document-system`): which documents are candidates, which fields are embedded, exact-match pinning and glossary
+(`ADR-document-system`): which documents are candidates, which fields are embedded, passage ranking, exact-match pinning and glossary
 expansion. Going from a known ID to its path stays `devkit docs resolve` (`CAP-DOCS-document-lookup`).
 
 Scope: all
@@ -114,6 +114,21 @@ Applies: global/intent/documents-in-development
     sequence. Never match additions again. Preserve the votes of **Separate expansion**.
 17. **Knowledge hit context**: WHERE selection is Knowledge-only, search MUST identify each hit by
     canonical address, topic, source section, path, line and reason as described in §4.2.
+
+### Hybrid passage ranking
+
+For each distinct expansion, start with the scoped hybrid ranking of `CAP-SRCH-document-search`.
+Boost only its first 60 hits, independently of the requested output limit.
+Keep every eligible hit for voting. Rerank by descending adjusted score and then by ascending ranking key
+before computing contributions. Exact pins retain their original precedence.
+Lexical and dense modes keep their original scores.
+
+The boost rewards specific English terms in the title, summary and ID, terms occurring together under
+a matching heading, repeated passages and references from other selected documents.
+Frequency and reference counts use only the selected scope. Repetition and reference bonuses are capped.
+Knowledge pages use the summary and situations together. Glossary entries use their own name, definition
+and entry text. Their parent does not lend them another entry's evidence.
+An expansion without informative English terms or digits keeps its hybrid order.
 
 ## 4. Interfaces & Data Contracts
 

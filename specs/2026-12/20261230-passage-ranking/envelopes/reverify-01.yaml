@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T05:59:39.269650Z'
+status: completed
+review: review-01.yaml
+summary: Author verified the reviewer case with zero, one and three leading newlines and reran the multi-query suite.
+findings:
+- issue: Leading blank line hides the first matching heading.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/passage_ranking.py:98
+  failure_condition: A blank line follows frontmatter before the first heading.
+  suggested_action: Recognize this Markdown layout and add a regression case.
+  resolution: resolved
+  severity: P2
+checks: {}

@@ -12,7 +12,7 @@ ranked.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
 from devkit_dist.features.search.models.contracts import (
@@ -38,6 +38,9 @@ class SearchIndex:
     The embedding model is loaded, and the documents embedded, on the first dense,
     hybrid or ``auto`` search, so a lexical search never imports numpy. Pass
     ``embedder`` to share one loaded model between indexes.
+    An optional hybrid_boost receives each query and its ordered hybrid hits.
+    It supplies nonnegative additions by id before cross-query voting.
+    Only hits already in the hybrid ranking can receive a boost.
     """
 
     def __init__(
@@ -46,6 +49,7 @@ class SearchIndex:
         *,
         embedder: Embedder | None = None,
         model: str = DEFAULT_MODEL,
+        hybrid_boost: Callable[[str, Sequence[SearchHit]], Mapping[str, float]] | None = None,
     ) -> None:
         self.documents = tuple(documents)
         ids = [document.id for document in self.documents]
@@ -54,6 +58,7 @@ class SearchIndex:
         self._bm25 = Bm25([f"{document.metadata}\n{document.body}" for document in self.documents])
         self._embedder = embedder
         self._model = model
+        self._hybrid_boost = hybrid_boost
         self._vectors: np.ndarray | None = None
         self._dense_available: bool | None = None
 
@@ -94,7 +99,7 @@ class SearchIndex:
         The lexical ranking keeps documents whose BM25 score is positive and at
         least ``min_score``; the dense ranking those whose cosine similarity is
         positive and at least ``min_similarity``. A hybrid hit is in at least one
-        of the two and scores its fused value.
+        of the two and scores its fused value plus any caller boost.
         """
         return self._search(query, self.resolve_mode(mode), min_score, min_similarity)
 
@@ -157,6 +162,10 @@ class SearchIndex:
                     [hit.id for hit in self._dense(query, min_similarity)],
                 ]
             )
+            if fused and self._hybrid_boost is not None:
+                boosts = self._hybrid_boost(query, _ranked(fused.items(), 0.0))
+                for key in fused:
+                    fused[key] += max(0.0, boosts.get(key, 0.0))
             hits = _ranked(fused.items(), 0.0)
         return hits
 
