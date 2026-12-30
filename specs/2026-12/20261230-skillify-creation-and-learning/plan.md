@@ -53,3 +53,40 @@ Record setup and distribution apart from fixture evidence and untried real steps
 
 Run `just lint-check`, `just check`, `just test-affected --base d118cace4f66517c4042994d06cd376517dd90f1` and its
 `--tier e2e` selection, `just rules-check --ci --base d118cace4f66517c4042994d06cd376517dd90f1` and `uv run devkit sync --check`.
+
+## Verification observations
+
+Compared with the verified-only gate and unconditional review at the Planning baseline
+`113d052900904e5d3a21347a11f420072b6d46fd`, the creator now admits all three inputs.
+The following creation counts are conversational walkthroughs using the revised text.
+A supplement and a proposed reset removal were assumed available only for actual work.
+
+| Input and response | Questions | Reviews | Supplements | Decision batches |
+| --- | ---: | ---: | ---: | ---: |
+| Experience, prior OFF | 0 | 0 | 0 | 0 |
+| Experience, prior ON | 0 | 1 | 1 | 1 |
+| Requirements, silence | 1 | 0 | 0 | 0 |
+| Requirements, affirmative | 1 | 0 | 0 | 0 |
+| Mixed, unclear | 1 | 0 | 0 | 0 |
+| Mixed, affirmative | 1 | 1 | 1 | 1 |
+
+Each new case yields one local skill. A failed check alone or absent input yields none.
+An unselected match retains its activation and gets no creation prompt or duplicate on refusal.
+One overlapping review suffices. Stale edits, declined reset removal and dependents stay unapplied.
+Repeated evidence alone gives no proposal. Missing write scope leaves a gap.
+The initial nested scratch root was rejected before sync. Retried with pytest-managed project roots
+after checking the root requirement. A walkthrough found a saved match could bypass an unfinished sync. The match branch now explicitly
+resumes distribution after a source and permissions check. Permission denial was simulated.
+
+Two isolated pytest probes assembled sample sources using the actual instruction blocks and local references.
+The bundle CLI validated and planned the preset. Native sync and its read-only check (dry run without preview)
+reported zero drift after deployment. All six projected Codex procedures, references and explicit activation
+policies matched the receipt. A second fixture switched the two experience skills at source, resynced and
+observed zero actions on repeat. The creator was absent throughout.
+
+Fresh readers ran both stale and clean cases independently on each of the six projected copies and the
+two switched copies. All 16 comparisons returned 42 and exit 0, resetting only on the stale input.
+Clean read the cache. No learning questions on use. Each ON run reviewed once and each OFF run skipped it.
+Missing docs support left zero actual Knowledge edits or proposals. The authorized supplement, citation
+checks and declined removal were simulated. The exercise used explicit prompts and read-only fixture copies.
+No host UI was involved. It proves neither a real generator run nor real timing results or clock availability.

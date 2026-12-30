@@ -103,5 +103,9 @@ default_preset = "tasks"
    Inspect `.agents/skills/<name>/` for Codex or Antigravity and `.claude/skills/<name>/` for Claude Code.
    Check Codex implicit invocation is off, Claude model invocation disabled and the explicit trigger in the body.
 6. Verify a fresh reader can invoke the projected skill and run its checks without the creator or this conversation.
-   Use a safe fixture. If blocked, report which setup, source and projection checks passed and what is missing.
+   Follow local references and exercise required checks and an unaffected case on an authorized safe fixture.
+   If only loading is safe, report just that and list unverified checks.
+   Never count a fixture as proof of an untried real step.
+   If blocked, preserve the source and report which setup, source and projection checks passed and what is missing.
+   Recheck sources and permissions before retrying.
    Never claim readiness from a preview alone.

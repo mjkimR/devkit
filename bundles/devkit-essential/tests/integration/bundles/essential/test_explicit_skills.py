@@ -12,6 +12,10 @@ from pathlib import Path
 
 import pytest
 from devkit_dist.features.distribution.services.bundles import load_bundle
+from devkit_dist.features.distribution.services.installation.config import update_config
+from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
+from devkit_dist.features.distribution.services.installation.receipt import read_receipt
+from devkit_dist.features.distribution.usecases.sync import sync_project
 from distsupport.guidance import assert_rule, blocks
 
 PACKAGE = Path(__file__).resolve().parents[4]
@@ -409,18 +413,43 @@ def test_polish_matches_isolated_comparisons_to_changed_decisions() -> None:
 
 
 @pytest.mark.contract(SELF_CONTAINED)
-def test_skillify_carries_the_lookup_and_review_into_each_local_procedure() -> None:
+def test_skillify_separates_step_evidence_from_learning_consent() -> None:
+    capture = _skill("kit-skillify")
+    assert_rule(capture, "future work", "without performing it")
+    assert_rule(capture, "observations", "requested steps", "inferred assumptions", "passing check", "observed result")
+    assert_rule(capture, "unverified", "prerequisites", "verification method", "observable pass condition")
+    assert_rule(capture, "performance comparison", "matching conditions", "unverified", "no speedup")
+    assert_rule(capture, "unselected", "preserve", "match alone never starts")
+    assert_rule(capture, "already matches", "without a creation question", "even on refusal", "adding or removing")
+    assert_rule(capture, "distribution retry", "saved source and permissions", "resume incomplete checks")
+    assert_rule(capture, "explicit ON or OFF", "ask once before writing", "chance to answer")
+    assert_rule(capture, "default is OFF", "knowledge", "propose changes")
+    assert_rule(capture, "recommend ON", "reason specific", "silence", "unclear reply", "OFF", "retries")
+    assert_rule(capture, "with OFF", "omit every review call and link")
+    assert_rule(capture, "with OFF", "skip automatic review", "writes", "proposals", "at creation and use")
+    assert_rule(capture, "only with ON", "actual work", "requirements alone", "defer review")
+    assert_rule(capture, "distribution checks separately from step evidence")
+
+
+@pytest.mark.contract(SELF_CONTAINED)
+def test_skillify_copies_lookup_for_every_skill_and_review_only_on_request() -> None:
     capture = _skill("kit-skillify")
     assert_rule(capture, "conversation only", "work and checks finish")
     assert_rule(capture, "already matches", "reuse its source", "single decision batch")
     assert_rule(capture, "mandatory checks", "lookup fails")
     assert_rule(capture, "copy", "references/reuse.md", "new skill's own")
-    assert_rule(capture, "before a context-dependent choice", "unlinked", "after the task and checks", "once")
+    assert_rule(capture, "before a context-dependent choice", "unlinked")
+    assert_rule(capture, "only with ON", "append this call")
+    assert_rule(capture, "after the task and checks", "once", "[Review](references/reuse.md)")
     reuse = (BUNDLE / "skills/kit-skillify/references/reuse.md").read_text()
     assert "kit-skillify" not in reuse
-    assert_rule(reuse, "read permissions", "conversation until Review", "save nothing during Lookup")
+    assert_rule(reuse, "read permissions", "conversation until work and checks finish", "save nothing during Lookup")
     assert_rule(reuse, "choices left open", "required reset", "prescribed comparison")
-    criteria, review = reuse.split("## Review")
+    common, review = reuse.split("## Review")
+    assert "review" not in common.lower()
+    criteria, changes = common.split("## Changes")
+    assert_rule(criteria, "read-only lookup stop here", "permits writes")
+    assert_rule(changes, "requested maintenance", "never ask for a learning choice", "evidence labels")
     assert "skill-learning" not in criteria
     assert_rule(criteria, "knowledge-usage", "knowledge-writing", "docs search", "docs terms", "docs knowledge")
     assert_rule(criteria, "skip repeated evidence", "conflict", "automatically save and report", "another topic")
@@ -428,9 +457,11 @@ def test_skillify_carries_the_lookup_and_review_into_each_local_procedure() -> N
     assert_rule(review, "after the work and checks", "actual write permissions")
     assert_rule(review, "only novel experience", "skill-learning")
     assert_rule(review, "obsolete steps", "mandatory checks", "remaining risk")
-    assert_rule(review, "conflicts", "changed judgments", "one decision batch", "before and after", "dependencies")
-    assert_rule(review, "recheck", "approved", "declined", "deferred", "stale", "without another round")
-    assert_rule(review, "bundle validate", "bundle plan", "sync --check", "fresh use")
+    assert_rule(changes, "conflicts", "changed judgments", "one decision batch", "before and after", "dependencies")
+    assert_rule(changes, "recheck", "approved", "declined", "deferred", "stale", "without another round")
+    assert_rule(review, "unverified steps and assumptions", "out of Knowledge")
+    assert_rule(review, "overlapping reviews", "Changes")
+    assert_rule(changes, "bundle validate", "bundle plan", "sync --check", "fresh use")
 
 
 @pytest.mark.contract(SELF_CONTAINED)
@@ -440,6 +471,7 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
     assert_rule(setup, "only missing setup", "permission")
     assert_rule(setup, "collision", "never overwrite", "managed files or projections")
     assert_rule(setup, "sync --check", "receipt", "actual host copy")
+    assert_rule(setup, "safe fixture", "unaffected case", "only loading", "recheck sources", "retrying")
     package, header, asset = re.findall(r"```toml\n(.*?)```", setup, re.DOTALL)
     provider = tomllib.loads(package)["project"]["entry-points"]["devkit.bundles"]
     root = tmp_path / "src" / provider["orchard"] / "bundle"
@@ -451,3 +483,36 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
     assert bundle.name == "orchard"
     assert bundle.select(["tasks"]) == {"regenerate-fixtures"}
     assert bundle.assets[0].invocation == "user"
+
+    # Exercise the actual copy boundary and both source edits without installing the creator.
+    capture = _skill("kit-skillify")
+    reuse = (BUNDLE / "skills/kit-skillify/references/reuse.md").read_text()
+    instructions = capture.split("## 3. Write and verify")[1]
+    common, enabled = instructions.split("Only with ON, include the full reference")
+    procedure = "\n".join(re.findall(r"^   > (.+)$", common, re.MULTILINE))
+    call = re.findall(r"^   > (.+)$", enabled, re.MULTILINE)
+    assert len(call) == 1 and "[Review]" in call[0]
+    assert "[Lookup]" in procedure and "[Changes]" in procedure
+    provider_bundle = InstalledBundle("orchard-devkit", bundle.version, bundle)
+    update_config(tmp_path, presets={"orchard": ["tasks"]}, agents=["codex"])
+    reference = skill / "references/reuse.md"
+    reference.parent.mkdir()
+    router = skill / "SKILL.md"
+    header_text = router.read_text()
+    for learning in (False, True, False):
+        router.write_text(header_text + procedure + ("\n" + call[0] if learning else ""))
+        reference.write_text(reuse if learning else reuse.split("## Review")[0])
+        sync_project(tmp_path, [provider_bundle])
+        receipt = read_receipt(tmp_path)
+        assert receipt is not None
+        assert [a.id for a in receipt.assets("skill")] == ["regenerate-fixtures"]
+        projected = tmp_path / ".agents/skills/regenerate-fixtures"
+        body = (projected / "SKILL.md").read_text()
+        assert body == router.read_text()
+        assert set(LINK.findall(body)) == {"references/reuse.md"}
+        guide = (projected / "references/reuse.md").read_text()
+        assert guide == reference.read_text()
+        assert "## Lookup" in guide and "## Changes" in guide
+        assert ("[Review]" in body) == ("## Review" in guide) == learning
+        assert ("skill-learning" in guide) == learning
+        assert "allow_implicit_invocation: false" in (projected / "agents/openai.yaml").read_text()
