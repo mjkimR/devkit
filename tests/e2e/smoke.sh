@@ -515,7 +515,7 @@ for document_id in (
     "ARCH-01-introduction-and-goals", "ARCH-03-context", "ARCH-05-1-containers",
     "ARCH-05-2-components", "ARCH-06-runtime-view", "ARCH-07-deployment", "ARCH-08-cross-cutting",
 ):
-    assert index.resolve(document_id).path == f"docs/architecture/{document_id}.md"
+    assert index.resolve(document_id).path == f"docs/system/architecture/{document_id}.md"
 '
     uv run devkit docs resolve ARCH-03-context ARCH-07-deployment ARCH-08-cross-cutting >/dev/null
     uv run devkit sync --check >/dev/null
