@@ -343,6 +343,13 @@ def test_installed_adaptive_dev_with_spec(tmp_path: Path, installation: Installa
             "docs": json.loads(consumer.cli("get-context", "docs"))["constitution"],
         },
     )
+    first_query = (
+        'uv run devkit docs search "<original>" --query "<neutral English rewrite>" '
+        "--kind knowledge --limit 5 --explain"
+    )
+    for key in ("docs/AGENTS.md", "development/AGENTS.md", "essential/subagents/scout.md"):
+        assert first_query in rendered[key] and "knowledge-usage" in rendered[key], key
+    assert "uv run devkit docs resolve '<address>' MAT-example" in rendered["docs/instructions/knowledge-usage.md"]
     assert "knowledge-usage" in context["constitution"]
     assert "knowledge-writing" in context["constitution"]
     assert "only on explicit user request" in context["constitution"]

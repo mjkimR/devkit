@@ -234,7 +234,11 @@ def test_installed_symptom_and_both_senses_before_topic(atlas: Path) -> None:
         "only on explicit user request",
         "workflow explicitly enables automatic curation",
     )
+    assert_rule(context["constitution"], "knowledge-usage", "before broad grep", "--kind knowledge", "metadata")
     usage = instructions["knowledge-usage"].read_text()
+    assert_rule(usage, "neutral English query yourself", "original wording", "supplemental", "concise equivalent")
+    assert_rule(usage, "known Knowledge address", "docs show", "before broad grep")
+    assert_rule(usage, "unavailable or still empty", "gap", "permitted independent work")
     assert_rule(usage, "lookup read-only", "verify a correction", "write access", "knowledge-writing")
     example = dedent(usage.split("```sh\n")[1].split("```")[0]).replace("\\\n", " ")
     search, both = (shlex.split(line)[4:] for line in example.strip().splitlines())
@@ -249,6 +253,9 @@ def test_installed_symptom_and_both_senses_before_topic(atlas: Path) -> None:
         "5",
         "--explain",
     ]
+    cue = next(item for item in context["constitution"].split("`") if item.startswith("uv run devkit docs search"))
+    original, rewrite = search[1], search[3]
+    assert shlex.split(cue.replace("<original>", original).replace("<neutral English rewrite>", rewrite))[4:] == search
     assert both == ["terms", "pivot"]
     pages = [[row["address"] for row in _docs(atlas, *search)["hits"]] for _ in range(2)]
     assert pages[0] == pages[1] and len(pages[0]) == len(set(pages[0])) <= 5
@@ -301,7 +308,15 @@ def test_corrected_claim_from_fresh_consumer_commit(atlas: Path) -> None:
     assert "KN-trim" in {item["address"] for item in hits}
     shown = invoke(atlas, "docs", "show", "KN-trim").stdout
     assert "in pixels for v1" in shown and "For v2 multiply" in shown
-    (report,) = _docs(atlas, "resolve", "MAT-atlas")["documents"]
+    usage = (atlas / ".devkit/managed/docs/instructions/knowledge-usage.md").read_text()
+    command = next(item for item in usage.split("`") if item.startswith("uv run devkit docs resolve"))
+    assert shlex.split(command) == ["uv", "run", "devkit", "docs", "resolve", "<address>", "MAT-example"]
+    assert "Evidence: `MAT-atlas` | Placement | 2" in shown
+    args = shlex.split(command.replace("<address>", "KN-trim").replace("MAT-example", "MAT-atlas"))
+    finding, report = _docs(atlas, *args[4:])["documents"]
+    assert finding["path"] == page.relative_to(atlas).as_posix()
+    assert report["path"] == "docs/reference/materials/atlas.md"
+    assert _docs(atlas, "resolve", "MAT-atlas")["documents"] == [report]
     assert "samples.txt" in _git(atlas, "show", "HEAD:" + report["path"])
     samples = _git(atlas, "show", "HEAD:docs/reference/materials/samples.txt")
     assert "v1 offset in pixels: 4" in samples and "v2 offset in frame widths: 0.25 for width 16" in samples
@@ -328,6 +343,8 @@ def test_installed_citation_and_repair_limits(atlas: Path) -> None:
     usage = (folder / "knowledge-usage.md").read_text()
     writing = (folder / "knowledge-writing.md").read_text()
     assert_rule(usage, "internal and external findings", "read permissions")
+    assert_rule(usage, "exact page or entry address", "same call", "parse memo writes even on errors")
+    assert_rule(usage, "Material alone", "ordinary transient parse memo", "locations only", "read the cited passage")
     assert_rule(usage, "project choices", "owner metadata")
     assert_rule(writing, "without judging necessity or reuse", "internal or external findings", "team benchmark")
     assert_rule(writing, "verify each claim", "project adoption decisions with their owners")

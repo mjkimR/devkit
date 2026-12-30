@@ -121,6 +121,10 @@ def test_the_subagents_preset_projects_each_generic_subagent(synced: Path, name:
     assert metadata == {"name": name, "description": description, **fixed, **settings, **model}
     assert f"Role contract: `.devkit/managed/essential/subagents/{name}.md`." in prompt
     assert f"Host projection: {status}." in prompt
+    if name == "scout":
+        assert_rule(prompt, "only without a role file", "docs support is available", "assignment permits discovery")
+        assert_rule(prompt, "knowledge-usage", "before broad grep", "--query", "English rewrite", "--kind knowledge")
+        assert_rule(prompt, "local-only checks", "known addresses", "metadata", "unavailable or empty", "gap")
 
 
 @pytest.mark.contract("CAP-DIST-agent-projections#generic-subagents")

@@ -238,6 +238,21 @@ def _snapshot(root: Path) -> dict[Path, tuple[int, int, bytes]]:
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#memo-writes")
+def test_material_alone_can_populate_the_workspace_memo(pivots: Path, write: Write) -> None:
+    (pivots / ".devkit/transient").mkdir()
+    path = "docs/reference/materials/MAT-export-demo.md"
+    original = (pivots / path).read_bytes()
+    (document,) = _json(pivots, "resolve", "MAT-export-demo")["documents"]
+    assert document["path"] == path
+    assert path in json.loads((pivots / MEMO).read_bytes())["entries"]
+    write("docs/added.md", "---\nid: UC-added\n---\n")
+    _json(pivots, "resolve", "MAT-export-demo")
+    assert "docs/added.md" in json.loads((pivots / MEMO).read_bytes())["entries"]
+    assert (pivots / path).read_bytes() == original
+
+
+@pytest.mark.contract("CAP-DOCS-document-lookup#knowledge-reads")
+@pytest.mark.contract("CAP-DOCS-document-model#memo-writes")
 @pytest.mark.parametrize("state", ["cold", "warm", "stale", "malformed"])
 def test_explicit_reads_do_not_write_even_on_failure(
     pivots: Path, write: Write, monkeypatch: pytest.MonkeyPatch, state: str
@@ -260,6 +275,28 @@ def test_explicit_reads_do_not_write_even_on_failure(
         patch.object(memo.ParseMemo, "open", wraps=memo.ParseMemo.open) as opened,
         patch.object(memo, "atomic_write_bytes", wraps=memo.atomic_write_bytes) as writer,
     ):
+        combined = _json(pivots, "resolve", PIVOT, material, "MAT-rotation-demo")
+        (entry,) = combined["entries"]
+        assert (entry["id"], entry["document"], entry["path"], entry["line"]) == (
+            PIVOT,
+            "KN-animation-glossary",
+            ANIMATION,
+            11,
+        )
+        assert [(doc["id"], doc["path"]) for doc in combined["documents"]] == [
+            (source, f"docs/reference/materials/{source}.md") for source in (material, "MAT-rotation-demo")
+        ]
+        # Resolving both paths does not establish a citation.
+        assert "MAT-rotation-demo" not in _run(pivots, "show", PIVOT).stdout
+        page = _json(pivots, "resolve", "KN-trim-offset", material)
+        assert [doc["path"] for doc in page["documents"]] == [
+            "docs/reference/knowledge/animation/KN-trim-offset.md",
+            f"docs/reference/materials/{material}.md",
+        ]
+        partial = _json(pivots, "resolve", PIVOT, material, "MAT-missing", code=2)
+        assert partial["entries"] == [entry]
+        assert partial["documents"] == combined["documents"][:1]
+        assert partial["errors"][0]["code"] == "DOCS_ID_UNRESOLVED"
         result = _json(pivots, "resolve", "UC-first", ALIAS, "KN-missing", code=2)
         assert result["entries"][0]["name"] == ("Pivot" if state == "warm" else "Updated")
         _json(pivots, "resolve", "KN-old")

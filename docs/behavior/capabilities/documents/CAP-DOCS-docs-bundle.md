@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-docs-bundle
 title: Docs Bundle
-summary: "The docs:core bundle ships read-only Knowledge lookup and curation guidance for user requests and explicitly enabled workflows, plus writing instructions, rules, templates and the doc-writer role. The optional docs-skeleton preset seeds missing files."
+summary: "The docs:core bundle guides agents through Knowledge search with an English rewrite, source verification and authorized curation. It ships writing instructions, rules, templates and the doc-writer role, with optional seeding through docs-skeleton."
 area: documents
 status: active
 created_at: 2026-12-09
@@ -124,18 +124,23 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
    `CAP-DOCS-document-model#knowledge-header`.
 
 6. **Knowledge cue**: The docs context MUST direct readers with an open question about an internal or external finding
-   to read-only lookup and authors to `knowledge-writing` for curation only on user request or at a workflow step
+   to read-only Knowledge search before broad file scans and authors to `knowledge-writing` for curation only on user request or at a workflow step
    that explicitly enables automatic curation.
    Without either trigger, lookup and reuse produce neither Knowledge edits nor unsolicited curation candidates.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
-7. **Knowledge lookup guidance**: The `knowledge-usage` instruction MUST demonstrate a bounded
-   Knowledge-only lookup combining a reported symptom with a neutral English rewrite.
+7. **Knowledge lookup guidance**: For discovery within scope, the docs context and `knowledge-usage` MUST
+   show a Knowledge-only search combining the original wording with an agent-written neutral English
+   rewrite, with explanations and a limit of five hits.
+   Settled questions, local-only checks and known addresses need no discovery search.
+   Project choices follow owner metadata and references even on retry.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 8. **Sense selection**: WHEN a spelling has several meanings, `knowledge-usage` MUST direct
    readers to compare accessible meanings before narrowing by topic and following the selected address.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 9. **Source applicability**: WHEN an agent applies an explanation, `knowledge-usage` MUST direct
    it to check the supporting passage, version, assumptions and exceptions against the task.
+   For Material citations, resolve the exact Knowledge address and cited IDs together under
+   `CAP-DOCS-document-lookup#knowledge-reads`. Check the evidence row to establish the citation.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 10. **Evidence gaps**: IF a Knowledge claim is missing, disputed or stale, THEN `knowledge-usage`
    MUST distinguish what the available sources support from what remains to investigate within scope.
