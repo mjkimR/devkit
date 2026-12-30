@@ -1,0 +1,25 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T06:00:07.894352Z'
+status: completed
+summary: Independent reviewer verified seven targets across AC-01 to AC-06. Shared capability omits the unsolicited candidate restriction.
+findings:
+- issue: The shared capability omits unsolicited curation candidates when neither trigger applies.
+  evidence: AC-01 and knowledge-writing.md lines 11-13 prohibit unsolicited candidates. CAP-DOCS-docs-bundle lines 123-125 require only read-only lookup.
+  failure_condition: A reader might suggest a Knowledge entry after an ordinary diagnosis without being asked.
+  suggested_action: Include the no-candidate condition in the Knowledge cue.
+  resolution: open
+  severity: P2
+assumptions:
+- Fresh reviewer with emulated isolation. Matching tree, HEAD and index snapshots. No outside reads.
+unverified_areas:
+- No live agent trial. Reviewer did not rerun tests.
+checks:
+  diff: PASS git diff --check and HEAD identity
+  tests: SKIP caller reported 11348 passed and 4 skipped in envelopes/review-01.yaml at e5fad2fbbbd4ebf6dafde3772fd89b1735c7d142
+diff_scope:
+  base: ce33449ce12849ce1eb74acabed1458c0340f11f
+  head: 7481d4d78bdb4de73bf1d0cc4fe5e476f3cfbcd1
+activity_effort: medium
