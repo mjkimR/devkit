@@ -6,10 +6,10 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 
 | Change | Check this if the project has… |
 | --- | --- |
-| [Unreleased Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
-| [Unreleased milestone membership](#milestone-membership) | Proposal placement, milestone references or proposal creation scripts |
-| [Unreleased essential skills](#essential-skill-names) | Essential skills, a custom moonshot role or a separate moonshot selection |
-| [Unreleased since 0.3.0](#grouped-document-paths) | Documents under old paths, including package roots and archives |
+| [0.4.0 Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
+| [0.4.0 milestone membership](#milestone-membership) | Proposal placement, milestone references or proposal creation scripts |
+| [0.4.0 essential skills](#essential-skill-names) | Essential skills, a custom moonshot role or a separate moonshot selection |
+| [0.4.0 grouped document paths](#grouped-document-paths) | Documents under old paths, including package roots and archives |
 | [0.3.0](#030-paired-development) | Standalone SDD or Adaptive packages, selections, overrides or receipts |
 | [0.2.1](#021-response-style) | A `response-style` selection or deployment |
 | [0.2.0 Git paths](#020-path-migration) | Git requirements or source entries with old subdirectories |
@@ -21,7 +21,7 @@ one [upgrade plan](INSTALL_GUIDE.md#upgrade-an-existing-installation). For stand
 packages, use the paired procedure in place of the ordinary upgrade. Complete removals that need the
 old runtime before replacing it. Check document paths before the first sync with the new runtime.
 
-## Unreleased
+## 0.4.0
 
 ### Knowledge search
 
@@ -56,7 +56,7 @@ Keep a restorable copy of the affected documents, including untracked changes.
 
 ### Essential skill names
 
-All eight skills in `essential:skills` now use the `kit-` prefix. Keep your preset selection.
+The eight renamed skills in `essential:skills` use the `kit-` prefix. Keep your preset selection.
 Update slash commands, Codex mentions and saved prompts for `kit-orchestrate`, `kit-moonshot`,
 `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro` and
 `kit-product-review`. For example, change `$orchestrate` to `$kit-orchestrate`.

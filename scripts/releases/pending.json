@@ -1,7 +1,7 @@
 {
   "baseline": {
-    "baseline_digest": "969ff6552debda7cb51bb5102073b31ebaeed137bd31252ba989c51b1b8c87fc",
-    "digest": "e1f45bd926d97081520c69e6b010a01a985d6167877bea9a058ca6a94d645245",
+    "baseline_digest": "e1f45bd926d97081520c69e6b010a01a985d6167877bea9a058ca6a94d645245",
+    "digest": "31700fb3db336d29972dd59dfd3e06a3de590c53787160619b63677b1017f281",
     "extras": {
       "devkit-embed": {
         "artifact": {
@@ -14,30 +14,6 @@
     },
     "kind": "completed",
     "packages": {
-      "devkit-adaptive": {
-        "artifact": {
-          "filename": "devkit_adaptive-0.2.1-py3-none-any.whl",
-          "sha256": "1adccd1a1ff9f28dd5c2245b63107babcc86b3df82627bc33d9524d5a8fb40ae",
-          "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_adaptive-0.2.1-py3-none-any.whl"
-        },
-        "bundles": {
-          "adaptive-dev": {
-            "fingerprint": "6b61e04834a55137707de8fc1e91066eb44998df43f81d80484315ef160ba0d7",
-            "manifest": "src/devkit_adaptive/bundles/adaptive_dev/bundle/bundle.toml",
-            "version": "0.2.0"
-          }
-        },
-        "fingerprint": "74353d2935e53f87bcb7d1c788d081fa2da6f9d5df41424c460516c3d23aaeb7",
-        "path": "packages/devkit-adaptive",
-        "requires": [
-          "click>=8.1.7",
-          "devkit-advisory==0.2.0",
-          "devkit-core==0.2.1",
-          "devkit-dist==0.2.1",
-          "devkit-docs==0.2.1"
-        ],
-        "version": "0.2.1"
-      },
       "devkit-advisory": {
         "artifact": {
           "filename": "devkit_advisory-0.2.0-py3-none-any.whl",
@@ -52,9 +28,9 @@
       },
       "devkit-agt": {
         "artifact": {
-          "filename": "devkit_agt-0.2.1-py3-none-any.whl",
-          "sha256": "494546d74e95aa2c5814342373fb75584bab1747b2e9afa2e20c932cb4bdada3",
-          "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_agt-0.2.1-py3-none-any.whl"
+          "filename": "devkit_agt-0.3.0-py3-none-any.whl",
+          "sha256": "e770127c9cf5bc90441aa47de245a32b723b98f0d88903065de746807f976afc",
+          "url": "https://github.com/mjkimR/devkit/releases/download/v0.3.0/devkit_agt-0.3.0-py3-none-any.whl"
         },
         "bundles": {
           "authoring": {
@@ -63,35 +39,35 @@
             "version": "0.2.0"
           },
           "harness": {
-            "fingerprint": "b09889b2eeedcd7e2415a34cb16bebff336ef78a6562554e5c5a2b2aedcb5586",
+            "fingerprint": "c0b215ae773aae9259be33e6b808bdee4efc0c39b16bfd4a31a3126510fca186",
             "manifest": "src/devkit_agt/bundles/harness/bundle/bundle.toml",
-            "version": "0.2.0"
+            "version": "0.3.0"
           }
         },
-        "fingerprint": "1cb9c46c4fa7a7aafd194979491c2d52265fab70733ca3740d9995d34f7aa4a9",
+        "fingerprint": "2b24caec8bc09eb65f0dbe76489c54d385dd4fd6862aff77b1cbd67957e9f9c9",
         "path": "packages/devkit-agt",
         "requires": [
           "click>=8.1.7",
           "devkit-advisory==0.2.0",
           "devkit-core==0.2.1",
-          "devkit-dist==0.2.1",
+          "devkit-dist==0.3.0",
           "pyyaml>=6.0.1",
           "tomlkit>=0.13",
           "devkit-dist[search]; extra == 'search'"
         ],
-        "version": "0.2.1"
+        "version": "0.3.0"
       },
       "devkit-catalog": {
         "artifact": {
-          "filename": "devkit_catalog-0.2.1-py3-none-any.whl",
-          "sha256": "4c2f0b47a92fa5554ee3b8ed69568d75c220235b8a4cc22f372c50e42b9d999e",
-          "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_catalog-0.2.1-py3-none-any.whl"
+          "filename": "devkit_catalog-0.3.0-py3-none-any.whl",
+          "sha256": "cd9b23fb68d72cd59035cb2399474ca388af3444051088917e924fb875b08e0a",
+          "url": "https://github.com/mjkimR/devkit/releases/download/v0.3.0/devkit_catalog-0.3.0-py3-none-any.whl"
         },
         "bundles": {
           "app-uiux-improve": {
-            "fingerprint": "3af8909abc66bbae6131137f005e2b6521365e9268e98cc996932543ebb5bd39",
+            "fingerprint": "77cb3100ea0c4deebad99b47945d6b9435c2ce53b0aaac3b276a8ef9ae4cc649",
             "manifest": "src/devkit_catalog/app_uiux_improve/bundle/bundle.toml",
-            "version": "0.2.0"
+            "version": "0.3.0"
           },
           "cli-tool": {
             "fingerprint": "91d1243a8d9c7a5f27cbbe9240e42fa3f19a29bb61c1b8722d56ce0b023d08d8",
@@ -104,14 +80,14 @@
             "version": "0.2.0"
           },
           "deep-research": {
-            "fingerprint": "8b2fee5988387d3e8a41b79f692a8272db50ce132bbb2bac6071509532678a48",
+            "fingerprint": "f21120ec08327a11b26cdf798b658244530961eb50861c907abf456660937055",
             "manifest": "src/devkit_catalog/deep_research/bundle/bundle.toml",
-            "version": "0.2.0"
+            "version": "0.3.0"
           },
           "design-explore": {
-            "fingerprint": "2ee818915d8433667df2708b3297881538a9743472639414c37806a855cdc11f",
+            "fingerprint": "7681ff4db6e34dbe852d60a80d22712505fdb2aa169e70d0012d9b18a498829d",
             "manifest": "src/devkit_catalog/design_explore/bundle/bundle.toml",
-            "version": "0.2.0"
+            "version": "0.3.0"
           },
           "pilot-debrief": {
             "fingerprint": "32b4950a6bd13f3f918cdd651b33ff7d435ad5b668752bd6165dfa5cdd8646cf",
@@ -119,12 +95,12 @@
             "version": "0.2.0"
           }
         },
-        "fingerprint": "c10e3a80c6af0f3cc8f07b866c9601cd5461d084d4b21e0300857247f556d618",
+        "fingerprint": "4d69779c46c703dad3dde34760fbcc58059232da488a09050d15fd18f6dcc358",
         "path": "bundles/devkit-catalog",
         "requires": [
-          "devkit-essential==0.2.1"
+          "devkit-essential==0.3.0"
         ],
-        "version": "0.2.1"
+        "version": "0.3.0"
       },
       "devkit-cli": {
         "artifact": {
@@ -158,27 +134,54 @@
       },
       "devkit-dev": {
         "artifact": {
-          "filename": "devkit_dev-0.2.1-py3-none-any.whl",
-          "sha256": "4eaa711d0fc17875e814e06139b0eaa94a4e8d83ca7a1b0f37e8323c7d9029c4",
-          "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_dev-0.2.1-py3-none-any.whl"
+          "filename": "devkit_dev-0.3.0-py3-none-any.whl",
+          "sha256": "5f31cc1d78f12f201f4ea51c8e848db060b753c53b720454071fb47c8d9c22b8",
+          "url": "https://github.com/mjkimR/devkit/releases/download/v0.3.0/devkit_dev-0.3.0-py3-none-any.whl"
         },
         "bundles": {
           "devkit-dev": {
-            "fingerprint": "1e0383e6368e9646338e80f2b6bbb4fa0105dbbbcdca690de4bc6a2c8fb0ddd8",
+            "fingerprint": "bec53d199470fb9ec09dd0c5c52c129c491ecd3420b925d4e66dc05d9f655d6e",
             "manifest": "src/devkit_dev/bundle/bundle.toml",
-            "version": "0.2.0"
+            "version": "0.3.0"
           }
         },
-        "fingerprint": "b8eb8fca3e523081312d1acdb376b1318292db532b92234b96155b5f21e7c4d1",
+        "fingerprint": "aeb96b8beee4768211805eb4f89b90ed2cb16aa82633a4f2504887e4b1c13287",
         "path": "tools/devkit-dev",
         "requires": [],
-        "version": "0.2.1"
+        "version": "0.3.0"
+      },
+      "devkit-development": {
+        "artifact": {
+          "filename": "devkit_development-0.3.0-py3-none-any.whl",
+          "sha256": "7657fda958a6746e6f812f0b98034e52ef3ece37aec9fd95c5482eb58e081a5d",
+          "url": "https://github.com/mjkimR/devkit/releases/download/v0.3.0/devkit_development-0.3.0-py3-none-any.whl"
+        },
+        "bundles": {
+          "development": {
+            "fingerprint": "6af05f5cbf50a7bc985b92170ab8db7f91eb12d659b8ac8dab453593a8fcc047",
+            "manifest": "src/devkit_spec/bundles/development/bundle/bundle.toml",
+            "version": "0.3.0"
+          }
+        },
+        "fingerprint": "96745250d41188b1cd6898bd0c45c948c79ae5903298e1bbf6a4dbf1710ee478",
+        "path": "packages/devkit-development",
+        "requires": [
+          "click>=8.1.7",
+          "devkit-advisory==0.2.0",
+          "devkit-agt==0.3.0",
+          "devkit-core==0.2.1",
+          "devkit-dist==0.3.0",
+          "devkit-docs==0.3.0",
+          "pyyaml>=6.0.1",
+          "devkit-docs[search]; extra == 'search'"
+        ],
+        "version": "0.3.0"
       },
       "devkit-dispatch": {
         "artifact": {
-          "filename": "devkit_dispatch-0.2.1-py3-none-any.whl",
-          "sha256": "fa4cc54681db0743fa28214c0fd370b0e8f7af6911ef186c84d9a204b2a66e44",
-          "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_dispatch-0.2.1-py3-none-any.whl"
+          "filename": "devkit_dispatch-0.3.0-py3-none-any.whl",
+          "sha256": "11fdd3354ec9ba31a9ced5fa4504b903939ab1d10ee440e71020e94275f178f4",
+          "url": "https://github.com/mjkimR/devkit/releases/download/v0.3.0/devkit_dispatch-0.3.0-py3-none-any.whl"
         },
         "bundles": {
           "orchestrate-codex": {
@@ -187,22 +190,22 @@
             "version": "0.2.0"
           }
         },
-        "fingerprint": "f5f5eb406678a852828cd6cc13809902f7af8d925568750b7a1831e491c90c7b",
+        "fingerprint": "f6acf2790f2cab1e897ece5cacc12b62e27c1c7b932e5150d2a8fd7004a76b64",
         "path": "extensions/devkit-dispatch",
         "requires": [
           "click>=8.2",
           "devkit-advisory==0.2.0",
           "devkit-cli==0.2.0",
           "devkit-core==0.2.1",
-          "devkit-dist==0.2.1"
+          "devkit-dist==0.3.0"
         ],
-        "version": "0.2.1"
+        "version": "0.3.0"
       },
       "devkit-dist": {
         "artifact": {
-          "filename": "devkit_dist-0.2.1-py3-none-any.whl",
-          "sha256": "fe4bb8a7be3a66917a53d375dd14894bea0c1caa24b4fa78d9771e185952a764",
-          "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_dist-0.2.1-py3-none-any.whl"
+          "filename": "devkit_dist-0.3.0-py3-none-any.whl",
+          "sha256": "ee76dd50cf397fbea5b6d4105a316f1f73767bc0e3bdd80476980ebf1a4efaa2",
+          "url": "https://github.com/mjkimR/devkit/releases/download/v0.3.0/devkit_dist-0.3.0-py3-none-any.whl"
         },
         "bundles": {
           "advisory": {
@@ -211,9 +214,9 @@
             "version": "0.2.0"
           },
           "devkit": {
-            "fingerprint": "d852ad0dc48d89243f8a7824a81b40163b2a7088a57d57379c1a483293380807",
+            "fingerprint": "e6a0cfb2e06cf3d5e05ce7ab5283cc8b3a7ca39c20507f42e703b9e8b7dbc4ee",
             "manifest": "src/devkit_dist/bundles/devkit/bundle/bundle.toml",
-            "version": "0.2.0"
+            "version": "0.3.0"
           },
           "git-commits": {
             "fingerprint": "125243740b8e79f45e9b467a6ecf65edadeb8426cb12d5f1c3a4b1d0b53621e4",
@@ -221,7 +224,7 @@
             "version": "0.2.0"
           }
         },
-        "fingerprint": "1e65057329e8d5f942785dfef8d5261d8c10a8ddc05b47731a2219a8277d0fd9",
+        "fingerprint": "fa8f8191b8909b628679c2a442a4d08a4acb663cf0243f5c3927b475f5a5d3fd",
         "path": "packages/devkit-dist",
         "requires": [
           "click>=8.2",
@@ -233,79 +236,55 @@
           "tomlkit>=0.13",
           "devkit-embed<0.2,>=0.1; extra == 'search'",
           "numpy>=2.0; extra == 'search'",
-          "tokenizers>=0.20; extra == 'search'"
+          "tokenizers<1,>=0.20; extra == 'search'"
         ],
-        "version": "0.2.1"
+        "version": "0.3.0"
       },
       "devkit-docs": {
         "artifact": {
-          "filename": "devkit_docs-0.2.1-py3-none-any.whl",
-          "sha256": "0e0eeccb4128f1e4dfc28e01b7392e4d2cb69e140713b3d71826e08af760c89a",
-          "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_docs-0.2.1-py3-none-any.whl"
+          "filename": "devkit_docs-0.3.0-py3-none-any.whl",
+          "sha256": "292d8b9531479cda7b9cad0f145c7fd80748fad3f5cc160c1bcee2aeaa679166",
+          "url": "https://github.com/mjkimR/devkit/releases/download/v0.3.0/devkit_docs-0.3.0-py3-none-any.whl"
         },
         "bundles": {
           "docs": {
-            "fingerprint": "2fff1664c449a5c47a947bb91ce074b4d30219fec9e1607e2111e352c84a18c0",
+            "fingerprint": "3dfd212660f618634f8380795fc7ed3bcc9202bb955de092bb5c2c9d0761e975",
             "manifest": "src/devkit_docs/bundles/docs/bundle/bundle.toml",
-            "version": "0.2.0"
+            "version": "0.3.0"
           }
         },
-        "fingerprint": "6b93e10f43e81486b01cd29f182427d316259e10e2a446d907ddd59e8c554b0e",
+        "fingerprint": "105ba0cf751525970c3764c788bba6a5dca2732f551b3e419bcc090baca5e32d",
         "path": "packages/devkit-docs",
         "requires": [
           "click>=8.1.7",
           "devkit-advisory==0.2.0",
-          "devkit-agt==0.2.1",
+          "devkit-agt==0.3.0",
           "devkit-core==0.2.1",
-          "devkit-dist==0.2.1",
-          "devkit-essential==0.2.1",
+          "devkit-dist==0.3.0",
+          "devkit-essential==0.3.0",
+          "pyyaml>=6.0.1",
+          "graphqlite==1.0.0; extra == 'graph'",
           "devkit-agt[search]; extra == 'search'"
         ],
-        "version": "0.2.1"
+        "version": "0.3.0"
       },
       "devkit-essential": {
         "artifact": {
-          "filename": "devkit_essential-0.2.1-py3-none-any.whl",
-          "sha256": "fb148dfb3e7a37bf3a5d567de715f1456d6d48671ce41f4423fc6c73160b5847",
-          "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_essential-0.2.1-py3-none-any.whl"
+          "filename": "devkit_essential-0.3.0-py3-none-any.whl",
+          "sha256": "a7a91e195f9215b1bbd1050766eff19c7f8f111fd90f0b19398b887d7cfac62b",
+          "url": "https://github.com/mjkimR/devkit/releases/download/v0.3.0/devkit_essential-0.3.0-py3-none-any.whl"
         },
         "bundles": {
           "essential": {
-            "fingerprint": "070cba67d52654007f1766595885233d0b77fd59bb8994161fbe002259a1c40f",
+            "fingerprint": "3bb5da6a4d561413ba0f6d36dd1cf08c28c52e312e66ab510734027d8c20cf05",
             "manifest": "src/devkit_essential/bundles/essential/bundle/bundle.toml",
-            "version": "0.2.1"
+            "version": "0.3.0"
           }
         },
-        "fingerprint": "e214994e038d1120bf93e9b8c5ad941fcb1c1e70d8153e422dcd7e8c499b7278",
+        "fingerprint": "508403a096bdb8e7a471bcbd6b22f65a9df7fcfc6838bcca2d73d03dcfe479e5",
         "path": "bundles/devkit-essential",
         "requires": [],
-        "version": "0.2.1"
-      },
-      "devkit-spec": {
-        "artifact": {
-          "filename": "devkit_spec-0.2.1-py3-none-any.whl",
-          "sha256": "195756a460f3edf72fc564711f06af1ebb1b43e5374cca1e90a6c63755c6ecd3",
-          "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_spec-0.2.1-py3-none-any.whl"
-        },
-        "bundles": {
-          "spec": {
-            "fingerprint": "096bc6dca65424b24694dc674152876f30ec0c3a021095ecfc7610bfb60640df",
-            "manifest": "src/devkit_spec/bundles/spec/bundle/bundle.toml",
-            "version": "0.2.1"
-          }
-        },
-        "fingerprint": "243baf49dfd3d27f7900e4f82c88c18d1bb9e2383de798c577d886e27ee1a441",
-        "path": "packages/devkit-spec",
-        "requires": [
-          "click>=8.1.7",
-          "devkit-advisory==0.2.0",
-          "devkit-agt==0.2.1",
-          "devkit-core==0.2.1",
-          "devkit-dist==0.2.1",
-          "devkit-docs==0.2.1",
-          "devkit-docs[search]; extra == 'search'"
-        ],
-        "version": "0.2.1"
+        "version": "0.3.0"
       },
       "devkit-starter": {
         "artifact": {
@@ -327,21 +306,21 @@
       },
       "devkit-viewer": {
         "artifact": {
-          "filename": "devkit_viewer-0.2.1-py3-none-any.whl",
-          "sha256": "300839ef5a0ee9d9e2037da47a91cae665d9af947dccd6846183eb39189da402",
-          "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_viewer-0.2.1-py3-none-any.whl"
+          "filename": "devkit_viewer-0.3.0-py3-none-any.whl",
+          "sha256": "64339526cfd6d27f1e4b7b8b829a4a2798b16fadc4ae998bf15800c90d6112a4",
+          "url": "https://github.com/mjkimR/devkit/releases/download/v0.3.0/devkit_viewer-0.3.0-py3-none-any.whl"
         },
         "bundles": {},
-        "fingerprint": "50362b23a4920955cf12ae2673e6d1688063c7cdcaf577abf09744531ecd8597",
+        "fingerprint": "4f16b9f737011d1f0c070d3af343f1fd37bd22fd3fca7f636b26a3b6bde6db7c",
         "path": "extensions/devkit-viewer",
         "requires": [
           "click>=8.1.7",
           "devkit-advisory==0.2.0",
           "devkit-core==0.2.1",
-          "devkit-dist==0.2.1",
-          "devkit-docs==0.2.1; extra == 'docs'"
+          "devkit-dist==0.3.0",
+          "devkit-docs==0.3.0; extra == 'docs'"
         ],
-        "version": "0.2.1"
+        "version": "0.3.0"
       }
     },
     "recipe": {
@@ -350,14 +329,19 @@
       "python": "3.12.8",
       "uv": "0.12.8"
     },
-    "release": "0.2.1",
+    "release": "0.3.0",
     "schema": 1,
-    "source_sha": "6ec6afc090dca2515bc20ecbd44ddf8385fea975"
+    "source_sha": "2cf8ae1c898e18bb0a2887668f37abdd273c1e8e"
   },
-  "baseline_digest": "e1f45bd926d97081520c69e6b010a01a985d6167877bea9a058ca6a94d645245",
-  "baseline_release": "0.2.1",
+  "baseline_digest": "31700fb3db336d29972dd59dfd3e06a3de590c53787160619b63677b1017f281",
+  "baseline_release": "0.3.0",
   "closure": {
+    "devkit-advisory": [
+      "payload"
+    ],
     "devkit-agt": [
+      "devkit-advisory",
+      "devkit-core",
       "devkit-dist",
       "payload"
     ],
@@ -365,23 +349,42 @@
       "devkit-essential",
       "payload"
     ],
+    "devkit-cli": [
+      "devkit-advisory",
+      "payload"
+    ],
+    "devkit-core": [
+      "devkit-advisory",
+      "payload"
+    ],
     "devkit-dev": [
       "payload"
     ],
     "devkit-development": [
+      "devkit-advisory",
       "devkit-agt",
+      "devkit-core",
       "devkit-dist",
       "devkit-docs",
       "payload"
     ],
     "devkit-dispatch": [
-      "devkit-dist"
+      "devkit-advisory",
+      "devkit-cli",
+      "devkit-core",
+      "devkit-dist",
+      "payload"
     ],
     "devkit-dist": [
+      "devkit-advisory",
+      "devkit-cli",
+      "devkit-core",
       "payload"
     ],
     "devkit-docs": [
+      "devkit-advisory",
       "devkit-agt",
+      "devkit-core",
       "devkit-dist",
       "devkit-essential",
       "payload"
@@ -389,185 +392,316 @@
     "devkit-essential": [
       "payload"
     ],
+    "devkit-starter": [
+      "payload"
+    ],
     "devkit-viewer": [
+      "devkit-advisory",
+      "devkit-core",
       "devkit-dist",
       "devkit-docs",
       "payload"
     ]
   },
-  "digest": "2c8cd869a5b711d7559048bc5b88466a966e2794c9faa7010810a1a6fb74f209",
+  "digest": "45224f59e7265e4c84a440d76ca9d23a30fc4571d04058cc90140940108aa4c9",
   "edits": [
     {
-      "after": "0.3.0",
-      "before": "0.2.1",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "project.version",
       "path": "bundles/devkit-catalog/pyproject.toml"
     },
     {
-      "after": "devkit-essential==0.3.0",
-      "before": "devkit-essential==0.2.1",
+      "after": "devkit-essential==0.4.0",
+      "before": "devkit-essential==0.3.0",
       "field": "dependencies|devkit-essential||",
       "path": "bundles/devkit-catalog/pyproject.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.1",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "project.version",
       "path": "bundles/devkit-essential/pyproject.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.1",
+      "after": "0.4.0",
+      "before": "0.2.0",
+      "field": "project.version",
+      "path": "bundles/devkit-starter/pyproject.toml"
+    },
+    {
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "project.version",
       "path": "extensions/devkit-dispatch/pyproject.toml"
     },
     {
-      "after": "devkit-dist==0.3.0",
-      "before": "devkit-dist==0.2.1",
+      "after": "devkit-core==0.4.0",
+      "before": "devkit-core==0.2.1",
+      "field": "dependencies|devkit-core||",
+      "path": "extensions/devkit-dispatch/pyproject.toml"
+    },
+    {
+      "after": "devkit-cli==0.4.0",
+      "before": "devkit-cli==0.2.0",
+      "field": "dependencies|devkit-cli||",
+      "path": "extensions/devkit-dispatch/pyproject.toml"
+    },
+    {
+      "after": "devkit-advisory==0.4.0",
+      "before": "devkit-advisory==0.2.0",
+      "field": "dependencies|devkit-advisory||",
+      "path": "extensions/devkit-dispatch/pyproject.toml"
+    },
+    {
+      "after": "devkit-dist==0.4.0",
+      "before": "devkit-dist==0.3.0",
       "field": "dependencies|devkit-dist||",
       "path": "extensions/devkit-dispatch/pyproject.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.1",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "project.version",
       "path": "extensions/devkit-viewer/pyproject.toml"
     },
     {
-      "after": "devkit-dist==0.3.0",
-      "before": "devkit-dist==0.2.1",
+      "after": "devkit-core==0.4.0",
+      "before": "devkit-core==0.2.1",
+      "field": "dependencies|devkit-core||",
+      "path": "extensions/devkit-viewer/pyproject.toml"
+    },
+    {
+      "after": "devkit-dist==0.4.0",
+      "before": "devkit-dist==0.3.0",
       "field": "dependencies|devkit-dist||",
       "path": "extensions/devkit-viewer/pyproject.toml"
     },
     {
-      "after": "devkit-docs==0.3.0",
-      "before": "devkit-docs==0.2.1",
+      "after": "devkit-advisory==0.4.0",
+      "before": "devkit-advisory==0.2.0",
+      "field": "dependencies|devkit-advisory||",
+      "path": "extensions/devkit-viewer/pyproject.toml"
+    },
+    {
+      "after": "devkit-docs==0.4.0",
+      "before": "devkit-docs==0.3.0",
       "field": "optional-dependencies.docs|devkit-docs||",
       "path": "extensions/devkit-viewer/pyproject.toml"
     },
     {
-      "after": "0.3.0",
+      "after": "0.4.0",
+      "before": "0.2.0",
+      "field": "project.version",
+      "path": "libs/devkit-advisory/pyproject.toml"
+    },
+    {
+      "after": "0.4.0",
+      "before": "0.2.0",
+      "field": "project.version",
+      "path": "libs/devkit-cli/pyproject.toml"
+    },
+    {
+      "after": "devkit-advisory==0.4.0",
+      "before": "devkit-advisory==0.2.0",
+      "field": "dependencies|devkit-advisory||",
+      "path": "libs/devkit-cli/pyproject.toml"
+    },
+    {
+      "after": "0.4.0",
       "before": "0.2.1",
+      "field": "project.version",
+      "path": "libs/devkit-core/pyproject.toml"
+    },
+    {
+      "after": "devkit-advisory==0.4.0",
+      "before": "devkit-advisory==0.2.0",
+      "field": "dependencies|devkit-advisory||",
+      "path": "libs/devkit-core/pyproject.toml"
+    },
+    {
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "project.version",
       "path": "packages/devkit-agt/pyproject.toml"
     },
     {
-      "after": "devkit-dist==0.3.0",
-      "before": "devkit-dist==0.2.1",
+      "after": "devkit-core==0.4.0",
+      "before": "devkit-core==0.2.1",
+      "field": "dependencies|devkit-core||",
+      "path": "packages/devkit-agt/pyproject.toml"
+    },
+    {
+      "after": "devkit-advisory==0.4.0",
+      "before": "devkit-advisory==0.2.0",
+      "field": "dependencies|devkit-advisory||",
+      "path": "packages/devkit-agt/pyproject.toml"
+    },
+    {
+      "after": "devkit-dist==0.4.0",
+      "before": "devkit-dist==0.3.0",
       "field": "dependencies|devkit-dist||",
       "path": "packages/devkit-agt/pyproject.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.2",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "project.version",
       "path": "packages/devkit-development/pyproject.toml"
     },
     {
-      "after": "devkit-agt==0.3.0",
-      "before": "devkit-agt==0.2.2",
+      "after": "devkit-core==0.4.0",
+      "before": "devkit-core==0.2.1",
+      "field": "dependencies|devkit-core||",
+      "path": "packages/devkit-development/pyproject.toml"
+    },
+    {
+      "after": "devkit-agt==0.4.0",
+      "before": "devkit-agt==0.3.0",
       "field": "dependencies|devkit-agt||",
       "path": "packages/devkit-development/pyproject.toml"
     },
     {
-      "after": "devkit-docs==0.3.0",
-      "before": "devkit-docs==0.2.2",
+      "after": "devkit-docs==0.4.0",
+      "before": "devkit-docs==0.3.0",
       "field": "dependencies|devkit-docs||",
       "path": "packages/devkit-development/pyproject.toml"
     },
     {
-      "after": "devkit-dist==0.3.0",
-      "before": "devkit-dist==0.2.2",
+      "after": "devkit-advisory==0.4.0",
+      "before": "devkit-advisory==0.2.0",
+      "field": "dependencies|devkit-advisory||",
+      "path": "packages/devkit-development/pyproject.toml"
+    },
+    {
+      "after": "devkit-dist==0.4.0",
+      "before": "devkit-dist==0.3.0",
       "field": "dependencies|devkit-dist||",
       "path": "packages/devkit-development/pyproject.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.1",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "project.version",
       "path": "packages/devkit-dist/pyproject.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.1",
+      "after": "devkit-core==0.4.0",
+      "before": "devkit-core==0.2.1",
+      "field": "dependencies|devkit-core||",
+      "path": "packages/devkit-dist/pyproject.toml"
+    },
+    {
+      "after": "devkit-cli==0.4.0",
+      "before": "devkit-cli==0.2.0",
+      "field": "dependencies|devkit-cli||",
+      "path": "packages/devkit-dist/pyproject.toml"
+    },
+    {
+      "after": "devkit-advisory==0.4.0",
+      "before": "devkit-advisory==0.2.0",
+      "field": "dependencies|devkit-advisory||",
+      "path": "packages/devkit-dist/pyproject.toml"
+    },
+    {
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "project.version",
       "path": "packages/devkit-docs/pyproject.toml"
     },
     {
-      "after": "devkit-agt==0.3.0",
-      "before": "devkit-agt==0.2.1",
+      "after": "devkit-core==0.4.0",
+      "before": "devkit-core==0.2.1",
+      "field": "dependencies|devkit-core||",
+      "path": "packages/devkit-docs/pyproject.toml"
+    },
+    {
+      "after": "devkit-agt==0.4.0",
+      "before": "devkit-agt==0.3.0",
       "field": "dependencies|devkit-agt||",
       "path": "packages/devkit-docs/pyproject.toml"
     },
     {
-      "after": "devkit-dist==0.3.0",
-      "before": "devkit-dist==0.2.1",
+      "after": "devkit-advisory==0.4.0",
+      "before": "devkit-advisory==0.2.0",
+      "field": "dependencies|devkit-advisory||",
+      "path": "packages/devkit-docs/pyproject.toml"
+    },
+    {
+      "after": "devkit-dist==0.4.0",
+      "before": "devkit-dist==0.3.0",
       "field": "dependencies|devkit-dist||",
       "path": "packages/devkit-docs/pyproject.toml"
     },
     {
-      "after": "devkit-essential==0.3.0",
-      "before": "devkit-essential==0.2.1",
+      "after": "devkit-essential==0.4.0",
+      "before": "devkit-essential==0.3.0",
       "field": "dependencies|devkit-essential||",
       "path": "packages/devkit-docs/pyproject.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.1",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "project.version",
       "path": "tools/devkit-dev/pyproject.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.0",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "version",
       "path": "bundles/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/bundle.toml"
     },
     {
-      "after": "0.3.0",
+      "after": "0.4.0",
       "before": "0.2.0",
+      "field": "version",
+      "path": "bundles/devkit-catalog/src/devkit_catalog/cli_tool/bundle/bundle.toml"
+    },
+    {
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "version",
       "path": "bundles/devkit-catalog/src/devkit_catalog/deep_research/bundle/bundle.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.0",
-      "field": "version",
-      "path": "bundles/devkit-catalog/src/devkit_catalog/design_explore/bundle/bundle.toml"
-    },
-    {
-      "after": "0.3.0",
-      "before": "0.2.1",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "version",
       "path": "bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/bundle.toml"
     },
     {
-      "after": "0.3.0",
+      "after": "0.4.0",
       "before": "0.2.0",
+      "field": "version",
+      "path": "extensions/devkit-dispatch/src/devkit_dispatch/bundles/orchestrate_codex/bundle/bundle.toml"
+    },
+    {
+      "after": "0.4.0",
+      "before": "0.2.0",
+      "field": "version",
+      "path": "packages/devkit-agt/src/devkit_agt/bundles/authoring/bundle/bundle.toml"
+    },
+    {
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "version",
       "path": "packages/devkit-agt/src/devkit_agt/bundles/harness/bundle/bundle.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.2",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "version",
       "path": "packages/devkit-development/src/devkit_spec/bundles/development/bundle/bundle.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.0",
-      "field": "version",
-      "path": "packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/bundle.toml"
-    },
-    {
-      "after": "0.3.0",
-      "before": "0.2.0",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "version",
       "path": "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml"
     },
     {
-      "after": "0.3.0",
-      "before": "0.2.0",
+      "after": "0.4.0",
+      "before": "0.3.0",
       "field": "version",
       "path": "tools/devkit-dev/src/devkit_dev/bundle/bundle.toml"
     }
@@ -585,56 +719,51 @@
   "kind": "pending",
   "packages": {
     "devkit-advisory": {
-      "artifact": {
-        "filename": "devkit_advisory-0.2.0-py3-none-any.whl",
-        "sha256": "812a71ea33c3819ddf6303a9359cfc3ee328a5e7293fad77ff70ba75cbedb7c2",
-        "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.0/devkit_advisory-0.2.0-py3-none-any.whl"
-      },
       "bundles": {},
-      "disposition": "reused",
-      "fingerprint": "194efbc0fba1c5d152afb588dfbdc8a9f8aef124272d28d7436702ae8b3f3b78",
+      "disposition": "changed",
+      "fingerprint": "f1d06b256ad081b66e78255b8d385b590447a5b726e3e749e0b80ac655576c35",
       "path": "libs/devkit-advisory",
       "requires": [],
-      "version": "0.2.0"
+      "version": "0.4.0"
     },
     "devkit-agt": {
       "bundles": {
         "authoring": {
-          "fingerprint": "e52053cb4909e00da5b7d7f5cfa551f3c5ca09078d34c45b99bf129bd6a9afed",
+          "fingerprint": "dbb6e5c2e04a8d92d6a4f871c3fe67d81f8962bc8abd0eeb084b6509fc86382d",
           "manifest": "src/devkit_agt/bundles/authoring/bundle/bundle.toml",
-          "version": "0.2.0"
+          "version": "0.4.0"
         },
         "harness": {
-          "fingerprint": "c0b215ae773aae9259be33e6b808bdee4efc0c39b16bfd4a31a3126510fca186",
+          "fingerprint": "68bf9bcc4c94ddbd14f95cf3ac5bc537385d20f34b395c6f5d4b3b708f75032a",
           "manifest": "src/devkit_agt/bundles/harness/bundle/bundle.toml",
-          "version": "0.3.0"
+          "version": "0.4.0"
         }
       },
       "disposition": "changed",
-      "fingerprint": "2b24caec8bc09eb65f0dbe76489c54d385dd4fd6862aff77b1cbd67957e9f9c9",
+      "fingerprint": "5acd60949b180406e808b2040c8de132fb10c798e475a3eedb9d71b818cd68b6",
       "path": "packages/devkit-agt",
       "requires": [
         "click>=8.1.7",
-        "devkit-advisory==0.2.0",
-        "devkit-core==0.2.1",
-        "devkit-dist==0.3.0",
+        "devkit-advisory==0.4.0",
+        "devkit-core==0.4.0",
+        "devkit-dist==0.4.0",
         "pyyaml>=6.0.1",
         "tomlkit>=0.13",
         "devkit-dist[search]; extra == 'search'"
       ],
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     "devkit-catalog": {
       "bundles": {
         "app-uiux-improve": {
-          "fingerprint": "77cb3100ea0c4deebad99b47945d6b9435c2ce53b0aaac3b276a8ef9ae4cc649",
+          "fingerprint": "12ac25613e549d221bcf601b95514a20445659687d3094da83a58d0036d0b3af",
           "manifest": "src/devkit_catalog/app_uiux_improve/bundle/bundle.toml",
-          "version": "0.3.0"
+          "version": "0.4.0"
         },
         "cli-tool": {
-          "fingerprint": "91d1243a8d9c7a5f27cbbe9240e42fa3f19a29bb61c1b8722d56ce0b023d08d8",
+          "fingerprint": "e0175901f0cf5b46bf22fbef91593a92266f66428936b7b99a9047d864ba41b3",
           "manifest": "src/devkit_catalog/cli_tool/bundle/bundle.toml",
-          "version": "0.2.0"
+          "version": "0.4.0"
         },
         "command-design": {
           "fingerprint": "d83ac6c1009423f01703d1f483e5fc5ebf6528d9185388c70b4a55ea8134dc16",
@@ -642,9 +771,9 @@
           "version": "0.2.0"
         },
         "deep-research": {
-          "fingerprint": "f21120ec08327a11b26cdf798b658244530961eb50861c907abf456660937055",
+          "fingerprint": "f0873e8083548f359abb42e6ff2989f59d7da89cec4d4442694a82e50d686989",
           "manifest": "src/devkit_catalog/deep_research/bundle/bundle.toml",
-          "version": "0.3.0"
+          "version": "0.4.0"
         },
         "design-explore": {
           "fingerprint": "7681ff4db6e34dbe852d60a80d22712505fdb2aa169e70d0012d9b18a498829d",
@@ -658,101 +787,91 @@
         }
       },
       "disposition": "changed",
-      "fingerprint": "4d69779c46c703dad3dde34760fbcc58059232da488a09050d15fd18f6dcc358",
+      "fingerprint": "4b187c704f71bfaa919be72a823921a2eb07802574a402707e18921214f89ef6",
       "path": "bundles/devkit-catalog",
       "requires": [
-        "devkit-essential==0.3.0"
+        "devkit-essential==0.4.0"
       ],
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     "devkit-cli": {
-      "artifact": {
-        "filename": "devkit_cli-0.2.0-py3-none-any.whl",
-        "sha256": "fc9976d2ef7a5bc2397fa4a7e539638c41b25a46c3fac098c382a6651416fbc4",
-        "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.0/devkit_cli-0.2.0-py3-none-any.whl"
-      },
       "bundles": {},
-      "disposition": "reused",
-      "fingerprint": "d9a8c7ce2b35fdb5aace16c3f3ee5652660d77d6666122d70c25486dc0711127",
+      "disposition": "changed",
+      "fingerprint": "5e9397844d99af50845ecc3e338b44c3e30df81e39919c0d7f707a1fe172cc10",
       "path": "libs/devkit-cli",
       "requires": [
         "click>=8.2",
-        "devkit-advisory==0.2.0"
+        "devkit-advisory==0.4.0"
       ],
-      "version": "0.2.0"
+      "version": "0.4.0"
     },
     "devkit-core": {
-      "artifact": {
-        "filename": "devkit_core-0.2.1-py3-none-any.whl",
-        "sha256": "bbb62141756add9ba144ca9c43de18b5b79236eb1366fa3c890e1d0512dae0b1",
-        "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.1/devkit_core-0.2.1-py3-none-any.whl"
-      },
       "bundles": {},
-      "disposition": "reused",
-      "fingerprint": "8817a53fa93d73474559a79019df95d8a9a7f67689470085c590d1034d7bcaea",
+      "disposition": "changed",
+      "fingerprint": "e25142eb10fac7b42624bd6a2c92e75b58d2a6ca6a5ba47a82f3fa16e391ff22",
       "path": "libs/devkit-core",
       "requires": [
-        "devkit-advisory==0.2.0",
+        "devkit-advisory==0.4.0",
         "pyyaml>=6.0.1"
       ],
-      "version": "0.2.1"
+      "version": "0.4.0"
     },
     "devkit-dev": {
       "bundles": {
         "devkit-dev": {
-          "fingerprint": "bec53d199470fb9ec09dd0c5c52c129c491ecd3420b925d4e66dc05d9f655d6e",
+          "fingerprint": "92ff3c29032a582482aa21ccb37b738969624ed474a52dfe23ae0b2026dba840",
           "manifest": "src/devkit_dev/bundle/bundle.toml",
-          "version": "0.3.0"
+          "version": "0.4.0"
         }
       },
       "disposition": "changed",
-      "fingerprint": "aeb96b8beee4768211805eb4f89b90ed2cb16aa82633a4f2504887e4b1c13287",
+      "fingerprint": "99656e9908ce16453bbecdb11d9e3b2154d5bd7bb9e6ac9e6c595cd1bd0f65c0",
       "path": "tools/devkit-dev",
       "requires": [],
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     "devkit-development": {
       "bundles": {
         "development": {
-          "fingerprint": "6af05f5cbf50a7bc985b92170ab8db7f91eb12d659b8ac8dab453593a8fcc047",
+          "fingerprint": "cd6bcc61acb6bbde72fda32205405bbc9a49c6783acd2909a03048a7841ea4af",
           "manifest": "src/devkit_spec/bundles/development/bundle/bundle.toml",
-          "version": "0.3.0"
+          "version": "0.4.0"
         }
       },
       "disposition": "changed",
-      "fingerprint": "96745250d41188b1cd6898bd0c45c948c79ae5903298e1bbf6a4dbf1710ee478",
+      "fingerprint": "7dea7799577cc839c872e80cdb723a46da172baba59850f2f63f36c8e4fcde5e",
       "path": "packages/devkit-development",
       "requires": [
         "click>=8.1.7",
-        "devkit-advisory==0.2.0",
-        "devkit-agt==0.3.0",
-        "devkit-core==0.2.1",
-        "devkit-dist==0.3.0",
-        "devkit-docs==0.3.0",
+        "devkit-advisory==0.4.0",
+        "devkit-agt==0.4.0",
+        "devkit-core==0.4.0",
+        "devkit-dist==0.4.0",
+        "devkit-docs==0.4.0",
         "pyyaml>=6.0.1",
         "devkit-docs[search]; extra == 'search'"
       ],
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     "devkit-dispatch": {
       "bundles": {
         "orchestrate-codex": {
-          "fingerprint": "9292175cdb6031b843925fa577e48d0a93fd9d9cc18b1a5ec40651585ce85493",
+          "fingerprint": "da89d37487c3e11e4bb91f49f03abc0a2eb12e7122d890eb145ce7c9ed087422",
           "manifest": "src/devkit_dispatch/bundles/orchestrate_codex/bundle/bundle.toml",
-          "version": "0.2.0"
+          "version": "0.4.0"
         }
       },
       "disposition": "changed",
-      "fingerprint": "f6acf2790f2cab1e897ece5cacc12b62e27c1c7b932e5150d2a8fd7004a76b64",
+      "fingerprint": "57f4aabf5eaedfbfd55a5e659abcd10ce7a40d104d601fa2eacd278b0b35814f",
       "path": "extensions/devkit-dispatch",
       "requires": [
         "click>=8.2",
-        "devkit-advisory==0.2.0",
-        "devkit-cli==0.2.0",
-        "devkit-core==0.2.1",
-        "devkit-dist==0.3.0"
+        "devkit-advisory==0.4.0",
+        "devkit-cli==0.4.0",
+        "devkit-core==0.4.0",
+        "devkit-dist==0.4.0"
       ],
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     "devkit-dist": {
       "bundles": {
@@ -773,13 +892,13 @@
         }
       },
       "disposition": "changed",
-      "fingerprint": "fa8f8191b8909b628679c2a442a4d08a4acb663cf0243f5c3927b475f5a5d3fd",
+      "fingerprint": "2bdca3ed05c5bdce49826f901210f82685013c96a3913c71f0277ae3a4e51d7a",
       "path": "packages/devkit-dist",
       "requires": [
         "click>=8.2",
-        "devkit-advisory==0.2.0",
-        "devkit-cli==0.2.0",
-        "devkit-core==0.2.1",
+        "devkit-advisory==0.4.0",
+        "devkit-cli==0.4.0",
+        "devkit-core==0.4.0",
         "jinja2<4,>=3.1.6",
         "pyyaml>=6.0.1",
         "tomlkit>=0.13",
@@ -787,52 +906,47 @@
         "numpy>=2.0; extra == 'search'",
         "tokenizers<1,>=0.20; extra == 'search'"
       ],
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     "devkit-docs": {
       "bundles": {
         "docs": {
-          "fingerprint": "3dfd212660f618634f8380795fc7ed3bcc9202bb955de092bb5c2c9d0761e975",
+          "fingerprint": "429bb8695ea53d62e34845a367ccdf192529b5cced6c43a9ef4c33c868bb553d",
           "manifest": "src/devkit_docs/bundles/docs/bundle/bundle.toml",
-          "version": "0.3.0"
+          "version": "0.4.0"
         }
       },
       "disposition": "changed",
-      "fingerprint": "105ba0cf751525970c3764c788bba6a5dca2732f551b3e419bcc090baca5e32d",
+      "fingerprint": "af45c193a3a75a1338919ed42f8cc6660207ee0212ed8afe57db6f38b13d8316",
       "path": "packages/devkit-docs",
       "requires": [
         "click>=8.1.7",
-        "devkit-advisory==0.2.0",
-        "devkit-agt==0.3.0",
-        "devkit-core==0.2.1",
-        "devkit-dist==0.3.0",
-        "devkit-essential==0.3.0",
+        "devkit-advisory==0.4.0",
+        "devkit-agt==0.4.0",
+        "devkit-core==0.4.0",
+        "devkit-dist==0.4.0",
+        "devkit-essential==0.4.0",
         "pyyaml>=6.0.1",
         "graphqlite==1.0.0; extra == 'graph'",
         "devkit-agt[search]; extra == 'search'"
       ],
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     "devkit-essential": {
       "bundles": {
         "essential": {
-          "fingerprint": "3bb5da6a4d561413ba0f6d36dd1cf08c28c52e312e66ab510734027d8c20cf05",
+          "fingerprint": "f97d5a5965b7ab4cb7c632e4e1980d6c7119f9a90a1e61534c10fc1de1fafeca",
           "manifest": "src/devkit_essential/bundles/essential/bundle/bundle.toml",
-          "version": "0.3.0"
+          "version": "0.4.0"
         }
       },
       "disposition": "changed",
-      "fingerprint": "508403a096bdb8e7a471bcbd6b22f65a9df7fcfc6838bcca2d73d03dcfe479e5",
+      "fingerprint": "f25cf3bfac1ff947021796ed67b6b1dc6df9190352e71052c726a2630b082b10",
       "path": "bundles/devkit-essential",
       "requires": [],
-      "version": "0.3.0"
+      "version": "0.4.0"
     },
     "devkit-starter": {
-      "artifact": {
-        "filename": "devkit_starter-0.2.0-py3-none-any.whl",
-        "sha256": "f9a10b6e7f8e074c80a6936d2d61ae302566ec74aa36c3acc6c21394610f0cf7",
-        "url": "https://github.com/mjkimR/devkit/releases/download/v0.2.0/devkit_starter-0.2.0-py3-none-any.whl"
-      },
       "bundles": {
         "starter": {
           "fingerprint": "730fc04aaca8cac3248639c3f96cfe1d9ec280906562c04724857a898ede2bc8",
@@ -840,25 +954,25 @@
           "version": "0.2.0"
         }
       },
-      "disposition": "reused",
-      "fingerprint": "16d20f0011b928a5cf24ddaeb9491c4c4b6465cadbcc11557293e2caba60aceb",
+      "disposition": "changed",
+      "fingerprint": "a4f9f940a0d33fe145e65738ad238f0cdab65c149342f49a444ed5d00c967a0f",
       "path": "bundles/devkit-starter",
       "requires": [],
-      "version": "0.2.0"
+      "version": "0.4.0"
     },
     "devkit-viewer": {
       "bundles": {},
       "disposition": "changed",
-      "fingerprint": "4f16b9f737011d1f0c070d3af343f1fd37bd22fd3fca7f636b26a3b6bde6db7c",
+      "fingerprint": "82df2f266060de9d91249e44652359e66e8d60ed2ef427b1e339184876996277",
       "path": "extensions/devkit-viewer",
       "requires": [
         "click>=8.1.7",
-        "devkit-advisory==0.2.0",
-        "devkit-core==0.2.1",
-        "devkit-dist==0.3.0",
-        "devkit-docs==0.3.0; extra == 'docs'"
+        "devkit-advisory==0.4.0",
+        "devkit-core==0.4.0",
+        "devkit-dist==0.4.0",
+        "devkit-docs==0.4.0; extra == 'docs'"
       ],
-      "version": "0.3.0"
+      "version": "0.4.0"
     }
   },
   "recipe": {
@@ -867,7 +981,7 @@
     "python": "3.12.8",
     "uv": "0.12.8"
   },
-  "release": "0.3.0",
+  "release": "0.4.0",
   "schema": 1,
   "state": "complete"
 }

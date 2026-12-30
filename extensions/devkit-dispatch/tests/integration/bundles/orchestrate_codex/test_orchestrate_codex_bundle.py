@@ -38,7 +38,7 @@ def _body() -> str:
 
 def test_the_manifest_ships_one_user_invoked_antigravity_skill() -> None:
     bundle = load_bundle(BUNDLE)
-    assert (bundle.name, bundle.version) == ("orchestrate-codex", "0.2.0")
+    assert bundle.name == "orchestrate-codex"
     assert bundle.auto_select is False
     assert bundle.default_preset == "all"
     (asset,) = bundle.assets
@@ -48,6 +48,7 @@ def test_the_manifest_ships_one_user_invoked_antigravity_skill() -> None:
     assert asset.context_prerequisite is False
     assert asset.global_eligible is True
     raw = tomllib.loads((BUNDLE / "bundle.toml").read_text())
+    assert bundle.version == raw["version"]
     assert raw["schema"] == 1
     assert "auto_select" not in raw
     (entry,) = raw["assets"]
