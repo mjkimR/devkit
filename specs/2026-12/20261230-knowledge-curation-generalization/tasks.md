@@ -3,12 +3,20 @@ id: TASKS-knowledge-curation-generalization
 spec: SPEC-knowledge-curation-generalization
 plan: PLAN-knowledge-curation-generalization
 ---
-<!-- devkit:skeleton -->
 
-# Task Breakdown: `SPEC-knowledge-curation-generalization` Share evidence-based Knowledge curation across workflows
+# Task Breakdown for `SPEC-knowledge-curation-generalization`
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: <target area>
-  - _Requirements: AC-01_
-  - **Verification**: <command that verifies the task>
+## Phase 1: Shared guidance and consumers
+
+- [ ] **Task 1**: Route verified findings through shared evidence, authority and retrieval checks.
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/AGENTS.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/knowledge-writing.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/knowledge-usage.md`, `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`, `docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md`, `docs/reference/development/reference/docs.md`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04_
+  - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`
+- [ ] **Task 2**: Reach both development approaches while preserving assignment limits.
+  - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/reference-first.md`, `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`, `packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`, `docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md` (scope extension: Reflect the shared finding trigger in CAP-HARN-agent-guidance#knowledge-cue)
+  - _Requirements: AC-01, AC-04_
+  - **Verification**: `uv run pytest packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`
+- [ ] **Task 3**: Route Skillify through the common criteria while preserving consent.
+  - **_Boundary**: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-skillify/`, `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`, `docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md`
+  - _Requirements: AC-02, AC-03, AC-04, AC-05_
+  - **Verification**: `uv run pytest bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`

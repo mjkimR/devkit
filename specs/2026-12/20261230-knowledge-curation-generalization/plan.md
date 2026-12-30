@@ -2,14 +2,44 @@
 id: PLAN-knowledge-curation-generalization
 spec: SPEC-knowledge-curation-generalization
 ---
-<!-- devkit:skeleton -->
 
-# Technical Plan: `SPEC-knowledge-curation-generalization` Share evidence-based Knowledge curation across workflows
+# Technical Plan for `SPEC-knowledge-curation-generalization`
 
-## 1. Architecture Overview & Impact
-- Target Area: <target area>
+## 1. Constitution & Invariant Review
 
-## 2. Component Breakdown & Interface Contracts
+- AC-01, AC-02. Read global/intent/docs-materials and global/intent/docs-knowledge, Priority,
+  and `ADR-knowledge-evidence-scope` §4. Preserve collection without a reuse test,
+  `CAP-DOCS-documentation-ownership#knowledge-senses` and `CAP-DOCS-document-model#evidence-coverage`.
+- AC-02, AC-03. Read global/intent/documents-in-development, Priority, and `ADR-documentation-purpose`
+  §4. Share criteria across callers as in `SPEC-essential-kit-skillify` AC-08.
+- AC-03, AC-04. Read `CAP-HARN-agent-guidance#curation-beyond-scope` and
+  `CAP-DOCS-documentation-ownership#adoption-boundary`. No access or decision authority changes.
+- AC-05. Read global/intent/skill-learning, Priority, and `SPEC-skillify-creation-and-learning`
+  AC-05 and AC-06. Preserve consent, timing, independent use and procedure approval.
 
-## 3. Verification & Test Plan
-- <commands and checks that verify the acceptance criteria>
+No conflicts or ADR changes.
+
+## 2. Architecture Overview & Impact
+
+US-1 and US-2 use the docs and development constitutions for discovery, with one procedure in
+`knowledge-writing` using `knowledge-usage`. This reaches ordinary findings even when the method
+was already clear. US-3 keeps caller timing and approval in the copied Skillify reference. No new
+dependency on the creator. If docs is absent, report the gap and keep running independent checks.
+
+Reflect these instructions in `CAP-DOCS-docs-bundle`, `CAP-HARN-agent-guidance`,
+`CAP-DIST-essential-bundle` and the docs command reference. The bundle roles in
+`ARCH-05-1-containers` and `ARCH-05-2-components` stay unchanged. Only instructions and tests
+change. No format or algorithm (design), term or identity (domain), or deployment or recovery
+behavior (operations) changes.
+
+## 6. Verification & Test Plan
+
+- AC-01, AC-04. Compare the ordinary and development constitution cues against the starting
+  revision 342e660c. Count cues for verified findings during work, independently of method uncertainty.
+  Check installed guidance in `test_distribution.py` and `test_adaptive_dev.py`.
+- AC-02, AC-03. Trace the atlas offset example across topics, new evidence, conflict and read-only
+  cases. Check installed search, references and exact retrieval with the atlas fixture.
+- AC-05. Check copied OFF and ON sections with `test_explicit_skills.py`. Compare the same trial
+  before and after checks with docs available and missing.
+- Run `uv run devkit sync --check`, `uv run devkit rules check`, `just lint-check`, `just check`,
+  `just test-affected` and the installed Adaptive consumer E2E on the changed sources.
