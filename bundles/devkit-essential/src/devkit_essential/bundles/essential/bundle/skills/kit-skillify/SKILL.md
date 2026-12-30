@@ -21,6 +21,7 @@ It grants no setup, replacement, execution or publication rights.
    Preserve its activation and instructions across upgrades.
    A match alone never starts it.
 3. Before a context-dependent choice, follow [Lookup](references/reuse.md) including unlinked findings.
+   Never route skill observations through ordinary curation, even with write access.
    Keep observations in conversation only until the main work and checks finish.
    Finish any authorized task and run its checks before asking about learning or writing.
 4. Generalize only to supported repository cases.
@@ -78,6 +79,7 @@ under matching conditions. Mark it unverified until a report shows both. Claim n
    Add the following instructions to the procedure.
 
    > Before a context-dependent choice, follow [Lookup](references/reuse.md) including unlinked findings.
+   > Keep skill observations out of ordinary curation, even with write access.
    > Run only authorized steps. Report each check and result within the conditions tested.
    > Keep unverified steps visible. For requested maintenance, follow [Changes](references/reuse.md).
 

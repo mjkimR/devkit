@@ -30,6 +30,7 @@ SKILLS = (
     "kit-retro",
     "kit-product-review",
     "kit-skillify",
+    "kit-knowledge",
     "kit-docs-enrich",
 )
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer")

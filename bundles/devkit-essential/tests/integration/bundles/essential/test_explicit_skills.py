@@ -39,6 +39,7 @@ SKILLS = (
     "kit-retro",
     "kit-product-review",
     "kit-skillify",
+    "kit-knowledge",
     "kit-docs-enrich",
 )
 EXPLICIT = (
@@ -49,6 +50,7 @@ EXPLICIT = (
     "kit-retro",
     "kit-product-review",
     "kit-skillify",
+    "kit-knowledge",
     "kit-docs-enrich",
 )
 SUBAGENTS = {"role-worker", "scout", "reviewer", "implementer", "moonshot-designer"}
@@ -413,6 +415,17 @@ def test_polish_matches_isolated_comparisons_to_changed_decisions() -> None:
 
 
 @pytest.mark.contract(SELF_CONTAINED)
+def test_knowledge_invocation_requests_curation_under_existing_authority() -> None:
+    skill = _skill("kit-knowledge")
+    assert_rule(skill, "curation request", "no extra access", "disclosure", "write authority", "installed globally")
+    assert_rule(skill, "Materials the user designates", "current conversation", "never as a citation")
+    assert_rule(skill, "get-context docs", "missing", "leave Knowledge unchanged")
+    assert_rule(skill, "knowledge-usage", "knowledge-writing", "matching sense", "create, supplement or correct")
+    assert_rule(skill, "changed addresses", "verification results", "blocked items", "candidate")
+    assert skill.index("get-context docs") < skill.index("knowledge-writing")
+
+
+@pytest.mark.contract(SELF_CONTAINED)
 def test_skillify_separates_step_evidence_from_learning_consent() -> None:
     capture = _skill("kit-skillify")
     assert_rule(capture, "future work", "without performing it")
@@ -459,9 +472,13 @@ def test_skillify_copies_lookup_for_every_skill_and_review_only_on_request() -> 
     assert_rule(criteria, "read-only lookup stop here", "permits writes")
     assert_rule(changes, "requested maintenance", "never ask for a learning choice", "evidence labels")
     assert "skill-learning" not in criteria
-    assert_rule(criteria, "knowledge-usage", "knowledge-writing", "docs search", "docs terms", "docs knowledge")
-    assert_rule(criteria, "skip repeated evidence", "conflict", "automatically save and report", "another topic")
-    assert_rule(criteria, "different wording", "docs resolve", "docs show", "incoming reference", "#<key>")
+    assert_rule(capture, "never route skill observations through ordinary curation", "even with write access")
+    assert_rule(criteria, "docs support is missing", "unsaved", "continue independent work")
+    assert_rule(criteria, "knowledge-usage", "permitted topics and namespaces", "knowledge-writing")
+    assert criteria.index("knowledge-usage") < criteria.index("stop here") < criteria.index("knowledge-writing")
+    assert_rule(criteria, "only when this skill calls for curation", "eligibility", "write authority", "verification")
+    assert_rule(criteria, "actual permissions", "unsaved candidates", "conflicts", "changed judgments")
+    assert "devkit docs search" not in criteria
     assert_rule(review, "after the work and checks", "actual write permissions")
     assert_rule(review, "only novel experience", "skill-learning")
     assert_rule(changes, "before proposing a safeguard", "obsolete steps", "mandatory checks", "remaining risk")
@@ -536,6 +553,7 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
         body = (projected / "SKILL.md").read_text()
         assert body == router.read_text()
         assert evidence + procedure in body
+        assert_rule(body, "keep skill observations out of ordinary curation", "even with write access")
         assert set(LINK.findall(body)) == {"references/reuse.md"}
         guide = (projected / "references/reuse.md").read_text()
         assert guide == reference.read_text()

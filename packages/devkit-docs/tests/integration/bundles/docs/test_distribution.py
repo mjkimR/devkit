@@ -227,7 +227,15 @@ def test_installed_symptom_and_both_senses_before_topic(atlas: Path) -> None:
     instructions = {Path(item["path"]).stem: Path(item["path"]) for item in context["instructions"]}
     for name in ("knowledge-usage", "knowledge-writing"):
         assert name in context["constitution"] and instructions[name].is_file()
+    assert_rule(
+        context["constitution"],
+        "create, supplement or correct Knowledge",
+        "knowledge-writing",
+        "only on explicit user request",
+        "workflow explicitly enables automatic curation",
+    )
     usage = instructions["knowledge-usage"].read_text()
+    assert_rule(usage, "lookup read-only", "verify a correction", "write access", "knowledge-writing")
     example = dedent(usage.split("```sh\n")[1].split("```")[0]).replace("\\\n", " ")
     search, both = (shlex.split(line)[4:] for line in example.strip().splitlines())
     assert search == [
@@ -334,6 +342,21 @@ def test_installed_citation_and_repair_limits(atlas: Path) -> None:
     assert_rule(writing, "promotion", "repair all current citations", "historical citations intact")
     assert_rule(writing, "only the verified claim", "preserve unrelated claims", "each applicable version")
     assert_rule(writing, "different wording", "revised passage", "without creating an index")
+    assert_rule(writing, "independently of the task", "new support", "changed limit", "prediction of future reuse")
+    assert_rule(writing, "mere lookup", "routine pass", "raw logs", "repeats", "unverified inference")
+    assert_rule(writing, "honor disabled learning", "never start a retrospective")
+    assert_rule(writing, "only on explicit user request", "workflow explicitly enables automatic curation")
+    assert_rule(writing, "stop here", "without Knowledge edits or unsolicited candidates", "write access", "correction")
+    assert writing.index("stop here") < writing.index("docs search")
+    assert_rule(writing, "knowledge-usage", "docs search", "docs terms", "docs knowledge", "permitted topics")
+    assert_rule(writing, "accessible to readers", "observations", "inferences", "demonstrated causes")
+    assert_rule(writing, "complete edit", "citation repairs", "unsaved candidate", "disclosure limits")
+    assert_rule(writing, "skip repeated evidence", "conflict", "automatically save and report", "another topic")
+    assert_rule(writing, "simple supplement", "retaining every claim, limit and action", "without separate approval")
+    assert_rule(writing, "conflicts", "changed judgments", "procedure changes", "authorized resolution")
+    assert_rule(writing, "different wording", "docs resolve", "docs show", "incoming reference", "#<key>")
+    assert writing.index("docs search") < writing.index("complete edit") < writing.index("automatically save")
+    assert "skill-learning" not in usage + writing
     assert "deep-research" not in usage + writing
 
 

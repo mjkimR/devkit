@@ -10,11 +10,12 @@ Carry out requested experiments, tests and required verification whether or not 
    Keep the observation, conditions and local prediction separate from project adoption.
    For project choices follow owner links and exceptions without keyword or embedding search, even on retry.
    Before citing retained research, verify the passage and supporting files in the consumer's committed revision.
-   Return local-only findings as candidates without citing or committing the report.
-   Before curating a reusable finding, read `knowledge-writing` in the same docs context.
+   For authorized curation, return local-only findings as candidates without citing or committing the report.
+   A verified result or correction alone never triggers `knowledge-writing`.
+   For requested or explicitly enabled curation, follow that instruction in the docs context.
    In SDD Planning keep findings inside the authorized proposal and in Development use the assigned paths.
    In Adaptive use the current iteration at the Host's discretion.
-   If the complete correction exceeds scope, return the proposed change, destination, passage and version limits to the caller.
+   If the complete requested or enabled correction exceeds scope, return the proposed change, destination, passage and version limits to the caller.
    Search externally only if an external source can help resolve a remaining question.
    Stay within your authority and use public search terms. Keep private inputs and project details local.
    Before an optional experiment, prefer the reliable external reference best suited to the open question.

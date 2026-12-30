@@ -129,6 +129,14 @@ context_prerequisite = false
 global_eligible = true
 
 [[assets]]
+id = "kit-knowledge"
+kind = "skill"
+source = "skills/kit-knowledge"
+invocation = "user"
+context_prerequisite = false
+global_eligible = true
+
+[[assets]]
 id = "kit-docs-enrich"
 kind = "skill"
 source = "skills/kit-docs-enrich"
@@ -145,5 +153,5 @@ assets = [
 [presets.skills]
 assets = [
     "kit-orchestrate", "kit-moonshot", "kit-decision-brief", "kit-code-sweep", "kit-review-triage", "kit-polish-skill", "kit-retro", "kit-product-review",
-    "kit-skillify", "kit-docs-enrich",
+    "kit-skillify", "kit-knowledge", "kit-docs-enrich",
 ]

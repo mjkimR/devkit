@@ -13,7 +13,7 @@ require it with an exact pin.
 | Preset | Default | Contents |
 | --- | --- | --- |
 | `essential:subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot-designer`; `.devkit/managed/essential/orchestration.md` and its `orchestration/` directory, plus `.devkit/managed/essential/moonshot.md` |
-| `essential:skills` | no | User-invoked skills `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify` and `kit-docs-enrich` |
+| `essential:skills` | no | User-invoked skills `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify`, `kit-knowledge` and `kit-docs-enrich` |
 
 The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context`. Select
 `essential:skills` when you want its skills. A user-global skill of the same name can shadow the project copy, so make
@@ -174,6 +174,14 @@ For independent alternatives, invoke both skills on a host with the generic suba
 The coordinator gives `scout` the current product to inspect and `moonshot-designer` only the goal, outcomes and constraints.
 It checks each alternative against the evidence and reports any role it had to replace. The full review identifies
 the strongest evidence against its recommendation and the test that could change it.
+
+## Curate Knowledge
+
+Invoke `$kit-knowledge` in Codex or `/kit-knowledge` to create or update Knowledge in the current project.
+For example, use `/kit-knowledge explain the benchmark slowdown` for work in this conversation
+or `/kit-knowledge MAT-example` for a specific material. The skill checks the evidence, updates
+a matching entry where possible and reports what readers can verify. Without project docs support
+it leaves findings unsaved. Installing the skill never enables automatic curation.
 
 ## Find missing guidance
 

@@ -1,0 +1,30 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T06:04:33.368412Z'
+status: completed
+summary: Shared Knowledge curation now requires a request or an explicitly enabled workflow step. Added user-only kit-knowledge in the optional Essential skills preset and preserved Skillify consent. Verified all seven Living Spec targets and resolved the unsolicited candidate finding. .devkit/installation.json (sync output). Ready for Host integration.
+findings: []
+assumptions:
+- Emulated boundaries checked through explicit paths, scoped Git commits and paired reviewer snapshots. Current conversation is the default when no Materials are designated.
+unverified_areas:
+- No live curation session on private material. Reuse and installation verified in fixtures. Host integration and post-landing checks remain.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected mode=full 11348 passed 4 skipped, 349 targeted, 53 after final documentation fix including installed E2E, 85 model checks
+  build: PASS just check, Essential bundle validate and plan, sync --check
+  lint: PASS just lint-check, rules check and rules check --ci --base main
+  review: PASS independent code review and reconciliation with one P2 resolved by implementer and rechecked
+  outcome: PASS from 342e660c to 7d29783e3 explicit curation restrictions in bundle constitutions 0 to 2, kit-knowledge manifest registrations 0 to 1
+diff_scope:
+  base: 342e660cd05696e7b7e4034b4599bb727435d075
+  head: 025f1d3552afe0aab73734aceeaedd5ac9c5884d
+scope_extensions:
+- path: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
+  task: 2
+  reason: Reflect the shared finding trigger in CAP-HARN-agent-guidance#knowledge-cue
+  requirements:
+  - AC-01
+  - AC-04
+activity_effort: medium

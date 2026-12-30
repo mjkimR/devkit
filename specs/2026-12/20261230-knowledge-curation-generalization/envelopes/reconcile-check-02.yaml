@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T06:02:55.411608Z'
+status: completed
+summary: Implementer rechecked all seven targets against the full diff and closed reconcile-check-01. CAP-DOCS-docs-bundle#knowledge-cue now explicitly excludes unsolicited candidates and edits without either trigger, matching AC-01 and knowledge-writing. The other targets and skill behavior are unchanged.
+findings: []
+checks:
+  tests: PASS 53 installed consumer E2E, context mapping and docs distribution tests, 85 expected model runs
+  lint: PASS just lint-check, just check, rules check --ci --base main, sync --check
+  targets: PASS exact seven target paths compared with git diff and original contracts
+diff_scope:
+  base: ce33449ce12849ce1eb74acabed1458c0340f11f
+  head: 7d29783e3e355da3d3dfa67c9098584ae7f32acd
+activity_effort: medium
