@@ -1,0 +1,21 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T14:13:08.499504Z'
+status: completed
+summary: PASS. AC-01 through AC-03 hold in the installed examples, two- and three-input assertions, Scout projections and role checks. ADR-knowledge-english-queries replaces the always-original assertion. Fragment, authority, evidence and curation checks remain. All 21 paths and eight receipt hashes match.
+findings: []
+assumptions:
+- Reviewed committed content only. 1cfc82d00 records the full plan, task and ADR before implementation.
+- Fresh Codex reviewer with emulated boundaries. Fixed worktree, read-only commands, matching pre/post tree, HEAD and real index. No outside project reads or probes reported.
+- Caller supplied the checks. The full-suite log confirms the failure matched 401 in the pytest-401 temporary path.
+unverified_areas:
+- No retrieval quality measurement or claim.
+checks:
+  tests: SKIP Caller report at a2f4b09facd7994c4b89edb7b18dd18abaf87cd1. 95 targeted and 85 model checks passed. Full suite 11862 passed, 24 skipped, one path-dependent failure. Rerun of test_run.py passed 38/38.
+  lint: SKIP Caller report at a2f4b09facd7994c4b89edb7b18dd18abaf87cd1. just lint-check, just check and CI rules passed.
+  scope: PASS git diff --check, declared paths, receipt hashes and HEAD.
+diff_scope:
+  base: 3fde03d148d398218960643cc02dc64efcf3d6cb
+  head: a2f4b09facd7994c4b89edb7b18dd18abaf87cd1

@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T14:17:41.630204Z'
+status: completed
+summary: Installed Knowledge guidance now leads with two distinct English formulations for any input language. A useful permitted exact fragment can follow. Independent code and document reviews passed.
+findings: []
+assumptions:
+- Measured example inputs only. No claim of retrieval gains. No runtime or curation changes.
+checks:
+  tests: PASS after targeted rerun at a2f4b09facd7994c4b89edb7b18dd18abaf87cd1. just test-affected --base main --tier all -- -n 4 -rs selected full. 11862 passed, 24 skipped, 1 false positive on pytest-401 path. Unchanged Dispatch test_run.py rerun 38/38. FB-dispatch-401-temp-path.
+  build: PASS 95 focused tests including installed consumer wheel and three Scout projections
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base main and uv run devkit sync --check
+  model: PASS INV-development-context-verification 85/85, tracked model record unchanged
+diff_scope:
+  base: 3fde03d148d398218960643cc02dc64efcf3d6cb
+  head: 1a675696570a1987a28be82299e4a3946f1cfb3c

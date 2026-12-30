@@ -11,7 +11,7 @@
 - An experiment resolves uncertainty to choose a method. A test verifies expected behavior.
 - In SDD and Adaptive, if the method is uncertain, read `.devkit/managed/development/context/reference-first.md` as Host or delegate, even during implementation. Do this before starting or delegating an optional experiment.
 - In either approach, if an unfamiliar term, symptom, method or pattern leaves a question open about an internal or external finding, search Knowledge first, before `rg`, grep or listing files.
-  With docs available and within your assignment and permissions, run `uv run devkit docs search "<original>" --query "<neutral English rewrite>" --kind knowledge --limit 5 --explain`.
+  With docs available and within your assignment and permissions, run `uv run devkit docs search "<neutral English rewrite>" --query "<distinct English alternative>" --kind knowledge --limit 5 --explain`.
   Follow `knowledge-usage` in `uv run devkit get-context docs`, including for prior observations or experiments in this repository alone.
   Skip discovery for settled questions, known addresses and direct checks of current state (such as the installed version).
   Use metadata for project decisions.

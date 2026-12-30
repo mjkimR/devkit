@@ -587,8 +587,8 @@ def test_installed_knowledge_guidance_keeps_method_and_role_limits(synced_templa
         "docs available",
         "before `rg`, grep or listing files",
         "--query",
-        "neutral English rewrite",
-        "--kind knowledge",
+        '"<neutral English rewrite>" --query "<distinct English alternative>"',
+        "--kind knowledge --limit 5 --explain",
     )
     assert_rule(common, "prior observations or experiments", "this repository alone", "search Knowledge first")
     assert_rule(common, "settled questions", "direct checks of current state", "known addresses", "metadata")
@@ -608,5 +608,12 @@ def test_installed_knowledge_guidance_keeps_method_and_role_limits(synced_templa
     assert "knowledge-usage" not in before and "For early evidence, return now" in before
     assert_rule(assignment, "task_goal", "internal or authorized external findings", "knowledge-usage", "read scope")
     assert "--kind knowledge" not in before
-    assert_rule(assignment, "Knowledge query", "--query", "English", "--kind knowledge", "before broad file searches")
+    assert_rule(
+        assignment,
+        "Knowledge query",
+        "--query",
+        "distinct English alternative",
+        "--kind knowledge",
+        "before broad file searches",
+    )
     assert_rule(assignment, "prior observations and experiments", "repository-only assignment", "knowledge-usage")

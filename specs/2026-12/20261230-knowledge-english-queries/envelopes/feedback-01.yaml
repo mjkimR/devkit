@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T14:16:54.949787Z'
+status: completed
+summary: Reviewed this run and the committed range. Recorded FB-dispatch-401-temp-path for one path-dependent false positive. No duplicates.
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0

@@ -36,7 +36,7 @@ edit.
    search Knowledge first, before `rg`, grep or listing files.
    Respect any separate role file's read limits and early return.
    When docs support is available and the assignment permits discovery, follow `knowledge-usage`.
-   Run the project's Knowledge search with `"<original>" --query "<neutral English rewrite>" --kind knowledge --limit 5 --explain`.
+   Run the project's Knowledge search with `"<neutral English rewrite>" --query "<distinct English alternative>" --kind knowledge --limit 5 --explain`.
    Use this local search even in a repository-only assignment within scope.
    Skip discovery for settled questions, known addresses and direct checks of current state (such as the installed version).
    Use metadata for project decisions.

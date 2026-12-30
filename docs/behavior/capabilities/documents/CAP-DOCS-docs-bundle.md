@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-docs-bundle
 title: Docs Bundle
-summary: "The docs:core bundle guides agents through Knowledge search with an English rewrite, source verification and authorized curation. It ships writing instructions, rules, templates and the doc-writer role, with optional seeding through docs-skeleton."
+summary: "The docs:core bundle guides agents through Knowledge search with two English rewrites, source verification and authorized curation. It ships writing instructions, rules, templates and the doc-writer role, with optional seeding through docs-skeleton."
 area: documents
 status: active
 created_at: 2026-12-09
@@ -129,8 +129,11 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
    Without either trigger, lookup and reuse produce neither Knowledge edits nor unsolicited curation candidates.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 7. **Knowledge lookup guidance**: For discovery within scope, the docs context and `knowledge-usage` MUST
-   show a Knowledge-only search combining the original wording with an agent-written neutral English
-   rewrite, with explanations and a limit of five hits.
+   show a Knowledge-only search with two agent-written English queries by default, explanations
+   and a limit of five hits. Even for English input, follow a neutral rewrite with a distinct
+   formulation of the same question using different terms or a different perspective.
+   Only when exact wording helps and disclosure is permitted, the agent may append the relevant
+   original fragment as another query (`ADR-knowledge-english-queries`).
    Discovery includes prior observations and experiments within a repository-only assignment.
    Settled questions, direct checks of current state and known addresses need no discovery search.
    Project choices follow owner metadata and references even on retry.

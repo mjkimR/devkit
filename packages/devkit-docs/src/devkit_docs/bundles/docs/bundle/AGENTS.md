@@ -21,7 +21,7 @@ records, decision revision and artifact retention.
 - Run `devkit rules check` for document identity, frontmatter, structure and reference checks.
 - Templates: `.devkit/managed/docs/templates/{capability,invariant,usecase,ux,decision,intent,milestone,design,domain,operations,reference}.md`.
 - For an open question about an internal or external finding, search Knowledge first, before `rg`, grep or listing files.
-  Run `uv run devkit docs search "<original>" --query "<neutral English rewrite>" --kind knowledge --limit 5 --explain`.
+  Run `uv run devkit docs search "<neutral English rewrite>" --query "<distinct English alternative>" --kind knowledge --limit 5 --explain`.
   Follow `knowledge-usage` within scope, including for prior observations or experiments in this repository alone.
   Skip discovery for settled questions, known addresses and direct checks of current state (such as the installed version).
   Use metadata for project decisions. Keep lookup and reuse read-only.

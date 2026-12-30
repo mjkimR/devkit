@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "SDD and Adaptive share guidance on Steering, read-only Knowledge search with an English rewrite, scoped curation and references before optional experiments. SDD agents trace decisions to original clauses and assess alternatives separately from execution authority."
+summary: "SDD and Adaptive share guidance on Steering, read-only Knowledge search with two English rewrites, scoped curation and references before optional experiments. SDD agents trace decisions to original clauses and assess alternatives separately from execution authority."
 area: harness
 status: active
 created_at: 2026-10-13

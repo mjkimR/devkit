@@ -344,7 +344,7 @@ def test_installed_adaptive_dev_with_spec(tmp_path: Path, installation: Installa
         },
     )
     first_query = (
-        'uv run devkit docs search "<original>" --query "<neutral English rewrite>" '
+        'uv run devkit docs search "<neutral English rewrite>" --query "<distinct English alternative>" '
         "--kind knowledge --limit 5 --explain"
     )
     for key in ("docs/AGENTS.md", "development/AGENTS.md"):
@@ -354,7 +354,10 @@ def test_installed_adaptive_dev_with_spec(tmp_path: Path, installation: Installa
     scout = rendered["essential/subagents/scout.md"]
     assert "knowledge-usage" in scout and first_query.removeprefix("uv run devkit docs search ") in scout
     assert "repository-only assignment" in scout and "uv run devkit" not in scout
-    assert "uv run devkit docs resolve '<address>' MAT-example" in rendered["docs/instructions/knowledge-usage.md"]
+    usage = rendered["docs/instructions/knowledge-usage.md"]
+    assert "uv run devkit docs resolve '<address>' MAT-example" in usage
+    assert "Only when exact wording helps and disclosure is permitted" in usage
+    assert "original fragment as another `--query`" in usage
     assert "knowledge-usage" in context["constitution"]
     assert "knowledge-writing" in context["constitution"]
     assert "only on explicit user request" in context["constitution"]

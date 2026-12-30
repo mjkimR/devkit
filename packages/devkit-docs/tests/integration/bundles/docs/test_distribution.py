@@ -239,7 +239,12 @@ def test_installed_symptom_and_both_senses_before_topic(atlas: Path) -> None:
     )
     assert_rule(context["constitution"], "prior observations or experiments", "this repository alone", "current state")
     usage = instructions["knowledge-usage"].read_text()
-    assert_rule(usage, "neutral English query yourself", "original wording", "supplemental", "concise equivalent")
+    assert_rule(usage, "even for an English report", "neutral English rewrite", "distinct English alternative")
+    assert_rule(usage, "different terms", "same question", "omit the original report by default")
+    assert_rule(
+        usage, "only when exact wording helps", "disclosure is permitted", "original fragment", "another `--query`"
+    )
+    assert_rule(usage, "exact error", "proper name", "registered local term", "keep private details local")
     assert_rule(usage, "known Knowledge address", "docs show", "before `rg`, grep or listing files")
     assert_rule(usage, "direct check of current state", "installed version", "go directly to local evidence")
     assert_rule(usage, "repository-only assignment", "prior observations or experiments", "before scanning logs")
@@ -249,9 +254,9 @@ def test_installed_symptom_and_both_senses_before_topic(atlas: Path) -> None:
     search, both = (shlex.split(line)[4:] for line in example.strip().splitlines())
     assert search == [
         "search",
-        "여백을 자르면 발이 흔들린다",
-        "--query",
         "character feet shift after trimming transparent sprite margins",
+        "--query",
+        "how to keep animation frames aligned when cropping sprites",
         "--kind",
         "knowledge",
         "--limit",
@@ -259,8 +264,17 @@ def test_installed_symptom_and_both_senses_before_topic(atlas: Path) -> None:
         "--explain",
     ]
     cue = next(item for item in context["constitution"].split("`") if item.startswith("uv run devkit docs search"))
-    original, rewrite = search[1], search[3]
-    assert shlex.split(cue.replace("<original>", original).replace("<neutral English rewrite>", rewrite))[4:] == search
+    rewrite, alternative = search[1], search[3]
+    filled = cue.replace("<neutral English rewrite>", rewrite).replace("<distinct English alternative>", alternative)
+    assert shlex.split(filled)[4:] == search
+    fragment = shlex.split(next(item for item in usage.split("`") if item.startswith("--query ")))
+    assert fragment == ["--query", "발 고정점"]
+    default = _docs(atlas, *search)
+    assert [row["query"] for row in default["queries"]] == [rewrite, alternative]
+    assert [row["vote"] for row in default["queries"]] == [1, 2]
+    extra = _docs(atlas, *search, *fragment)
+    assert [row["query"] for row in extra["queries"]] == [rewrite, alternative, fragment[1]]
+    assert [row["vote"] for row in extra["queries"]] == [1, 2, 3]
     assert both == ["terms", "pivot"]
     pages = [[row["address"] for row in _docs(atlas, *search)["hits"]] for _ in range(2)]
     assert pages[0] == pages[1] and len(pages[0]) == len(set(pages[0])) <= 5

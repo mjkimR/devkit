@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T14:18:06.179891Z'
+status: completed
+summary: Completed English Knowledge discovery guidance and installed tests through final report. Six Living Spec targets reconciled. Synced .devkit/installation.json (sync output). Recorded FB-dispatch-401-temp-path. Integration remains with Host.
+findings: []
+assumptions:
+- Emulated Codex boundaries. Fixed worktree, per-operation approvals, literal path review and matching independent reviewer snapshots. No outside project reads reported.
+- Kept exact fragment guidance in knowledge-usage. Installed example changed from one English and one original input to two English and zero original inputs by default. No retrieval quality claim.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS after targeted rerun at a2f4b09facd7994c4b89edb7b18dd18abaf87cd1. just test-affected --base main --tier all -- -n 4 -rs selected full. 11862 passed, 24 skipped, 1 false positive on pytest-401 path. Unchanged Dispatch test_run.py rerun 38/38. FB-dispatch-401-temp-path.
+  build: PASS 95 focused tests including installed consumer wheel and three Scout projections
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base main and uv run devkit sync --check
+  model: PASS INV-development-context-verification 85/85, tracked model record unchanged
+  scope: PASS Sequential, no Tier B extensions. Both reviewers found no issues. Entrypoint candidates were already covered or tests and other owners.
+diff_scope:
+  base: 3fde03d148d398218960643cc02dc64efcf3d6cb
+  head: fb727b3dc6e1a734a7d8942c908c45f34b6344bc
+activity_effort: medium
