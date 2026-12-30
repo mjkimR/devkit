@@ -79,7 +79,7 @@ may retain their existing bundle-only layouts. The content-only `devkit_essentia
 bundle under `devkit_essential/bundles/essential/bundle/`: its default `subagents` preset carries the generic
 `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot-designer` subagents and the bundle-root `orchestration.md`
 and `moonshot.md` documents, and its opt-in `skills` preset carries the user-invoked `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`,
-`kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review` and `kit-skillify` skills, with no runtime dependency or feature layer
+`kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify` and `kit-docs-enrich` skills, with no runtime dependency or feature layer
 (`CAP-DIST-essential-bundle`). The `kit-moonshot` skill carries the design guidance in `references/core.md` and the
 delegation stance in `orchestration.md` with its links resolved under the skill's own `orchestration/` directory.
 The content-only catalog owns the opt-in `deep-research` bundle under

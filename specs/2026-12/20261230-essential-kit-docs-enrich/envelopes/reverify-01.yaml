@@ -1,0 +1,24 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T02:55:35.606531Z'
+status: completed
+review: review-01.yaml
+summary: PASS. Implementer verified review-01 finding 1. The target namespace now carries through list, choices, knowledge, terms and search on initial and repeat lookup. The all-namespaces exception preserves cross-project checks.
+findings:
+- issue: Knowledge lookup can omit the package being reviewed when invoked from another package.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/references/devkit.md:8-9,24-27 limits explicit package selection to list and choice queries. CAP-DOCS-namespaces §3.3 and packages/devkit-docs/src/devkit_docs/features/documents/usecases/knowledge.py:69-75 default the other commands to the current directory.
+  failure_condition: Running in package A for package B can miss an unlinked explanation in B and suggest a duplicate.
+  suggested_action: Extend the namespace instruction to knowledge, terms and search and retain it during repeat lookup.
+  resolution: resolved
+  severity: P2
+unverified_areas:
+- No live two-package Knowledge fixture.
+checks:
+  tests: PASS 92 sync, explicit use and global tests
+  lookup: PASS knowledge, terms and search accepted explicit global namespace. Checked package behavior against CAP-DOCS-namespaces and namespace filtering in the Knowledge use case.
+  lint: PASS sync check and skill hygiene
+diff_scope:
+  base: a9c339ec7598d277292d43c184b72c9ebf64e46c
+  head: dc3e9a94bf0d96ecc6db2cf544542e18b3fb701c
