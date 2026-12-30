@@ -6,7 +6,8 @@
    Read `uv run devkit get-context docs` and the applicable instructions before document work.
    If a required component is missing, report the gap and continue only with permitted source checks.
 2. From the actual entry, run `uv run devkit docs list --file <path>`.
-   For a package, add `--namespace <name>` to list and choice queries.
+   For a registered package, add `--namespace <name>` for the target package to `list`, `choices`,
+   `knowledge`, `terms` and `search`, including repeat lookups. Omit it with `--all-namespaces`.
    Check the owning capability and invariants with `uv run devkit docs show <ID>#<slug>`.
    Compare current rules to entrypoints and tests. Keep planned behavior separate.
 3. For a decision, compare `uv run devkit docs choices --owner <ID> --mode <key>` for each actual mode
