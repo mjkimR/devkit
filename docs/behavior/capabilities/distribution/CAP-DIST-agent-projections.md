@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-agent-projections
 title: "Native Agent Projections"
-summary: "Projects role contracts and opt-in model levels into native Claude Code, Codex and Antigravity files, with inherited defaults and project mappings."
+summary: "Projects role contracts and opt-in model levels into native Claude Code, Codex and Antigravity files, with inherited defaults and project mappings. Covers generic role limits and conditional Knowledge discovery by Scouts."
 area: distribution
 status: active
 entrypoints:
@@ -174,6 +174,13 @@ Roles that run on one generic subagent share its model level (§3): the four spe
    session's sandbox, and MUST state that its write boundary rests on the caller's before/after snapshot comparison
    on every host.
    `bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
+7. **Scout Knowledge discovery**: WHERE project docs support is available and the assignment permits
+   discovery, the generic Scout contract MUST direct the reader to start with the project's Knowledge
+   search under `CAP-DOCS-docs-bundle#knowledge-lookup-guidance` before scanning files.
+   This includes open questions about unfamiliar terms, patterns, methods, symptoms and prior observations
+   or experiments even in repository-only assignments. Keep role limits and early returns.
+   Project decisions use metadata. The project supplies the command when available.
+   Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 
 A role file is overridable like any managed document (`.devkit/overrides/<bundle>/roles/<role>.md`); host settings are
 overridden on the generic subagent (`.devkit/overrides/essential/subagents/<subagent>.md`). A project without the

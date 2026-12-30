@@ -18,6 +18,7 @@ No conflicts or ADR changes.
 For US-1, put a runnable search cue where readers start. Both development approaches load one shared
 constitution. Keep the decision route and the early return ahead of the assigned Scout lookup.
 The generic Scout uses docs only when available and authorized, subject to any separate role and its early return.
+The generic contract belongs to `CAP-DIST-agent-projections` under the scope of `CAP-DIST-essential-bundle`.
 The global Scout must work without a workspace command. Its cue names the arguments for the project's
 command while the SDD decision role points to the development context after early return.
 Keep one procedure in docs to avoid divergent search, fallback and citation policies.

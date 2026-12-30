@@ -4,7 +4,7 @@ title: Guide agents to search Knowledge and trace its sources
 summary: "Use Knowledge search with an English rewrite for open findings. Trace cited Materials without writing the parse memo and distinguish ordinary document resolution."
 status: in-progress
 created: 2026-12-30
-related_capabilities: [CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance, CAP-DIST-essential-bundle, CAP-DOCS-document-lookup, CAP-DOCS-document-search]
+related_capabilities: [CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance, CAP-DIST-essential-bundle, CAP-DIST-agent-projections, CAP-DOCS-document-lookup, CAP-DOCS-document-search]
 related_usecases: [UC-find-the-right-documents]
 workflow: sdd-spec-feature
 ---

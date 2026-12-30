@@ -2,6 +2,8 @@
 reconcile_id: REC-knowledge-cli-guidance
 status: pending
 targets:
+  - file: docs/behavior/capabilities/distribution/CAP-DIST-agent-projections.md
+    resolution: modified
   - file: docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md
     resolution: modified
   - file: docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md
@@ -32,11 +34,12 @@ context. A repository-only search for earlier experiments still uses Knowledge. 
 current state need no such search. The SDD Scout keeps metadata-only decision discovery and returns
 early under `CAP-DLV-delivery-roles#early-scout-evidence`.
 
-The generic Scout includes unfamiliar terms and patterns alongside symptoms and earlier experiments.
-It takes the command from the project when available and preserves any role limits.
-The global installation and projection tests keep `CAP-DIST-essential-bundle#subagents-preset` and
-`CAP-DIST-agent-projections#role-file-assignment` intact. The generic Scout names the query arguments without requiring a workspace command or a context load. No change to those guarantees, agent settings, eligibility
-or dependency edges is needed.
+The generic Scout's contract belongs to `CAP-DIST-agent-projections#scout-knowledge-discovery`.
+The projected prompt test checks unfamiliar terms, patterns, prior observations and experiments
+on all three hosts. The project supplies the command when available. Role limits and early return
+still apply. `CAP-DIST-essential-bundle#subagents-preset` continues to require no context load.
+The global installation test keeps the generic Scout independent of workspace commands.
+No change to host settings, eligibility or dependency edges is needed.
 
 ## Source verification
 
