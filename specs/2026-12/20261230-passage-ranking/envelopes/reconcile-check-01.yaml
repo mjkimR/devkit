@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T06:01:04.739495Z'
+status: completed
+summary: Independent reviewer matched both capabilities and both references against code and verified unchanged use case and document model.
+findings: []
+assumptions:
+- Emulated read-only isolation, host snapshot comparison.
+checks:
+  diff: PASS git diff --check and assigned head
+  tests: SKIP static reconciliation review
+diff_scope:
+  base: ce33449ce12849ce1eb74acabed1458c0340f11f
+  head: c9cc423e4627cb37dee2ad502331f4879b8fb228

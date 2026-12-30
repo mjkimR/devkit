@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-passage-ranking
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-document-search.md
     resolution: modified
