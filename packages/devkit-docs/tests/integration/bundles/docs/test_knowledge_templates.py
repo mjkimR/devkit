@@ -1,4 +1,4 @@
-"""Knowledge templates keep external evidence separate from the project glossary."""
+"""Knowledge templates keep evidence separate from the project glossary."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from devkit_docs.utils.text import foreign_letters
 @pytest.mark.parametrize(("template", "kind"), [("knowledge", "concept"), ("knowledge-glossary", "glossary")])
 def test_knowledge_headers_and_evidence(template: str, kind: str) -> None:
     source = raw(f"templates/{template}.md")
+    assert "Check internal and external sources alike" in source
     document = parse(source.replace("<Translated spelling, if any>", "피벗"))
     header = document.data
     assert header is not None

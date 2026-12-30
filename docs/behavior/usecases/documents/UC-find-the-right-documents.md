@@ -83,7 +83,7 @@ created_at: 2026-10-13
   For conflicting priorities without precedence, the agent refers only the unresolved effect
   to the responsible person and continues independent work
   (`CAP-DOCS-documentation-ownership#unresolved-authority`).
-- **1i.** The agent needs external knowledge about a symptom. It lists topics with `docs knowledge`,
+- **1i.** The agent needs an explanation of a symptom from internal or external evidence. It lists topics with `docs knowledge`,
   compares candidate meanings with `docs terms` and narrows `docs search --kind knowledge` by
   `--topic`. It can supply a rewrite with `--query`. It opens a matching address with `docs show`,
   checks the source and limits, and resumes at step 3. Project choices still follow 1g.

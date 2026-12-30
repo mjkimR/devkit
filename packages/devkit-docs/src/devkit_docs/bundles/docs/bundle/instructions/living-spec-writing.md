@@ -81,7 +81,7 @@ description: Read before writing, editing or reviewing docs/ or specs/. Covers c
   | Lasting technical rationale and rejected alternatives missing elsewhere | ADR |
   | Recurring human decision, scope, reason, accepted cost and freedoms | Intent record as the original or a summary governed by its cited decision |
   | Measurement, experiment or assumption | Materials |
-  | Reusable external finding or term in a specific sense | Knowledge page or topic glossary entry |
+  | Reusable internal or external finding or term in a specific sense | Knowledge page or topic glossary entry |
   | Actor goal, scenario and success contract | Use case |
   | Human interface element and interaction | UX |
   | System structure, interactions, deployment and architectural constraints | Architecture |
@@ -90,8 +90,8 @@ description: Read before writing, editing or reviewing docs/ or specs/. Covers c
   | Contributor development activity | Development guide |
 
 - Keep domain, design and operations distinct regardless of length, detail or order.
-- Explain each external sense once under `reference/knowledge/<topic>/`.
-- Keep raw evidence in materials and project terms in the background glossary.
+- Keep each sense once in `reference/knowledge/<topic>/`.
+- Keep raw evidence in Materials and project terms in the background glossary.
 - If the project adopts or narrows a sense, cite the project decision.
 - On transfer (`invariant-writing`), move rules and bases, replace old rules, name the new owner
   and repair references in one change. Elsewhere summarize and cite the owner.

@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "SDD and Adaptive share guidance on project Steering, external Knowledge and references before optional experiments. SDD agents trace effects to original clauses and assess alternatives separately from execution authority, with idea discovery and deep research outside intake."
+summary: "SDD and Adaptive share guidance on project Steering, Knowledge and references before optional experiments. SDD agents trace effects to original clauses and assess alternatives separately from execution authority, with idea discovery and deep research outside intake."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -28,7 +28,7 @@ entrypoints:
 The `development` bundle in devkit-development distributes the SDD and Adaptive entries together.
 After explicit selection, sync deploys the common constitution and task-specific guidance under
 `.devkit/managed/development/`, projects native assets and adds a routing pointer to the root guide.
-Both approaches can consult sourced external explanations independently of project adoption.
+Both approaches can consult verified internal and external findings independently of project adoption.
 
 Scope: all
 Applies: global/intent/recurring-decisions
@@ -303,8 +303,8 @@ Applies: global/intent/orchestration-purpose
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/reference-first.md`
 
-45. **External knowledge cue**: WHEN an unfamiliar term, symptom, method or pattern leaves an external
-   question open, shared SDD and Adaptive guidance MUST point the Host or assigned delegate to
+45. **Knowledge cue**: WHEN an unfamiliar term, symptom, method or pattern leaves a question open
+   about an internal or external finding, shared SDD and Adaptive guidance MUST point the Host or assigned delegate to
    `knowledge-usage` within existing read and research permissions.
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 46. **Evidence and adoption**: WHEN applying a sourced observation, development guidance MUST keep

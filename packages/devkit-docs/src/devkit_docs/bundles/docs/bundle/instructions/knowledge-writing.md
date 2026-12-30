@@ -1,11 +1,15 @@
 ---
 name: knowledge-writing
-description: Read before curating reusable external findings, organizing materials or correcting Knowledge. Covers placement by sense, version limits, promotion and verification.
+description: Read before curating reusable internal or external findings, organizing materials or correcting Knowledge. Covers placement by sense, version limits, promotion and verification.
 ---
 
 # Keep one explanation per sense
 
-1. Use `knowledge-usage` to check the source passage and compare existing situations, spellings and addresses.
+1. Save raw material without judging necessity or reuse.
+   When curating internal or external findings, verify each claim against its source and limits.
+   For a team benchmark, retain the raw run in Materials and cite its measured result with the workload and revision.
+   Keep project adoption decisions with their owners.
+   Use `knowledge-usage` to check the source passage and compare existing situations, spellings and addresses.
    Browse `uv run devkit docs knowledge` in the permitted namespace and check the topic and sense.
    Leave raw reports and one-off observations in place.
    Cite an existing material by ID once its passage is ready for citation.

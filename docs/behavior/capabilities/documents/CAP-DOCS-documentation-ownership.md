@@ -22,6 +22,72 @@ composition are distinct roles alongside architecture and behavioral contracts. 
 Scope: all
 Applies: global/intent/documents-in-development
 
+Scope: all
+Applies: global/intent/docs-direction
+
+Scope: all
+Applies: global/intent/docs-steering
+
+Scope: all
+Applies: global/intent/docs-intents
+
+Scope: all
+Applies: global/intent/docs-decisions
+
+Scope: all
+Applies: global/intent/docs-invariants
+
+Scope: all
+Applies: global/intent/docs-behavior
+
+Scope: all
+Applies: global/intent/docs-capabilities
+
+Scope: all
+Applies: global/intent/docs-usecases
+
+Scope: all
+Applies: global/intent/docs-ux
+
+Scope: all
+Applies: global/intent/docs-system
+
+Scope: all
+Applies: global/intent/docs-domain
+
+Scope: all
+Applies: global/intent/docs-architecture
+
+Scope: all
+Applies: global/intent/docs-designs
+
+Scope: all
+Applies: global/intent/docs-reference
+
+Scope: all
+Applies: global/intent/docs-materials
+
+Scope: all
+Applies: global/intent/docs-knowledge
+
+Scope: all
+Applies: global/intent/docs-background
+
+Scope: all
+Applies: global/intent/docs-development
+
+Scope: all
+Applies: global/intent/docs-operations
+
+Scope: all
+Applies: global/intent/docs-work
+
+Scope: all
+Applies: global/intent/docs-roadmap
+
+Scope: all
+Applies: global/intent/docs-proposals
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: shared semantic ownership, authority to change individual commitments, architecture overlap and question-specific formal design, domain and operations navigation.
@@ -57,7 +123,7 @@ Applies: global/intent/documents-in-development
 | Lasting technical rationale and rejected alternatives missing elsewhere | ADR |
 | Recurring human decision, scope, reason, accepted cost and freedoms | Intent record as the original or a summary governed by its cited decision |
 | Measurement, experiment or assumption | Materials |
-| Reusable external finding or term in a specific sense | Knowledge page or topic glossary entry |
+| Reusable internal or external finding or term in a specific sense | Knowledge page or topic glossary entry |
 | Actor goal, scenario and success contract | Use case |
 | Human interface element and interaction | UX |
 | System structure, interactions, deployment and architectural constraints | Architecture |
@@ -89,11 +155,12 @@ examples and numerical datasheets as the question needs. Document length and num
 11. **Meaning and change**: A domain document MUST own what a concept or state means and how concepts relate. An
     invariant document MUST own which changes are allowed. IF no domain document defines the states of a subject, THEN
     its invariant document defines them; otherwise it cites the definition.
-12. **External meaning**: Authors MUST keep each external sense in one knowledge page or topic glossary entry.
+12. **Knowledge senses**: Authors MUST keep each verified, reusable sense in one Knowledge page or topic glossary entry, whether the finding comes from internal or external sources.
 13. **Adoption boundary**: WHEN a project adopts or narrows a sense, authors MUST cite the project owner of that decision.
 14. **Promotion**: WHEN moving an entry to a page, authors MUST transfer the explanation and evidence and repair current citations in the same change.
 
-Keep collected evidence in materials. Preserve conflicting observations with separate limits.
+Keep raw evidence in Materials without requiring a judgment about need or reuse at collection.
+Check the supporting passages and limits before reusing a claim (`ADR-knowledge-evidence-scope`). Preserve conflicting observations with separate limits.
 Keep project definitions in the domain model or project glossary. Retire an entry key with its sense.
 A historical reference may retain the old spelling.
 
