@@ -35,6 +35,7 @@ SKILLS = (
     "kit-retro",
     "kit-product-review",
     "kit-skillify",
+    "kit-docs-enrich",
 )
 EXPLICIT = (
     "kit-moonshot",
@@ -44,6 +45,7 @@ EXPLICIT = (
     "kit-retro",
     "kit-product-review",
     "kit-skillify",
+    "kit-docs-enrich",
 )
 SUBAGENTS = {"role-worker", "scout", "reviewer", "implementer", "moonshot-designer"}
 MAX_BYTES = 12288
@@ -57,6 +59,7 @@ DEVKIT_CONDITION = re.compile(r"\b(if|when|where|unless)\b[^.;:]*?(\.devkit/|\bd
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 # Sections whose heading states the devkit condition for every block under it: a bundle is installed only by devkit.
 CONDITIONAL_HEADINGS = {
+    "kit-docs-enrich/references/devkit.md": "## when devkit docs is available",
     "kit-code-sweep/references/docs-drift.md": "## 3. checks where the docs or development bundles are installed",
     "kit-skillify/references/setup.md": "## 2. when devkit is missing or incomplete",
 }

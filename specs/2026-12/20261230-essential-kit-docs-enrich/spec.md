@@ -2,7 +2,7 @@
 id: SPEC-essential-kit-docs-enrich
 title: Add kit-docs-enrich to the optional essential skills
 summary: Help maintainers recover missing decisions, verified findings and practical guidance without duplicating existing documentation. Validate discovery, selective application and repeat lookups in projects with and without devkit.
-status: planned
+status: in-progress
 created: 2026-12-30
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []

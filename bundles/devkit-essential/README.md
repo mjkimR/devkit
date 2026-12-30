@@ -13,7 +13,7 @@ require it with an exact pin.
 | Preset | Default | Contents |
 | --- | --- | --- |
 | `essential:subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot-designer`; `.devkit/managed/essential/orchestration.md` and its `orchestration/` directory, plus `.devkit/managed/essential/moonshot.md` |
-| `essential:skills` | no | User-invoked skills `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review` and `kit-skillify` |
+| `essential:skills` | no | User-invoked skills `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify` and `kit-docs-enrich` |
 
 The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context`. Select
 `essential:skills` when you want its skills. A user-global skill of the same name can shadow the project copy, so make
@@ -174,6 +174,19 @@ For independent alternatives, invoke both skills on a host with the generic suba
 The coordinator gives `scout` the current product to inspect and `moonshot-designer` only the goal, outcomes and constraints.
 It checks each alternative against the evidence and reports any role it had to replace. The full review identifies
 the strongest evidence against its recommendation and the test that could change it.
+
+## Find missing guidance
+
+Try `$kit-docs-enrich failed imports` in Codex or `/kit-docs-enrich failed imports`.
+With no focus, the skill follows one path a reader uses. It works even in a repository without devkit or docs.
+
+For example, an operator may already have recovery instructions but no way to tell when to use them.
+The skill can suggest one row linking the error to those instructions. It also checks for recurring human
+decisions and verified findings that would save another investigation.
+
+By default you get up to five ranked suggestions with sources and proposed wording. Zero is a useful result.
+Invocation alone makes no edits. Select the changes you want, for example, “Apply only item 2.”
+The agent rechecks the sources, follows your project workflow and tests whether the answer is now findable.
 
 ## Structure and Verification
 

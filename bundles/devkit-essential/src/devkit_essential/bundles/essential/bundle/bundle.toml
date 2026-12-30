@@ -128,6 +128,14 @@ invocation = "user"
 context_prerequisite = false
 global_eligible = true
 
+[[assets]]
+id = "kit-docs-enrich"
+kind = "skill"
+source = "skills/kit-docs-enrich"
+invocation = "user"
+context_prerequisite = false
+global_eligible = true
+
 [presets.subagents]
 assets = [
     "role-worker", "scout", "reviewer", "implementer", "moonshot-designer",
@@ -137,5 +145,5 @@ assets = [
 [presets.skills]
 assets = [
     "kit-orchestrate", "kit-moonshot", "kit-decision-brief", "kit-code-sweep", "kit-review-triage", "kit-polish-skill", "kit-retro", "kit-product-review",
-    "kit-skillify",
+    "kit-skillify", "kit-docs-enrich",
 ]

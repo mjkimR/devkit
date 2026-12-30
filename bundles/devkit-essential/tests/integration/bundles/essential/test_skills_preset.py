@@ -30,6 +30,7 @@ SKILLS = (
     "kit-retro",
     "kit-product-review",
     "kit-skillify",
+    "kit-docs-enrich",
 )
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer")
 HOSTS = ("claude-code", "codex", "antigravity")
@@ -81,7 +82,7 @@ def _assert_user_only_skills(target: Path, host: str) -> None:
             installed = root / skill / "orchestration" / pattern.name
             assert installed.read_bytes() == pattern.read_bytes(), (host, skill, pattern.name)
 
-    for name in ("kit-product-review", "kit-skillify"):
+    for name in ("kit-product-review", "kit-skillify", "kit-docs-enrich"):
         skill = BUNDLE / "skills" / name
         for resource in skill.rglob("*.md"):
             if resource.name != "SKILL.md":
@@ -143,6 +144,28 @@ def test_both_presets_then_skills_alone_keep_the_skills_and_drop_the_subagents(t
     assert receipt is not None
     assert not [a for a in receipt.assets("subagent") if a.bundle == "essential"]
     assert {a.id for a in receipt.assets("skill") if a.bundle == "essential"} == set(SKILLS)
+
+
+@pytest.mark.contract(SKILLS_PRESET)
+@pytest.mark.parametrize("host", HOSTS)
+def test_deselecting_skills_removes_enrichment_and_its_lookup_guide(tmp_path: Path, host: str) -> None:
+    target = _sync(tmp_path, host, {"essential": ["skills"]})
+    skill = target / SKILL_ROOTS[host] / "kit-docs-enrich"
+    router = skill / "SKILL.md"
+    guide = skill / "references/devkit.md"
+    assert "references/devkit.md" in router.read_text()
+    assert guide.is_file()
+    assert not _projected_subagents(target, host)
+
+    _sync(target, host, {"essential": ["subagents"]})
+    assert not router.exists()
+    assert not guide.exists()
+    expected = set(SUBAGENTS) - ({"moonshot-designer"} if host == "antigravity" else set())
+    assert set(_projected_subagents(target, host)) == expected
+    receipt = read_receipt(target)
+    assert receipt is not None
+    assert {a.id for a in receipt.assets("subagent") if a.bundle == "essential"} == set(SUBAGENTS)
+    assert not [a for a in receipt.assets("skill") if a.bundle == "essential"]
 
 
 @pytest.mark.contract(SKILLS_PRESET)
