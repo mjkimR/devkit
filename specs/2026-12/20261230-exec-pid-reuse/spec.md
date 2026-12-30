@@ -2,7 +2,7 @@
 id: SPEC-exec-pid-reuse
 title: Keep tracking orphans when process IDs are recycled
 summary: "Prevent completed child groups and historical process IDs from interrupting long isolated runs. Continue tracking orphans and refuse unsafe signalling, terminal results and cleanup when ownership is uncertain."
-status: planned
+status: in-progress
 created: 2026-12-30
 related_capabilities: [CAP-HARN-isolated-execution]
 related_usecases: [UC-execute-an-isolated-command]
@@ -20,7 +20,7 @@ workflow: sdd-spec-bugfix
 - **Current behavior**: A macOS E2E run reported "established group leader identity changed" before pytest passed. The observation covered 4,980 PIDs and 172 retained groups. The exact conflicting PID is unknown. In a controlled replay a completed secondary group survives in the ownership set. Later reuse aborts supervision. After poll, even a former nonleader can cause the same loss of terminal evidence.
 - **Expected behavior and its basis**: Keep the full history while confirming current ownership under `CAP-HARN-isolated-execution` §§3–4 and `SPEC-async-e2e-verification` AC-12.
 - **Behavior to preserve**: `test_processes.py`, `test_terminal_guards.py` and `test_supervisor_recovery.py` cover identity checks, orphan discovery, guarded cancellation, cleanup and fresh enumeration. They lack repeated gaps and reuse within one phase.
-- **Reproduction conditions**: Run `uv run pytest -q packages/devkit-agt/tests/unit/features/isolated_execution/test_pid_reuse.py` on the committed tests before and after the fix. Simulate child 100, leader 200, two scans with group 200 gone and a later unrelated 200 in group 777. Vary identity, ancestry and timing around poll without depending on real PID wrap.
+- **Reproduction conditions**: Run `uv run pytest -q packages/devkit-agt/tests/integration/features/isolated_execution/test_pid_reuse.py` on the committed tests before and after the fix. Simulate child 100, leader 200, two scans with group 200 gone and a later unrelated 200 in group 777. Vary identity, ancestry and timing around poll without depending on real PID wrap.
 
 ## 3. Non-Goals
 

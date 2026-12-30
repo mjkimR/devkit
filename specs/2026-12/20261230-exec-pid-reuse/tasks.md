@@ -6,8 +6,8 @@ plan: PLAN-exec-pid-reuse
 
 # [TASKS-exec-pid-reuse] Keep current ownership separate from history
 
-- [ ] **Task 1**: Reproduce PID reuse and exercise orphan and cancellation safeguards
-  - **_Boundary**: `packages/devkit-agt/tests/unit/features/isolated_execution/test_pid_reuse.py`
+- [x] **Task 1**: Reproduce PID reuse and exercise orphan and cancellation safeguards
+  - **_Boundary**: `packages/devkit-agt/tests/integration/features/isolated_execution/test_pid_reuse.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
   - **Verification**: Run the regression file against the unfixed supervisor and confirm the characterized failures.
 - [ ] **Task 2**: Retire confirmed exits across both scans, retain history and verify current ownership
