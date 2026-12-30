@@ -1,0 +1,25 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T13:19:29.402005Z'
+status: completed
+summary: 'Closes reconcile-check-01 #1. Verified six targets including the generic Scout rule and test. One P2 remains for unavailable or empty Knowledge search.'
+findings:
+- issue: The Living Spec omits reporting a gap and continuing authorized independent work when discovery is unavailable or stays empty.
+  evidence: specs/2026-12/20261230-knowledge-cli-guidance/spec.md:51, bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/scout.md:43 and packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/knowledge-usage.md:52-54 require the fallback. CAP-DIST-agent-projections:177-183 and CAP-DOCS-docs-bundle:146-148 omit it.
+  failure_condition: A reader following only the Living Spec can silently abandon an authorized investigation after empty results or when project docs are unavailable.
+  suggested_action: State the gap-reporting and independent-work fallback in the docs bundle evidence-gaps rule and apply it to the generic Scout even when project docs support is unavailable.
+  resolution: open
+  severity: P2
+assumptions:
+- Fresh independent reviewer under emulated Codex boundaries. Absolute paths, read-only commands and matching caller snapshots. No outside project reads, probes, edits or Git writes.
+unverified_areas:
+- Reviewer did not rerun caller checks or observe readers.
+checks:
+  scope: PASS Checked 27 paths, six-target coverage, owner rule, projected tests, markers and final HEAD
+  tests: SKIP Caller reports 11863 passed, 24 skipped, 185 focused tests and 85 model cases at f636b85b2c0b713763bfab8672532417f8896203 in envelopes/reverify-01.yaml
+  lint: SKIP Caller reports lint, type, sync and rules passed at f636b85b2c0b713763bfab8672532417f8896203 in envelopes/reverify-01.yaml
+diff_scope:
+  base: 405290fa624937e888a041b0e2802b9a8069d840
+  head: bf65af39f468a816487b5e0896f61c8996bdc0f9
