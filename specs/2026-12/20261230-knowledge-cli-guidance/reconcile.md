@@ -39,6 +39,8 @@ The projected prompt test checks unfamiliar terms, patterns, prior observations 
 on all three hosts. The project supplies the command when available. Role limits and early return
 still apply. `CAP-DIST-essential-bundle#subagents-preset` continues to require no context load.
 The global installation test keeps the generic Scout independent of workspace commands.
+When lookup is unavailable or remains empty, the generic Scout and docs guidance both direct readers
+to report the gap and continue independent work within scope under `CAP-DOCS-docs-bundle#evidence-gaps`.
 No change to host settings, eligibility or dependency edges is needed.
 
 ## Source verification

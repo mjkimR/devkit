@@ -145,6 +145,7 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 10. **Evidence gaps**: IF a Knowledge claim is missing, disputed or stale, THEN `knowledge-usage`
    MUST distinguish what the available sources support from what remains to investigate within scope.
+   If lookup is unavailable or results remain empty, report the gap and continue permitted independent work.
     Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 11. **Knowledge placement**: WHEN curation is requested or explicitly enabled, `knowledge-writing` MUST direct
     authors to search permitted namespaces and topics for a matching sense to update in place before

@@ -180,6 +180,8 @@ Roles that run on one generic subagent share its model level (§3): the four spe
    This includes open questions about unfamiliar terms, patterns, methods, symptoms and prior observations
    or experiments even in repository-only assignments. Keep role limits and early returns.
    Project decisions use metadata. The project supplies the command when available.
+   When docs support is unavailable or the search stays empty, the Scout reports the gap and continues
+   permitted independent work under `CAP-DOCS-docs-bundle#evidence-gaps`.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 
 A role file is overridable like any managed document (`.devkit/overrides/<bundle>/roles/<role>.md`); host settings are
