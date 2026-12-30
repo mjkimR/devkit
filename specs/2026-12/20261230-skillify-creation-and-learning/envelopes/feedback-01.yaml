@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T05:11:52.599655Z'
+status: completed
+summary: Swept Development work and the final diff. Review defects were repaired in scope. No additional feedback. Unrelated Planning feedback FB-graph-batch-seed-help remains open and unchanged.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0
