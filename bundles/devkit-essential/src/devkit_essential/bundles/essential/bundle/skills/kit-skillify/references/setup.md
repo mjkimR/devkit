@@ -76,6 +76,12 @@ default_preset = "tasks"
 
 ## 4. Register and verify with devkit
 
+Preserve existing selections and activation on edits and retries.
+Limit registration, provider installation and preset addition (steps 1, 3 and 4) to authorized initial setup.
+For an unselected match, validate and plan its source without enabling it.
+In that case run projection checks only in an authorized isolated fixture and report the live projection gap.
+If no such fixture is available, report the skipped checks and stop after step 2.
+
 1. Under `<source>` add the skill directory. Append its asset to `bundle.toml`.
    Include the ID in the intended preset. Extend an existing list in place.
 

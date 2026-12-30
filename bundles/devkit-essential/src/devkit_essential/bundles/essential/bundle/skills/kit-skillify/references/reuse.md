@@ -61,8 +61,11 @@ Treat evidence labels as procedure changes. Preserve step evidence when switchin
    Never carry a pending decision forward or use a finding as approval on a later run.
 3. In this session edit only owning sources, never managed files or projections. Preserve unrelated edits and the main result.
    Verify changed findings by the Knowledge criteria.
-   For skill edits, check the source and selected preset with `uv run devkit bundle validate <source>` and
-   `uv run devkit bundle plan <source> --preset <preset>`. Run `uv run devkit sync` then `uv run devkit sync --check`.
+   For skill edits, preserve activation and check the source and intended preset with `uv run devkit bundle validate <source>` and
+   `uv run devkit bundle plan <source> --preset <preset>`.
+   For an unselected source, report the live projection gap and run the remaining checks only in an authorized isolated fixture.
+   If that fixture is unavailable, skip those checks and report the gap.
+   Run `uv run devkit sync` then `uv run devkit sync --check`.
    Compare the receipt and actual host copy with the intended change.
    Check relative links and verify fresh use without the creator or prior conversation.
    Exercise required checks and an unaffected case on an authorized safe fixture.

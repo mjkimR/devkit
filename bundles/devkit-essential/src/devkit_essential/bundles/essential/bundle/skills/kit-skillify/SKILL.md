@@ -46,10 +46,10 @@ under matching conditions. Mark it unverified until a report shows both. Claim n
    To switch learning, propose adding or removing the Review section and its call together.
    Preserve lookup, checks, step evidence and unrelated edits.
    On a distribution retry, recheck the saved source and permissions and resume incomplete checks without a new edit.
-   Verify approved edits or retries by [repository setup](references/setup.md), then report and stop.
-2. If neither verified work nor stated requirements are available, report the missing input and stop.
+   Verify approved edits or retries by [repository setup](references/setup.md), then go to section 4.
+2. If neither verified work nor stated requirements are available, go to section 4 with the missing input.
    Check the destination and permissions by [repository setup](references/setup.md).
-   If blocked, report the gap and stop without creating a skill.
+   If blocked, go to section 4 without creating a skill.
 3. For each new skill, honor an explicit ON or OFF without asking again.
    Otherwise ask once before writing, including setup.
    Give the user a chance to answer.
@@ -88,5 +88,9 @@ under matching conditions. Mark it unverified until a report shows both. Claim n
    Preserve requested maintenance and unrelated workflow obligations.
 5. Only with ON and actual work, apply [Review](references/reuse.md) once after checks in this session.
    Combine overlapping reviews. With requirements alone, defer review until actual use.
-   Report saved changes and distribution checks separately from step evidence.
-   Name unsaved items, unverified checks and what would close each gap.
+
+## 4. Report every outcome
+
+For every input and learning choice, including blocked changes and retries,
+report saved changes and distribution checks separately from step evidence.
+Name unsaved items, unverified checks and what would close each gap.

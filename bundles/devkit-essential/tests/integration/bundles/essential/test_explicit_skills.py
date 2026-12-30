@@ -428,7 +428,12 @@ def test_skillify_separates_step_evidence_from_learning_consent() -> None:
     assert_rule(capture, "with OFF", "omit every review call and link")
     assert_rule(capture, "with OFF", "skip automatic review", "writes", "proposals", "at creation and use")
     assert_rule(capture, "only with ON", "actual work", "requirements alone", "defer review")
-    assert_rule(capture, "distribution checks separately from step evidence")
+    assert_rule(capture, "distribution retry", "go to section 4")
+    assert_rule(capture, "if blocked", "go to section 4")
+    report = capture.split("## 4. Report every outcome")[1]
+    assert_rule(
+        report, "every input and learning choice", "retries", "distribution checks separately from step evidence"
+    )
 
 
 @pytest.mark.contract(SELF_CONTAINED)
@@ -462,6 +467,7 @@ def test_skillify_copies_lookup_for_every_skill_and_review_only_on_request() -> 
     assert_rule(review, "unverified steps and assumptions", "out of Knowledge")
     assert_rule(review, "overlapping reviews", "Changes")
     assert_rule(changes, "bundle validate", "bundle plan", "sync --check", "fresh use")
+    assert_rule(changes, "preserve activation", "unselected source", "isolated fixture", "live projection gap")
 
 
 @pytest.mark.contract(SELF_CONTAINED)
@@ -472,6 +478,9 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
     assert_rule(setup, "collision", "never overwrite", "managed files or projections")
     assert_rule(setup, "sync --check", "receipt", "actual host copy")
     assert_rule(setup, "safe fixture", "unaffected case", "only loading", "recheck sources", "retrying")
+    assert_rule(
+        setup, "preserve existing selections", "authorized initial setup", "unselected match", "isolated fixture"
+    )
     package, header, asset = re.findall(r"```toml\n(.*?)```", setup, re.DOTALL)
     provider = tomllib.loads(package)["project"]["entry-points"]["devkit.bundles"]
     root = tmp_path / "src" / provider["orchard"] / "bundle"
@@ -494,6 +503,9 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
     assert len(call) == 1 and "[Review]" in call[0]
     assert "[Lookup]" in procedure and "[Changes]" in procedure
     provider_bundle = InstalledBundle("orchard-devkit", bundle.version, bundle)
+    unselected = tmp_path / "unselected"
+    unselected.mkdir()
+    update_config(unselected, agents=["codex"])
     update_config(tmp_path, presets={"orchard": ["tasks"]}, agents=["codex"])
     reference = skill / "references/reuse.md"
     reference.parent.mkdir()
@@ -502,6 +514,9 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
     for learning in (False, True, False):
         router.write_text(header_text + procedure + ("\n" + call[0] if learning else ""))
         reference.write_text(reuse if learning else reuse.split("## Review")[0])
+        # Check an unselected source edit without enabling its preset for that consumer.
+        sync_project(unselected, [provider_bundle])
+        assert not (unselected / ".agents/skills/regenerate-fixtures").exists()
         sync_project(tmp_path, [provider_bundle])
         receipt = read_receipt(tmp_path)
         assert receipt is not None
