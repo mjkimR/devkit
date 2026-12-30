@@ -514,18 +514,18 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
     reference = skill / "references/reuse.md"
     reference.parent.mkdir()
     router = skill / "SKILL.md"
-    # An earlier skill kept maintenance inside Review and pointed to it from Lookup.
-    header_text = router.read_text() + "Always compare. Sample comparison passed for version 1.\n"
-    router.write_text(header_text + "Use [Lookup](references/reuse.md), then [Review](references/reuse.md).")
-    reference.write_text("## Lookup\nKeep observations until Review.\n## Review\nAsk before edits.\n")
     projected = tmp_path / ".agents/skills/regenerate-fixtures"
-    sync_project(tmp_path, [provider_bundle])
-    assert (projected / "references/reuse.md").read_text() == reference.read_text()
-
-    # Apply an approved separation of shared instructions with the first switch.
+    evidence = "Always compare. Sample comparison passed on stale input.\n"
+    router.write_text(router.read_text() + evidence + procedure)
+    common_guide, review = reuse.split("## Review")
+    reference.write_text(common_guide)
     for learning in (False, True, False):
-        router.write_text(header_text + procedure + ("\n" + call[0] if learning else ""))
-        reference.write_text(reuse if learning else reuse.split("## Review")[0])
+        if learning:
+            router.write_text(router.read_text() + "\n" + call[0])
+            reference.write_text(reference.read_text() + "## Review" + review)
+        elif "## Review" in reference.read_text():
+            router.write_text(router.read_text().removesuffix("\n" + call[0]))
+            reference.write_text(reference.read_text().split("## Review")[0])
         # Check an unselected source edit without enabling its preset for that consumer.
         sync_project(unselected, [provider_bundle])
         assert not (unselected / ".agents/skills/regenerate-fixtures").exists()
@@ -535,9 +535,11 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
         assert [a.id for a in receipt.assets("skill")] == ["regenerate-fixtures"]
         body = (projected / "SKILL.md").read_text()
         assert body == router.read_text()
+        assert evidence + procedure in body
         assert set(LINK.findall(body)) == {"references/reuse.md"}
         guide = (projected / "references/reuse.md").read_text()
         assert guide == reference.read_text()
+        assert guide.startswith(common_guide)
         assert "## Lookup" in guide and "## Changes" in guide
         assert_rule(guide, "before proposing a safeguard", "mandatory checks", "remaining risk")
         assert ("[Review]" in body) == ("## Review" in guide) == learning

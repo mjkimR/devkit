@@ -39,4 +39,8 @@ Knowledge policy. No accepted ADR or shared Knowledge contract changed.
 The setup and maintenance guides preserve unselected matches. Test coverage checks a second consumer
 stays unselected through both switches. The creator now reports every outcome independently of review.
 
+The user confirmed there are no previously generated skills. The earlier review used a synthetic example.
+The regression test now starts with the current OFF instructions, switches ON and back OFF in place and
+checks that the local procedure, evidence and maintenance survive. No migration or version handling applies.
+
 No deferred deliverable or linked source feedback. The unrelated Planning feedback remains open.
