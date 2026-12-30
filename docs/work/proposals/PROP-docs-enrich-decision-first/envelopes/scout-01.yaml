@@ -1,0 +1,37 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-30T14:34:45.080382Z'
+status: completed
+summary: Explicit invocation starts read-only. A same-prompt grant can authorize scoped factual edits under the project workflow. A Knowledge focus or settled choice alone grants no additional write authority.
+findings:
+- issue: Invocation and edit authority are separate.
+  evidence: CAP-DIST-essential-bundle#edit-authority, docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:446-449 and bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md:10-12,84-95
+  failure_condition: The grant does not cover the proposed change or current source.
+  resolution: open
+- issue: Explicit task instructions cover their stated scope. Changed constraints need new authority.
+  evidence: .devkit/managed/development/context/sdd.md:90-92
+  failure_condition: The edit extends the stated scope or changes a constraint.
+  resolution: open
+- issue: Settled human choices govern their actual actor, entry and effect.
+  evidence: CAP-DIST-essential-bundle#human-choices, docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:438-439, .devkit/managed/docs/instructions/intent-writing.md:20-41 and .devkit/managed/development/context/settled-decisions.md:125-132
+  failure_condition: The fix reverses a commitment, conflicts with another or exceeds discretion.
+  resolution: open
+- issue: Knowledge requires an explicit curation request or explicitly enabled workflow step.
+  evidence: global/intent/docs-knowledge, docs/direction/intents/documents/docs-knowledge.md:27-31,39, CAP-DOCS-docs-bundle#knowledge-cue, docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md:126-130 and .devkit/managed/docs/instructions/knowledge-writing.md:11-14,28-36
+  failure_condition: A focus, verified finding or generic write permission is treated as a curation request.
+  resolution: open
+- issue: Explicit invocation remains mandatory for the skill.
+  evidence: global/intent/essential-skill-invocation, docs/direction/intents/distribution/essential-skill-invocation.md:24-35 and CAP-DIST-essential-bundle, docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:433-435
+  failure_condition: The skill starts without explicit user invocation.
+  resolution: open
+assumptions:
+- Codex emulated with a fresh read-only Scout brief, absolute worktree scope and matching tree, real index and HEAD snapshots. No outside source reads reported.
+- Clean working tree at supplied commit. An unresolved document-ID lookup used choices metadata and originals instead.
+unverified_areas:
+- No execution or behavioral verification of a revised skill was requested.
+checks: {}
+diff_scope:
+  base: 47c64342e89fdc02a6b709b824e80bf5a69bb100
+  head: 47c64342e89fdc02a6b709b824e80bf5a69bb100

@@ -14,67 +14,73 @@ This document defines the target blueprint of the Living Spec changes proposal `
 
 ---
 
-## 1. System Capabilities Plan (docs/behavior/capabilities/ & docs/direction/invariants/)
+## 1. System Capabilities Plan
 
-Target file: `docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md` (under `### Selective documentation review` and `## 4. Interfaces and Data Contracts`).
+### Rule change drafts for `CAP-DIST-essential-bundle`
 
-### Rule change drafts
+1. **Scoped documentation review entry**: Replaces **Documentation review entry**.
+   Only on explicit invocation, `kit-docs-enrich` MUST review the selected focus immediately, limiting discovery to necessary sources and disclosing unchecked scope.
+2. **Unclear review focus**: WHEN explicitly invoked without a clear focus, `kit-docs-enrich` MUST wait for a scope choice after asking once in one line with a grounded recommendation before deep discovery.
+3. **Decision-first triage**: Replaces **Useful changes**.
+   By default, `kit-docs-enrich` MUST present up to five ranked groups of minimal actions in total, separating a concise batch of individually selectable verified fixes with destinations from questions requiring human judgment that show what each distinct option changes and recommend one where warranted.
+4. **Review detail**: WHEN asked about an item, `kit-docs-enrich` MUST provide its reader question, lookup trace, risk, exact source locations and proposed wording within disclosure limits.
+5. **Empty documentation review**: WHEN no change merits maintenance, `kit-docs-enrich` MUST stop after a brief scoped result including any material limitations.
 
-- **Scoped documentation review entry**: Replaces **Documentation review entry**. Only on explicit invocation, `kit-docs-enrich` MUST start immediately within the requested axis, area, path or question when one is supplied (confining discovery to the sources of that axis, such as Intent, Knowledge or recent drift), and on a bare or broad invocation MUST ask once in one line with a brief recommendation before deep scanning, disclosing the scope left unchecked.
-  Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-- **Decision-first triage**: Replaces **Useful changes**. By default `kit-docs-enrich` MUST present at most five ranked actionable items or groups, separating verified straightforward updates (offered as a concise confirmable batch) from open human decisions (stated as crisp questions with a recommendation where warranted). It MUST keep supporting evidence, lookup traces and drafted wording ready on demand without expanding every item into a multi-field form, mention material code defects, conflicts or unchecked leads briefly only when relevant, and stop without proposing edits when nothing justifies maintenance.
-  Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+Restore the two replaced names on delivery to preserve their rule IDs.
+For the five drafts, use the entry point
+`bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
+and the text checks in `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+Retain the explicit invocation requirement, reader evidence, human attribution, verified reusable findings,
+independent challenge and fallback, edit authority, refresh and repeat lookup rules in the same section.
 
-### Unchanged rules preserved
+### Interfaces and Data Contracts
 
-- `#reader-evidence`, `#human-choices`, `#reusable-findings`, `#proposal-challenge`, `#edit-authority`, `#evidence-refresh`, and `#reader-verification` remain unchanged in force.
+Revise the existing `kit-docs-enrich` paragraph. Keep both invocation forms and standalone operation.
+A kind, area, path, question or deliberate combination supplies a focus. A deliberately selected broad pass also counts.
+Describe the single question when scope is unclear.
+Give the checked scope and counts, short numbered fixes, questions and material limitations including the impact of missing evidence.
+Keep pending decisions visible and note any groups omitted by the limit. Keep details on demand. Show how selection, exclusions and a prior grant relate to the displayed batch.
+Distinguish a decision response from permission for unrelated edits.
 
-### Interface section update (`CAP-DIST-essential-bundle` §4)
+## 2. Use Cases Plan
 
-Update the `kit-docs-enrich` paragraph in `## 4. Interfaces and Data Contracts` to note that an axis (`intent`, `knowledge`, `drift`), area, path, or question starts immediately within that scope while bare or broad invocations confirm scope in one line before scanning, and that Step 4 separates a recommended batch of straightforward updates from open human decisions while holding full audit details on demand.
+`UC-run-a-maintenance-sweep` covers a different skill. This conversational review adds no screen or new use case.
 
----
+## 3. Architecture & Decision Impact
 
-## 2. Use Cases Plan (docs/behavior/usecases/)
+The opt-in skills remain in the content-only wheel described by `ARCH-05-1-containers` and `ARCH-05-2-components`.
+Selection in `ARCH-07-deployment` is unchanged. See the architecture check in the proposal materials.
+`CAP-DIST-essential-bundle#edit-authority` already permits a prior grant covering an edit.
+No authorization change, new recurring human decision or technical rationale needs a PADR or Intent draft.
 
-No new or modified use case document is required. `kit-docs-enrich` remains a conversational user-invoked skill under `CAP-DIST-essential-bundle` without a separate screen or `UC-*` document.
+## 4. Development Conventions & Governance
 
----
+- Change the skill's initial scope choice and presentation. Apply the scope limit to subsequent discovery.
+  Keep the existing conditional `references/devkit.md`, source checks, challenge and post-edit procedure.
+  Preserve standalone operation without naming or depending on another skill.
+- Update “Find missing guidance” in `bundles/devkit-essential/README.md` with focused and bare examples,
+  selection and exclusion, and access to details.
+- Extend `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+  Check the shipped guidance for both scope branches, classification, combined limit, detail retrieval, selection and quiet exit.
+  Preserve checks for explicit invocation, conditional tooling, permitted dependencies and standalone size.
+  Review the six scenarios in the acceptance criteria against the actual text.
+  Record static checks separately from any observed invocation.
+- Run the bundle tests, `uv run devkit sync` and `uv run devkit sync --check` during Development.
+  Check selected outputs for agreement with source. Leave selection unchanged.
 
-## 3. Architecture & Decision Impact (docs/system/architecture/ & docs/direction/decisions/)
+## 5. System Before & After Comparison
 
-- **Architecture**: Unaffected. No container, package boundary, CLI command, or bundle preset changes (`ARCH-05-1-containers`, `ARCH-05-2-components`).
-- **Intents**: Directly advances existing `global/intent/human-interaction` (ask less of people while keeping direction inspectable on demand) and `global/intent/documentation-drift` (avoid re-asking settled factual corrections while asking on intent conflict). No new Intent record is expected unless Planning formalizes a new cross-skill authorization trade-off under Q2.
-- **ADRs / PADRs**: None required up front; if Planning resolves Q3 by allowing an explicit prompt phrase to authorize straightforward-batch writes on the same turn, record that boundary in a PADR before handoff.
-
----
-
-## 4. Development Conventions & Governance (docs/reference/development/ & .devkit/)
-
-- Revise `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`:
-  - §1 (`Trace the reader's question`): add conditional scope narrowing (start immediately inside the named axis/path/question without scanning unrelated axes; ask once in one line with a recommendation on bare or broad prompts).
-  - §4 (`Present the options` → concise decision-first triage with Ready batch vs. Decisions needed, on-demand details, and compact exception footer).
-  - Leave §2–§3, §5, and `references/devkit.md` intact.
-- Update `bundles/devkit-essential/README.md` (`## Find missing guidance`, lines 186–198) to reflect axis-scoped invocation, the one-line scope prompt on broad runs, and the batch-plus-decisions confirmation flow.
-- Extend `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py` to assert both the conditional scope rules and the decision-first triage obligations in `kit-docs-enrich/SKILL.md` (axis-scoped start vs. one-line scope confirmation, separating straightforward batch from open decisions, concise default presentation with evidence on demand, read-only default without edit authority, and standalone compatibility without `.devkit/`).
-- Run `uv run devkit sync` and `uv run devkit sync --check` during Development so bundle receipts and projections stay aligned.
-
----
-
-## 5. System Before & After Comparison (Before & After)
-
-| Existing behavior | Proposed behavior |
-| --- | --- |
-| `CAP-DIST-essential-bundle#documentation-review-entry` and `SKILL.md` §1.1 start immediately on one path or broad focus without document-kind boundaries or a quick scope check. | The replacement **Scoped documentation review entry** rule starts immediately within the named axis/path/question and asks once in one line with a recommendation on bare or broad prompts. |
-| `kit-docs-enrich` §4 prints up to 5 mixed groups, each with 7 mandatory fields, plus separate holds/unchecked sections and an unguided number-selection prompt. | `kit-docs-enrich` §4 leads with a 1-line summary, groups verified straightforward updates into a concise confirmable batch, isolates only genuine human decisions with recommendations, and keeps full audit evidence on demand. |
-| `CAP-DIST-essential-bundle#useful-changes` mandates printing reader question, risk, source, destination, and wording inline for every option. | The replacement **Decision-first triage** rule in `CAP-DIST-essential-bundle` requires separating straightforward updates from open human decisions in a concise default reply while keeping supporting evidence ready on demand. |
-
----
+| Entry | Current | Proposed |
+| --- | --- | --- |
+| Unclear focus | Agent chooses one consequential path | Maintainer picks once with a recommendation |
+| Named kind or target | Generic focus, area, path or question | Start immediately and follow only necessary evidence |
+| Mixed results | Every group carries the full audit inline | Batch with individual overrides, separate questions and details on request |
+| Authorized edits | Selection or a covering grant | Same boundary with explicit examples and unchanged checks |
 
 ## 6. Formal Responsibility Impact and Maintenance
 
-| Responsibility | IDs / destination or unaffected reason | Source identity and statement owner | Action / evidence |
-| --- | --- | --- | --- |
-| Domain | No change to Intent, Knowledge, or Living Spec concepts | `CAP-DOCS-documentation-ownership` | Unaffected; `kit-docs-enrich` continues delegating document semantics to project docs instructions. |
-| Design | No new state store, manifest schema, or runtime mechanism | `CAP-DIST-essential-bundle` | Unaffected; change is confined to `kit-docs-enrich/SKILL.md`, its capability rule, README, and bundle integration tests. |
-| Operations | No change to sync, installation, or recovery procedures | `bundles/devkit-essential/README.md` | Update `## Find missing guidance` and verify via `uv run devkit sync --check` and `test_explicit_skills.py`. |
+| Responsibility | Owner and evidence | Impact and verification |
+| --- | --- | --- |
+| Domain | `CAP-DOCS-documentation-ownership` and the skill's candidate checks | No change to what constitutes Intent or Knowledge. Verify attribution and the read-only Knowledge case. |
+| Design | `CAP-DIST-essential-bundle` and the skill's presentation step | Conversational grouping changes. No new persistent format or implementation mechanism. Verify the worked reply and detail request. |
+| Operations | `ARCH-07-deployment` and the essential bundle README | Invocation examples change in the README. No installation, recovery or incident routing change. Check the examples against the skill and confirm sync. |
