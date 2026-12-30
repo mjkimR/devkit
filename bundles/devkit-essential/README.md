@@ -211,12 +211,22 @@ just test essential
 - Reference: [distribution](../../docs/reference/development/reference/distribution.md).
 
 
-## Capture a working procedure
+## Create a repository skill
 
-During a repair, try `$kit-skillify regenerate API fixtures` in Codex or `/kit-skillify regenerate API fixtures`.
-With no focus, it captures the current task. Finish the repair and its checks before saving the skill.
-The skill lives in your repository’s content bundle. A global creator still writes only there.
+Invoke `$kit-skillify` in Codex or `/kit-skillify` with the current task, a focus or a description.
 
-On later runs the repository skill consults applicable Knowledge and runs its own checks without the creator.
-With write access it saves and reports verified additions. You decide on conflicts, changed judgments and
-procedure changes together after the work. Declining a change keeps the existing steps in force.
+- Capture what worked with `$kit-skillify regenerate API fixtures` during a repair.
+- Design a future task with `$kit-skillify design a skill to check generated fixtures against a baseline`.
+- Combine both with `$kit-skillify capture this repair and add a performance comparison next time`.
+
+The creator finishes any current work and checks first. It describes how to verify each untried step
+or assumption without running the proposed work. The skill lives in your repository’s bundle even when
+the creator is global. Successful distribution tells you the skill is available. Check individual steps
+against their own success criteria.
+
+Unless you already chose, the creator asks once per new skill about learning. The default is OFF.
+Either way, the skill consults applicable Knowledge and runs its own checks without the creator.
+With explicit ON it also reviews actual work after checks, saves and reports verified nonconflicting
+additions within scope and asks for one decision on conflicts, changed judgments and procedure changes.
+Existing skills keep their behavior. To switch later, request an edit to the owning skill and approve
+the change before syncing it.

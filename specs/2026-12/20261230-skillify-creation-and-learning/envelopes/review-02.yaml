@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T05:05:26.105282Z'
+status: completed
+summary: Fresh code review after the return verified both earlier review fixes and both reconciliation repairs for new skills. Replacing unconditional review is justified by AC-04 through AC-06. An approved switch on a prior layout can discard maintenance instructions.
+findings:
+- issue: Removing the entire Review section from a previously generated skill also removes its requested maintenance safeguards.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-skillify/SKILL.md:43–50 directs a switch by adding or removing Review and its call. At d118cace4f66517c4042994d06cd376517dd90f1 references/reuse.md:6 points Lookup to Review and lines 48–75 place changes within Review. bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py:497–535 switches only the new layout.
+  failure_condition: Turning learning OFF on a prior skill leaves Lookup referring to the absent Review and removes approval, simplification and verification for maintenance.
+  suggested_action: Inspect the owning source, include separation of shared maintenance and removal of dangling review references in the same approval, verify a prior-layout fixture and leave untouched skills unchanged.
+  resolution: open
+  severity: P1
+assumptions:
+- AC-07 covers explicit edits on existing matches. Fresh independent reviewer, emulated scope, matching HEAD, tree and index snapshots.
+unverified_areas:
+- Consent, supplements and refusal were assessed from instructions and walkthroughs.
+checks:
+  head: PASS unchanged
+  tests: SKIP reviewer relied on worker results at 6261be56e6f215f5ecb4916a563d1dac2ef0c82a, 350 affected, 6 E2E, 66 focused, 2 probes and 16 fresh comparisons
+  lint: SKIP worker verified lint, types, rules, hygiene and sync at 6261be56e6f215f5ecb4916a563d1dac2ef0c82a
+diff_scope:
+  base: d118cace4f66517c4042994d06cd376517dd90f1
+  head: 6261be56e6f215f5ecb4916a563d1dac2ef0c82a

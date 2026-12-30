@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-essential-bundle
 title: Essential Bundle
-summary: "The essential bundle defines presets, generic subagent placement, orchestration and user-invoked skills including repository skill capture and selective documentation review. Subagent projection, role contracts and code sweep behavior belong elsewhere."
+summary: "The essential bundle defines presets, generic subagent placement, orchestration and user-invoked skills including repository skill creation with optional learning and selective documentation review. Subagent projection, role contracts and code sweep behavior belong elsewhere."
 area: distribution
 status: active
 entrypoints:
@@ -28,7 +28,8 @@ without document rules or a runtime dependency (`ADR-essential-delegation-packag
 deploys the five generic subagents and managed orchestration and moonshot guidance. Its opt-in `skills` preset
 projects user-invoked skills including `kit-orchestrate`, `kit-moonshot` and `kit-skillify`.
 With `kit-docs-enrich` a maintainer can find and selectively fill gaps in existing guidance.
-With `kit-skillify` a developer can capture a verified task in a repository skill that runs independently.
+With `kit-skillify` a developer creates an independent repository skill from experience, requirements or both,
+and chooses whether it reviews its work for improvements.
 The `kit-moonshot` skill calls the `moonshot-designer` subagent. Other workflows can use the same designer and guidance independently.
 devkit-docs and devkit-catalog depend on the wheel with an exact pin
 (`CAP-DIST-content-packages`), so every docs, development or catalog installation also receives
@@ -354,7 +355,7 @@ Applies: global/intent/skill-learning
 
 ### Repository skill capture
 
-Here “both skills” means `kit-skillify` and each repository skill it generates.
+In the Skillify rules, “both skills” means `kit-skillify` and each repository skill it generates.
 The repository provider owns the generated skill. The conditional setup rule also protects other Essential skills.
 
 63. **Capture entry**: `kit-skillify` MUST start only on explicit user invocation.
@@ -365,15 +366,15 @@ The repository provider owns the generated skill. The conditional setup rule als
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 65. **Capture timing**: WHILE the main task is in progress, both skills MUST keep observations
     in conversation until the main work and its checks finish.
-66. **Repository procedure**: WHEN drafting a skill, `kit-skillify` MUST generalize verified steps
+66. **Repository procedure**: WHEN drafting from experience, requirements or both, `kit-skillify` MUST generalize
     only to supported repository cases, stating when heuristics apply and omitting one-off details, sensitive
     data and raw logs.
 67. **Reuse**: WHEN a repository skill already covers the task, `kit-skillify` MUST reuse it or
     submit its extension for review in place without changing its activation.
 68. **Repository setup**: WHEN setup is incomplete, `kit-skillify` MUST guide the developer through
     only the missing devkit, docs and repository content bundle setup within existing permissions.
-69. **First capture**: WHEN a verified procedure has no local match and its destination is available within scope,
-    `kit-skillify` MUST create the requested skill at its repository bundle source for explicit use.
+69. **First capture**: WHEN no local skill matches and the destination is available within scope, `kit-skillify` MUST
+    create a skill for explicit use at the repository bundle source from verified work, stated requirements or both.
 70. **Required checks**: A generated skill MUST carry its mandatory verification steps in its own
     instructions independently of Knowledge retrieval.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
@@ -398,25 +399,27 @@ The repository provider owns the generated skill. The conditional setup rule als
     including unlinked senses, before a context-dependent choice without saving observations during lookup.
 77. **Procedure authority**: Both skills MUST use findings only within choices left open by
     the current procedure and project commitments.
-78. **Independent review**: Each generated skill MUST carry its own instructions to review the
-    outcome once in the same session after the main work and checks without calling the creator.
+78. **Independent review**: WHERE learning is on, the creator at capture and the independent skill on use
+    MUST review actual work once in that session after checks, combining overlapping reviews and skipping review
+    when no work ran.
 79. **Quiet completion**: WHEN review finds no improvement or gap, both skills MUST finish
     without follow-up questions, commentary or edits about learning, including on repeated evidence alone.
-80. **Experience topic**: WHEN a reusable experience has no matching sense, both skills MUST
+80. **Experience topic**: WHEN enabled review finds a reusable experience with no matching sense, both skills MUST
     place an authorized new finding in the shared `skill-learning` topic.
 81. **Simplification**: WHEN considering a safeguard, both skills MUST first consider removing
     obsolete steps or combining redundant ones while retaining mandatory checks.
-82. **Review batch**: WHEN the main work and checks finish and proposals remain, both skills
+82. **Review batch**: WHEN enabled review or requested maintenance leaves proposals after any work and checks, both skills
     MUST group evidence conflicts, changed judgments and proposed procedure changes in one request
-    showing the before and after, supporting evidence and cases covered, including simplifications.
+    showing before and after, evidence, dependencies and cases covered, including simplifications.
 83. **Approval**: Both skills MUST leave a proposed change unapplied without specific approval
     covering the current source and every required edit within scope.
 84. **Source edits**: WHEN approved and still applicable, both skills MUST apply the authorized
     changes in that session at the owning source, never directly in managed files or projections.
 85. **Skill verification**: WHEN a skill changes, both skills MUST verify it in that session
-    through source validation, preset selection, sync, sync check, receipt inspection and fresh use of the host projection.
-86. **Report**: WHEN a change is made or blocked, both skills MUST report saved changes and checks
-    separately from unsaved or unverified results and identify what would unblock each gap.
+    through source validation, preset checks, sync, sync check, receipt and projection inspection and fresh
+    invocation without the creator on an authorized safe fixture.
+86. **Report**: WHEN a change is made or blocked, both skills MUST distinguish saved changes and distribution
+    checks from evidence for each step, naming unsaved items, unverified results and what would close each gap.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 
 ### Selective documentation review
@@ -440,6 +443,30 @@ The repository provider owns the generated skill. The conditional setup rule als
     the governing contract when the implementation is wrong.
 95. **Reader verification**: After editing, the skill MUST report checks and the outcome of repeating the lookup
     from the reader's entry with different wording and the original mode and filters.
+
+### Skill creation and learning
+
+96. **Step evidence**: `kit-skillify` MUST distinguish observations, requests and inferred assumptions, marking
+    a step verified only with its conditions, passing check and observed result, otherwise unverified with
+    prerequisites, verification method and observable pass condition.
+97. **Execution authority**: Both skills MUST leave untried work unexecuted without separate authority to run it.
+98. **Learning choice**: WHEN creating a skill without a prior explicit choice, after any main work and checks
+    and before writing, `kit-skillify` MUST ask once about review, possible Knowledge additions and proposals,
+    stating the OFF default.
+99. **Recommendation**: WHEN asking about a skill where heuristics, local judgment, trial and error, unverified
+    steps or changing conditions make review useful, `kit-skillify` MUST briefly recommend ON with a specific reason.
+100. **Saved choice**: `kit-skillify` MUST include review instructions and their call in a new skill only for
+     explicit ON and omit them otherwise.
+101. **Existing skills**: Upgrading `kit-skillify` MUST leave existing skills unchanged.
+102. **Later choice**: Both skills MUST follow the existing skill's instructions without a learning prompt
+     on reuse or execution, changing the choice only through an approved source edit.
+103. **Learning off**: WHILE learning is off, both skills MUST skip automatic review, its Knowledge writes and
+     its proposals at creation and use, preserving requested maintenance.
+104. **Skillify permissions**: Both skills MUST supply only read permissions to Knowledge lookup and only
+     existing scoped curation authority to enabled review after work and checks.
+105. **Unverified proposals**: Both skills MUST keep proposed steps and assumptions out of Knowledge
+     until verified with supporting evidence.
+     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 
 ### Choice scope
 
@@ -473,9 +500,21 @@ An area, path or question narrows the review. The numbered proposals support ind
 The conversation keeps significant unresolved leads separate. No project documents or tools are required.
 Projects with devkit docs use the skill's conditional structured lookup guide.
 
-Invoke `/kit-skillify [focus]` or `$kit-skillify [focus]` on Codex during a task.
-The optional focus narrows capture to part of the task. A global creator still writes only to a repository source.
-The generated procedure includes its trigger, inputs, verified steps, conditional branches, checks and success criteria.
+Invoke `/kit-skillify` or `$kit-skillify` on Codex with the current task, a named focus, requirements or both
+experience and additions. A global creator still writes only to the repository source.
+Without verified work or stated requirements, the creator reports the missing input and saves no new skill.
+The procedure includes its trigger, inputs, supported cases, steps with evidence, branches, required checks
+and success criteria. A requested performance comparison can specify two timings under matching conditions
+without claiming a speedup. A successful sync or fixture run cannot verify an untried real step.
+
+An existing match includes unselected bundle sources. A refusal leaves that source in place.
+For an approved edit to an unselected skill, verification uses an authorized isolated fixture, preserves
+selection and reports the live projection gap. If no fixture is available, the skipped checks stay visible.
+For a new skill the developer has an opportunity to answer. Silence, an unclear answer or a recommendation
+alone leaves learning OFF. A setup retry retains the choice without repeating the question.
+With ON and requirements alone the first review follows actual use. Adding or removing the review and
+its call changes the saved choice. Verification covers local references, mandatory checks and an unaffected
+case. Loading alone confirms only discovery and access. A retry resumes incomplete distribution checks.
 A simple supplement adds evidence or a separately verified case while preserving existing claims, limits and actions.
 A finding cites a supporting passage under `CAP-DOCS-document-model#evidence-coverage`.
 A glossary citation includes the entry key. Inspect the affected incoming citations even when the page is searchable.

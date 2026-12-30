@@ -1,34 +1,27 @@
 ---
-id: PROP-skillify-creation-and-learning
+id: SPEC-skillify-creation-and-learning
 title: Create skills from experience or requirements and choose whether they learn
-summary: "Let developers combine verified work and requested steps in a repository skill. Ask once at creation whether to include continuous improvement, with learning off by default."
-status: accepted
-created_at: 2026-12-30
-target_area: behavior/capabilities/distribution/
-priority: high
-size: M
-planning_effort: medium
-dev_effort: medium
-boundaries:
-  owns:
-    - bundles/devkit-essential/
-    - docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md
-    - docs/direction/intents/distribution/skill-learning.md
-  excludes:
-    - packages/devkit-docs/
-    - docs/direction/decisions/
-    - specs/2026-12/20261230-essential-kit-skillify/
-task_kind: feature
-workflow: sdd-proposal
+summary: Let developers combine verified work and requested steps in a repository skill. Ask once at creation whether to include continuous improvement, with learning off by default.
+status: completed
+created: 2026-12-30
+related_capabilities: [CAP-DIST-essential-bundle]
+related_usecases: []
+workflow: sdd-spec-feature
 ---
 
-# [PROP-skillify-creation-and-learning] Create skills from experience or requirements and choose whether they learn
+# [SPEC-skillify-creation-and-learning] Create skills from experience or requirements and choose whether they learn
+
+## 1. Problem Statement & Motivation
 
 **Purpose.** Developers can create a repository skill from work they did, requirements for future work or both.
 They choose whether the skill learns after use. A skill that presents an assumption as a tested step or starts
 learning without permission would undermine that choice.
 
-## 1. Background & Hypothesis
+Handed off from proposal PROP-skillify-creation-and-learning on 2026-12-30.
+- **Preserved Materials**: `docs/reference/materials/2026-12/20261230-skillify-creation-and-learning`
+- Target Docs Blueprint: `PROP-skillify-creation-and-learning-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 The completed `SPEC-essential-kit-skillify` covers capturing work that succeeded.
 `CAP-DIST-essential-bundle#first-capture` requires a verified procedure.
@@ -39,30 +32,19 @@ the creator skips creation without verified work and copies the review into ever
 A developer may know what the next run should do without having tried it. A stable procedure may also
 need no automatic follow-up.
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-None. The generated instructions and a fresh session can demonstrate the six cases below.
+- **US-1** As a developer, I want to combine demonstrated steps with future requirements and see what remains untested.
+- **US-2** As a maintainer, I want to choose once whether a skill reviews its work and change that choice by editing its source.
 
-## 3. Proposed Design & Impact
+## 3. Non-Goals
 
-Keep one explicit entry, `/kit-skillify` (`$kit-skillify` on Codex). Interpret the developer's description
-and optional focus in context. The input determines what has evidence. Learning determines whether the
-skill reviews actual work for improvements.
+**Scope Excluded**
 
-| Input | Learning OFF by default | Learning ON by request |
-| --- | --- | --- |
-| Experience | Capture verified work and its limits. | Also review that work after checks. |
-| Requirements | Design the procedure without running it. | Review after actual use. There is no result to review at creation. |
-| Both | Preserve observed work and identify unverified additions. | Review only actual work at capture. Include additions in review when tried. |
+- Changing shared Knowledge management or adding a separate learning settings system.
+- Migrating existing skills or revising the completed `SPEC-essential-kit-skillify`.
 
-### Planning decisions
-
-Keep one procedure and one set of checks across all six cases. Put the choice in the generated source
-by including or omitting review instructions. A separate switch could disagree with that source.
-The trade-off is an approved source change and sync to reverse the choice. This keeps the skill usable
-without the creator and preserves existing skills. See the [comparison](materials/creation-and-review.md).
-
-## Acceptance Criteria
+## 4. Acceptance Criteria & Behavioral Contracts
 
 For each case, read the user's combined Skillify request as captured in the Intent draft in
 `PROP-skillify-creation-and-learning-target` §3 alongside the original clauses below.
@@ -70,6 +52,10 @@ The change applies to new skills on delivery. No cost bound was stated. Wording,
 the skill and choice of safe fixtures remain open.
 
 ### [AC-01] Capture verified work
+
+Given verified work,
+When capturing the current focus,
+Then preserve each observed result and reject unsupported success.
 
 When a developer invokes the creator during a task, keep observations in conversation and finish the
 work and checks before asking about learning or saving the skill. An explicit choice supplied earlier
@@ -81,6 +67,10 @@ See `CAP-DIST-essential-bundle#capture-timing` and `CAP-DIST-essential-bundle#re
 
 ### [AC-02] Create from requirements alone
 
+Given requirements alone,
+When designing a new procedure,
+Then describe how to verify each step without running it.
+
 Given only a description of the desired procedure, create the skill without requiring a previous task
 or performing the proposed work. Distinguish requested steps from inferred assumptions and mark both
 unverified. Give each one a verification method and an observable passing result. Keep any missing
@@ -88,6 +78,10 @@ prerequisite visible. Neither a relevant finding nor a successful sync establish
 This extends `CAP-DIST-essential-bundle#first-capture`.
 
 ### [AC-03] Combine experience and requirements
+
+Given verified regeneration and a requested comparison,
+When combining them,
+Then keep separate evidence for both.
 
 When a developer asks to capture fixture regeneration and add a performance comparison next time,
 preserve the observed regeneration check and its result. Apply AC-02 to each addition. For example,
@@ -97,6 +91,10 @@ An authorized later run supports only the steps and conditions its checks demons
 procedure or its evidence labels still requires approval under `CAP-DIST-essential-bundle#approval`.
 
 ### [AC-04] Ask once when creating a skill
+
+Given an available new destination,
+When saving a skill,
+Then ask once or zero times for a prior choice.
 
 First check for a matching local skill by purpose and trigger, including unselected sources (AC-07).
 For a new skill, check the destination and applicable permissions. Before writing, unless the developer
@@ -112,6 +110,10 @@ none. Keep explicit invocation under `global/intent/essential-skill-invocation#p
 
 ### [AC-05] Preserve the procedure with learning OFF
 
+Given default or explicit OFF,
+When creating or using the skill,
+Then perform zero automatic reviews, writes or proposals.
+
 In every combination, generalize to supported repository cases only. At creation and use, consult relevant
 Knowledge across permitted topics, including unlinked findings, before context-dependent choices.
 Lookup is read-only. Apply findings within existing discretion. Keep mandatory checks in the procedure
@@ -124,6 +126,10 @@ proposals for this skill, even with write access. Preserve ordinary verification
 and unrelated workflow obligations.
 
 ### [AC-06] Review with learning ON
+
+Given explicit ON,
+When finishing actual work and checks,
+Then review once and separate supplements from decisions.
 
 After actual work and checks, review once in the same session. Combine overlapping capture and use.
 A fresh run relies on the generated skill alone. With requirements alone, defer review until actual use.
@@ -143,6 +149,10 @@ Keep repeated evidence alone quiet. Verify both a supplement and a declined rese
 
 ### [AC-07] Preserve existing skills and change learning deliberately
 
+Given a matching skill,
+When reusing it or requesting a switch,
+Then preserve it except for approved changes.
+
 Upgrading the creator leaves existing skills unchanged. On a match, preserve activation and current
 review behavior. Neither start the skill nor ask the creation question. Reuse its source or offer an
 extension in place, including any requested additions with AC-02 evidence. No duplicate on refusal.
@@ -156,6 +166,10 @@ A refusal leaves the original source intact. See `CAP-DIST-essential-bundle#sour
 
 ### [AC-08] Verify distribution separately from the procedure
 
+Given a new or changed skill,
+When checking its distribution,
+Then report it separately from work evidence.
+
 For every combination use the same repository's bundle source, even with a global creator. Validate the
 source and selected preset, sync, check sync and compare the receipt and projected files. Confirm that a
 fresh reader without the creator or prior conversation can explicitly invoke the skill and follow local
@@ -168,14 +182,3 @@ blocked, identify the missing permission or check, preserve saved work and reche
 Neither creation nor learning grants setup, replacement, execution or publication rights beyond existing
 scope. See `CAP-DIST-essential-bundle#repository-setup`, `CAP-DIST-essential-bundle#skill-verification`
 and `CAP-DIST-essential-bundle#report`.
-
-## Non-Goals
-
-- Changing shared Knowledge management or adding a separate learning settings system.
-- Migrating existing skills or revising the completed `SPEC-essential-kit-skillify`.
-
-## 4. Lifecycle & Retirement Criteria
-
-Exercise all six combinations from fresh projections, including a requirements-only skill whose real
-procedure has never run. Compare prompt counts, observed checks, review counts, writes and proposed edits
-with AC-01 through AC-08. Verify both reversals and a declined extension without weakening existing checks.

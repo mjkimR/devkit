@@ -76,6 +76,12 @@ default_preset = "tasks"
 
 ## 4. Register and verify with devkit
 
+Preserve existing selections and activation on edits and retries.
+Limit registration, provider installation and preset addition (steps 1, 3 and 4) to authorized initial setup.
+For an unselected match, validate and plan its source without enabling it.
+In that case run projection checks only in an authorized isolated fixture and report the live projection gap.
+If no such fixture is available, report the skipped checks and stop after step 2.
+
 1. Under `<source>` add the skill directory. Append its asset to `bundle.toml`.
    Include the ID in the intended preset. Extend an existing list in place.
 
@@ -103,5 +109,9 @@ default_preset = "tasks"
    Inspect `.agents/skills/<name>/` for Codex or Antigravity and `.claude/skills/<name>/` for Claude Code.
    Check Codex implicit invocation is off, Claude model invocation disabled and the explicit trigger in the body.
 6. Verify a fresh reader can invoke the projected skill and run its checks without the creator or this conversation.
-   Use a safe fixture. If blocked, report which setup, source and projection checks passed and what is missing.
+   Follow local references and exercise required checks and an unaffected case on an authorized safe fixture.
+   If only loading is safe, report just that and list unverified checks.
+   Never count a fixture as proof of an untried real step.
+   If blocked, preserve the source and report which setup, source and projection checks passed and what is missing.
+   Recheck sources and permissions before retrying.
    Never claim readiness from a preview alone.
