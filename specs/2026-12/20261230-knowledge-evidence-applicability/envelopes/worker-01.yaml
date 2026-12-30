@@ -1,0 +1,24 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T15:17:50.468398Z'
+status: completed
+summary: Implemented Knowledge evidence and transfer prompts, contract, installed tests and reviewed inventory hashes. Clarified when wording changes require a model run. Independent review and reconciliation passed. .devkit/installation.json (sync output)
+findings: []
+assumptions:
+- Codex emulated boundaries with assigned cwd, scoped Git, per-operation approvals and unchanged reviewer tree, HEAD and index snapshots. Host added three inventory entries and user-requested module docstring to Tier A.
+unverified_areas:
+- Reader reliability remains unmeasured. All 27 release failures passed in a separate run of both files. The entire selection was not repeated after the docstring edit.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS with reruns. Full selection at 07922aad5 had 11836 passed, 24 skipped, 27 failures in two release files. Both files passed 39/39 with recipe uv 0.12.8. Final source, model coverage, wheel, model inputs and distribution tests passed 81/81 on 908baaa7f.
+  build: PASS just check and installed consumer wheel, repeated package checks on 908baaa7f
+  lint: PASS just lint-check, rules check, rules check --ci --base 6609e864187a15dd97fc262f7c15927455416863 and sync --check
+  model: SKIP Host verified 85/85 TLC configurations on unchanged model at 07922aad5. Worker verified the source mapping and model coverage.
+  review: PASS AC-01 to AC-05 and 11 active consumers
+  baseline: PASS the available alternative and smallest comparison are explicit in installed guidance versus the Planning comparison at 47c64342e. Five evidence cells before and after.
+diff_scope:
+  base: 6b3ee886459d1a4a8cf09bdbaaeca8a95c594451
+  head: 7590c3b5d89782a4eeccdb837bc6c503da331d08
+activity_effort: medium
