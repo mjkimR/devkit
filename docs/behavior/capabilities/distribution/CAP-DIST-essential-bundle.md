@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-essential-bundle
 title: Essential Bundle
-summary: "The essential bundle defines presets, generic subagent placement, orchestration and user-invoked skills including product review. Subagent projection, role contracts and code sweep behavior belong elsewhere."
+summary: "The essential bundle defines presets, generic subagent placement, orchestration and user-invoked skills including repository skill capture. Subagent projection, role contracts and code sweep behavior belong elsewhere."
 area: distribution
 status: active
 entrypoints:
@@ -12,6 +12,7 @@ entrypoints:
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/moonshot.md
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-moonshot/SKILL.md
+  - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-skillify/SKILL.md
 created_at: 2026-12-11
 usecases:
   - UC-run-a-maintenance-sweep
@@ -24,7 +25,8 @@ usecases:
 The content-only `devkit-essential` wheel registers `essential`, which carries generic delegation assets
 without document rules or a runtime dependency (`ADR-essential-delegation-package`). Its default `subagents` preset
 deploys the five generic subagents and managed orchestration and moonshot guidance. Its opt-in `skills` preset
-projects user-invoked skills including `kit-orchestrate` and `kit-moonshot`.
+projects user-invoked skills including `kit-orchestrate`, `kit-moonshot` and `kit-skillify`.
+With `kit-skillify` a developer can capture a verified task in a repository skill that runs independently.
 The `kit-moonshot` skill calls the `moonshot-designer` subagent. Other workflows can use the same designer and guidance independently.
 devkit-docs and devkit-catalog depend on the wheel with an exact pin
 (`CAP-DIST-content-packages`), so every docs, development or catalog installation also receives
@@ -36,11 +38,14 @@ Applies: global/intent/bundle-placement
 Scope: all
 Applies: global/intent/essential-skill-invocation
 
+Scope: all
+Applies: global/intent/skill-learning
+
 ## 2. Scope and Boundary
 
 - **In-Scope**: the `essential` bundle's registration and presets, the placement of the generic subagents, the
   orchestration stance document and the contents of the `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-review-triage`,
-  `kit-polish-skill`, `kit-retro` and `kit-product-review` skills and the shared moonshot guidance.
+  `kit-polish-skill`, `kit-retro`, `kit-product-review` and `kit-skillify` skills and the shared moonshot guidance.
 - **Out-of-Scope**: generic subagent projection, host settings and contract text (`CAP-DIST-agent-projections`), the
   `kit-code-sweep` skill's sweep behavior (`CAP-DLV-maintenance-sweep`), the wheel's dependency position
   (`CAP-DIST-content-packages`) and the spec and adaptive workflows that read the stance document
@@ -59,7 +64,7 @@ Applies: global/intent/essential-skill-invocation
    and require no context load.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 3. **Skills preset**: WHEN a project selects `essential:skills`, devkit MUST project the skills `kit-orchestrate`, `kit-moonshot`,
-   `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro` and `kit-product-review`, each with
+   `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review` and `kit-skillify`, each with
    `invocation = "user"` and `context_prerequisite = false`. The default selection MUST NOT include them.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py`.
 4. **Orchestration stance wording**: The orchestration stance document MUST name no skill and use no spec term (Unit,
@@ -109,8 +114,7 @@ Applies: global/intent/essential-skill-invocation
     `reviewer` a read scope and evidence criteria, `moonshot-designer` no repository paths, code or rules.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py`.
 11. **Self-contained skills**: Each skill of `essential:skills` MUST resolve its references and roles relative to its
-    own `SKILL.md`, MUST run in a repository without `.devkit/` and MUST name no tool, path or skill that the
-    `essential` bundle or the host does not provide.
+    own `SKILL.md` and MUST run in a repository without `.devkit/`.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 12. **Decision brief**: The `kit-decision-brief` skill MUST run only on explicit user invocation and MUST ship its
     `roles/challenger.md` as a skill-local role.
@@ -346,6 +350,73 @@ Applies: global/intent/essential-skill-invocation
     over conflicting general advice within the caller's authority and budget.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_skill.py`.
 
+### Repository skill capture
+
+Here “both skills” means `kit-skillify` and each repository skill it generates.
+The repository provider owns the generated skill. The conditional setup rule also protects other Essential skills.
+
+63. **Capture entry**: `kit-skillify` MUST start only on explicit user invocation.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+64. **Conditional setup**: Essential skills MUST name only tools, paths and skills provided by Essential
+    or the host, except for conditional guidance in `kit-skillify` on devkit setup, repository bundle
+    distribution and Knowledge use.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+65. **Capture timing**: WHILE the main task is in progress, both skills MUST keep observations
+    in conversation until the main work and its checks finish.
+66. **Repository procedure**: WHEN drafting a skill, `kit-skillify` MUST generalize verified steps
+    only to supported repository cases, stating when heuristics apply and omitting one-off details, sensitive
+    data and raw logs.
+67. **Reuse**: WHEN a repository skill already covers the task, `kit-skillify` MUST reuse it or
+    submit its extension for review in place without changing its activation.
+68. **Repository setup**: WHEN setup is incomplete, `kit-skillify` MUST guide the developer through
+    only the missing devkit, docs and repository content bundle setup within existing permissions.
+69. **First capture**: WHEN a verified procedure has no local match and its destination is available within scope,
+    `kit-skillify` MUST create the requested skill at its repository bundle source for explicit use.
+70. **Required checks**: A generated skill MUST carry its mandatory verification steps in its own
+    instructions independently of Knowledge retrieval.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+
+### Knowledge management criteria
+
+71. **Finding eligibility**: Both skills MUST use `knowledge-usage` and `knowledge-writing`
+    where available to distinguish a verified new sense from a matching sense across permitted topics.
+72. **Automatic additions**: WHERE authorized to record additions, both skills MUST automatically
+    save and report verified nonconflicting additions and simple supplements at the owning source, skipping repeats.
+73. **Review candidates**: Both skills MUST set aside conflicting evidence and changed judgments
+    for review without automatically revising the affected claim.
+74. **Evidence gap**: IF lookup or supporting evidence is insufficient, THEN both skills MUST
+    leave the affected finding unsaved and report the gap.
+75. **Finding verification**: WHEN a finding changes, both skills MUST verify retrieval of the
+    supporting passage and resolution of the exact citation including affected references.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+
+### Applying findings and reviewing changes
+
+76. **Active use**: WHERE Knowledge is available, both skills MUST consult applicable findings,
+    including unlinked senses, before a context-dependent choice without saving observations during lookup.
+77. **Procedure authority**: Both skills MUST use findings only within choices left open by
+    the current procedure and project commitments.
+78. **Independent review**: Each generated skill MUST carry its own instructions to review the
+    outcome once in the same session after the main work and checks without calling the creator.
+79. **Quiet completion**: WHEN review finds no improvement or gap, both skills MUST finish
+    without follow-up questions, commentary or edits about learning, including on repeated evidence alone.
+80. **Experience topic**: WHEN a reusable experience has no matching sense, both skills MUST
+    place an authorized new finding in the shared `skill-learning` topic.
+81. **Simplification**: WHEN considering a safeguard, both skills MUST first consider removing
+    obsolete steps or combining redundant ones while retaining mandatory checks.
+82. **Review batch**: WHEN the main work and checks finish and proposals remain, both skills
+    MUST group evidence conflicts, changed judgments and proposed procedure changes in one request
+    showing the before and after, supporting evidence and cases covered, including simplifications.
+83. **Approval**: Both skills MUST leave a proposed change unapplied without specific approval
+    covering the current source and every required edit within scope.
+84. **Source edits**: WHEN approved and still applicable, both skills MUST apply the authorized
+    changes in that session at the owning source, never directly in managed files or projections.
+85. **Skill verification**: WHEN a skill changes, both skills MUST verify it in that session
+    through source validation, preset selection, sync, sync check, receipt inspection and fresh use of the host projection.
+86. **Report**: WHEN a change is made or blocked, both skills MUST report saved changes and checks
+    separately from unsaved or unverified results and identify what would unblock each gap.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+
 ### Choice scope
 
 Scope: all
@@ -370,8 +441,17 @@ distinct review concerns. The active workflow retains its permissions, roles and
 | Selection | Deploys |
 | --- | --- |
 | `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot-designer`; `.devkit/managed/essential/orchestration.md` and the adjacent `orchestration/` directory, plus `.devkit/managed/essential/moonshot.md` |
-| `essential:skills` (opt-in) | `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review` |
+| `essential:skills` (opt-in) | `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify` |
 | `essential:all` | both presets; `all` is the built-in selection, not a declared preset |
+
+Invoke `/kit-skillify [focus]` or `$kit-skillify [focus]` on Codex during a task.
+The optional focus narrows capture to part of the task. A global creator still writes only to a repository source.
+The generated procedure includes its trigger, inputs, verified steps, conditional branches, checks and success criteria.
+A simple supplement adds evidence or a separately verified case while preserving existing claims, limits and actions.
+A finding cites a supporting passage under `CAP-DOCS-document-model#evidence-coverage`.
+A glossary citation includes the entry key. Inspect the affected incoming citations even when the page is searchable.
+A developer can accept independent proposals separately. A declined or stale dependency blocks its dependents.
+Skipped changes leave the completed work intact and trigger no second decision round.
 
 With no argument, `/kit-moonshot` uses the current task or asks for one. By default, each round compares two distinct conventional
 hypotheses with one independent design and a separate experiment. The default limit is two rounds.
