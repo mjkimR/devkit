@@ -1,0 +1,24 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T02:27:24.714291Z'
+status: completed
+summary: Reviewed AC-01 through AC-08, preimplementation plan, distribution and reader exercises. One ambiguity permits writes during Lookup. Setup section 2 supplies its own conditional heading. Existing skill checks remain intact.
+findings:
+- issue: Generated skills can save a new observation during Lookup before the task and checks finish.
+  evidence: SKILL.md:40-44 copies references/reuse.md. Its Lookup at line 5 invokes the criteria including writes at lines 26-39. Review at lines 48-50 does not reserve those writes for after checks.
+  failure_condition: A fresh reader with write access verifies a supplement before a second choice and saves it during lookup.
+  suggested_action: Pass only the question and read permissions during Lookup. Keep observations in conversation until Review after checks. Exercise this in a fresh run.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated Codex reviewer. Caller compared matching HEAD, index and tree before and after the independent review.
+- Living Spec and Intent changes follow in reconciliation.
+checks:
+  diff: PASS reviewer checked diff and unchanged HEAD
+  tests: SKIP caller verified 363 affected and 6 E2E tests on 8202acdd5c0de0ad8c06c455714f66207855440a
+  lint: SKIP caller verified lint, types, sync and 28 CI rules for 8202acdd5c0de0ad8c06c455714f66207855440a
+diff_scope:
+  base: 437ca5029def88f79cab2d0d2ad4042baf46ac6d
+  head: 8202acdd5c0de0ad8c06c455714f66207855440a
