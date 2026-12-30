@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-knowledge-cli-guidance
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-agent-projections.md
     resolution: modified
