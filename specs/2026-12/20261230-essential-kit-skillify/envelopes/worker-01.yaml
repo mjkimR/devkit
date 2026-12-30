@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T02:32:48.070685Z'
+status: completed
+summary: Delivered explicit Skillify capture, local setup and independent reuse. Lookup stays read-only until after task checks. Resolved the review finding and reconciled four Living Spec targets. .devkit/installation.json (sync output). Ready for Host integration.
+findings: []
+assumptions:
+- Emulated role limits verified by scoped paths, per-operation approvals and snapshots. Default and opt-in projections compared on the same build.
+unverified_areas:
+- No personal, network or live UI installation. Offline fixture omitted Git-only reference change analysis. Partial setup and stale approvals were scenario reviews.
+checks:
+  sync_start: PASS exit=0
+  sync: PASS sync and sync --check
+  tests: PASS 363 affected plus 6 installed-consumer E2E, fresh-reader refusal and timing replays
+  lint: PASS lint-check, check, CI rules (28)
+  review: PASS one P2 resolved by reverify-01, independent reconcile-check clean
+diff_scope:
+  base: 437ca5029def88f79cab2d0d2ad4042baf46ac6d
+  head: a911511ebbca88b96fa39cc7e8941f3cb6041b2c
+activity_effort: medium
