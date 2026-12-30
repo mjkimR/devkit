@@ -20,3 +20,7 @@ plan: PLAN-knowledge-curation-generalization
   - **_Boundary**: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-skillify/`, `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`, `docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md`
   - _Requirements: AC-02, AC-03, AC-04, AC-05_
   - **Verification**: `uv run pytest bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`
+- [ ] **Task 4**: Expose the explicit Knowledge skill for conversation experience and designated Materials.
+  - **_Boundary**: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-knowledge/`, `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/bundle.toml`, `bundles/devkit-essential/tests/integration/bundles/essential/`, `bundles/devkit-essential/README.md`, `guides/install/bundle-recommendations.md`, `docs/system/architecture/ARCH-05-1-containers.md`, `docs/system/architecture/ARCH-05-2-components.md`, `docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-06_
+  - **Verification**: `uv run pytest bundles/devkit-essential/tests/integration/bundles/essential`

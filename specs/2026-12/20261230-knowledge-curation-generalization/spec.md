@@ -1,7 +1,7 @@
 ---
 id: SPEC-knowledge-curation-generalization
 title: Share evidence-based Knowledge curation across workflows
-summary: Curate Knowledge only on user request or in a workflow that explicitly enables automatic curation. Share search, evidence, placement and approval rules while preserving workflow-specific triggers and opt-in skill learning.
+summary: Curate Knowledge only on user request or in a workflow that explicitly enables automatic curation. Provide an explicit kit-knowledge entry for conversation experience and designated Materials.
 status: in-progress
 created: 2026-12-30
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance, CAP-DIST-essential-bundle]
@@ -22,6 +22,7 @@ A workflow that explicitly enables learning can save qualifying findings at its 
 - **US-1**: As a developer, I want to request a diagnosis without also requesting Knowledge edits.
 - **US-2**: As an agent, I want to find one verified explanation even when my workflow uses another topic.
 - **US-3**: As a skill owner, I want to control learning and changes to the procedure.
+- **US-4**: As a developer, I want to request curation from this conversation or Materials I designate.
 
 ## 3. Non-Goals
 
@@ -79,3 +80,13 @@ With OFF, even a verified diagnosis produces zero automatic learning edits, revi
 any route. Preserve requested maintenance. With ON, use the common criteria, reserve the shared
 `skill-learning` topic for new experience and batch decisions on conflicts, judgments and procedure
 changes. Keep mandatory checks independent. Missing docs leaves findings unsaved and independent work running.
+
+### [AC-06] Invoke Knowledge curation directly
+
+- **Given** the opt-in Essential skills preset in project or user-global scope,
+- **When** the user invokes `/kit-knowledge` or `$kit-knowledge` for current experience or designated Materials,
+- **Then** the skill applies the same checks to new or existing Knowledge within existing permissions.
+
+Installation alone starts zero work. Default subagent selection exposes no skill. A conversation
+can identify evidence but cannot serve as a cited passage. Without docs support or a citable result,
+report the gap and make zero Knowledge edits. Preserve independent work and disclose no private details.

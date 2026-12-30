@@ -17,6 +17,10 @@ spec: SPEC-knowledge-curation-generalization
 - AC-05. Read global/intent/skill-learning, Priority, and `SPEC-skillify-creation-and-learning`
   AC-05 and AC-06. Preserve consent, timing, independent use and procedure approval.
 
+- AC-06. Read global/intent/essential-skill-invocation, Priority, and
+  `CAP-DIST-essential-bundle#skills-preset`. Explicit invocation requests curation without
+  changing write permissions. Extend the conditional docs guidance to this entry.
+
 No conflicts or ADR changes.
 
 ## 2. Architecture Overview & Impact
@@ -27,9 +31,9 @@ keeps ordinary investigation read-only even with write access. US-3 keeps caller
 dependency on the creator. If docs is absent, report the gap and keep running independent checks.
 
 Reflect these instructions in `CAP-DOCS-docs-bundle`, `CAP-HARN-agent-guidance`,
-`CAP-DIST-essential-bundle` and the docs command reference. The bundle roles in
-`ARCH-05-1-containers` and `ARCH-05-2-components` stay unchanged. Only instructions and tests
-change. No format or algorithm (design), term or identity (domain), or deployment or recovery
+`CAP-DIST-essential-bundle` and the docs command reference. US-4 adds one user-only
+`kit-knowledge` skill to the existing optional preset, including explicit global selection.
+Update the inventories in `ARCH-05-1-containers` and `ARCH-05-2-components`. No runtime edge changes. No format or algorithm (design), term or identity (domain), or deployment or recovery
 behavior (operations) changes.
 
 ## 6. Verification & Test Plan
@@ -41,5 +45,7 @@ behavior (operations) changes.
   cases. Check installed search, references and exact retrieval with the atlas fixture.
 - AC-05. Check copied OFF and ON sections with `test_explicit_skills.py`. Compare the same trial
   before and after checks with docs available and missing.
+- AC-06. Check project and global projection, default absence, both inputs and missing support
+  in the Essential integration tests. Validate and plan the declared preset.
 - Run `uv run devkit sync --check`, `uv run devkit rules check`, `just lint-check`, `just check`,
   `just test-affected` and the installed Adaptive consumer E2E on the changed sources.

@@ -1,0 +1,9 @@
+request: return:specify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: specify
+note: Include the user-invoked Essential skill for the current conversation or designated
+  Materials.
+by: user
+at: '2026-12-30T05:50:40.080572Z'
