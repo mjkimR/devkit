@@ -1,0 +1,9 @@
+query,expected,base_rank,landed_rank,post_documentation_rank
+parallel agents read the same instructions what can be skipped,KN-parallel-reader-context,1,1,1
+how to shrink a worker brief without missing exceptions,KN-indirect-acceptance-clauses,2,2,2
+how much of recorded tool output did the model receive,KN-delivery-truncation,1,1,1
+measure an improvement over the actual workflow,KN-moonshot-baseline,1,1,2
+what gets passed from planning to development,KN-handoff-evidence,1,1,1
+does compressing repeated tool output keep checks intact,KN-lossless-agent-output,2,2,2
+should I translate the user question into two English searches,KN-retrieval-query-design,1,1,1
+role specific development instructions restore exceptions,KN-role-context-recovery,1,1,1

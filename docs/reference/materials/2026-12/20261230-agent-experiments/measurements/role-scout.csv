@@ -1,0 +1,5 @@
+query,reported_document,rank
+coding agent shorter instructions context omission exceptions,KN-indirect-acceptance-clauses,3
+parallel implementation agent task handoff hidden constraints,KN-parallel-reader-context,1
+parallel implementation agent task handoff hidden constraints,KN-moonshot-baseline,4
+language model prompt token savings measurement input caching,KN-delivery-truncation,2

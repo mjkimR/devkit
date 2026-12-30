@@ -1,0 +1,8 @@
+query,expected,first,second,third
+parallel agents read the same instructions what can be skipped,KN-parallel-reader-context,KN-parallel-reader-context,KN-retrieval-query-design,KN-indirect-acceptance-clauses
+how to shrink a worker brief without missing exceptions,KN-indirect-acceptance-clauses,KN-indirect-acceptance-clauses,KN-handoff-evidence,KN-retrieval-query-design
+how much of recorded tool output did the model receive,KN-delivery-truncation,KN-delivery-truncation,KN-moonshot-baseline,KN-retrieval-query-design
+measure an improvement over the actual workflow,KN-moonshot-baseline,KN-moonshot-baseline,KN-delivery-truncation,KN-indirect-acceptance-clauses
+what gets passed from planning to development,KN-handoff-evidence,KN-handoff-evidence,KN-delivery-truncation,KN-lossless-agent-output
+does compressing repeated tool output keep checks intact,KN-lossless-agent-output,KN-delivery-truncation,KN-lossless-agent-output,KN-moonshot-baseline
+should I translate the user question into two English searches,KN-retrieval-query-design,KN-retrieval-query-design,KN-handoff-evidence,KN-lossless-agent-output
