@@ -44,8 +44,10 @@ under matching conditions. Mark it unverified until a report shows both. Claim n
    Honor any review already due from actual use once.
    Combine requested extensions and learning changes with any such review in a single decision batch
    under [Changes](references/reuse.md).
-   To switch learning, propose adding or removing the Review section and its call together.
-   Preserve lookup, checks, step evidence and unrelated edits.
+   For a requested switch, inspect the owning source before proposing adding or removing Review and its call.
+   If maintenance shares that section, include separating it into Changes and repairing all links in the same approval.
+   Preserve lookup, requested maintenance, checks, step evidence and unrelated edits.
+   Verify that OFF leaves no review references and that ON leads to one local review.
    On a distribution retry, recheck the saved source and permissions and resume incomplete checks without a new edit.
    Verify approved edits or retries by [repository setup](references/setup.md), then go to section 4.
 2. If neither verified work nor stated requirements are available, go to section 4 with the missing input.

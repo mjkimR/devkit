@@ -423,6 +423,8 @@ def test_skillify_separates_step_evidence_from_learning_consent() -> None:
     assert_rule(capture, "unselected", "preserve", "match alone never starts")
     assert_rule(capture, "already matches", "without a creation question", "even on refusal", "adding or removing")
     assert_rule(capture, "distribution retry", "saved source and permissions", "resume incomplete checks")
+    assert_rule(capture, "requested switch", "owning source", "maintenance", "repairing all links", "same approval")
+    assert_rule(capture, "OFF leaves no review references", "one local review")
     assert_rule(capture, "explicit ON or OFF", "ask once before writing", "chance to answer")
     assert_rule(capture, "default is OFF", "knowledge", "propose changes")
     assert_rule(capture, "recommend ON", "reason specific", "silence", "unclear reply", "OFF", "retries")
@@ -512,7 +514,15 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
     reference = skill / "references/reuse.md"
     reference.parent.mkdir()
     router = skill / "SKILL.md"
-    header_text = router.read_text()
+    # An earlier skill kept maintenance inside Review and pointed to it from Lookup.
+    header_text = router.read_text() + "Always compare. Sample comparison passed for version 1.\n"
+    router.write_text(header_text + "Use [Lookup](references/reuse.md), then [Review](references/reuse.md).")
+    reference.write_text("## Lookup\nKeep observations until Review.\n## Review\nAsk before edits.\n")
+    projected = tmp_path / ".agents/skills/regenerate-fixtures"
+    sync_project(tmp_path, [provider_bundle])
+    assert (projected / "references/reuse.md").read_text() == reference.read_text()
+
+    # Apply an approved separation of shared instructions with the first switch.
     for learning in (False, True, False):
         router.write_text(header_text + procedure + ("\n" + call[0] if learning else ""))
         reference.write_text(reuse if learning else reuse.split("## Review")[0])
@@ -523,7 +533,6 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
         receipt = read_receipt(tmp_path)
         assert receipt is not None
         assert [a.id for a in receipt.assets("skill")] == ["regenerate-fixtures"]
-        projected = tmp_path / ".agents/skills/regenerate-fixtures"
         body = (projected / "SKILL.md").read_text()
         assert body == router.read_text()
         assert set(LINK.findall(body)) == {"references/reuse.md"}
@@ -533,4 +542,8 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
         assert_rule(guide, "before proposing a safeguard", "mandatory checks", "remaining risk")
         assert ("[Review]" in body) == ("## Review" in guide) == learning
         assert ("skill-learning" in guide) == learning
+        if not learning:
+            assert "review" not in (body + guide).lower()
+            assert_rule(guide, "requested maintenance", "evidence labels")
+            assert_rule(guide, "specifically approved", "still-current", "dependencies")
         assert "allow_implicit_invocation: false" in (projected / "agents/openai.yaml").read_text()
