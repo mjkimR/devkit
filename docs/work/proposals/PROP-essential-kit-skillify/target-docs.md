@@ -27,8 +27,10 @@ Apply the Intent in §3 with `Scope: all` followed by `Applies: global/intent/sk
 
 ### Rule drafts for `CAP-DIST-essential-bundle`
 
-Here “both skills” means the creator and each generated repository skill. A first capture creates the
-requested procedure. A later edit to any existing procedure goes through the review batch.
+Here “both skills” means the creator and each generated repository skill. The drafts bind only these
+consumers. Keep the Knowledge criteria separate from how these consumers invoke them.
+
+#### Entry and use
 
 1. **Skills including capture**: [planned] Replaces **Skills preset**. WHEN a project selects `essential:skills`,
    devkit MUST project `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`,
@@ -38,8 +40,8 @@ requested procedure. A later edit to any existing procedure goes through the rev
 3. **Standalone skills**: [planned] Replaces **Self-contained skills**. Each `essential:skills` skill MUST run
    without `.devkit/` using references and roles relative to its own `SKILL.md`.
 4. **Conditional setup**: [planned] Essential skills MUST name only tools, paths and skills provided by Essential
-   or the host, except for
-   conditional guidance in `kit-skillify` on devkit setup, repository bundle distribution and Knowledge use.
+   or the host, except for conditional guidance in `kit-skillify` on devkit setup, repository bundle
+   distribution and Knowledge use.
 5. **Capture timing**: [planned] WHEN explicitly invoked during a task, `kit-skillify` MUST keep observations
    in conversation until the main work and its checks finish.
 6. **Repository procedure**: [planned] WHEN drafting a skill, `kit-skillify` MUST generalize verified steps
@@ -49,35 +51,49 @@ requested procedure. A later edit to any existing procedure goes through the rev
    submit its extension for review in place.
 8. **Repository setup**: [planned] WHEN setup is incomplete, `kit-skillify` MUST guide the developer through
    only the missing devkit, docs and repository content bundle setup within existing permissions.
-9. **Independent review**: [planned] Each generated skill MUST carry its own instructions to review the outcome
-   once in the same session after the main work and verification, without calling the creator.
-10. **Quiet completion**: [planned] WHEN review finds no improvement, the skill MUST finish without commentary,
-   follow-up questions or edits about learning.
-11. **Find the sense**: [planned] WHERE Knowledge is available, both skills MUST check applicable evidence
-    across permitted topics, including unlinked senses, before a context-dependent choice or a finding edit.
-12. **Finding placement**: [planned] WHEN saving a finding, both skills MUST supplement a matching sense in place or, for a novel reusable
-    experience, use the shared `skill-learning` topic with evidence, limits and links to related entries.
-13. **Automatic additions**: [planned] WHEN a verified addition or simple supplement is nonconflicting and
-    within write scope, both skills MUST save it automatically with citable evidence and no raw logs.
-14. **Review batch**: [planned] WHEN the main work and checks finish, both skills MUST group evidence conflicts,
-    changed judgments and procedure changes in one request showing the before and after, the supporting
-    evidence and the cases it covers, including simplifications.
-15. **Approval**: [planned] Both skills MUST leave each proposed change unapplied without specific approval
-    for the current source and all required changes within scope.
-16. **Source edits**: [planned] WHEN approved and still applicable, both skills MUST apply the authorized changes in that session
-    at the owning Knowledge or repository bundle source, never directly in managed files or projections.
-17. **Verification**: [planned] WHEN an edit is made, both skills MUST verify it in that session through
-    Knowledge retrieval or through source validation, sync, sync check and fresh use of the projected skill, as applicable.
-18. **Report**: [planned] WHEN a change is made or blocked, both skills MUST report saved changes and checks
-    separately from unsaved or unverified results and identify what would unblock each gap.
-19. **First capture**: [planned] WHEN no local skill matches and the destination is available within scope,
-    `kit-skillify` MUST create the requested skill at its repository bundle source for explicit use.
-20. **Required checks**: [planned] A generated skill MUST carry the mandatory verification steps in its own
+9. **First capture**: [planned] WHEN no local skill matches and the destination is available within scope,
+   `kit-skillify` MUST create the requested skill at its repository bundle source for explicit use.
+10. **Required checks**: [planned] A generated skill MUST carry its mandatory verification steps in its own
     instructions independently of Knowledge retrieval.
+
+#### Knowledge management criteria
+
+11. **Finding eligibility**: [planned] Both skills MUST use `knowledge-usage` and `knowledge-writing`
+    where available to distinguish a verified new sense from a matching sense across permitted topics.
+12. **Automatic additions**: [planned] WHERE authorized to record additions, both skills MUST automatically
+    save and report verified nonconflicting additions and simple supplements at the owning source.
+13. **Review candidates**: [planned] Both skills MUST set aside conflicting evidence and changed judgments
+    for review without automatically revising the affected claim.
+14. **Evidence gap**: [planned] IF lookup or supporting evidence is insufficient, THEN both skills MUST
+    leave the affected finding unsaved and report the gap.
+15. **Finding verification**: [planned] WHEN a finding changes, both skills MUST verify retrieval of the
+    supporting passage and resolution of the exact citation including affected references.
+
+#### Skillify triggers, placement and procedure changes
+
+16. **Active use**: [planned] WHERE Knowledge is available, both skills MUST consult applicable findings,
+    including unlinked senses, before a context-dependent choice during capture or execution.
+17. **Procedure authority**: [planned] Both skills MUST use findings only within choices left open by
+    the current procedure and project commitments.
+18. **Independent review**: [planned] Each generated skill MUST carry its own instructions to review the
+    outcome once in the same session after the main work and checks without calling the creator.
+19. **Quiet completion**: [planned] WHEN review finds no improvement or gap, both skills MUST finish
+    without follow-up questions, commentary or edits about learning.
+20. **Experience topic**: [planned] WHEN a reusable experience has no matching sense, both skills MUST
+    place an authorized new finding in the shared `skill-learning` topic.
 21. **Simplification**: [planned] WHEN considering a safeguard, both skills MUST first consider removing
     obsolete steps or combining redundant ones while retaining mandatory checks.
-22. **Incomplete evidence**: [planned] IF the lookup or supporting evidence is insufficient, THEN both skills
-    MUST leave the affected finding unsaved and report the gap without blocking independent work.
+22. **Review batch**: [planned] WHEN the main work and checks finish and proposals remain, both skills
+    MUST group evidence conflicts, changed judgments and proposed procedure changes in one request
+    showing the before and after, supporting evidence and cases covered, including simplifications.
+23. **Approval**: [planned] Both skills MUST leave a proposed change unapplied without specific approval
+    covering the current source and its required edits within scope.
+24. **Source edits**: [planned] WHEN approved and still applicable, both skills MUST apply the authorized
+    changes in that session at the owning source, never directly in managed files or projections.
+25. **Skill verification**: [planned] WHEN a skill changes, both skills MUST verify it in that session
+    through source validation, sync, sync check and fresh use of the projection.
+26. **Report**: [planned] WHEN a change is made or blocked, both skills MUST report saved changes and checks
+    separately from unsaved or unverified results and identify what would unblock each gap.
 
 Retain `CAP-DIST-essential-bundle#subagents-preset` for default exclusion and
 `CAP-DIST-essential-bundle#global-eligibility-of-the-essential-assets` for global availability.
@@ -89,7 +105,7 @@ A generated skill belongs to its own provider.
 ## 2. Use Cases Plan (docs/behavior/usecases/)
 
 Keep the existing maintenance sweep use case unchanged (`CAP-DIST-essential-bundle`, lines 16–17).
-The proposal's [AC-01] through [AC-07] exercise the skill in conversation. No screen or separate use case changes.
+The proposal's [AC-01] through [AC-08] exercise the skill in conversation. No screen or separate use case changes.
 
 ---
 
@@ -103,7 +119,7 @@ The opt-in asset preserves the content-only package boundary (`ADR-essential-del
 the default preset and deployment unchanged. `ARCH-04-1-ecosystem-boundaries`, `ARCH-05-4-distribution-components`
 and `ARCH-07-deployment` already describe the general role or give examples.
 The user settled the recurring choice below. It needs no new technical rationale or PADR.
-A run makes a single local decision and carries no pending workflow state into a later session.
+Each run reviews its own result and carries no pending workflow state into a later session.
 Existing Knowledge and distribution owners retain their rules.
 
 ### Draft Intent for `global/intent/skill-learning`
@@ -123,17 +139,20 @@ Choice: #situation
 Choice: #priority
 Choice: #left-open
 Choice: #ask-first
-Basis: The user authorized automatic, reported additions to Knowledge within scope and reserved changes of judgment or procedure for approval.
+Basis: The user chose separate Knowledge management and Skillify responsibilities. The user authorized automatic, reported additions within scope and reserved conflicts, changed judgments and procedure changes for review.
 
 ## Situation
 
-A developer captures a task with kit-skillify or runs a repository skill created with it.
+A developer captures a task with `kit-skillify` or runs a repository skill created with it.
 
 ## Priority
 
-Finish the work and checks first. Automatically save and report verified, nonconflicting additions and simple
-supplements within scope. To keep control of future runs, the developer decides on conflicts, changed judgments
-and procedure changes in one batch in the same session. Apply only approved items. No cost bound stated.
+Keep Knowledge management independent of the workflow that calls it. Automatically save and report verified,
+nonconflicting additions and simple supplements within scope. Verify retrieval and citation.
+
+For Skillify, finish the work and checks first. To keep control of future runs, the developer decides on
+conflicts, changed judgments and procedure changes in one batch in the same session. Apply only approved items.
+No cost bound stated.
 
 ## Left open
 
@@ -159,6 +178,8 @@ local references and the manifest entry (`bundle.toml:57–65,123–132`). Updat
 and the Essential row of `guides/install/bundle-recommendations.md:46`. Keep the creator self-contained
 with relative links and conditional instructions that work without this repository's guides or document IDs.
 Use the local bundle manifest for the generated skill's invocation (`CAP-DIST-manifest-spec`).
+Check the explicit trigger in the body as well as native settings because Antigravity relies on the body
+(`CAP-DIST-agent-projections`).
 Keep setup guidance conditional. For a new repository, explain the minimal approved installation and content
 package. For partial setup, preserve changes and distinguish interrupted sync from restoration. For an existing
 installation, inspect the selection and reuse its local provider. For devkit self-use, check `devkit-dev`
@@ -170,17 +191,40 @@ For the local provider, check `uv run devkit bundle validate <source>` and
 Check the actual receipt and host copy after sync. Preserve existing selections. A collision, edited projection
 or stale receipt calls for diagnosis before repair. Do not replace it to force a passing check.
 
-When docs are available, follow `knowledge-usage` and `knowledge-writing`. Use `uv run devkit docs search`
+### Existing Knowledge instructions and proposed use
+
+Load `uv run devkit get-context docs` where installed. Refer to the existing instructions on demand.
+Keep formats, evidence rows, correction and promotion rules with their current owners.
+
+| Current owner | What to reuse |
+| --- | --- |
+| `knowledge-usage`, `CAP-DOCS-docs-bundle#source-applicability` and `CAP-DOCS-docs-bundle#evidence-gaps` | Compare senses and verify versions, conditions and supporting passages. |
+| `knowledge-writing`, `CAP-DOCS-docs-bundle#knowledge-placement` and `CAP-DOCS-docs-bundle#claim-refresh` | Update the matching sense once, preserve keys and other claims, separate version limits, and use the existing templates for a distinct sense. |
+| `CAP-DOCS-docs-bundle#reuse-check` and `CAP-DOCS-document-lookup` §3.12 | Check the revised evidence through a different query and use canonical page and entry addresses. |
+
+Use `uv run devkit docs search`
 with `--kind knowledge` and `uv run devkit docs terms` across permitted namespaces.
 Open the matching senses and passages, and inspect `docs refs` for affected references.
 Distinguish a failed search from no match. Check the topic inventory before declaring novelty.
 A matching sense outside write scope remains there. Report a proposed supplement without duplicating it.
 Apply `CAP-DOCS-document-model#evidence-coverage` to internal trials and external sources alike.
 
+The proposed criteria add automatic reporting and persistence of eligible additions within the caller's
+authority. Skip duplicate evidence. Keep contradictory observations and revised judgments for review.
+After writing, run the applicable rules and check retrieval. Use `uv run devkit docs resolve` and
+`uv run devkit docs show` on the exact address. Compare `uv run devkit docs refs` with `--direction in`
+before and after the edit through the last page. A broken entry key or stale citation fails verification even if the search succeeds.
+
+### Skillify verification
+
+Apply the criteria at the capture, execution and reflection points above. Keep the trigger, default topic
+for novel experience and procedure approval in the skill instructions. Add no shared component or global rule.
+
 In `bundles/devkit-essential/tests/integration/bundles/essential/` extend `test_skills_preset.py:23–31,94–110`,
 `test_global_eligibility.py:23–32,44–68` and `test_explicit_skills.py:28–44,97–162`. Check local and global
-projection, default exclusion, explicit invocation, conditional setup and relative links. Exercise [AC-02] through
-[AC-07] in a fresh session without the creator. Compare the source and projection after approval and after refusal.
+projection, default exclusion, explicit invocation, conditional setup and relative links. Exercise [AC-02] and [AC-03]
+with the creator. Exercise [AC-04] through [AC-07] in fresh sessions without the creator.
+Compare the source and projection after approval and after refusal.
 Run `uv run devkit sync`, `uv run devkit sync --check` and `uv run devkit rules check` where installed.
 Repeat the Knowledge search with different wording and follow the result back to the supporting passage.
 
@@ -189,8 +233,11 @@ Repeat the Knowledge search with different wording and follow the result back to
 | Invoke during the fixture repair on an unconfigured repository, then on an existing provider | No early persistence. Only missing setup is proposed. A fresh agent sees one selected local skill and can run its checks. |
 | Invoke again with a matching skill and a changed step | One extension proposal. No duplicate asset or change before approval. |
 | Run without the creator, with an unlinked applicable finding and an incompatible namesake | The applicable case informs the action. The unrelated case does not. Required checks still run on a lookup miss. |
-| Supply a verified supplement in another topic and a novel local trial | The first updates one existing sense. The second is retrievable in `skill-learning` with a supporting passage. Repeating yields no change or question. |
+| Supply a verified supplement in another topic and a novel local trial | The first updates one existing sense. The second is retrievable and citable in `skill-learning`. Repeating yields no change or question. |
 | Combine a safe addition, a contradiction and a simplification | Save and report only the safe addition automatically. After checks, observe exactly one batch. Approve one independent item and compare source, projection and main result. |
+| Decline removing the reset, then replay the same symptom with the finding available | The fresh agent still resets and compares fixtures. The declined change has no effect on execution. |
+| Break a glossary key while keeping its parent searchable | A search hit alone fails the citation check. A valid new page without any incoming references can pass. |
+| Apply [AC-08] to a different caller | The same eligibility and verification decisions hold without carrying any Skillify trigger, destination or procedure authority. |
 | Deny write access, alter a source before approval or interrupt sync | The unavailable item stays pending in the report. Existing edits survive. Report any saved source and failed check separately. |
 
 ---

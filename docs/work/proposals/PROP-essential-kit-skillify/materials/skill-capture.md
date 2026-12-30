@@ -29,3 +29,14 @@ The user's independent reuse and change-control requirements decide the comparis
 - `CAP-DOCS-document-model` lines 458–488 and the installed `knowledge-usage` and `knowledge-writing`
   guidance distinguish a citable passage from a session observation. Verify a real evidence row and
   retrieval using different wording. Keep procedure requirements local even when retrieval fails.
+
+## Portability check and refusal replay
+
+Take the same local trial to a documentation task. The applicable passage and version still determine
+whether it supplements an existing sense. A conflict still needs judgment. With only read access the
+agent returns the candidate. With permission to add evidence it can verify the updated address by lookup
+and exact citation. None of those decisions requires a skill, a session boundary or a designated topic.
+
+The fixture repair adds a separate decision. A finding about the generator can inform an open choice,
+but it cannot cancel a prescribed reset. Compare the next agent's actions after refusal. An unchanged
+source file alone cannot demonstrate that the agent ran the step.
