@@ -1,4 +1,4 @@
-# Scope and triage evidence for `PROP-docs-enrich-decision-first`
+# Scope and triage evidence for `SPEC-docs-enrich-decision-first`
 
 Checked the working tree at `47c64342e89fdc02a6b709b824e80bf5a69bb100`.
 These observations describe the shipped text. No measurements of user response time or model behavior were taken.
