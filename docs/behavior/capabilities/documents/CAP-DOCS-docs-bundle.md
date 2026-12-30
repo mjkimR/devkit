@@ -35,6 +35,9 @@ Applies: global/intent/documents-in-development
 Scope: all
 Applies: global/intent/docs-knowledge
 
+Scope: all
+Applies: global/intent/english-search
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: the `docs:core` and `docs:docs-skeleton` assets, Knowledge lookup and curation, instruction headers and ownership,

@@ -13,6 +13,9 @@ created_at: 2026-10-17
 
 `devkit_dist.features.search` ranks a caller's documents against a query: lexically (BM25), densely (embedding similarity) or both (hybrid). It is SDD-agnostic: it knows documents only as an id, metadata text and an optional body. Choosing which documents to rank (scopes, namespaces) and pinning exact id matches are the caller's job. Quick reference: [reference.md](../../../reference/development/reference/search.md).
 
+Scope: all
+Applies: global/intent/english-search
+
 ## 1. Document Model
 
 | Field | Read by | Purpose |
