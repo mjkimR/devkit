@@ -25,6 +25,11 @@ As coordinator, retain independent scoring and the final decision even when dele
 
 ## 1. Fix the comparison
 
+As coordinator, ground the baseline in just enough evidence for the comparison.
+For an existing system, cite what it intends, what it implements and what you observed in use.
+Distinguish observed problems from hypotheses and mark missing evidence unknown.
+For example, if one stage already hands off references, check whether the next uses them before assuming it searches again.
+
 1. Record the acceptance threshold, hard constraints and a reproducible check with fixed inputs and conditions.
    For measurements, fix which metrics rank passing results, in what order and which direction is better.
    For a judgment call, use a rubric with observable pass criteria and ranked trade-offs.
@@ -39,7 +44,8 @@ As coordinator, retain independent scoring and the final decision even when dele
    For authorized edits, give the baseline and each attempt separate temporary directories with only the inputs they need.
    Use a full checkout only for a small project whose build requires it.
    If safe isolation is unavailable, stay read-only and disclose the limitation.
-4. Run the check or score the starting case once.
+4. Run the check or score the starting case once on the current path where available.
+   If using a proxy, name what it omits and limit claims to the tested conditions.
    Record the baseline and what counts as measurement noise.
    If evidence is missing, mark it unknown and limit conclusions to what the rubric supports.
 5. Set a separate extreme numeric or structural goal using the design procedure.
@@ -87,7 +93,7 @@ As coordinator, retain independent scoring and the final decision even when dele
    For file access, specify absolute input paths and read and write boundaries.
    Require evidence, changes, failed assumptions and reusable findings.
    Forbid changes to the evaluation or live workspace.
-2. Give each orthodox worker the baseline, hard constraints, acceptance check and a distinct hypothesis.
+2. Give each orthodox worker current behavior evidence, the baseline, hard constraints, acceptance check and a distinct hypothesis.
    Ask for a candidate or read-only plan evaluated against that check, or evidence refuting the hypothesis.
    If the worker cannot finish, ask it to report the blocker and partial evidence.
    For example, test eliminating duplicate requests and reducing the cost of each request independently.
@@ -97,8 +103,14 @@ As coordinator, retain independent scoring and the final decision even when dele
    Keep the designer advisory and free of repository work, evaluation and edits.
 4. For each designer, select one promising compliant design as soon as it arrives.
    Keep other ideas for later hypotheses.
-   Immediately assign the probe to a separate `scout` or `implementer` under the same permission rules.
+   Before dispatch, compare the selected mechanism with current behavior using the cited evidence.
+   Classify it as already implemented, designed but inactive, partial, new or unknown.
+   Assign the probe to a separate `scout` or `implementer` under the same permission rules.
    Give the tester the design, extreme goal, hard constraints and proposed test.
+   Share current behavior evidence and the difference to test while keeping baseline scores private unless binding.
+   If already implemented, test actual use and effect before proposing changes.
+   For a partial or inactive mechanism, isolate the missing step.
+   If overlap is unknown, check it first within the probe budget.
    Include what counts as noise in the measurement procedure.
    Pass on the exploratory instructions from “Test the idea”, including the stop and return rules.
    Have the tester check the riskiest assumption first.
@@ -124,6 +136,9 @@ As coordinator, retain independent scoring and the final decision even when dele
    Never report it as a working fix.
 2. Show a compact scoreboard per round with baseline, each attempt, result and delta, evidence limits,
    reusable discoveries and your recommendation.
+   Report separately whether the candidate passed, what it improves over current practice beyond noise,
+   and whether the benefit justifies migration and maintenance costs.
+   If only a proxy improved, leave real improvement and adoption unproven.
 3. Keep verified candidates across rounds.
    For an exact round count, continue with fresh hypotheses after success until that count is reached.
    If a binding limit intervenes or no new evidence is within reach, stop and report the shortfall.
@@ -138,6 +153,7 @@ As coordinator, retain independent scoring and the final decision even when dele
    Within the cap, continue directly with fresh hypotheses while new evidence is within reach.
    Give promising mechanisms from failed designs to orthodox workers for stabilization and keep the designer's goal extreme.
 5. Apply only an independently verified winner when authorized and free of conflicts with live changes.
+   For an existing system, require demonstrated improvement and justified adoption before applying a change.
    Without authority or on a conflict, leave the winner as a recommendation.
    After applying, rerun the locked check and required project checks in place.
    If verification fails, report it and undo only your own application where safe.

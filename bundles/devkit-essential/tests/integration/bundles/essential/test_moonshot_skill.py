@@ -95,6 +95,13 @@ def test_a_viable_design_keeps_its_execution_budget_after_the_first_test() -> No
 @pytest.mark.contract("CAP-DIST-essential-bundle#moonshot-selection")
 def test_the_coordinator_audits_the_evaluation_and_distinguishes_partial_results() -> None:
     text = SKILL.read_text()
+    assert_rule(text, "what it intends", "what it implements", "observed in use", "hypotheses", "unknown")
+    assert_rule(text, "current path", "proxy", "limit claims")
+    assert_rule(text, "orthodox worker", "current behavior evidence", "baseline")
+    assert_rule(text, "before dispatch", "already implemented", "designed but inactive", "partial", "new or unknown")
+    assert_rule(text, "difference to test", "baseline scores private", "actual use and effect", "missing step")
+    assert_rule(text, "passed", "current practice", "migration and maintenance", "only a proxy")
+    assert_rule(text, "apply only", "demonstrated improvement", "justified adoption")
     assert_rule(text, "before locking", "without improving the outcome", "loopholes", "unreliable comparison")
     assert_rule(text, "both sides have tested attempts", "round is accounted for", "stop on verified success")
     assert_rule(text, "successful probe alone", "partial evidence")
