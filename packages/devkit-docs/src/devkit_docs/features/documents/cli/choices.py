@@ -21,13 +21,13 @@ from devkit_dist.adapters.cli import (
 )
 
 from devkit_docs.adapters.cli import COMMAND
-from devkit_docs.features.documents.cli.batch import BATCH, Outcome, emit, requests
+from devkit_docs.features.documents.cli.batch import Outcome, batch_option, emit, requests
 from devkit_docs.features.documents.cli.commands import ALL_NAMESPACES, LIMIT, NAMESPACE, OFFSET, WORKSPACE
 from devkit_docs.features.documents.usecases.choices import ChoiceRequest, ChoicesResult, ChoicesUseCase
 
 
 @click.command(name="choices")
-@BATCH
+@batch_option(help="One nonempty JSON array of independent requests")
 @click.option("--owner", "owners", multiple=True, help="Feature or invariant ID, alias or direction record")
 @click.option("--subject", help="Exact subject key")
 @click.option("--area", help="Feature or subject area")

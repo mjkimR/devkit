@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable, Sequence
 from copy import copy
+from functools import partial
 from typing import Any
 
 import click
@@ -21,7 +22,7 @@ from devkit_dist.adapters.cli import (
 )
 from devkit_dist.features.project.models.strict_json import DuplicateKeyError, NonFiniteConstantError, strict_json_loads
 
-BATCH = click.option("--batch", multiple=True, metavar="JSON", help="One nonempty JSON array of independent requests")
+batch_option = partial(click.option, "--batch", multiple=True, metavar="JSON")
 
 type Page = tuple[dict[str, Any], Sequence[AdvisoryError]]
 type Outcome = Page | AdvisoryError

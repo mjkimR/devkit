@@ -377,6 +377,13 @@ def test_failed_rules_have_their_own_line(project: Path) -> None:
     assert "[RULE_ERROR: 1 fragment=gone error=missing count=1]" in text
 
 
+def test_paths_batch_help_shows_a_runnable_seed_request(project: Path) -> None:
+    example = '[{"seed":"CAP-DOCS-document-lookup"}]'
+    help_text = CliRunner().invoke(cli, ["docs", "graph", "paths", "--help"], terminal_width=80).stdout
+    assert f"'{example}'" in help_text
+    assert _data(project, "paths", "--batch", example)["results"][0]["exit_code"] == 0
+
+
 def test_batch_paths_keep_standalone_pages_and_diagnostics(project: Path) -> None:
     from unittest.mock import patch
 

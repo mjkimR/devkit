@@ -24,7 +24,7 @@ from devkit_dist.adapters.cli import (
 )
 
 from devkit_docs.adapters.cli import COMMAND
-from devkit_docs.features.documents.cli.batch import BATCH, emit, requests
+from devkit_docs.features.documents.cli.batch import batch_option, emit, requests
 from devkit_docs.features.documents.cli.commands import NAMESPACE, OFFSET, WORKSPACE, echo_browsing_page
 from devkit_docs.features.documents.models.graph import DEFAULT_LIMIT, MAX_HOPS, MAX_LIMIT, View
 from devkit_docs.features.documents.models.ids import Kind, kind_of
@@ -211,7 +211,9 @@ def _echo_matrix(data: dict[str, Any], args: list[str]) -> None:
 
 
 @graph_cmd.command(name="paths")
-@BATCH
+@batch_option(
+    help="""Nonempty JSON array. Each request needs a seed. Example '[{"seed":"CAP-DOCS-document-lookup"}]'"""
+)
 @click.argument("seed", metavar="[ID]", required=False)
 @click.option("--direction", default="out", show_default=True, help="out follows authored links, in finds citations")
 @click.option("--depth", type=int, help=f"Maximum citation hops (1 to {MAX_HOPS}, default 1)")
