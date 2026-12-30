@@ -51,6 +51,10 @@ They grant no permission, select no destination for new findings and decide no p
 After any work and checks, handle requested maintenance here. Never ask for a learning choice on use.
 Treat evidence labels as procedure changes. Preserve step evidence when switching learning.
 
+Before proposing a safeguard, check whether removing obsolete steps or combining redundant ones
+would address the risk while retaining mandatory checks.
+Propose a safeguard only for a remaining risk.
+
 1. If proposals remain, present conflicts, changed judgments and all proposed behavior changes, including simplifications,
    in one decision batch. For each item show before and after, evidence, supported cases and dependencies.
    Identify independent choices. Ask which items to apply.
@@ -84,8 +88,7 @@ Treat evidence labels as procedure changes. Preserve step evidence when switchin
    Place only novel experience in the shared
    `skill-learning` topic under `docs/reference/knowledge/` at the project root.
    A failed check is no evidence of success.
-2. Prefer removing obsolete steps or combining redundant ones while retaining mandatory checks.
-   Propose a guardrail only for a remaining risk.
+2. Look for simplifications and apply the safeguard check under Changes above.
    Do not reopen a proposal on repeated evidence alone.
    If nothing improved and no gap remains, finish without learning commentary, edits or questions.
 3. Combine overlapping reviews and requested edits under Changes above.

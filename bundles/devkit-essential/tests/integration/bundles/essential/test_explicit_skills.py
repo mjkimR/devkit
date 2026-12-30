@@ -417,6 +417,7 @@ def test_skillify_separates_step_evidence_from_learning_consent() -> None:
     capture = _skill("kit-skillify")
     assert_rule(capture, "future work", "without performing it")
     assert_rule(capture, "observations", "requested steps", "inferred assumptions", "passing check", "observed result")
+    assert_rule(capture, "without passing evidence", "untried work", "failed or missing checks", "unverified")
     assert_rule(capture, "unverified", "prerequisites", "verification method", "observable pass condition")
     assert_rule(capture, "performance comparison", "matching conditions", "unverified", "no speedup")
     assert_rule(capture, "unselected", "preserve", "match alone never starts")
@@ -461,7 +462,8 @@ def test_skillify_copies_lookup_for_every_skill_and_review_only_on_request() -> 
     assert_rule(criteria, "different wording", "docs resolve", "docs show", "incoming reference", "#<key>")
     assert_rule(review, "after the work and checks", "actual write permissions")
     assert_rule(review, "only novel experience", "skill-learning")
-    assert_rule(review, "obsolete steps", "mandatory checks", "remaining risk")
+    assert_rule(changes, "before proposing a safeguard", "obsolete steps", "mandatory checks", "remaining risk")
+    assert_rule(review, "simplifications", "safeguard check under Changes")
     assert_rule(changes, "conflicts", "changed judgments", "one decision batch", "before and after", "dependencies")
     assert_rule(changes, "recheck", "approved", "declined", "deferred", "stale", "without another round")
     assert_rule(review, "unverified steps and assumptions", "out of Knowledge")
@@ -528,6 +530,7 @@ def test_skillify_setup_example_builds_a_local_user_only_preset(tmp_path: Path) 
         guide = (projected / "references/reuse.md").read_text()
         assert guide == reference.read_text()
         assert "## Lookup" in guide and "## Changes" in guide
+        assert_rule(guide, "before proposing a safeguard", "mandatory checks", "remaining risk")
         assert ("[Review]" in body) == ("## Review" in guide) == learning
         assert ("skill-learning" in guide) == learning
         assert "allow_implicit_invocation: false" in (projected / "agents/openai.yaml").read_text()

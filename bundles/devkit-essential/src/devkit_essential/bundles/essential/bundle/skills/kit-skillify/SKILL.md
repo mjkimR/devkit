@@ -29,8 +29,9 @@ It grants no setup, replacement, execution or publication rights.
    Keep mandatory checks in the procedure even when lookup fails.
 5. Distinguish observations, requested steps and inferred assumptions in every draft or extension.
    Mark a step verified only with its conditions, passing check and observed result.
-   Mark each untried step or assumption unverified with its prerequisites, verification method and observable pass condition.
-   Keep failed or missing checks visible.
+   For each step or assumption without passing evidence, including untried work and failed or missing checks,
+   mark it unverified and give its prerequisites, verification method and observable pass condition.
+   Keep the actual check outcome visible.
    Neither a finding nor successful distribution proves a step worked.
 
 For example, keep the observed fixture comparison after regeneration.
