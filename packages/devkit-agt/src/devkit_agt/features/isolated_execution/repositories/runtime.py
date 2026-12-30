@@ -18,6 +18,9 @@ import time
 from pathlib import Path
 from typing import Any
 
+# Before reap the supervisor scans once per 30 ms tick, afterwards twice.
+_DENIED_SCAN_LIMIT = 128
+
 
 def atomic(path: Path, value: dict[str, Any]) -> None:
     """Publish a complete record; readers never observe partial JSON."""
@@ -132,9 +135,10 @@ def _discover(
     unreaped: bool,
     groups: set[int],
     history: list[dict[str, Any]],
-) -> None:
-    """Reconcile current ownership without discarding earlier observations."""
+) -> set[tuple[str, int]]:
+    """Reconcile ownership and return targets whose probes were denied."""
     validate_group_leaders(known, leader, table, groups, unreaped=unreaped)
+    denied: set[tuple[str, int]] = set()
     # A non-atomic ps scan can miss every remaining group member. Signal
     # zero checks existence without delivery. Only ESRCH proves absence.
     visible = {row["pgid"] for row in table.values()}
@@ -145,6 +149,9 @@ def _discover(
             os.killpg(group, 0)
         except ProcessLookupError:
             groups.remove(group)
+        except PermissionError:
+            # Darwin can deny signal zero for a group awaiting reap.
+            denied.add(("group", group))
 
     for pid in list(known):
         current = table.get(pid)
@@ -160,6 +167,9 @@ def _discover(
                 os.getpgid(pid)
             except ProcessLookupError:
                 pass
+            except PermissionError:
+                denied.add(("pid", pid))
+                continue
             else:
                 continue
         # An absent PID or a different birth ends the ordinary identity.
@@ -180,6 +190,7 @@ def _discover(
                 history.append(row)
                 groups.add(row["pgid"])
                 changed = True
+    return denied
 
 
 def supervise(directory: Path) -> None:
@@ -246,14 +257,22 @@ def supervise(directory: Path) -> None:
         stopping: float | None = None
         groups = {active.pid}
         known: dict[int, dict[str, Any]] = {}
+        denials: dict[tuple[str, int], int] = {}
         record["ownership"] = {"groups": sorted(groups), "quiescent": False}
         atomic(directory / "state.json", record)
 
         def observe(child: subprocess.Popen[bytes]) -> dict[int, dict[str, Any]]:
+            nonlocal denials
             table = processes()
-            _discover(known, child.pid, table, unreaped=child.returncode is None, groups=groups, history=history)
+            denied = _discover(
+                known, child.pid, table, unreaped=child.returncode is None, groups=groups, history=history
+            )
+            denials = {target: denials.get(target, 0) + 1 for target in denied}
             record["ownership"] = {"groups": sorted(groups), "quiescent": False}
             atomic(directory / "state.json", record)
+            for (kind, target), count in denials.items():
+                if count >= _DENIED_SCAN_LIMIT:
+                    raise PermissionError(f"persistent permission denial probing {kind} {target}")
             return table
 
         while True:

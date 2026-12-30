@@ -43,7 +43,7 @@ def supervise(tmp_path, monkeypatch, scans, *, reap, cancel=None, hidden=None, d
         return {p["pid"]: p for p in scans[index]}
 
     def probe(target):
-        if phase == 100 and target == denied:
+        if phase == 100 and target in (denied or {}).get(index, ()):
             raise PermissionError("probe denied")
         if phase != 100 or target not in (hidden or {}).get(index, ()):
             raise ProcessLookupError
@@ -111,11 +111,41 @@ def test_unretired_leader_change_stays_unknown(tmp_path, monkeypatch, post_poll)
     assert not signals
 
 
-@pytest.mark.parametrize("denied", [-200, 201])
-def test_probe_denial_cannot_confirm_exit(tmp_path, monkeypatch, denied):
-    scans = [[ROOT, LEADER, row(201, 200, "member")], []]
+@pytest.mark.parametrize("target", [-200, 201])
+def test_transient_denial_across_reap_waits_for_absence(tmp_path, monkeypatch, target):
+    scans = [[ROOT, LEADER, row(201, 200, "member")], [], [], [], []]
+    state, signals = supervise(tmp_path, monkeypatch, scans, reap=1, denied={1: [target], 2: [target]})
+    assert state["outcome"] == "passed"
+    assert not signals
+
+
+def test_denied_group_keeps_orphan_for_cancellation(tmp_path, monkeypatch):
+    orphan = row(201, 200, "orphan")
+    scans = [[ROOT, LEADER], [], [], [orphan], [orphan], []]
+    state, signals = supervise(tmp_path, monkeypatch, scans, reap=0, cancel=2, denied={1: [-200], 2: [-200]})
+    assert state["outcome"] == "cancelled"
+    assert orphan in state["managed"]
+    assert signals == [(4, 201)]
+
+
+def test_successful_probe_resets_only_its_target(tmp_path, monkeypatch):
+    monkeypatch.setattr(runtime, "_DENIED_SCAN_LIMIT", 3)
+    scans = [[ROOT, LEADER, row(201, 200, "member")]] + [[]] * 7
+    denied = {1: [-200], 2: [-200], 3: [201], 4: [-200], 5: [-200]}
+    hidden = {1: [201], 2: [201], 3: [-200]}
+    state, signals = supervise(tmp_path, monkeypatch, scans, reap=0, denied=denied, hidden=hidden)
+    assert state["outcome"] == "passed"
+    assert not signals
+
+
+@pytest.mark.parametrize(("target", "label"), [(-200, "group 200"), (201, "pid 201")])
+def test_probe_denial_cannot_confirm_exit(tmp_path, monkeypatch, target, label):
+    monkeypatch.setattr(runtime, "_DENIED_SCAN_LIMIT", 3)
+    scans = [[ROOT, LEADER, row(201, 200, "member")]] + [[]] * 3
+    denied = {i: [target] for i in range(1, len(scans))}
     state, signals = supervise(tmp_path, monkeypatch, scans, reap=0, denied=denied)
     assert state["outcome"] == "unknown"
+    assert (tmp_path / "output.log").read_text().strip() == f"persistent permission denial probing {label}"
     assert not signals
 
 
