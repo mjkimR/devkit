@@ -1,0 +1,9 @@
+request: return:specify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: specify
+note: User restricted automatic Knowledge curation to explicitly enabled workflows.
+  Require a curation request elsewhere.
+by: user
+at: '2026-12-30T05:47:36.009397Z'

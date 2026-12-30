@@ -1,7 +1,7 @@
 ---
 id: SPEC-knowledge-curation-generalization
 title: Share evidence-based Knowledge curation across workflows
-summary: Record verified internal or external explanations and corrections as they emerge within scope. Share search, evidence, placement and approval rules while preserving workflow-specific triggers and opt-in skill learning.
+summary: Curate Knowledge only on user request or in a workflow that explicitly enables automatic curation. Share search, evidence, placement and approval rules while preserving workflow-specific triggers and opt-in skill learning.
 status: in-progress
 created: 2026-12-30
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance, CAP-DIST-essential-bundle]
@@ -13,14 +13,13 @@ workflow: sdd-spec-feature
 
 ## 1. Problem Statement & Motivation
 
-**Purpose.** Let agents keep verified explanations as they emerge. People should not have to request
-each entry, decide when a task is complete or predict which findings someone will reuse.
-Skillify spells out how to curate findings, but an investigation outside that skill can end with
-only a raw run or a stale explanation.
+**Purpose.** Give agents one way to curate verified explanations while people retain control
+of when curation starts. A useful diagnosis can guide a fix without creating a Knowledge entry.
+A workflow that explicitly enables learning can save qualifying findings at its own review point.
 
 ## 2. User Stories
 
-- **US-1**: As a developer, I want the conditions behind a diagnosis recorded while its evidence is available.
+- **US-1**: As a developer, I want to request a diagnosis without also requesting Knowledge edits.
 - **US-2**: As an agent, I want to find one verified explanation even when my workflow uses another topic.
 - **US-3**: As a skill owner, I want to control learning and changes to the procedure.
 
@@ -31,14 +30,16 @@ only a raw run or a stale explanation.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] Recognize a finding during work
+### [AC-01] Require a request outside explicitly enabled workflows
 
-- **Given** an investigation, comparison, experiment or diagnosis in ordinary work, SDD or Adaptive,
-- **When** it verifies a new or changed explanation, condition, limit or supporting result that can stand alone,
-- **Then** the agent assesses it then without waiting for task completion, another request or predicted reuse.
+- **Given** ordinary work, SDD or Adaptive, including an investigation, comparison, experiment or diagnosis,
+- **When** the agent verifies a new finding, supplement or correction with write access but no curation request,
+- **Then** lookup and reuse stay read-only with zero Knowledge edits or unsolicited curation candidates.
 
-A lookup alone, a routine pass, a repeat, raw logs or an unverified inference yields zero Knowledge edits.
-Keep raw evidence in Materials within authority regardless of future reuse.
+Start curation only on explicit user request or at a workflow step explicitly authorized to curate
+automatically. Check the same finding with both triggers. A lookup alone, routine pass, repeat, raw logs
+or unverified inference yields zero Knowledge edits. Keep raw evidence in Materials within authority
+regardless of future reuse.
 
 ### [AC-02] Compare the same evidence across workflows
 
@@ -51,7 +52,7 @@ For example, an observed offset in unrotated frames establishes no cause or resu
 
 ### [AC-03] Save additions within scope
 
-- **Given** complete current evidence and authority for the finding and all citation repairs,
+- **Given** requested or explicitly enabled curation, complete current evidence and authority for the finding and all citation repairs,
 - **When** the agent verifies a new nonconflicting sense or simple supplement,
 - **Then** it saves and reports the addition without another approval, preserving existing judgments and limits.
 
@@ -62,7 +63,7 @@ address resolution through to the supporting passage, including a glossary key.
 ### [AC-04] Return an unsaved candidate
 
 - **Given** incomplete lookup, evidence, disclosure rights or write scope, including read-only assignments,
-- **When** curation would require an unavailable passage or an unauthorized edit,
+- **When** requested or explicitly enabled curation would require an unavailable passage or an unauthorized edit,
 - **Then** return the proposed change, destination, permitted source details, limits and gap with zero partial edits.
 
 Keep SDD Planning within the proposal, Development within assigned paths and Adaptive within the Host's

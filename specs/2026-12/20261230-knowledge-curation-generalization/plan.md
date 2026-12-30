@@ -8,7 +8,7 @@ spec: SPEC-knowledge-curation-generalization
 ## 1. Constitution & Invariant Review
 
 - AC-01, AC-02. Read global/intent/docs-materials and global/intent/docs-knowledge, Priority,
-  and `ADR-knowledge-evidence-scope` §4. Preserve collection without a reuse test,
+  the user’s explicit curation restriction and `ADR-knowledge-evidence-scope` §4. Preserve collection without a reuse test,
   `CAP-DOCS-documentation-ownership#knowledge-senses` and `CAP-DOCS-document-model#evidence-coverage`.
 - AC-02, AC-03. Read global/intent/documents-in-development, Priority, and `ADR-documentation-purpose`
   §4. Share criteria across callers as in `SPEC-essential-kit-skillify` AC-08.
@@ -22,8 +22,8 @@ No conflicts or ADR changes.
 ## 2. Architecture Overview & Impact
 
 US-1 and US-2 use the docs and development constitutions for discovery, with one procedure in
-`knowledge-writing` using `knowledge-usage`. This reaches ordinary findings even when the method
-was already clear. US-3 keeps caller timing and approval in the copied Skillify reference. No new
+`knowledge-writing` using `knowledge-usage`. Separating lookup from requested or explicitly enabled curation
+keeps ordinary investigation read-only even with write access. US-3 keeps caller timing and approval in the copied Skillify reference. No new
 dependency on the creator. If docs is absent, report the gap and keep running independent checks.
 
 Reflect these instructions in `CAP-DOCS-docs-bundle`, `CAP-HARN-agent-guidance`,
@@ -35,7 +35,7 @@ behavior (operations) changes.
 ## 6. Verification & Test Plan
 
 - AC-01, AC-04. Compare the ordinary and development constitution cues against the starting
-  revision 342e660c. Count cues for verified findings during work, independently of method uncertainty.
+  revision 342e660c. Count explicit curation restrictions independent of write access and method uncertainty.
   Check installed guidance in `test_distribution.py` and `test_adaptive_dev.py`.
 - AC-02, AC-03. Trace the atlas offset example across topics, new evidence, conflict and read-only
   cases. Check installed search, references and exact retrieval with the atlas fixture.
