@@ -184,6 +184,53 @@ def test_each_explicit_skill_runs_only_on_explicit_invocation(skill: str) -> Non
     assert_rule(body, "run only when the user explicitly invokes this skill")
 
 
+@pytest.mark.contract(
+    "CAP-DIST-essential-bundle#documentation-review-entry",
+    "CAP-DIST-essential-bundle#unclear-review-focus",
+)
+def test_docs_enrich_resolves_focus_before_discovery() -> None:
+    text = _skill("kit-docs-enrich")
+    assert_rule(text, "explicitly invokes", "$kit-docs-enrich", "/kit-docs-enrich")
+    assert_rule(text, "start immediately", "Intent", "Knowledge", "drift", "area", "path", "question", "broad pass")
+    assert_rule(text, "broad pass", "sample one", "combine supplied constraints")
+    assert_rule(text, "only if focus is unclear", "ask once in one line", "recommendation", "wait", "before deeper")
+    assert_rule(text, "quick permitted status", "without a signal", "public reader path", "without asking again")
+    assert_rule(text, "only evidence needed", "original basis", "matching senses", "contract, behavior and tests")
+    assert_rule(text, "lookup only", "general edit permission", "no curation candidates", "no Knowledge edits")
+
+
+@pytest.mark.contract(
+    "CAP-DIST-essential-bundle#useful-changes",
+    "CAP-DIST-essential-bundle#review-detail",
+    "CAP-DIST-essential-bundle#empty-documentation-review",
+)
+def test_docs_enrich_keeps_decisions_visible_and_evidence_available_by_item() -> None:
+    text = _skill("kit-docs-enrich")
+    assert_rule(text, "preserve the contract", "code defects separately", "hold unsupported", "ask only")
+    assert_rule(text, "nothing merits upkeep", "checked scope", "material limitations", "stop")
+    assert_rule(text, "rank", "at most five groups in total", "fixes and decisions", "reserve room", "pending decision")
+    assert_rule(text, "checked scope", "counts", "groups are omitted", "omit empty")
+    assert_rule(text, "batch verified fixes", "fully sourced", "short change and destination", "stable number")
+    assert_rule(text, "open question", "materially different", "cases", "consequence", "recommend", "evidence")
+    assert_rule(text, "details for 2", "only that item", "reader question", "lookup trace", "risk", "source lines")
+    assert_rule(text, "proposed wording", "without treating them as approval")
+
+
+@pytest.mark.contract(
+    "CAP-DIST-essential-bundle#edit-authority",
+    "CAP-DIST-essential-bundle#evidence-refresh",
+    "CAP-DIST-essential-bundle#reader-verification",
+    "CAP-DIST-essential-bundle#proposal-challenge",
+)
+def test_docs_enrich_preserves_review_and_scoped_edit_grants() -> None:
+    text = _skill("kit-docs-enrich")
+    assert_rule(text, "fresh read-only", "reviewer", "disclose the limit", "challenge the proposals yourself")
+    assert_rule(text, "apply all", "only the displayed batch", "apply except 2", "only 2", "answer selects no batch")
+    assert_rule(text, "read-only", "prior grant only for matching", "verification and challenge")
+    assert_rule(text, "reopen the evidence and target", "concurrent changes", "hold anything beyond the grant")
+    assert_rule(text, "repeat the lookup", "different wording", "original mode and filters")
+
+
 @pytest.mark.contract(RETRO)
 def test_retro_limits_evidence_and_stops_without_creating_work() -> None:
     text = _skill("kit-retro")

@@ -2,7 +2,7 @@
 id: SPEC-docs-enrich-decision-first
 title: Make kit-docs-enrich present decision-first triage
 summary: Let kit-docs-enrich narrow scope by kind or area before scanning, separate straightforward factual fixes from open human decisions, and keep full audit evidence on demand.
-status: planned
+status: in-progress
 created: 2026-12-30
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
