@@ -10,7 +10,7 @@ targets:
 
 # [Blueprint] PROP-docs-enrich-decision-first: Target Living Spec Structure for Make kit-docs-enrich present decision-first triage
 
-This document defines the target blueprint of the Living Spec changes proposal `SPEC-docs-enrich-decision-first` makes if accepted. It represents a hypothesis plan subject to adjustment during Planning and implementation.
+This blueprint carries the accepted proposal’s Living Spec changes into `SPEC-docs-enrich-decision-first`.
 
 ---
 
