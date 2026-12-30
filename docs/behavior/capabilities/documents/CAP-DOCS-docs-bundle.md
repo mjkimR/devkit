@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-docs-bundle
 title: Docs Bundle
-summary: "The docs:core bundle guides agents through Knowledge search with two English rewrites, source verification and authorized curation. It ships writing instructions, rules, templates and the doc-writer role, with optional seeding through docs-skeleton."
+summary: "The docs:core bundle guides agents through Knowledge search with two English rewrites, source verification, assessment of benefits and harms for the task, and authorized curation. It ships writing instructions, rules, templates and the doc-writer role, with optional seeding through docs-skeleton."
 area: documents
 status: active
 created_at: 2026-12-09
@@ -171,6 +171,19 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 17. **Incomplete curation**: IF lookup, evidence or authority for the entire requested or enabled change is missing,
     THEN `knowledge-writing` MUST direct authors to return an unsaved candidate with the proposed change,
     destination, permitted source, limits and gap without partial edits.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+18. **Effectiveness claims**: WHEN an authorized writer describes a benefit, harm or comparative advantage,
+    `knowledge.md` and `knowledge-writing` MUST prompt the writer to explain beside the claim how strongly
+    the evidence supports it under the tested conditions.
+    The instruction covers the actual comparison or its absence, observed outcomes, known costs, contrary
+    results and unmeasured effects. Claims can share an explanation when support and limits coincide.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+19. **Transfer to the task**: WHEN a reader considers a finding as grounds for recommending a method,
+    `knowledge-usage` MUST direct the reader to explain how far the evidence supports the intended outcome
+    given the available alternative and fixed constraints.
+    Separate observations from local predictions. Identify unchecked assumptions and the smallest comparison
+    that could resolve a gap affecting the recommendation. Adoption stays with the project owner under
+    `CAP-DOCS-documentation-ownership#adoption-boundary`.
     Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 
 ### 3.3 Installed layout
