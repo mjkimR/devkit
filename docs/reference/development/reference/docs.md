@@ -44,6 +44,10 @@ Outcome traces name them and the related operations guides) with the opt-in opti
 
 ## Find and maintain Knowledge
 
+Keep lookup and reuse read-only. To request curation, name the finding or invoke `/kit-knowledge`
+with the optional Essential skills preset. Only workflows that explicitly enable automatic curation
+can start it without a request. See `CAP-DOCS-docs-bundle#knowledge-cue`.
+
 Use the same evidence standard for internal and external findings. For example, keep a team's
 raw benchmark in Materials. Explain the verified result in Knowledge with the exact workload,
 revision and limits. Check a published result against its own conditions before combining them.

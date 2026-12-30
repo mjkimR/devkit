@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-docs-bundle
 title: Docs Bundle
-summary: "The auto-selected docs:core bundle of devkit-docs ships Knowledge lookup and curation guidance, shared writing instructions, document rule assets, templates and the doc-writer role for essential's implementer, and the opt-in docs-skeleton preset seeds absent document files, without SDD obligations."
+summary: "The docs:core bundle ships read-only Knowledge lookup and curation guidance for user requests and explicitly enabled workflows, plus writing instructions, rules, templates and the doc-writer role. The optional docs-skeleton preset seeds missing files."
 area: documents
 status: active
 created_at: 2026-12-09
@@ -31,6 +31,9 @@ requires (`ADR-essential-delegation-package`).
 
 Scope: all
 Applies: global/intent/documents-in-development
+
+Scope: all
+Applies: global/intent/docs-knowledge
 
 ## 2. Scope & Boundary
 
@@ -117,8 +120,9 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
    in `.devkit/managed/docs/templates/` with shared fields, type prompts and evidence rows for
    `CAP-DOCS-document-model#knowledge-header`.
 
-6. **Knowledge cue**: The docs context MUST point readers with an open question about an internal or external finding and
-   authors with a reusable finding to the relevant on-demand instruction.
+6. **Knowledge cue**: The docs context MUST direct readers with an open question about an internal or external finding
+   to read-only lookup and authors to `knowledge-writing` for curation only on user request or at a workflow step
+   that explicitly enables automatic curation.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 7. **Knowledge lookup guidance**: The `knowledge-usage` instruction MUST demonstrate a bounded
    Knowledge-only lookup combining a reported symptom with a neutral English rewrite.
@@ -132,15 +136,27 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 10. **Evidence gaps**: IF a Knowledge claim is missing, disputed or stale, THEN `knowledge-usage`
    MUST distinguish what the available sources support from what remains to investigate within scope.
     Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
-11. **Knowledge placement**: WHEN an author curates a reusable finding, `knowledge-writing` MUST
-   direct the author to match the topic and sense before updating an explanation or choosing between
-   a short glossary entry and a typed page.
+11. **Knowledge placement**: WHEN curation is requested or explicitly enabled, `knowledge-writing` MUST direct
+    authors to search permitted namespaces and topics for a matching sense to update in place before
+    choosing a short glossary entry or typed page for a new sense.
     Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
-12. **Claim refresh**: WHEN a source changes, `knowledge-writing` MUST direct the author to revise
+12. **Claim refresh**: WHEN an author has authority to correct a changed claim, `knowledge-writing` MUST direct the author to revise
    only the affected claims with separate evidence and limits for each applicable version.
     Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
-13. **Reuse check**: WHEN a finding changes, `knowledge-writing` MUST direct authors to trace a differently
-   worded query back to the revised evidence.
+13. **Reuse check**: WHEN a finding changes, `knowledge-writing` MUST direct authors to verify rules,
+    affected references, retrieval by different wording and exact address resolution through to the evidence.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+14. **Curation eligibility**: During authorized curation, `knowledge-writing` MUST limit additions to independently
+    explainable findings, support or limits verified against accessible evidence under their actual conditions.
+    Routine passes, raw logs, repeats and unverified inferences do not qualify.
+15. **Additive updates**: Within the authorized request or workflow step, `knowledge-writing` MUST direct authors
+    to save and report verified nonconflicting additions or supplements preserving existing claims, limits and
+    actions without another approval.
+16. **Curation decisions**: `knowledge-writing` MUST reserve conflicts, changed judgments, adoption and procedure
+    changes for authorized resolution.
+17. **Incomplete curation**: IF lookup, evidence or authority for the entire requested or enabled change is missing,
+    THEN `knowledge-writing` MUST direct authors to return an unsaved candidate with the proposed change,
+    destination, permitted source, limits and gap without partial edits.
     Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 
 ### 3.3 Installed layout

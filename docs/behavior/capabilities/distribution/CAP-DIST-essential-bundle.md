@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-essential-bundle
 title: Essential Bundle
-summary: "The essential bundle defines presets, generic subagent placement, orchestration and user-invoked skills including repository skill creation with optional learning and selective documentation review. Subagent projection, role contracts and code sweep behavior belong elsewhere."
+summary: "The essential bundle defines presets, generic subagent placement, orchestration and user-invoked skills including optional skill learning, Knowledge curation on request and selective documentation review. Subagent projection, role contracts and code sweep behavior belong elsewhere."
 area: distribution
 status: active
 entrypoints:
@@ -13,6 +13,7 @@ entrypoints:
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/moonshot.md
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-moonshot/SKILL.md
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-skillify/SKILL.md
+  - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-knowledge/SKILL.md
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md
 created_at: 2026-12-11
 usecases:
@@ -27,6 +28,7 @@ The content-only `devkit-essential` wheel registers `essential`, which carries g
 without document rules or a runtime dependency (`ADR-essential-delegation-package`). Its default `subagents` preset
 deploys the five generic subagents and managed orchestration and moonshot guidance. Its opt-in `skills` preset
 projects user-invoked skills including `kit-orchestrate`, `kit-moonshot` and `kit-skillify`.
+With `kit-knowledge` a developer requests curation from the conversation or designated Materials.
 With `kit-docs-enrich` a maintainer can find and selectively fill gaps in existing guidance.
 With `kit-skillify` a developer creates an independent repository skill from experience, requirements or both,
 and chooses whether it reviews its work for improvements.
@@ -44,11 +46,14 @@ Applies: global/intent/essential-skill-invocation
 Scope: all
 Applies: global/intent/skill-learning
 
+Scope: all
+Applies: global/intent/docs-knowledge
+
 ## 2. Scope and Boundary
 
 - **In-Scope**: the `essential` bundle's registration and presets, the placement of the generic subagents, the
   orchestration stance document and the contents of the `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-review-triage`,
-  `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify` and `kit-docs-enrich` skills and the shared moonshot guidance.
+  `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify`, `kit-knowledge` and `kit-docs-enrich` skills and the shared moonshot guidance.
 - **Out-of-Scope**: generic subagent projection, host settings and contract text (`CAP-DIST-agent-projections`), the
   `kit-code-sweep` skill's sweep behavior (`CAP-DLV-maintenance-sweep`), the wheel's dependency position
   (`CAP-DIST-content-packages`) and the spec and adaptive workflows that read the stance document
@@ -67,7 +72,7 @@ Applies: global/intent/skill-learning
    and require no context load.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
 3. **Skills preset**: WHEN a project selects `essential:skills`, devkit MUST project the skills `kit-orchestrate`, `kit-moonshot`,
-   `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify` and `kit-docs-enrich`, each with
+   `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify`, `kit-knowledge` and `kit-docs-enrich`, each with
    `invocation = "user"` and `context_prerequisite = false`. The default selection MUST NOT include them.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py`.
 4. **Orchestration stance wording**: The orchestration stance document MUST name no skill and use no spec term (Unit,
@@ -362,7 +367,7 @@ The repository provider owns the generated skill. The conditional setup rule als
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 64. **Conditional setup**: Essential skills MUST name only tools, paths and skills provided by Essential
     or the host, except for conditional guidance in `kit-skillify` on devkit setup, repository bundle
-    distribution and Knowledge use.
+    distribution and Knowledge use and in `kit-knowledge` on project docs support.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 65. **Capture timing**: WHILE the main task is in progress, both skills MUST keep observations
     in conversation until the main work and its checks finish.
@@ -381,8 +386,9 @@ The repository provider owns the generated skill. The conditional setup rule als
 
 ### Knowledge management criteria
 
-71. **Finding eligibility**: Both skills MUST use `knowledge-usage` and `knowledge-writing`
-    where available to distinguish a verified new sense from a matching sense across permitted topics.
+71. **Finding eligibility**: WHERE docs support is available, both skills MUST use read-only `knowledge-usage`
+    for lookup and the shared `knowledge-writing` criteria for authorized curation
+    (`CAP-DOCS-docs-bundle#knowledge-placement`).
 72. **Automatic additions**: WHERE authorized to record additions, both skills MUST automatically
     save and report verified nonconflicting additions and simple supplements at the owning source, skipping repeats.
 73. **Review candidates**: Both skills MUST set aside conflicting evidence and changed judgments
@@ -461,11 +467,20 @@ The repository provider owns the generated skill. The conditional setup rule als
 102. **Later choice**: Both skills MUST follow the existing skill's instructions without a learning prompt
      on reuse or execution, changing the choice only through an approved source edit.
 103. **Learning off**: WHILE learning is off, both skills MUST skip automatic review, its Knowledge writes and
-     its proposals at creation and use, preserving requested maintenance.
+     its proposals at creation and use, including through ordinary curation, preserving requested maintenance.
 104. **Skillify permissions**: Both skills MUST supply only read permissions to Knowledge lookup and only
      existing scoped curation authority to enabled review after work and checks.
 105. **Unverified proposals**: Both skills MUST keep proposed steps and assumptions out of Knowledge
      until verified with supporting evidence.
+     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+
+### Knowledge on request
+
+106. **Knowledge entry**: Only on explicit invocation, `kit-knowledge` MUST use experience from the current
+     conversation or user-designated Materials to curate findings under `CAP-DOCS-docs-bundle#knowledge-cue`
+     within existing project authority, even when installed globally.
+107. **Knowledge support**: IF docs support or citable evidence is missing, THEN `kit-knowledge` MUST report
+     the gap without editing Knowledge.
      Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 
 ### Choice scope
@@ -492,8 +507,12 @@ distinct review concerns. The active workflow retains its permissions, roles and
 | Selection | Deploys |
 | --- | --- |
 | `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot-designer`; `.devkit/managed/essential/orchestration.md` and the adjacent `orchestration/` directory, plus `.devkit/managed/essential/moonshot.md` |
-| `essential:skills` (opt-in) | `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify`, `kit-docs-enrich` |
+| `essential:skills` (opt-in) | `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review`, `kit-skillify`, `kit-knowledge`, `kit-docs-enrich` |
 | `essential:all` | both presets; `all` is the built-in selection, not a declared preset |
+
+Invoke `/kit-knowledge` or `$kit-knowledge` in Codex with an optional focus or material ID.
+The skill can create, supplement or correct a finding. Conversation alone supplies no citation.
+Selecting the preset enables no automatic curation.
 
 Invoke `/kit-docs-enrich [focus]` or `$kit-docs-enrich [focus]` in Codex.
 An area, path or question narrows the review. The numbered proposals support individual selection.

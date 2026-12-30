@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "SDD and Adaptive share guidance on project Steering, Knowledge and references before optional experiments. SDD agents trace effects to original clauses and assess alternatives separately from execution authority, with idea discovery and deep research outside intake."
+summary: "SDD and Adaptive share guidance on project Steering, read-only Knowledge lookup, scoped curation and references before optional experiments. SDD agents trace effects to original clauses and assess alternatives separately from execution authority, with idea discovery and deep research outside intake."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -44,6 +44,9 @@ Applies: global/intent/orchestration-purpose
 
 Scope: sdd-discovery
 Applies: global/intent/orchestration-purpose
+
+Scope: all
+Applies: global/intent/docs-knowledge
 
 ## 2. Scope & Boundary
 
@@ -305,18 +308,23 @@ Applies: global/intent/orchestration-purpose
 
 45. **Knowledge cue**: WHEN an unfamiliar term, symptom, method or pattern leaves a question open
    about an internal or external finding, shared SDD and Adaptive guidance MUST point the Host or assigned delegate to
-   `knowledge-usage` within existing read and research permissions.
+   read-only `knowledge-usage` within existing read and research permissions.
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 46. **Evidence and adoption**: WHEN applying a sourced observation, development guidance MUST keep
    its conditions and local prediction separate from the project decision governing adoption.
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
-47. **Curation beyond scope**: IF an agent cannot make the complete correction within its write scope,
+47. **Curation beyond scope**: IF an agent cannot complete a requested or enabled correction within its write scope,
    THEN development guidance MUST direct it to return the proposed change, destination and supporting
    passage with version limits to its caller.
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 48. **Retained research citation**: WHEN an agent proposes citing a retained research report, development
    guidance MUST direct it to verify the cited passage in committed material under
    `CAP-DLV-deep-research#research-completion`.
+    Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
+
+49. **Curation trigger**: SDD and Adaptive guidance MUST route Knowledge edits to `knowledge-writing`
+    only on explicit user request or at a workflow step that explicitly enables curation, even after
+    a verified diagnosis or experiment and within existing write scope.
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 
 ## 4. Interfaces & Data Contracts
