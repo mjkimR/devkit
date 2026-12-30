@@ -2,7 +2,7 @@
 id: SPEC-exec-pid-reuse
 title: Keep tracking orphans when process IDs are recycled
 summary: "Prevent completed child groups and historical process IDs from interrupting long isolated runs. Continue tracking orphans and refuse unsafe signalling, terminal results and cleanup when ownership is uncertain."
-status: in-progress
+status: completed
 created: 2026-12-30
 related_capabilities: [CAP-HARN-isolated-execution]
 related_usecases: [UC-execute-an-isolated-command]

@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-exec-pid-reuse
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/harness/CAP-HARN-isolated-execution.md
     resolution: modified
