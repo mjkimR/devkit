@@ -5,8 +5,10 @@ Carry out requested experiments, tests and required verification whether or not 
 
 1. Reuse existing observations. When a brief leaves the method open, reuse applicable evidence it supplies.
    If applicable evidence settles the choice, skip the search and go to step 3.
-   If only local conditions can settle the question, go directly to local evidence.
-2. For reusable internal or external findings, see `knowledge-usage` in `uv run devkit get-context docs`.
+   If only local conditions can settle a current fact such as the installed version, go directly to local evidence.
+   To find earlier observations or experiments in this repository, use step 2.
+2. For reusable internal or external findings, follow `knowledge-usage` in `uv run devkit get-context docs`.
+   Before broad file searches, use the Knowledge query in the development context within your read scope.
    Keep the observation, conditions and local prediction separate from project adoption.
    For project choices follow owner links and exceptions without keyword or embedding search, even on retry.
    Before citing retained research, verify the passage and supporting files in the consumer's committed revision.

@@ -13,9 +13,15 @@ description: Read before looking up a term, symptom, method or pattern in Knowle
    For example, linked tooltips can work in a demonstration.
    Which occurrence regains focus when the same link appears twice is a separate project question.
 2. If the brief settles the question, reuse its evidence.
-   If only local conditions can settle the question, go directly to local evidence, including relevant internal trials in Knowledge.
-   Otherwise, within your read scope, keep the reported symptom locally and add a neutral English rewrite.
-   Let the CLI expand terms and bound the combined results.
+   For a direct check of current state, such as the installed version, go directly to local evidence.
+   For a known Knowledge address, go straight to `uv run devkit docs show '<address>'` and check its sources.
+   For an unresolved reusable finding, search Knowledge first, before `rg`, grep or listing files.
+   A repository-only assignment still starts here for prior observations or experiments within scope.
+   For example, to explain a repeated failure from earlier trials, search for the symptom before scanning logs.
+   Use only queries whose inputs and search scope your assignment permits. Keep private details local.
+   Write a neutral English query yourself. Keep the original wording as a supplemental query.
+   For an English report, use a concise equivalent. The CLI deduplicates queries and expands terms.
+   Compare up to five explained hits. If a spelling needs clarification, check its senses with `docs terms`.
 
    ```sh
    uv run devkit docs search "여백을 자르면 발이 흔들린다" \
@@ -30,7 +36,12 @@ description: Read before looking up a term, symptom, method or pattern in Knowle
    The report concerns frame placement, so check `uv run devkit docs terms pivot --topic animation`.
    Use the matching address to read the claim and its evidence rows even if the hit shows a summary.
 4. For internal and external findings, check the cited passage within your read permissions.
-   For a material, run `uv run devkit docs resolve MAT-example` and read the cited passage.
+   For Materials, take the cited IDs from the claim's evidence rows.
+   Resolve them together with the exact page or entry address, including any key.
+   Run `uv run devkit docs resolve '<address>' MAT-example`, appending other cited IDs to the same call.
+   The Knowledge address prevents index, catalog, vector and parse memo writes even on errors.
+   Resolving a Material alone can create or update the ordinary transient parse memo.
+   Resolution gives locations only. Verify the citation against the row and read the cited passage.
    Check publication requirements separately from local resolution.
    For retained research, use `git show HEAD:<repository-relative-path>` at the consumer revision
    for the report and each supporting file the claim needs.
@@ -38,7 +49,9 @@ description: Read before looking up a term, symptom, method or pattern in Knowle
    For a URL, open the cited section within access and disclosure limits.
    Compare each source's date or revision, assumptions and exceptions with the task.
    An offset from a top-left origin for unrotated sprites leaves rotated frames unverified.
-5. Distinguish an empty selection from a failed lookup, skipped source or duplicate key.
+5. Distinguish an empty selection from an unavailable command, failed lookup, skipped source or duplicate key.
+   If the search is empty, try a different English description when another wording could help.
+   If lookup is unavailable or still empty, report the gap and continue with permitted independent work.
    For missing, stale or conflicting evidence, name the disputed claim and the remaining gap.
    If authorized, check the applicable primary passage and retain other reliable evidence.
    Use only public terms outside the project.

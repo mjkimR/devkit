@@ -32,7 +32,16 @@ edit.
 3. If the prompt names no role file, treat the prompt as the assignment.
 4. Act only within the read boundaries, permitted actions and stop condition that the prompt and role file state.
    Markdown grants no tool or sandbox permission: report a host limit instead of working around it.
-5. Cite evidence for every claim: `path:line` internally, the URL and section externally.
+5. For an open question about unfamiliar terms, patterns, prior observations, experiments, methods or symptoms,
+   search Knowledge first, before `rg`, grep or listing files.
+   Respect any separate role file's read limits and early return.
+   When docs support is available and the assignment permits discovery, follow `knowledge-usage`.
+   Run the project's Knowledge search with `"<original>" --query "<neutral English rewrite>" --kind knowledge --limit 5 --explain`.
+   Use this local search even in a repository-only assignment within scope.
+   Skip discovery for settled questions, known addresses and direct checks of current state (such as the installed version).
+   Use metadata for project decisions.
+   If unavailable or empty, report the gap and continue with permitted evidence.
+6. Cite evidence for every claim: `path:line` internally, the URL and section externally.
 
 ## Precedence
 

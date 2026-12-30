@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "SDD and Adaptive share guidance on project Steering, read-only Knowledge lookup, scoped curation and references before optional experiments. SDD agents trace effects to original clauses and assess alternatives separately from execution authority, with idea discovery and deep research outside intake."
+summary: "SDD and Adaptive share guidance on Steering, read-only Knowledge search with an English rewrite, scoped curation and references before optional experiments. SDD agents trace decisions to original clauses and assess alternatives separately from execution authority."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -309,6 +309,9 @@ Applies: global/intent/docs-knowledge
 45. **Knowledge cue**: WHEN an unfamiliar term, symptom, method or pattern leaves a question open
    about an internal or external finding, shared SDD and Adaptive guidance MUST point the Host or assigned delegate to
    read-only `knowledge-usage` within existing read and research permissions.
+   For discovery with docs available, the shared context gives the first search from
+   `CAP-DOCS-docs-bundle#knowledge-lookup-guidance` before broad file scans.
+   Early Scout decision evidence stays on the metadata route under `CAP-DLV-delivery-roles#early-scout-evidence`.
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 46. **Evidence and adoption**: WHEN applying a sourced observation, development guidance MUST keep
    its conditions and local prediction separate from the project decision governing adoption.

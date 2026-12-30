@@ -582,7 +582,20 @@ def test_installed_knowledge_guidance_keeps_method_and_role_limits(synced_templa
         "workflow explicitly enables automatic curation",
     )
     assert_rule(common, "authorized proposal", "assigned paths", "current iteration")
+    assert_rule(
+        common,
+        "docs available",
+        "before `rg`, grep or listing files",
+        "--query",
+        "neutral English rewrite",
+        "--kind knowledge",
+    )
+    assert_rule(common, "prior observations or experiments", "this repository alone", "search Knowledge first")
+    assert_rule(common, "settled questions", "direct checks of current state", "known addresses", "metadata")
     method = (synced_template / REFERENCE_FIRST).read_text()
+    assert_rule(method, "skip the search", "local evidence", "installed version", "earlier observations", "step 2")
+    assert_rule(method, "knowledge-usage", "Before broad file searches", "read scope")
+    assert method.index("local evidence") < method.index("knowledge-usage")
     assert_rule(method, "observation, conditions and local prediction", "separate from project adoption")
     assert_rule(method, "retained research", "passage and supporting files", "committed revision")
     assert_rule(method, "local-only", "without citing or committing")
@@ -594,3 +607,6 @@ def test_installed_knowledge_guidance_keeps_method_and_role_limits(synced_templa
     before, assignment = scout.split("6. Use external material only when")
     assert "knowledge-usage" not in before and "For early evidence, return now" in before
     assert_rule(assignment, "task_goal", "internal or authorized external findings", "knowledge-usage", "read scope")
+    assert "--kind knowledge" not in before
+    assert_rule(assignment, "Knowledge query", "--query", "English", "--kind knowledge", "before broad file searches")
+    assert_rule(assignment, "prior observations and experiments", "repository-only assignment", "knowledge-usage")

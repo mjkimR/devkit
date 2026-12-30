@@ -523,7 +523,9 @@ to a common purpose, regardless of parent mode. These links select no passages.
 5. **Knowledge reads**: WHEN an agent runs knowledge or terms, includes knowledge explicitly in list
    or search, or names a knowledge address in resolve, refs or show, devkit-docs MUST write no
    index, catalog, vectors or parse memo, including in overlays and on failure.
-   Matching exact-text memo reads remain eligible. Generic loads retain `CAP-DOCS-document-model#memo-writes`.
+   Matching exact-text memo reads remain eligible. The non-writing scope covers the whole resolve call,
+   including Material IDs alongside a Knowledge address. Resolving Materials alone uses the ordinary
+   workspace memo policy of `CAP-DOCS-document-model#memo-writes`.
 
 6. **Knowledge browsing**: WHEN an agent runs knowledge or terms, the command MUST read current sources
    with the namespace selection and defaults of list (`CAP-DOCS-namespaces` §3.3).

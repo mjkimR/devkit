@@ -83,10 +83,10 @@ created_at: 2026-10-13
   For conflicting priorities without precedence, the agent refers only the unresolved effect
   to the responsible person and continues independent work
   (`CAP-DOCS-documentation-ownership#unresolved-authority`).
-- **1i.** The agent needs an explanation of a symptom from internal or external evidence. It lists topics with `docs knowledge`,
-  compares candidate meanings with `docs terms` and narrows `docs search --kind knowledge` by
-  `--topic`. It can supply a rewrite with `--query`. It opens a matching address with `docs show`,
-  checks the source and limits, and resumes at step 3. Project choices still follow 1g.
+- **1i.** The agent needs an explanation of a symptom from internal or external evidence. It first
+  searches Knowledge with the original wording and a neutral English rewrite, comparing meanings
+  before narrowing by topic. It opens the exact address and resolves any cited Materials alongside it.
+  The agent checks the citation, source passage and limits, then resumes at step 3. Project choices still follow 1g.
 - **1j.** An invalid topic or a topic used with mixed search kinds gives `ARGUMENT_INVALID`.
   The agent corrects the selection and resumes at 1i. An empty result succeeds and permits another query.
 - **2a.** No document declares the ID: the system reports the resolved IDs first, then fails with
@@ -168,7 +168,7 @@ created_at: 2026-10-13
 
 - **Covers**: 1i, 1j
 - **Given**: pivot has animation and equipment meanings, and a sprite jumps after trimming
-- **When**: the agent compares both terms, selects animation and supplies an English symptom rewrite
+- **When**: the agent searches with the symptom and an English rewrite, compares both senses and selects animation
 - **Then**: the matching page address opens the placement passage and its unrotated, top-left limits.
   A valid topic with no matches exits 0. A reserved topic exits 2 with `ARGUMENT_INVALID`.
 
