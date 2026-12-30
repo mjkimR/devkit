@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 
+import pytest
 from devkit_agt.features.isolated_execution.repositories import runtime
 from devkit_agt.features.isolated_execution.repositories.runtime import _discover, same, validate_group_leaders
 
@@ -49,27 +50,28 @@ def test_retired_group_does_not_adopt_unrelated_reused_pid() -> None:
         7: {"pid": 7, "birth": "second", "ppid": 1, "pgid": 7},
         8: {"pid": 8, "birth": "other", "ppid": 7, "pgid": 7},
     }
-    _discover(known, 7, table, unreaped=False)
+    with pytest.raises(RuntimeError, match="established group leader identity changed"):
+        _discover(known, 7, table, unreaped=False, groups={7}, history=[])
     assert set(known) == {7}
 
 
 def test_reaped_leader_keeps_unobserved_same_group_orphan_owned() -> None:
     known = {101: {"pid": 101, "birth": "leader", "ppid": 1, "pgid": 101}}
     table = {102: {"pid": 102, "birth": "child", "ppid": 1, "pgid": 101}}
-    _discover(known, 101, table, unreaped=False)
+    _discover(known, 101, table, unreaped=False, groups={101}, history=[])
     assert 102 in known
 
 
-def test_owned_group_retires_after_empty_observation_and_never_readopts() -> None:
+def test_owned_group_retires_after_confirmed_absence_and_never_readopts(absent_processes) -> None:
     known = {101: {"pid": 101, "birth": "leader", "ppid": 1, "pgid": 101}}
     groups = {101}
     child = {102: {"pid": 102, "birth": "child", "ppid": 1, "pgid": 101}}
-    _discover(known, 101, child, unreaped=False, groups=groups)
+    _discover(known, 101, child, unreaped=False, groups=groups, history=[])
     assert groups == {101} and 102 in known
-    _discover(known, 101, {}, unreaped=False, groups=groups)
+    _discover(known, 101, {}, unreaped=False, groups=groups, history=[])
     assert not groups
     reused = {103: {"pid": 103, "birth": "other", "ppid": 1, "pgid": 101}}
-    _discover(known, 101, reused, unreaped=False, groups=groups)
+    _discover(known, 101, reused, unreaped=False, groups=groups, history=[])
     assert 103 not in known
 
 

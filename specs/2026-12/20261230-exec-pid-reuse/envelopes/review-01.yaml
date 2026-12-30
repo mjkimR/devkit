@@ -1,0 +1,26 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-30T06:45:49.247660Z'
+status: completed
+summary: REVISE. A replacement first observed after poll can become a group leader and leave a visible orphan behind a false quiescence result. No test was weakened.
+findings:
+- issue: A tracked replacement that starts its own process group can lose its orphan and allow premature cleanup.
+  evidence: packages/devkit-agt/src/devkit_agt/features/isolated_execution/repositories/runtime.py:149-179,271-276. In-memory replay of _discover omitted visible PID 202 in PGID 201 after the leader exited. Base stopped publication on the earlier birth change.
+  failure_condition: Replacement 201 first observed in group 100 after reap starts group 201 without changing birth and exits, leaving orphan 202 in the new group. Discovery never registered group 201.
+  suggested_action: Reconcile group membership of known identities and exercise the transition through cancellation and terminal checks.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated independent reviewer, no outside project reads reported. HEAD, index and worktree snapshots matched. Real temporary state files justify the integration tier.
+unverified_areas:
+- Native Linux behavior and the original macOS collision PID remain unverified.
+checks:
+  probe: FAIL in-memory _discover replay at f7c52d053 omitted visible orphan 202
+  tests: SKIP green-01.yaml at 1dc00658a3472f2c8b5e638df72a2a7329f0ae2f reports 62 focused, 21 E2E, 11364 passed 4 skipped in full fallback
+  lint: SKIP green-01.yaml at 1dc00658a3472f2c8b5e638df72a2a7329f0ae2f reports lint, types and CI rules passed
+  build: SKIP green-01.yaml at 1dc00658a3472f2c8b5e638df72a2a7329f0ae2f reports wheel built
+diff_scope:
+  base: e40a6e23d8c53665f593af4353f8e1bebb33cd69
+  head: f7c52d05347bcdbd8908727ae83708f433281179

@@ -1,0 +1,20 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-30T06:48:44.311705Z'
+status: completed
+review: review-01.yaml
+summary: Implementer reproduced premature success before cf62bcef6 was committed. Recording each matching identity's current group now preserves group 201 and cancellation reaches orphan 202. History still records each birth once. No scope or policy change.
+findings:
+- issue: A tracked replacement that starts its own process group can lose its orphan and allow premature cleanup.
+  evidence: packages/devkit-agt/src/devkit_agt/features/isolated_execution/repositories/runtime.py:149-179,271-276. In-memory replay of _discover omitted visible PID 202 in PGID 201 after the leader exited. Base stopped publication on the earlier birth change.
+  failure_condition: Replacement 201 first observed in group 100 after reap starts group 201 without changing birth and exits, leaving orphan 202 in the new group. Discovery never registered group 201.
+  suggested_action: Reconcile group membership of known identities and exercise the transition through cancellation and terminal checks.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 63 focused and 21 macOS lifecycle E2E tests on the repaired source
+diff_scope:
+  base: f7c52d05347bcdbd8908727ae83708f433281179
+  head: 006868b5f017155999573b18a01f74ba6e7b3764

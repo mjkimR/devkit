@@ -1,0 +1,13 @@
+kind: red
+stage: reproduce
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-30T06:34:55.820350Z'
+status: completed
+summary: Nine failures in eleven controlled scans before repair. Reuse interrupted valid runs, hid new descendants and allowed premature terminal evidence during gaps.
+findings: []
+checks:
+  reproduced: PASS uv run pytest -q packages/devkit-agt/tests/integration/features/isolated_execution/test_pid_reuse.py produced 9 expected failures and 2 preserved guards
+diff_scope:
+  base: e40a6e23d8c53665f593af4353f8e1bebb33cd69
+  head: 0d40c7d5ffb36d44246cb53f182efa7abec44fe7
