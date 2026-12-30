@@ -2,7 +2,7 @@
 id: SPEC-docs-layer-intents
 title: Document layer purposes and reuse verified internal findings
 summary: Record five document groups and seventeen child purposes and extend Knowledge guidance to internal and external evidence.
-status: in-progress
+status: completed
 created: 2026-12-30
 related_capabilities: [CAP-DOCS-documentation-ownership, CAP-DOCS-document-model, CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance]
 related_usecases: [UC-find-the-right-documents]
