@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T02:54:45.855053Z'
+status: completed
+summary: Independent reviewer found one cross-package Knowledge lookup error. The conditional test section is limited to the explicitly devkit-only heading. No other check loosened.
+findings:
+- issue: Knowledge lookup can omit the package being reviewed when invoked from another package.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/references/devkit.md:8-9,24-27 limits explicit package selection to list and choice queries. CAP-DOCS-namespaces §3.3 and packages/devkit-docs/src/devkit_docs/features/documents/usecases/knowledge.py:69-75 default the other commands to the current directory.
+  failure_condition: Running in package A for package B can miss an unlinked explanation in B and suggest a duplicate.
+  suggested_action: Extend the namespace instruction to knowledge, terms and search and retain it during repeat lookup.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated isolation with read-only scope and matching HEAD, index and worktree snapshots. Reviewer reported no outside reads.
+unverified_areas:
+- Cross-package behavior checked against source and contract without a live two-package example.
+checks:
+  diff: PASS git diff --check
+  tests: SKIP caller ran affected checks at implementation a9c339ec7598d277292d43c184b72c9ebf64e46c
+  lint: SKIP caller supplied lint, types, rules, hygiene and sync
+diff_scope:
+  base: 2f13b332329ea8f4c73681955c76c26166f74bf6
+  head: a9c339ec7598d277292d43c184b72c9ebf64e46c
