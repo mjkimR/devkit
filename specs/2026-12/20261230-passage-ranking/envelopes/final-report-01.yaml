@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T06:01:54.920992Z'
+status: completed
+summary: Hybrid Docs search boosts the first 60 eligible hits per expansion. On the current corpus, 37 of 50 independent English pairs hit the first three versus 29 previously. Knowledge retained eight of eight. The whitespace finding is closed.
+findings: []
+assumptions:
+- Local merge under auto policy, no remote publication. Saved ranking questions are a tuning set.
+unverified_areas:
+- Unseen queries and larger Knowledge collections.
+checks:
+  tests: PASS affected suite 7757 passed and 1 skipped before whitespace repair, 20 multi-query cases passed after repair
+  build: PASS devkit-dist and devkit-docs wheels built
+  lint: PASS lint-check, type checks, final package Ruff and Pyright, CI rules
+diff_scope:
+  base: ce33449ce12849ce1eb74acabed1458c0340f11f
+  head: 076840572584950308d4a88e458278dc4cf1f23d
+activity_effort: medium
