@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T02:58:10.340068Z'
+status: completed
+summary: The optional preset gains one explicit skill, from nine to ten with its registration enabled, with the same eight default assets. Review closed the package lookup issue and reconciliation passed.
+findings: []
+assumptions:
+- One consequential path without a focus and up to five groups by default keep the review bounded. The Host reported two, one and zero recommendations as guidance improved in standalone trials. Prior pilot lookups were guided.
+unverified_areas:
+- Semantic trials are examples with limited behavioral coverage. Cross-package fix checked against source, CLI and existing namespace tests.
+checks:
+  tests: PASS just test-affected 371, just test-affected --tier e2e 6, Knowledge and namespace 56 at cb5ff1a3cd3734b0f25a4c88968410c5b07d813a
+  build: PASS uv build --offline --package devkit-essential --wheel with matching manifest, skill and reference bytes
+  lint: PASS just lint-check, just check, sync --check, hygiene and rules check --ci --base 2f13b332329ea8f4c73681955c76c26166f74bf6
+diff_scope:
+  base: 2f13b332329ea8f4c73681955c76c26166f74bf6
+  head: 1b018ccca2d1fa600b7ba4cc5315d8664170d2dd
