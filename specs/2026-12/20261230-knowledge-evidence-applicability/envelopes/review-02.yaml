@@ -1,0 +1,24 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T15:13:47.289958Z'
+status: completed
+summary: Independent full review passed AC-01 through AC-05, including the installed guidance, mapping, maintainer docstring and contract. No unsupported inference, lost outcome, weakened check or unauthorized change.
+findings: []
+assumptions:
+- Codex emulated isolation, read-only review. No outside reads reported. Caller verified unchanged worktree, real index and HEAD.
+- The Host authorized three inventory digests and the user requested the maintainer clarification. Model obligations stay unchanged.
+- AC-01 keeps clause and feasibility limits distinct. AC-02 retains precision +10 points, recall -25 points, unknown timing versus null result and unresolved disagreements. Conflicts wait, incomplete requests remain unsaved and independent additions proceed.
+- AC-03 asks about lost decisions and duplicated context for assignment sizes with delegation fixed. No trial authority follows. Requested checks stand. The owner weighs recall. Unknown goals leave fit open.
+- AC-04 treats both sources equally across workflows, keeps old entries usable, and generates no unsolicited candidates. AC-05 matches the model input contract and changes no executable code.
+unverified_areas:
+- Reader reliability was not measured. Reviewer relied on supplied test, lint, type, rules, sync, AST and TLC results.
+checks:
+  review: PASS both rule links, three installed copies, three normalized inventory hashes, 19 five-cell rows in eight unchanged files, git diff --check and HEAD
+  tests: SKIP worker supplied full selection at 07922aad5, 39/39 release rerun with pinned uv and 81/81 focused checks on 908baaa7f
+  lint: SKIP worker supplied lint, type, sync and rule checks
+  model: SKIP Host supplied 85/85 matching configurations on unchanged model
+diff_scope:
+  base: 6b3ee886459d1a4a8cf09bdbaaeca8a95c594451
+  head: 908baaa7f92e95ab9e87f87bbbb0701819e0d601
