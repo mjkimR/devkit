@@ -51,3 +51,16 @@ Extend `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py
 Run `uv run devkit sync --check`, `just lint-check`, `just check` and
 `just test-affected --base 6609e864187a15dd97fc262f7c15927455416863 --tier all -- -n 4`.
 These checks establish guidance coverage. Reader reliability remains unmeasured.
+
+### Installed consumer coverage
+
+The Host added the three affected lines of `packages/devkit-development/tests/support/spec_support/context_spans.tsv`
+to Task 1.1 after the installed consumer and source inventory rejected stale checksums. The inventory verifies
+the complete normalized text of both instructions and `CAP-DOCS-docs-bundle`. Review the three changes against
+the mapped cases in `INV-development-context-verification` before refreshing only those checksums.
+
+In the model, `Expected.tla` still requires the reference for a trial or delegated trial. `Delivery.tla`
+still reads it through Method. Clear choices and verification keep their existing routes. Authoring,
+planning, Scout, handoff, resume and typo cases retain their inputs. The extra questions apply inside
+the existing passage check and introduce no read prerequisite, experiment or curation trigger.
+Check source coverage, model witnesses and the installed wheel under the affected selection.
