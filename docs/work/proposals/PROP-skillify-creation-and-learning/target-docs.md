@@ -43,7 +43,7 @@ checks and success criteria in the generated procedure. Learning means reviewing
    heuristics, local judgments, trial and error, unverified steps or changing environments, `kit-skillify`
    MUST briefly recommend ON with a reason specific to that skill.
 7. **Saved choice**: [planned] `kit-skillify` MUST include review instructions in a new skill's own
-   source only for explicit ON and omit them otherwise.
+   source for explicit ON and omit them otherwise.
 8. **Existing skills**: [planned] Upgrading the creator MUST leave existing repository skills unchanged.
 9. **Later choice**: [planned] Both skills MUST follow the existing skill's review instructions without
    prompting for a learning choice on reuse or execution, changing them only by an approved source edit.

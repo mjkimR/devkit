@@ -136,9 +136,10 @@ authority or evidence without writing. See `ADR-knowledge-evidence-scope` §4 an
 `CAP-DIST-essential-bundle#automatic-additions`.
 
 For conflicts, changed judgments and procedure changes, including simplifications, seek specific approval
-in one batch with evidence, before and after, applicable cases and dependencies. Leave refused, stale and
-dependent changes untouched. Keep repeated evidence alone quiet. Verify both a supplement and a declined
-reset removal against `global/intent/skill-learning#priority` and `CAP-DIST-essential-bundle#review-batch`.
+in one batch with evidence, before and after, applicable cases and dependencies. Apply only approved, still-current
+items with all prerequisites satisfied. Leave declined or deferred items and their dependents untouched.
+Keep repeated evidence alone quiet. Verify both a supplement and a declined reset removal against
+`global/intent/skill-learning#priority` and `CAP-DIST-essential-bundle#review-batch`.
 
 ### [AC-07] Preserve existing skills and change learning deliberately
 

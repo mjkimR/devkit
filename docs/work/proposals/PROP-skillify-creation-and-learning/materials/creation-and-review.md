@@ -9,7 +9,7 @@ permissions. Review supplies the destination and write scope after checks. Simpl
 would leave the instruction to review in the generated reference.
 
 `references/setup.md:94–107` checks a fresh invocation with a safe fixture. The setup test in
-`bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py:437–455`
+`bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py:437–453`
 exercises the manifest example. It gives no evidence for a developer's proposed procedure.
 
 ## Planning comparison
