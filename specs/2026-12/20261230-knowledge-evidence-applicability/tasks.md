@@ -1,0 +1,14 @@
+---
+id: TASKS-knowledge-evidence-applicability
+spec: SPEC-knowledge-evidence-applicability
+plan: PLAN-knowledge-evidence-applicability
+---
+<!-- devkit:skeleton -->
+
+# Task Breakdown: `SPEC-knowledge-evidence-applicability` Assess evidence and applicability before reusing a Knowledge claim
+
+## Phase 1: Implementation
+- [ ] **Task 1.1**: Core Implementation
+  - **_Boundary**: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/knowledge.md, packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/knowledge-writing.md, packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/knowledge-usage.md, docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md, packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py
+  - _Requirements: AC-01, AC-02, AC-03, AC-04_
+  - **Verification**: <command that verifies the task>

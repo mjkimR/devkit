@@ -2,7 +2,7 @@
 id: PROP-knowledge-evidence-applicability-target
 title: Target Living Spec Structure for PROP-knowledge-evidence-applicability
 status: draft
-proposal: PROP-knowledge-evidence-applicability
+proposal: SPEC-knowledge-evidence-applicability
 created_at: 2026-12-30
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md
