@@ -1,0 +1,23 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T00:42:23.240128Z'
+status: completed
+summary: All 21 changed Living Spec files match the reconciliation targets. Essential and sweep contracts, use cases, intents and guidance agree with the eight prefixed names.
+findings: []
+assumptions:
+- Isolated read-only reviewer with Host worktree comparison.
+unverified_areas:
+- Subsequent integration is outside this review.
+checks:
+  diff: PASS pinned diff and HEAD
+  targets: PASS 21 of 21
+  identities: PASS eight manifest and migration entries
+  scope: PASS presets, roles and invocation settings preserved
+  callers: PASS references and prompts
+  tests: SKIP Host verified separately
+diff_scope:
+  base: fa49f26b3185ef9e0f05facdfd80684cd26b9077
+  head: 3d8a3deea670f796498e0f6d93e6f299368bb0db
+activity_effort: medium
