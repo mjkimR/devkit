@@ -13,9 +13,11 @@ description: Read before looking up a term, symptom, method or pattern in Knowle
    For example, linked tooltips can work in a demonstration.
    Which occurrence regains focus when the same link appears twice is a separate project question.
 2. If the brief settles the question, reuse its evidence.
-   If only local conditions can settle the question, go directly to local evidence, including relevant internal trials in Knowledge.
+   For a direct check of current state, such as the installed version, go directly to local evidence.
    For a known Knowledge address, go straight to `uv run devkit docs show '<address>'` and check its sources.
-   For an unresolved reusable finding, run Knowledge search before broad grep or file scans.
+   For an unresolved reusable finding, search Knowledge first, before `rg`, grep or listing files.
+   A repository-only assignment still starts here for prior observations or experiments within scope.
+   For example, to explain a repeated failure from earlier trials, search for the symptom before scanning logs.
    Use only queries whose inputs and search scope your assignment permits. Keep private details local.
    Write a neutral English query yourself. Keep the original wording as a supplemental query.
    For an English report, use a concise equivalent. The CLI deduplicates queries and expands terms.

@@ -131,7 +131,8 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 7. **Knowledge lookup guidance**: For discovery within scope, the docs context and `knowledge-usage` MUST
    show a Knowledge-only search combining the original wording with an agent-written neutral English
    rewrite, with explanations and a limit of five hits.
-   Settled questions, local-only checks and known addresses need no discovery search.
+   Discovery includes prior observations and experiments within a repository-only assignment.
+   Settled questions, direct checks of current state and known addresses need no discovery search.
    Project choices follow owner metadata and references even on retry.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 8. **Sense selection**: WHEN a spelling has several meanings, `knowledge-usage` MUST direct

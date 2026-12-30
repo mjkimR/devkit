@@ -34,15 +34,17 @@ a generic Material lookup that can write the transient parse memo.
 
 - **Given** an unfamiliar term, symptom, method or pattern leaves a reusable internal or external finding open within permitted docs access
 - **When** an agent starts in docs, SDD including Planning, Adaptive or an authorized Scout assignment
-- **Then** the entry guidance directs it before broad file search to `uv run devkit docs search "<original>" --query "<neutral English rewrite>" --kind knowledge --limit 5 --explain` and the shared `knowledge-usage` procedure.
+- **Then** before broad file search the docs and development contexts give the query and Scouts follow the project guidance for `uv run devkit docs search "<original>" --query "<neutral English rewrite>" --kind knowledge --limit 5 --explain` and the shared `knowledge-usage` procedure.
 
 Under global/intent/english-search §Priority and §Left open, the agent supplies English.
 The original is supplementary and can miss results alone. An English report can use a concise equivalent.
 Compare meanings when needed and show the exact address before trusting a hit.
+A repository-only search includes prior observations or experiments when permitted by the assignment.
+A generic Scout takes the command from the project and uses the same arguments.
 
 ### [AC-02] Preserve scope and stopping points
 
-- **Given** a settled question, trivial or local-only check, known address, project decision or restricted assignment
+- **Given** a settled question, trivial or direct check of current state, known address, project decision or assignment that excludes discovery
 - **When** the agent selects its evidence
 - **Then** no discovery search is required for those cases. Follow known addresses directly and decisions by metadata alone. Respect the early Scout return and all read, research and disclosure limits.
 

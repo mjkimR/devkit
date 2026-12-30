@@ -234,10 +234,15 @@ def test_installed_symptom_and_both_senses_before_topic(atlas: Path) -> None:
         "only on explicit user request",
         "workflow explicitly enables automatic curation",
     )
-    assert_rule(context["constitution"], "knowledge-usage", "before broad grep", "--kind knowledge", "metadata")
+    assert_rule(
+        context["constitution"], "knowledge-usage", "before `rg`, grep or listing files", "--kind knowledge", "metadata"
+    )
+    assert_rule(context["constitution"], "prior observations or experiments", "this repository alone", "current state")
     usage = instructions["knowledge-usage"].read_text()
     assert_rule(usage, "neutral English query yourself", "original wording", "supplemental", "concise equivalent")
-    assert_rule(usage, "known Knowledge address", "docs show", "before broad grep")
+    assert_rule(usage, "known Knowledge address", "docs show", "before `rg`, grep or listing files")
+    assert_rule(usage, "direct check of current state", "installed version", "go directly to local evidence")
+    assert_rule(usage, "repository-only assignment", "prior observations or experiments", "before scanning logs")
     assert_rule(usage, "unavailable or still empty", "gap", "permitted independent work")
     assert_rule(usage, "lookup read-only", "verify a correction", "write access", "knowledge-writing")
     example = dedent(usage.split("```sh\n")[1].split("```")[0]).replace("\\\n", " ")

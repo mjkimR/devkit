@@ -32,7 +32,8 @@ Answer one question with evidence, keeping the search out of the caller's contex
    For other document questions follow `uv run devkit docs resolve <ID>` and `uv run devkit docs refs <ID> --direction out`.
 6. Use external material only when `task_goal` asks for it: official and primary sources, a secondary source marked as such, and the version or date when behavior depends on it.
    For internal or authorized external findings, follow `knowledge-usage` from `uv run devkit get-context docs` within your read scope.
-   For discovery, run the development context’s `docs search` with `--query` in English and `--kind knowledge` before broad file searches.
+   For discovery, run the development context’s Knowledge query with `--query` in English and `--kind knowledge` before broad file searches.
+   Include prior observations and experiments even in a repository-only assignment.
 7. When asked for alternatives, compare them in a table (option, evidence, cost, risk, open questions); recommend one only with its reasoning and the condition that would change it.
 
 Cite evidence for every claim: `path:line` internally, the URL and section externally.

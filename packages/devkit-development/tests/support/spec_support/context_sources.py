@@ -53,7 +53,7 @@ CUES = {
         ),
         ("Never switch approaches on a default change", "Repair Handoff"),
         ("before starting or delegating an optional experiment", METHOD),
-        ("Skip discovery for settled or local-only checks and known addresses", METHOD),
+        ("direct checks of current state", METHOD),
         ("only on explicit user request", METHOD + " Skill Plain Planning Handoff"),
         ("leaves a question open about an internal or external finding", METHOD + " Typo Scout Handoff"),
     ),
@@ -137,7 +137,10 @@ CUES = {
     "essential/subagents/implementer.md": ((HANDOFF, "Delegate Implementer"),),
     "essential/subagents/role-worker.md": ((HANDOFF, "Planner"),),
     "essential/subagents/reviewer.md": ((HANDOFF, "Nested NestedLoss"),),
-    "essential/subagents/scout.md": ((HANDOFF, "Scout"), ("Only without a role file", "Scout")),
+    "essential/subagents/scout.md": (
+        (HANDOFF, "Scout"),
+        ("Respect any separate role file's read limits and early return", "Scout"),
+    ),
     "essential/subagents/moonshot-designer.md": (("Read no repository content", "Brief"),),
     "contract/CAP-HARN-agent-guidance": (
         ("before the action it governs", "Skill Plain"),
