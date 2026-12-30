@@ -2,7 +2,7 @@
 id: PROP-skillify-creation-and-learning
 title: Create skills from experience or requirements and choose whether they learn
 summary: "Let developers combine verified work and requested steps in a repository skill. Ask once at creation whether to include continuous improvement, with learning off by default."
-status: draft
+status: reviewing
 created_at: 2026-12-30
 target_area: behavior/capabilities/distribution/
 priority: high
