@@ -1,0 +1,17 @@
+unit,worker,file,prior,current,prior_tokens,tokens
+dev_backlog,reader,specs/2026-12/20261222-shared-workspace-backlog/plan.md,1,2,13039,709
+dev_backlog,workflow,specs/2026-12/20261222-shared-workspace-backlog/plan.md,2,3,11094,709
+dev_backlog,workflow,specs/2026-12/20261222-shared-workspace-backlog/tasks.md,2,3,11094,1908
+dev_backlog,procedure,specs/2026-12/20261222-shared-workspace-backlog/plan.md,2,3,11094,709
+dev_backlog,entry,specs/2026-12/20261222-shared-workspace-backlog/plan.md,2,3,11094,709
+dev_backlog,entry,specs/2026-12/20261222-shared-workspace-backlog/tasks.md,2,3,11094,1908
+dev_backlog,adoption,specs/2026-12/20261222-shared-workspace-backlog/plan.md,2,3,12614,744
+dev_backlog,handoff,specs/2026-12/20261222-shared-workspace-backlog/plan.md,2,3,12614,744
+dev_backlog,docs_rules,specs/2026-12/20261222-shared-workspace-backlog/plan.md,2,3,12614,744
+dev_backlog,spec_rules,specs/2026-12/20261222-shared-workspace-backlog/plan.md,2,3,10967,744
+dev_backlog,spec_rules,packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_lifecycle/guide.md,4,6,13530,1080
+dev_backlog,spec_rules,packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/contract-authoring.md,8,9,8296,258
+dev_backlog,provider,specs/2026-12/20261222-shared-workspace-backlog/plan.md,2,3,12614,744
+dev_backlog,clones,specs/2026-12/20261222-shared-workspace-backlog/plan.md,2,3,13345,744
+dev_backlog,clones,specs/2026-12/20261222-shared-workspace-backlog/tasks.md,2,3,13345,3371
+devcontent,guidance,packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/ux-writing.md,4,5,6073,1871

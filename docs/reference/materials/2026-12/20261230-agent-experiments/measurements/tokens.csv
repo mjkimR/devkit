@@ -1,0 +1,16 @@
+name,phase,unit,docs,unitRepeat,docsRepeat
+essential-kit-skillify,startup,8036,5460,1123,10
+essential-kit-skillify,whole,9361,8986,2448,300
+essential-kit-skillify,raw-start,7087,6256,174,10
+unify-development-installation,startup,5961,1602,0,132
+unify-development-installation,whole,8859,27098,2898,4810
+shared-workspace-backlog,startup,13942,2347,6335,18
+shared-workspace-backlog,whole,19484,181671,11877,16910
+adaptive-decision-tracking,startup,3592,767,1761,0
+adaptive-decision-tracking,whole,3592,2354,1761,223
+document-content-graph,startup,4070,2495,664,1054
+document-content-graph,whole,4262,10812,856,4444
+document-graph-refresh,startup,3532,2228,0,108
+document-graph-refresh,whole,3643,8697,111,1135
+document-graph-query,startup,3947,2779,0,120
+document-graph-query,whole,3947,9330,0,494

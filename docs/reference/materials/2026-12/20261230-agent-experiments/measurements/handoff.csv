@@ -1,0 +1,8 @@
+unit,handoff,specified,planningCommands,startupCommands,blueprintIdEdits,ACs,ACsInTasks,ACsInPlan,ACsInPlanSection1,searchResults
+essential-kit-skillify,437ca5029,690052a06,55,13,1,8,8,8,8,0
+unify-development-installation,c96725c06,39be84b5d,52,8,1,5,5,3,0,1
+shared-workspace-backlog,f2e96874e,4905f5abe,50,17,2,8,8,0,0,1
+adaptive-decision-tracking,61971c125,168596e04,31,10,1,4,4,1,0,1
+document-content-graph,f8e054f8d,b43df5012,48,15,4,6,6,0,0,2
+document-graph-refresh,b591c2016,6afc38df0,43,11,2,5,5,5,0,1
+document-graph-query,909067eb8,3c8b6788b,51,15,2,6,6,3,0,2
