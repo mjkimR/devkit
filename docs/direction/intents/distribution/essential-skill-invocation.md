@@ -36,7 +36,7 @@ open. Making implicit invocation the default across essential skills would rever
 
 ## Examples
 
-- Selecting `essential:skills` makes `/orchestrate` available. The user chooses
+- Selecting `essential:skills` makes `/kit-orchestrate` available. The user chooses
   when to start it. The skill requires no preliminary bundle context load
   (`CAP-DIST-essential-bundle#skills-preset`).
 - A workflow reads the shared orchestration guidance from `essential:subagents`.

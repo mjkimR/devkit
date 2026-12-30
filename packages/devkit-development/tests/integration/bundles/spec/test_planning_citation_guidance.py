@@ -193,7 +193,7 @@ def test_moonshot_runs_by_judgment_when_the_direction_is_open_or_on_request() ->
         delegate, "`moonshot-designer`", "own judgment", "direction is open", "user's request", "`worker` summary"
     )
     for text in (planning, worker, delegate):
-        assert "`moonshot`" not in text
+        assert "`kit-moonshot`" not in text
         flat = " ".join(text.split()).lower()
         assert "on the first turn at `medium` or `high` effort, spawn" not in flat
         assert "on the first turn, start `moonshot-designer`" not in flat
@@ -207,7 +207,7 @@ def test_planning_and_explicit_requests_share_one_design_call() -> None:
     planning, delegate = raw(PLANNING), raw(DELEGATE)
     for caller in (planning, delegate):
         assert_rule(caller, "`.devkit/managed/essential/moonshot.md`", "one design call", "hard invariants")
-        assert "`/moonshot`" not in caller
+        assert "`/kit-moonshot`" not in caller
     assert_rule(
         planning, "settled decisions and sizing", "without rationale", "withhold", "architecture", "source code"
     )

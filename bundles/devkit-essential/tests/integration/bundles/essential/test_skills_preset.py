@@ -6,6 +6,8 @@ keeps the skills and deploys no subagent; the default selection projects no skil
 
 from __future__ import annotations
 
+import re
+import shutil
 from pathlib import Path
 
 import pytest
@@ -19,14 +21,14 @@ from devkit_dist.features.distribution.usecases.sync import sync_project
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
 SKILLS = (
-    "orchestrate",
-    "moonshot",
-    "decision-brief",
-    "code-sweep",
-    "review-triage",
-    "polish-skill",
-    "retro",
-    "product-review",
+    "kit-orchestrate",
+    "kit-moonshot",
+    "kit-decision-brief",
+    "kit-code-sweep",
+    "kit-review-triage",
+    "kit-polish-skill",
+    "kit-retro",
+    "kit-product-review",
 )
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer")
 HOSTS = ("claude-code", "codex", "antigravity")
@@ -59,6 +61,9 @@ def _assert_user_only_skills(target: Path, host: str) -> None:
     for name in SKILLS:
         source = (BUNDLE / f"skills/{name}/SKILL.md").read_text()
         projected = (root / name / "SKILL.md").read_text()
+        metadata = _frontmatter(projected)
+        assert metadata["name"] == name
+        assert set(re.findall(r"[/$]([\w-]+)", str(metadata["description"]))) == {name}
         assert "DEVKIT:CONTEXT" not in projected, (host, name)
         if host == "claude-code":
             assert _frontmatter(projected)["disable-model-invocation"] is True, name
@@ -68,17 +73,17 @@ def _assert_user_only_skills(target: Path, host: str) -> None:
             policy = yaml.safe_load((root / name / "agents/openai.yaml").read_text())["policy"]
             assert policy["allow_implicit_invocation"] is False, (host, name)
 
-    assert (root / "moonshot/references/core.md").read_bytes() == (BUNDLE / "moonshot.md").read_bytes(), host
-    assert (root / "moonshot/orchestration.md").read_bytes() == (BUNDLE / "orchestration.md").read_bytes(), host
+    assert (root / "kit-moonshot/references/core.md").read_bytes() == (BUNDLE / "moonshot.md").read_bytes(), host
+    assert (root / "kit-moonshot/orchestration.md").read_bytes() == (BUNDLE / "orchestration.md").read_bytes(), host
     for pattern in (BUNDLE / "orchestration").glob("*.md"):
-        for skill in ("orchestrate", "moonshot"):
+        for skill in ("kit-orchestrate", "kit-moonshot"):
             installed = root / skill / "orchestration" / pattern.name
             assert installed.read_bytes() == pattern.read_bytes(), (host, skill, pattern.name)
 
-    review = BUNDLE / "skills/product-review"
+    review = BUNDLE / "skills/kit-product-review"
     for resource in review.rglob("*.md"):
         if resource.name != "SKILL.md":
-            installed = root / "product-review" / resource.relative_to(review)
+            installed = root / "kit-product-review" / resource.relative_to(review)
             assert installed.read_bytes() == resource.read_bytes(), (host, resource)
 
 
@@ -136,3 +141,31 @@ def test_both_presets_then_skills_alone_keep_the_skills_and_drop_the_subagents(t
     assert receipt is not None
     assert not [a for a in receipt.assets("subagent") if a.bundle == "essential"]
     assert {a.id for a in receipt.assets("skill") if a.bundle == "essential"} == set(SKILLS)
+
+
+@pytest.mark.contract(SKILLS_PRESET)
+@pytest.mark.parametrize("host", HOSTS)
+def test_sync_replaces_unprefixed_skills(tmp_path: Path, host: str) -> None:
+    previous = tmp_path / "previous"
+    shutil.copytree(BUNDLE, previous)
+    manifest = previous / "bundle.toml"
+    manifest.write_text(manifest.read_text().replace("kit-", ""))
+    for name in SKILLS:
+        old = name.removeprefix("kit-")
+        folder = (previous / "skills" / name).rename(previous / "skills" / old)
+        router = folder / "SKILL.md"
+        router.write_text(router.read_text().replace(name, old))
+
+    target = tmp_path / "project"
+    target.mkdir()
+    presets = {"essential": ["skills"]}
+    update_config(target, presets=presets, agents=[host])
+    bundle = load_bundle(previous)
+    sync_project(target, [InstalledBundle("devkit-essential", bundle.version, bundle)])
+    root = target / SKILL_ROOTS[host]
+    old_paths = [root / name.removeprefix("kit-") / "SKILL.md" for name in SKILLS]
+    assert all(path.is_file() for path in old_paths)
+
+    _sync(target, host, presets)
+    _assert_user_only_skills(target, host)
+    assert not any(path.exists() for path in old_paths)

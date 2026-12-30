@@ -1,12 +1,12 @@
 ---
-name: moonshot
-description: Explores a radical alternative through experiments and compares it with conventional fixes or designs. Use only when the user explicitly invokes /moonshot with or without a task.
+name: kit-moonshot
+description: Explores a radical alternative through experiments and compares it with conventional fixes or designs. Use only when the user explicitly invokes /kit-moonshot with or without a task.
 ---
 
 # Moonshot
 
 Run only when the user explicitly invokes this skill.
-Use the text after `/moonshot` as the task.
+Use the text after `/kit-moonshot` as the task.
 With no argument, use the current task.
 If neither identifies a problem, ask for the problem.
 Keep parent and workflow limits, permissions, checks and approvals.
@@ -20,7 +20,7 @@ Apply the stance to delegation, parallel launch, disjoint writes and evidence re
 Read a pattern from the stance only for a separate coordination decision or when requested.
 
 Where general guidance conflicts, Moonshot takes precedence for roles, briefs, resource allocation, probes, scoring and stopping.
-Run one competition with one coordinator even if the user also invokes `/orchestrate`.
+Run one competition with one coordinator even if the user also invokes `/kit-orchestrate`.
 As coordinator, retain independent scoring and the final decision even when delegating attempts.
 
 ## 1. Fix the comparison

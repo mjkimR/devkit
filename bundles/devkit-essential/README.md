@@ -13,7 +13,7 @@ require it with an exact pin.
 | Preset | Default | Contents |
 | --- | --- | --- |
 | `essential:subagents` | yes (`auto_select = true`) | Generic subagents `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot-designer`; `.devkit/managed/essential/orchestration.md` and its `orchestration/` directory, plus `.devkit/managed/essential/moonshot.md` |
-| `essential:skills` | no | User-invoked skills `orchestrate`, `moonshot`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro` and `product-review` |
+| `essential:skills` | no | User-invoked skills `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro` and `kit-product-review` |
 
 The bundle adds no line to the root `AGENTS.md` block and needs no `devkit get-context`. Select
 `essential:skills` when you want its skills. A user-global skill of the same name can shadow the project copy, so make
@@ -50,28 +50,28 @@ method can skip the pattern files.
 | Compare independent proposals on shared criteria | `council.md` |
 | Review distinct failure modes | `review-lenses.md` |
 
-The standalone `orchestrate` and `moonshot` skills each carry matching files under `orchestration/`.
+The standalone `kit-orchestrate` and `kit-moonshot` skills each carry matching files under `orchestration/`.
 Keep both copies identical to the bundle patterns. The shared stance appears inline in
-`orchestrate/SKILL.md` and in `moonshot/orchestration.md` relative to the skills directory.
+`kit-orchestrate/SKILL.md` and in `kit-moonshot/orchestration.md` relative to the skills directory.
 
 ## Delegate a task
 
-With the skills preset installed, `$orchestrate` hands the hands-on work of a task to subagents and keeps the plan,
+With the skills preset installed, `$kit-orchestrate` hands the hands-on work of a task to subagents and keeps the plan,
 the decisions and the integration of results.
 
-> $orchestrate Fix the failing parser test and update its documentation.
+> $kit-orchestrate Fix the failing parser test and update its documentation.
 
 Without a task it uses the one under discussion, or asks for one. It has no modes or options. To start more subagents,
 say so in plain words:
 
-> $orchestrate Compare these three storage options. Delegate as broadly as you can.
+> $kit-orchestrate Compare these three storage options. Delegate as broadly as you can.
 
 If you have several independent tasks, ask for leads:
 
-> $orchestrate with lead: fix the parser crash, speed up the import and update the setup guide.
+> $kit-orchestrate with lead: fix the parser crash, speed up the import and update the setup guide.
 
 Each task gets its own lead, and the leads run at the same time. A lead hands the investigation, edits and checks of
-its task to its own subagents and returns one result. Without the request, `$orchestrate` assigns subagents directly.
+its task to its own subagents and returns one result. Without the request, `$kit-orchestrate` assigns subagents directly.
 
 One subagent finds the cause of a defect, fixes it and runs the check. A failed check is repaired as long as
 the attempts make progress. Otherwise the coordinator changes the approach, and then reports what stays broken. A very
@@ -79,7 +79,7 @@ small task can take longer than without the skill.
 
 ## Explore a breakthrough
 
-The same `essential:skills` selection provides both `/orchestrate` and `/moonshot`.
+The same `essential:skills` selection provides both `/kit-orchestrate` and `/kit-moonshot`.
 To add it alongside the default `essential:subagents`, use this command.
 
 ```bash
@@ -89,17 +89,17 @@ uv run devkit add essential:skills
 For an installed global tool, use `devkit add --global essential:subagents essential:skills` instead.
 Global selection needs the roles explicitly.
 
-Use `/moonshot` on the current problem or supply a task. For example, in Codex, try the following prompt.
+Use `/kit-moonshot` on the current problem or supply a task. For example, in Codex, try the following prompt.
 
-> $moonshot Can we eliminate the manual reconciliation step while keeping every confirmed order and preventing duplicate charges? Design only.
+> $kit-moonshot Can we eliminate the manual reconciliation step while keeping every confirmed order and preventing duplicate charges? Design only.
 
-Invoke `/moonshot` on its own. It uses the shared orchestration rules for parallel work, separate
+Invoke `/kit-moonshot` on its own. It uses the shared orchestration rules for parallel work, separate
 write scopes and evidence collection. Invoking both skills runs one competition with one coordinator.
 Moonshot controls what each worker sees, the experiment budget, independent scoring and when to stop.
 
 For a working candidate, specify the checks and the permitted workspace. Try the following prompt.
 
-> $moonshot Explore alternatives to the nightly job. Build and benchmark candidates in temporary directories. Leave the live project untouched.
+> $kit-moonshot Explore alternatives to the nightly job. Build and benchmark candidates in temporary directories. Leave the live project untouched.
 
 The coordinator checks for misleading measurements before comparing attempts. For example, if a design
 removes a nightly job, measure when the same result becomes available and include work moved to support.
@@ -117,7 +117,7 @@ The default is four assignments per round for up to two rounds. Deeper explorati
 conventional attempts, two designers and two experimenters for up to three rounds. Specify the number
 of conventional attempts, moonshot teams or rounds in plain language. Only omitted settings keep their defaults.
 
-> $moonshot Explore alternatives to the nightly job with three conventional attempts and five moonshot teams per round. Run up to five rounds.
+> $kit-moonshot Explore alternatives to the nightly job with three conventional attempts and five moonshot teams per round. Run up to five rounds.
 
 Each moonshot team pairs a designer with a separate experimenter. This example takes 13 assignments per round.
 Limited concurrency queues the extra work. If the requested counts conflict with a hard budget, the coordinator
@@ -136,22 +136,22 @@ If a host lacks the designer, the competition reports the missing coverage and c
 
 ## Review and fix code
 
-`$orchestrate` collects check results but starts no code review on its own. Invoke `$review-triage` when the change is ready.
+`$kit-orchestrate` collects check results but starts no code review on its own. Invoke `$kit-review-triage` when the change is ready.
 
-> $review-triage Review the working-tree diff.
+> $kit-review-triage Review the working-tree diff.
 
 The skill fixes verified P1 and P2 findings. It also fixes a P3 that takes a few harmless lines and leaves
 the other P3 findings as suggestions. A pass without a P1 ends after the fixes and checks. A P1 in the
 first pass triggers one follow-up on the repairs.
 
-> $orchestrate $review-triage Review and fix the parser changes using independent reviewers.
+> $kit-orchestrate $kit-review-triage Review and fix the parser changes using independent reviewers.
 >
-> $review-triage Review the parser changes and report only.
+> $kit-review-triage Review the parser changes and report only.
 
 ## Review the last task
 
-With the skills preset installed, invoke `$retro` after a task or narrow it with `$retro polish-skill`
-or `$retro repeated tool calls`. To focus on upcoming work, use `$retro start` and later `$retro` in the
+With the skills preset installed, invoke `$kit-retro` after a task or narrow it with `$kit-retro kit-polish-skill`
+or `$kit-retro repeated tool calls`. To focus on upcoming work, use `$kit-retro start` and later `$kit-retro` in the
 same conversation. No setup or observation log is required. The response ranks defects (P1), worthwhile
 improvements (P2) and minor friction (P3). A P3-only result recommends leaving things alone.
 
@@ -160,15 +160,15 @@ run `devkit sync --global` after updating the package.
 
 ## Review a product decision
 
-With the skills preset installed, use `$product-review` on its own to investigate a problem or assess a proposal.
+With the skills preset installed, use `$kit-product-review` on its own to investigate a problem or assess a proposal.
 The review requires no subagents and grants no permission to implement changes.
 
-> $product-review validate — Should we let customers switch bookings without cancelling first?
+> $kit-product-review validate — Should we let customers switch bookings without cancelling first?
 > Check what happens if someone else takes the last spot.
 
 For independent alternatives, invoke both skills on a host with the generic subagents available.
 
-> $orchestrate $product-review full — Rethink booking changes. Compare the current flow with alternatives,
+> $kit-orchestrate $kit-product-review full — Rethink booking changes. Compare the current flow with alternatives,
 > including recovery when the last spot disappears. Suggest a reversible experiment.
 
 The coordinator gives `scout` the current product to inspect and `moonshot-designer` only the goal, outcomes and constraints.

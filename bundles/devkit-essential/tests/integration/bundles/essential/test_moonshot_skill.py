@@ -13,7 +13,7 @@ from devkit_dist.features.distribution.usecases.sync import sync_project
 from distsupport.guidance import assert_rule
 
 BUNDLE = Path(__file__).resolve().parents[4] / "src/devkit_essential/bundles/essential/bundle"
-SKILL = BUNDLE / "skills/moonshot/SKILL.md"
+SKILL = BUNDLE / "skills/kit-moonshot/SKILL.md"
 
 
 def test_all_projects_the_user_only_skill_beside_orchestrate_and_the_designer(tmp_path: Path) -> None:
@@ -24,17 +24,17 @@ def test_all_projects_the_user_only_skill_beside_orchestrate_and_the_designer(tm
     assert (tmp_path / ".codex/agents/moonshot-designer.toml").is_file()
     assert not (tmp_path / ".agents/agents/moonshot-designer.md").exists()
 
-    claude = tmp_path / ".claude/skills/moonshot"
-    shared = tmp_path / ".agents/skills/moonshot"
+    claude = tmp_path / ".claude/skills/kit-moonshot"
+    shared = tmp_path / ".agents/skills/kit-moonshot"
     _, head, body = (claude / "SKILL.md").read_text().split("---\n", 2)
     assert yaml.safe_load(head)["disable-model-invocation"] is True
     assert body == SKILL.read_text().split("---\n", 2)[2]
     assert (shared / "SKILL.md").read_bytes() == SKILL.read_bytes()
     assert yaml.safe_load((shared / "agents/openai.yaml").read_text())["policy"]["allow_implicit_invocation"] is False
     for root in (claude, shared):
-        assert (root.parent / "orchestrate/SKILL.md").is_file()
+        assert (root.parent / "kit-orchestrate/SKILL.md").is_file()
         assert (root / "references/core.md").read_bytes() == (BUNDLE / "moonshot.md").read_bytes()
-    assert "moonshot" not in (tmp_path / "AGENTS.md").read_text()
+    assert "kit-moonshot" not in (tmp_path / "AGENTS.md").read_text()
 
 
 @pytest.mark.contract("CAP-DIST-essential-bundle#moonshot-skill")
@@ -42,7 +42,7 @@ def test_the_coordinator_uses_the_stance_without_yielding_the_competition() -> N
     text = SKILL.read_text()
     assert_rule(text, "on every run read", "(orchestration.md)", "(references/core.md)")
     assert_rule(text, "Moonshot takes precedence", "briefs", "resource allocation", "probes", "scoring", "stopping")
-    assert_rule(text, "one competition", "one coordinator", "/orchestrate", "independent scoring")
+    assert_rule(text, "one competition", "one coordinator", "/kit-orchestrate", "independent scoring")
     assert_rule(
         text, "only the design brief", "eliminate the task", "replace any unbound method", "withhold the baseline"
     )

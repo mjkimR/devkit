@@ -8,7 +8,7 @@ import pytest
 from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).resolve().parents[4]
-SKILL = PACKAGE / "src/devkit_essential/bundles/essential/bundle/skills/product-review"
+SKILL = PACKAGE / "src/devkit_essential/bundles/essential/bundle/skills/kit-product-review"
 
 
 @pytest.mark.contract("CAP-DIST-essential-bundle#product-review")
@@ -34,7 +34,7 @@ def test_integration_reuses_the_inventory_and_limits_discovery_to_missing_eviden
 @pytest.mark.contract("CAP-DIST-essential-bundle#coordinated-product-review")
 def test_coordinated_review_keeps_the_design_brief_independent() -> None:
     router = (SKILL / "SKILL.md").read_text()
-    assert_rule(router, "orchestrate", "references/orchestration.md")
+    assert_rule(router, "kit-orchestrate", "references/orchestration.md")
     guidance = (SKILL / "references/orchestration.md").read_text()
     assert_rule(guidance, "`scout`", "read-only", "evidence")
     assert_rule(guidance, "alternatives", "major design fork", "`moonshot-designer`")
@@ -50,7 +50,7 @@ def test_coordinated_review_keeps_the_design_brief_independent() -> None:
     assert_rule(guidance, "otherwise", "before dispatch", "reserve", "within budget")
     assert_rule(guidance, "someone other than the designer", "test the riskiest assumption")
     assert_rule(guidance, "if blocked", "hypothesis as untested", "reusable mechanisms", "even on failure")
-    assert "`/moonshot`" not in guidance
+    assert "`/kit-moonshot`" not in guidance
     assert_rule(guidance, "exclude", "repository paths", "code", "rules", "scout findings")
     assert_rule(guidance, "assumptions", "evidence")
     assert_rule(guidance, "role is unavailable", "another available subagent", "report the replacement", "lacks")

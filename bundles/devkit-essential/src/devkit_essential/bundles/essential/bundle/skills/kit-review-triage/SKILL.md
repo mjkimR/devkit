@@ -1,9 +1,9 @@
 ---
-name: review-triage
+name: kit-review-triage
 description: >-
   Reviews code or supplied findings, fixes verified P1 and P2 issues and trivial
   P3 ones, and suggests the other P3 improvements. Use only when the user
-  explicitly invokes review-triage.
+  explicitly invokes /kit-review-triage or $kit-review-triage.
 ---
 
 # Review Triage

@@ -1,13 +1,13 @@
 ---
 id: CAP-DLV-maintenance-sweep
 title: Code Sweep
-summary: "The explicitly invoked code-sweep skill reconciles checklist coverage across selected areas before one decision round. Its report separates remaining gaps from decisions and leaves application to the caller."
+summary: "The explicitly invoked kit-code-sweep skill reconciles checklist coverage across selected areas before one decision round. Its report separates remaining gaps from decisions and leaves application to the caller."
 area: delivery
 status: active
 usecases:
   - UC-run-a-maintenance-sweep
 entrypoints:
-  - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/SKILL.md
+  - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-code-sweep/SKILL.md
 created_at: 2026-12-10
 ---
 
@@ -15,11 +15,11 @@ created_at: 2026-12-10
 
 ## 1. Summary
 
-The opt-in `skills` preset of the `essential` bundle supplies one directory-form skill, `code-sweep`
+The opt-in `skills` preset of the `essential` bundle supplies one directory-form skill, `kit-code-sweep`
 (`CAP-DIST-essential-bundle`): `SKILL.md` is a router holding the entry gate, the area run order, the finding format,
 the single decision round and the exit condition. The required `references/run-protocol.md` governs planning,
 cross-batch review, reconciliation and reporting (`ADR-code-sweep-coverage`). Each area has one checklist.
-Only the user's explicit `/code-sweep` invocation runs it. The skill finds, verifies,
+Only the user's explicit `/kit-code-sweep` invocation runs it. The skill finds, verifies,
 prioritizes and decides; applying agreed findings, branching, review and integration belong to the caller, and the
 skill names no workflow for them (`ADR-essential-delegation-package`, `ADR-maintenance-sweep`). It complements
 per-feature `spec-sync` with periodic drift review. Agents use settled intent to recommend a correction.
@@ -42,7 +42,7 @@ Applies: global/intent/documentation-drift
 
 ## 3. Business Rules & Policies
 
-1. **One code-sweep skill**: The `essential` bundle's `skills` preset MUST ship one directory-form `code-sweep` skill
+1. **One code-sweep skill**: The `essential` bundle's `skills` preset MUST ship one directory-form `kit-code-sweep` skill
    whose `SKILL.md` requires `references/run-protocol.md` before Start and routes to one checklist per area in
    this order, `mcp-surface`, `cli-surface`, `cleanup`, `performance`,
    `tests`, `docs-drift`, `docs-compress` and `docs-split`.
@@ -136,11 +136,11 @@ Applies: global/intent/documentation-drift
     that follows from the applicable decision without reopening it, raising intent in the decision round only
     if it remains unclear which side is wrong or intent would have to change.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_code_sweep.py`.
-    Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/code-sweep/references/docs-drift.md`
+    Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-code-sweep/references/docs-drift.md`
 
 ## 4. Interfaces & Data Contracts
 
-- Select with `essential = ["subagents", "skills"]` and run by explicit `/code-sweep` invocation; the default
+- Select with `essential = ["subagents", "skills"]` and run by explicit `/kit-code-sweep` invocation; the default
   selection does not project it. `CAP-DIST-essential-bundle` states the check for a same-name user-global skill to make
   before selecting it. User-global installation is left to an explicit global `devkit add` call of
   `SPEC-dist-global-scope`, never a default.

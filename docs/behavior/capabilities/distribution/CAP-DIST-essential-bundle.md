@@ -11,7 +11,7 @@ entrypoints:
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/
   - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/moonshot.md
-  - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/moonshot/SKILL.md
+  - bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-moonshot/SKILL.md
 created_at: 2026-12-11
 usecases:
   - UC-run-a-maintenance-sweep
@@ -24,8 +24,8 @@ usecases:
 The content-only `devkit-essential` wheel registers `essential`, which carries generic delegation assets
 without document rules or a runtime dependency (`ADR-essential-delegation-package`). Its default `subagents` preset
 deploys the five generic subagents and managed orchestration and moonshot guidance. Its opt-in `skills` preset
-projects user-invoked skills including `orchestrate` and `moonshot`.
-The `moonshot` skill calls the `moonshot-designer` subagent. Other workflows can use the same designer and guidance independently.
+projects user-invoked skills including `kit-orchestrate` and `kit-moonshot`.
+The `kit-moonshot` skill calls the `moonshot-designer` subagent. Other workflows can use the same designer and guidance independently.
 devkit-docs and devkit-catalog depend on the wheel with an exact pin
 (`CAP-DIST-content-packages`), so every docs, development or catalog installation also receives
 `essential:subagents`.
@@ -39,10 +39,10 @@ Applies: global/intent/essential-skill-invocation
 ## 2. Scope and Boundary
 
 - **In-Scope**: the `essential` bundle's registration and presets, the placement of the generic subagents, the
-  orchestration stance document and the contents of the `orchestrate`, `moonshot`, `decision-brief`, `review-triage`,
-  `polish-skill`, `retro` and `product-review` skills and the shared moonshot guidance.
+  orchestration stance document and the contents of the `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-review-triage`,
+  `kit-polish-skill`, `kit-retro` and `kit-product-review` skills and the shared moonshot guidance.
 - **Out-of-Scope**: generic subagent projection, host settings and contract text (`CAP-DIST-agent-projections`), the
-  `code-sweep` skill's sweep behavior (`CAP-DLV-maintenance-sweep`), the wheel's dependency position
+  `kit-code-sweep` skill's sweep behavior (`CAP-DLV-maintenance-sweep`), the wheel's dependency position
   (`CAP-DIST-content-packages`) and the spec and adaptive workflows that read the stance document
   (`CAP-HARN-agent-guidance`), and the mechanics of user-global installation (`CAP-DIST-global-scope`); this
   capability owns only which essential assets are eligible for it.
@@ -58,8 +58,8 @@ Applies: global/intent/essential-skill-invocation
    `.devkit/managed/essential/orchestration/`, deploy `.devkit/managed/essential/moonshot.md`, project no skill, add no line to the root `AGENTS.md` guidance block
    and require no context load.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
-3. **Skills preset**: WHEN a project selects `essential:skills`, devkit MUST project the skills `orchestrate`, `moonshot`,
-   `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro` and `product-review`, each with
+3. **Skills preset**: WHEN a project selects `essential:skills`, devkit MUST project the skills `kit-orchestrate`, `kit-moonshot`,
+   `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro` and `kit-product-review`, each with
    `invocation = "user"` and `context_prerequisite = false`. The default selection MUST NOT include them.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py`.
 4. **Orchestration stance wording**: The orchestration stance document MUST name no skill and use no spec term (Unit,
@@ -75,12 +75,12 @@ Applies: global/intent/essential-skill-invocation
    work", "their limits bind over this stance" and "If you work with the user directly, orchestrate the current
    task".
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py`.
-6. **One stance source**: The `orchestrate` and `moonshot` skills MUST carry the shared orchestration stance.
+6. **One stance source**: The `kit-orchestrate` and `kit-moonshot` skills MUST carry the shared orchestration stance.
    Where the manifest cannot deploy one source twice, tests MUST verify byte parity with the bundle stance
    and its linked patterns.
    Tests: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py` and
    `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py`.
-7. **Orchestrate routing**: The `orchestrate` skill MUST add to the stance a roster of the five generic subagents and
+7. **Orchestrate routing**: The `kit-orchestrate` skill MUST add to the stance a roster of the five generic subagents and
    routing by task type:
    - parallel read-only `scout` calls, one question each, for answers the coordinator needs to decide, split work or
      answer the user
@@ -95,10 +95,10 @@ Applies: global/intent/essential-skill-invocation
    context otherwise. Handoffs pass only permitted inputs, actions, boundaries, stop conditions and return
    requirements.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-8. **Code-reviewer role**: WHEN `review-triage` delegates review, it MUST assign read-only reviewers independent
+8. **Code-reviewer role**: WHEN `kit-review-triage` delegates review, it MUST assign read-only reviewers independent
    of the author and keep fixes separate from evidence collection.
    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-9. **Missing generic subagent in orchestrate**: IF a generic subagent the `orchestrate` skill routes to is not
+9. **Missing generic subagent in orchestrate**: IF a generic subagent the `kit-orchestrate` skill routes to is not
    available on the host, THEN the skill MUST direct the agent to give the work to another available subagent under
    the same boundaries, to tell the user what changed and to claim no isolation or independence the replacement lacks.
    On a host without subagents it MUST direct the agent to work directly and say so.
@@ -112,15 +112,15 @@ Applies: global/intent/essential-skill-invocation
     own `SKILL.md`, MUST run in a repository without `.devkit/` and MUST name no tool, path or skill that the
     `essential` bundle or the host does not provide.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-12. **Decision brief**: The `decision-brief` skill MUST run only on explicit user invocation and MUST ship its
+12. **Decision brief**: The `kit-decision-brief` skill MUST run only on explicit user invocation and MUST ship its
     `roles/challenger.md` as a skill-local role.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-13. **Review triage**: Only on explicit user invocation, `review-triage` MUST deduplicate and independently grade
+13. **Review triage**: Only on explicit user invocation, `kit-review-triage` MUST deduplicate and independently grade
     supplied, directly reviewed or delegated findings from evidence regardless of incoming labels, reporting
     reachable defects and broken contracts as `P1`, correctness hazards or maintenance issues with a clear
     payoff and a low-complexity fix as `P2` and qualifying suggestions as optional `P3`.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-14. **Polish skill**: The `polish-skill` skill MUST run only on explicit user invocation, create its scratch directory
+14. **Polish skill**: The `kit-polish-skill` skill MUST run only on explicit user invocation, create its scratch directory
     with `mktemp -d`, apply the repository's `authoring` rules when that bundle is installed, and, WHERE the target
     skill sits under `.devkit/managed/` or a projected skill root, edit nothing and point at its source bundle or
     `devkit override`.
@@ -136,29 +136,29 @@ Applies: global/intent/essential-skill-invocation
     `docs:<subagent>`.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_one_sync_upgrade.py`.
 16. **Global eligibility of the essential assets**: The `essential` bundle MUST declare `global_eligible = true` on the
-    skills of `essential:skills` (including `product-review`) and the five generic subagents of `essential:subagents`,
+    skills of `essential:skills` (including `kit-product-review`) and the five generic subagents of `essential:subagents`,
     and no such key on the stance or pattern documents. Each marked body MUST work without `.devkit/` or a
     project document (a conditional mention is allowed), so a user-global selection of either preset installs them
     (`bundles/devkit-essential/tests/integration/bundles/essential/test_global_eligibility.py`).
-17. **Optional review evidence**: WHEN neither higher grade applies, `review-triage` and its reviewers
+17. **Optional review evidence**: WHEN neither higher grade applies, `kit-review-triage` and its reviewers
     MUST admit `P3` only for a reachable use at `file:line` with code evidence of a local ambiguity or unnecessary
     step and a low-risk, behavior-preserving local fix, excluding speculative guards, unreachable cases, style,
     taste, formatter or linter checks and padding.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-18. **Reviewer return**: A delegated `review-triage` reviewer MUST return each candidate with grade,
+18. **Reviewer return**: A delegated `kit-review-triage` reviewer MUST return each candidate with grade,
     `file:line`, trigger or evidence and a minimal fix, or report no findings.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-19. **Bounded review rework**: WHEN an initial `review-triage` pass finds a verified `P1` and fixes a `P1` or
+19. **Bounded review rework**: WHEN an initial `kit-review-triage` pass finds a verified `P1` and fixes a `P1` or
     `P2`, it MUST run one follow-up on the fixes, stopping after at most two rounds.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-20. **Remaining suggestions**: WHEN review ends, `review-triage` MUST present each surviving `P3` once
+20. **Remaining suggestions**: WHEN review ends, `kit-review-triage` MUST present each surviving `P3` once
     across rounds.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-21. **Triage follow-up**: WHEN re-reviewing fixes, `review-triage` MUST account for each prior finding as
+21. **Triage follow-up**: WHEN re-reviewing fixes, `kit-review-triage` MUST account for each prior finding as
     resolved or unresolved with location evidence and, after independent grading, retain as open only unresolved
     prior findings and fix-introduced `P1` regressions, excluding new `P2`, new `P3` and unrelated findings.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-22. **Triage summary**: The `review-triage` skill MUST open with
+22. **Triage summary**: The `kit-review-triage` skill MUST open with
     `Summary: P1: <n>, P2: <m>, P3: <k> — <verdict>` counting only open findings including zeros, with nonempty
     sections in severity order, evidence for unresolved `P1` and verified fixes separate from filtered counts.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
@@ -190,13 +190,13 @@ Applies: global/intent/essential-skill-invocation
 29. **Skill inspection**: The polish skill MUST provide a read-only standalone check of Markdown sizes,
     trigger fields and local inline links with a manual path for unavailable or incomplete checks.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_polish_check.py`.
-30. **Task retrospective**: WHEN explicitly invoked, `retro` MUST review the latest task or supplied focus
+30. **Task retrospective**: WHEN explicitly invoked, `kit-retro` MUST review the latest task or supplied focus
     inline, using visible evidence and keeping optional advance observations in conversation only. It MUST
     distinguish defects (P1), proportionate improvements with a clear benefit (P2) and minor friction (P3),
     recommend no change for P3 alone and stop without requesting a decision, writing files or starting work.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py` checks the
     instructions. Review only: evidence selection and grading.
-31. **Product review**: WHEN explicitly invoked, `product-review` MUST support standalone review in the
+31. **Product review**: WHEN explicitly invoked, `kit-product-review` MUST support standalone review in the
     requested mode or the smallest mode that covers the request, without granting authority to delegate or
     implement changes. For broad improvement questions, `discover` is the default.
     - `discover` ranks opportunities and identifies gaps in the evidence.
@@ -207,27 +207,27 @@ Applies: global/intent/essential-skill-invocation
     - `full` recommends a direction and a reversible sequence of experiments and delivery decisions.
 
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_product_review_skill.py`.
-32. **Coordinated product review**: WHILE `orchestrate` coordinates a product review, WHEN the user requests
+32. **Coordinated product review**: WHILE `kit-orchestrate` coordinates a product review, WHEN the user requests
     alternatives or the review reaches a major design fork, the coordinator MUST test the assumptions of `moonshot-designer`
     alternatives against `scout` evidence, giving `moonshot-designer` only the goal, outcomes and constraints and reporting an
     unavailable role, its replacement and what the replacement lacks.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_product_review_skill.py`.
-33. **Product review decision**: WHEN conducting a full review, `product-review` MUST compare the baseline,
+33. **Product review decision**: WHEN conducting a full review, `kit-product-review` MUST compare the baseline,
     combined design and minimum option on the same typical task and consequential exception through recovery,
     distinguishing observations from assumptions and giving the recommendation, the strongest contrary evidence
     and a test that could reverse the decision.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_product_review_skill.py` checks the
     instructions. Review only: the comparison and judgment.
-34. **Review timing**: WHEN implementation finishes, `orchestrate` MUST collect changes and check results
+34. **Review timing**: WHEN implementation finishes, `kit-orchestrate` MUST collect changes and check results
     without initiating code review or rework unless the user, the task or another invoked skill asks for it.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-35. **Triage fixes**: WHEN invoked without a report-only restriction, `review-triage` MUST apply and verify scoped
+35. **Triage fixes**: WHEN invoked without a report-only restriction, `kit-review-triage` MUST apply and verify scoped
     fixes for confirmed `P1` then `P2` in each pass, keeping blocked and unverified fixes open. It MUST then fix a
     confirmed `P3` only when the edit takes a few lines inside the target and alters no behavior, public name,
     contract, documented rule or test expectation, revert it when it makes a check fail or cannot be verified and
     leave every other `P3` unapplied (`ADR-review-triage`).
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
-36. **Triage stop**: WHEN a pass finds no `P1`, `review-triage` MUST stop after any repairs and checks.
+36. **Triage stop**: WHEN a pass finds no `P1`, `kit-review-triage` MUST stop after any repairs and checks.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 37. **Selective pattern loading**: WHEN a coordinator needs a collaboration method, the stance and standalone
     skills MUST support a direct read of one named pattern or selection by decision, without requiring sibling
@@ -235,7 +235,7 @@ Applies: global/intent/essential-skill-invocation
     Tests: `bundles/devkit-essential/tests/integration/bundles/essential/test_essential_bundle.py` and
     `bundles/devkit-essential/tests/integration/bundles/essential/test_skills_preset.py` check deployed files,
     links and matching copies. Review covers selection and delegation.
-38. **Active delegation**: `orchestrate` MUST direct the coordinator to hand off every unit of exploration, edits,
+38. **Active delegation**: `kit-orchestrate` MUST direct the coordinator to hand off every unit of exploration, edits,
     tests and research whatever its size, to hand off when in doubt and to keep only these actions for itself on a host with subagents
     (`ADR-active-orchestrate-delegation`):
     - the plan, decisions, integration of results and talking to the user
@@ -244,36 +244,36 @@ Applies: global/intent/essential-skill-invocation
       independent verification; several in a row are handed off together
 
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-39. **Unit size**: `orchestrate` MUST direct the coordinator to give dependent steps that need no decision of its
+39. **Unit size**: `kit-orchestrate` MUST direct the coordinator to give dependent steps that need no decision of its
     own between them, such as finding a cause, fixing it and running its check, to one subagent as one unit, and
     to hand off the remaining steps of a chain in order.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-40. **Early dispatch**: WHEN a task starts, `orchestrate` MUST direct the coordinator to split it before deeper reading
+40. **Early dispatch**: WHEN a task starts, `kit-orchestrate` MUST direct the coordinator to split it before deeper reading
     into units, each one question or one change with its own finish condition, to state in one line what is starting and
     anything a limit removed, and to send all ready handoffs in one message up to the host's limit.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-41. **Coordination while subagents run**: WHILE subagents run, `orchestrate` MUST direct the coordinator to
+41. **Coordination while subagents run**: WHILE subagents run, `kit-orchestrate` MUST direct the coordinator to
     prepare handoffs, integrate results and take on no hands-on unit. A dependent unit starts when its own inputs
     arrive, and conflicting results reach the user as both claims with their evidence.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-42. **Broader delegation on request**: WHEN the user asks for more active or broader delegation, `orchestrate` MUST direct
+42. **Broader delegation on request**: WHEN the user asks for more active or broader delegation, `kit-orchestrate` MUST direct
     the coordinator to split independent work finer and start more subagents up to the host's limit, each with a distinct
     assignment unless a selected pattern needs competing attempts.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-43. **Plain invocation**: The `orchestrate` skill MUST define no mode, level or argument syntax. IF no task is given or
+43. **Plain invocation**: The `kit-orchestrate` skill MUST define no mode, level or argument syntax. IF no task is given or
     under discussion, THEN it MUST direct the coordinator to ask for one and start nothing.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-44. **Outside limits**: The `orchestrate` skill MUST state that limits from a parent agent or the active workflow
+44. **Outside limits**: The `kit-orchestrate` skill MUST state that limits from a parent agent or the active workflow
     override its dispatch steps.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-45. **Batch comparison**: WHEN a batch of concurrent writers ends, `orchestrate` MUST direct the coordinator to check
+45. **Batch comparison**: WHEN a batch of concurrent writers ends, `kit-orchestrate` MUST direct the coordinator to check
     the actual changes against the reported paths and assigned scopes, and SHOULD recommend one comparison of
     worktree, index and HEAD before and after the batch, above all for a writer whose subagent definition does not
     state `Host projection: native.` Readers need no comparison; WHEN something suggests that one wrote, the
     coordinator inspects the current state against the known edits. Uncertain attribution is reported, and a confirmed
     change outside a write scope is a failure.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-46. **Repair of failed checks**: IF a required check of a change fails, THEN `orchestrate` MUST direct the coordinator
+46. **Repair of failed checks**: IF a required check of a change fails, THEN `kit-orchestrate` MUST direct the coordinator
     to hand off a repair with the failure output and SHOULD recommend continuing while attempts make progress, then
     changing the approach, and stopping with a report of what stays broken when that makes no progress either. This
     repair is unfinished work, not the rework that **Review timing** limits.
@@ -300,7 +300,7 @@ Applies: global/intent/essential-skill-invocation
 50. **Lead fallback**: IF a task has no parts worth separate subagents or the host cannot start a subagent from a
     subagent, THEN the stance MUST direct the coordinator to say so in one line and assign that work directly.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
-51. **Lead attribution**: WHEN comparing a batch, `orchestrate` MUST direct the coordinator to treat a lead and its
+51. **Lead attribution**: WHEN comparing a batch, `kit-orchestrate` MUST direct the coordinator to treat a lead and its
     subagents as one writer whose assigned paths are the lead's, and as not `native` when the lead may start a writer
     whose status is not `native`.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
@@ -309,7 +309,7 @@ Applies: global/intent/essential-skill-invocation
     a failed part as **Repair of failed checks**.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_orchestrate_skill.py`.
 53. **Moonshot skill**: WHEN a user selects `essential:skills`, devkit MUST project the globally eligible
-    `moonshot` skill for explicit invocation only, without a bundle context load. The skill MUST
+    `kit-moonshot` skill for explicit invocation only, without a bundle context load. The skill MUST
     dispatch independent designs to the `moonshot-designer` subagent when available.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_skill.py`.
 54. **Shared moonshot guidance**: The standalone skill MUST carry a byte-identical copy of the caller guidance
@@ -340,7 +340,7 @@ Applies: global/intent/essential-skill-invocation
     before cleanup, close its workers, remove only its own temporary materials within authority and report
     unfinished cleanup.
     Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_moonshot_skill.py`.
-62. **Moonshot coordination**: WHEN a user invokes `/moonshot` alone or with `/orchestrate`, one coordinator
+62. **Moonshot coordination**: WHEN a user invokes `/kit-moonshot` alone or with `/kit-orchestrate`, one coordinator
     MUST use the shared stance and design guidance for a single competition, giving Moonshot's roles,
     brief isolation, resource allocation, independent probes, scoring and stopping rules precedence
     over conflicting general advice within the caller's authority and budget.
@@ -370,10 +370,10 @@ distinct review concerns. The active workflow retains its permissions, roles and
 | Selection | Deploys |
 | --- | --- |
 | `essential:subagents` (default, auto-selected) | `role-worker`, `scout`, `reviewer`, `implementer`, `moonshot-designer`; `.devkit/managed/essential/orchestration.md` and the adjacent `orchestration/` directory, plus `.devkit/managed/essential/moonshot.md` |
-| `essential:skills` (opt-in) | `orchestrate`, `moonshot`, `decision-brief`, `code-sweep`, `review-triage`, `polish-skill`, `retro`, `product-review` |
+| `essential:skills` (opt-in) | `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro`, `kit-product-review` |
 | `essential:all` | both presets; `all` is the built-in selection, not a declared preset |
 
-With no argument, `/moonshot` uses the current task or asks for one. By default, each round compares two distinct conventional
+With no argument, `/kit-moonshot` uses the current task or asks for one. By default, each round compares two distinct conventional
 hypotheses with one independent design and a separate experiment. The default limit is two rounds.
 Use the strongest selectable reasoning within budget for design and implementation regardless of the odds.
 Select one compliant design per designer. The same experimenter tests its riskiest assumption, builds
@@ -400,7 +400,7 @@ At the cap, request a new budget only for a concrete experiment that could chang
 
 The bundle ships no root `AGENTS.md`, instruction, guidance fragment or `context_documents` directory.
 `[presets] essential = false` opts the bundle out; delegations that assign a generic subagent then stop with a report
-(`CAP-DIST-agent-projections`), except in `orchestrate` (`CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate`).
+(`CAP-DIST-agent-projections`), except in `kit-orchestrate` (`CAP-DIST-essential-bundle#missing-generic-subagent-in-orchestrate`).
 
 Role keys and host-setting overrides of the generic subagents moved with them, with no alias:
 
@@ -413,7 +413,7 @@ A project that keeps the old role key fails `devkit sync` until it renames the k
 path is an orphan until moved.
 
 For the designer, use `essential:moonshot-designer` and `subagents/moonshot-designer.md`.
-The `essential:moonshot` asset is now the skill.
+The skill asset is `essential:kit-moonshot`.
 
 Before selecting `essential:skills`, check for a user-global skill that can shadow the project copy.
 

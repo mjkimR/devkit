@@ -174,7 +174,7 @@ assets = ["moonshot"]
         assert not (target / PROJECTIONS[host].format("moonshot")).exists()
         projected = target / PROJECTIONS[host].format("moonshot-designer")
         assert ".devkit/managed/essential/subagents/moonshot-designer.md" in projected.read_text()
-    assert (target / ".agents/skills/moonshot/SKILL.md").is_file()
+    assert (target / ".agents/skills/kit-moonshot/SKILL.md").is_file()
 
 
 @pytest.mark.contract(RULE)

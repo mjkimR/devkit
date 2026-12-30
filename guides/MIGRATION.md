@@ -8,7 +8,7 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 | --- | --- |
 | [Unreleased Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
 | [Unreleased milestone membership](#milestone-membership) | Proposal placement, milestone references or proposal creation scripts |
-| [Unreleased essential skills](#moonshot-in-essential) | A custom moonshot role or a separate moonshot selection |
+| [Unreleased essential skills](#essential-skill-names) | Essential skills, a custom moonshot role or a separate moonshot selection |
 | [Unreleased since 0.3.0](#grouped-document-paths) | Documents under old paths, including package roots and archives |
 | [0.3.0](#030-paired-development) | Standalone SDD or Adaptive packages, selections, overrides or receipts |
 | [0.2.1](#021-response-style) | A `response-style` selection or deployment |
@@ -54,9 +54,25 @@ Keep a restorable copy of the affected documents, including untracked changes.
    For each moved proposal, use `uv run devkit docs refs PROP-<slug> --direction in -n 0`
    with its actual ID and verify its entry in the intended milestone's `proposals` list.
 
+### Essential skill names
+
+All eight skills in `essential:skills` now use the `kit-` prefix. Keep your preset selection.
+Update slash commands, Codex mentions and saved prompts for `kit-orchestrate`, `kit-moonshot`,
+`kit-decision-brief`, `kit-code-sweep`, `kit-review-triage`, `kit-polish-skill`, `kit-retro` and
+`kit-product-review`. For example, change `$orchestrate` to `$kit-orchestrate`.
+
+Before upgrading, move any custom `.devkit/overrides/essential/skills/<old-name>/` and matching
+`.devkit/overrides/.baseline/essential/skills/<old-name>/` to a fresh backup outside the project.
+After upgrading, create each missing override with `uv run devkit override create essential:kit-<old-name>`.
+Reapply only your changes, preserving the new frontmatter name and invocation examples.
+Review them with `uv run devkit override diff essential:kit-<old-name>`.
+If you have a custom moonshot role or a separate moonshot bundle, follow the steps below before syncing.
+Otherwise, run `uv run devkit sync` for the project or `devkit sync --global` for a global installation.
+Check that the host lists the prefixed skills. The old names have no aliases.
+
 ### Moonshot in essential
 
-The `essential:skills` preset includes both `/orchestrate` and `/moonshot`. The default
+The `essential:skills` preset includes both `/kit-orchestrate` and `/kit-moonshot`. The default
 `essential:subagents` preset supplies `moonshot-designer` and the shared guidance.
 
 1. Before syncing, change any `[subagents.roles."essential:moonshot"]` key to
@@ -73,14 +89,14 @@ The `essential:skills` preset includes both `/orchestrate` and `/moonshot`. The 
    `uv run devkit add essential:skills` to select the shared preset. Keep the subagents preset for the designer.
    For a global installation, use `devkit remove --global moonshot` and
    `devkit add --global essential:subagents essential:skills` instead.
-3. If you saved a project skill override, check `.devkit/overrides/essential/skills/moonshot/`.
-   If the directory is absent, run `uv run devkit override create essential:moonshot`.
+3. If you saved a project skill override, check `.devkit/overrides/essential/skills/kit-moonshot/`.
+   If the directory is absent, run `uv run devkit override create essential:kit-moonshot`.
    Merge only your saved changes into the files there, preserving existing edits and the new baseline.
-   In `SKILL.md` and `references/core.md`, use `moonshot-designer` for the subagent and keep `/moonshot` for the skill.
-   Review `uv run devkit override diff essential:moonshot` for the intended changes.
+   In `SKILL.md` and `references/core.md`, use `moonshot-designer` for the subagent and use `/kit-moonshot` for the skill.
+   Review `uv run devkit override diff essential:kit-moonshot` for the intended changes.
 4. Run `uv run devkit sync` for a project or `devkit sync --global` for a global installation.
-   If you restored an override, verify your edits in each configured host's `.agents/skills/moonshot/`
-   or `.claude/skills/moonshot/` files.
+   If you restored an override, verify your edits in each configured host's `.agents/skills/kit-moonshot/`
+   or `.claude/skills/kit-moonshot/` files.
    Check that the host offers `moonshot-designer` where subagents are supported and selected.
    The old agent name is retired. Restart the session to reload the roster.
 
@@ -178,7 +194,7 @@ distribution names. After relocking, check the new paths and target revision in 
 ### Bundles and subagents
 
 - Before upgrading `devkit-catalog`, remove a selected `maintenance` bundle with
-  `uv run devkit remove maintenance`. For its replacement, `code-sweep`, check for user-global
+  `uv run devkit remove maintenance`. For its replacement, `kit-code-sweep`, check for user-global
   skills that can shadow project skills before selecting `essential:skills`. See
   [Bundle Recommendations](install/bundle-recommendations.md) and `CAP-DIST-essential-bundle`.
 - If `docs` supplied generic subagents, rename each generic `[subagents.roles."docs:<subagent>"]`

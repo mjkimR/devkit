@@ -224,7 +224,7 @@ The devkit-essential wheel registers `essential` in `devkit.bundles`. The defaul
 by every installation carrying devkit-essential, which devkit-docs and devkit-catalog require at an exact pin, so SDD
 and adaptive installations deploy it as well. It deploys the generic subagents and the orchestration stance document
 at `.devkit/managed/essential/orchestration.md` alongside `.devkit/managed/essential/moonshot.md`.
-Select `essential:skills` for the user-invoked skills, including `orchestrate` and `moonshot`
+Select `essential:skills` for the user-invoked skills, including `kit-orchestrate` and `kit-moonshot`
 (`CAP-DIST-essential-bundle`).
 
 The devkit-dispatch wheel registers `codex` and `dispatch` in `devkit.commands` and `orchestrate-codex` in `devkit.bundles`.

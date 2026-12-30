@@ -112,7 +112,7 @@ flowchart LR
 | **`proposal`** | `sdd-proposal` → `sdd-spec-feature` | `sdd-proposal` → `sdd-spec-bugfix` |
 
 A behavior-preserving change across several areas, including a work item agreed in the decision round of the
-`code-sweep` skill (`CAP-DLV-maintenance-sweep`), is classified like any other change when the caller routes it
+`kit-code-sweep` skill (`CAP-DLV-maintenance-sweep`), is classified like any other change when the caller routes it
 through delivery, normally at `spec` depth with waves (`ADR-remove-overall-refactor`).
 
 ```mermaid

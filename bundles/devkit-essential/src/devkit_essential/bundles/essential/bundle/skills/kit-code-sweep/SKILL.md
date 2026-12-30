@@ -1,11 +1,11 @@
 ---
-name: code-sweep
+name: kit-code-sweep
 description: >-
   Runs a maintenance sweep over user-selected areas (MCP tool surface, CLI
   surface, code cleanup and refactoring including AI slop, performance, tests,
   docs drift, docs compression, docs splitting), verifies and prioritizes the
   findings and decides them with the user in one round, applying nothing. Use
-  only when the user explicitly invokes /code-sweep or $code-sweep.
+  only when the user explicitly invokes /kit-code-sweep or $kit-code-sweep.
 ---
 
 # Code sweep

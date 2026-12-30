@@ -1784,7 +1784,7 @@
     },
     ".agents/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "37aaf21e2ef091a958eb84fa2e23f70d8d2a616d0f93111339612e794ade4843"
+      "sha256": "9f350413c6961c974edb7c625fb908dd750bed8a1c077211009720ba8bbaf423"
     },
     ".agents/skills/spec/references/planning-folding.md": {
       "mode": 420,
@@ -2240,7 +2240,7 @@
     },
     ".claude/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "37aaf21e2ef091a958eb84fa2e23f70d8d2a616d0f93111339612e794ade4843"
+      "sha256": "9f350413c6961c974edb7c625fb908dd750bed8a1c077211009720ba8bbaf423"
     },
     ".claude/skills/spec/references/planning-folding.md": {
       "mode": 420,
@@ -2612,7 +2612,7 @@
     },
     ".devkit/managed/development/context/settled-decisions.md": {
       "mode": 420,
-      "sha256": "f9b4750edb57ad7551046557b150099c46fa298b8358f0996fddb051c2a6edd8"
+      "sha256": "758cdbffa0ebe9917e7251d80d8e8e4950d96275e0a54966236b4ce6943b9b13"
     },
     ".devkit/managed/development/context/shared-code.md": {
       "mode": 420,
@@ -2988,7 +2988,7 @@
     },
     ".devkit/managed/development/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "37aaf21e2ef091a958eb84fa2e23f70d8d2a616d0f93111339612e794ade4843"
+      "sha256": "9f350413c6961c974edb7c625fb908dd750bed8a1c077211009720ba8bbaf423"
     },
     ".devkit/managed/development/skills/spec/references/planning-folding.md": {
       "mode": 420,
@@ -3472,7 +3472,7 @@
     },
     ".devkit/managed/essential/bundle.toml": {
       "mode": 420,
-      "sha256": "94c60062f7ca4919a07518f61aba57593e465b26675ef090cc08f3b21395fa72"
+      "sha256": "6cf3b032697c2bee74c852752ced7210baf98bb38c5c7cf26399ad8fb6d3d226"
     },
     ".devkit/managed/essential/moonshot.md": {
       "mode": 420,

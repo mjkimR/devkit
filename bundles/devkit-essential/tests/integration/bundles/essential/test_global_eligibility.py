@@ -21,14 +21,14 @@ from devkit_dist.features.distribution.usecases.global_sync import sync_global
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
 SKILLS = (
-    "orchestrate",
-    "moonshot",
-    "decision-brief",
-    "code-sweep",
-    "review-triage",
-    "polish-skill",
-    "retro",
-    "product-review",
+    "kit-orchestrate",
+    "kit-moonshot",
+    "kit-decision-brief",
+    "kit-code-sweep",
+    "kit-review-triage",
+    "kit-polish-skill",
+    "kit-retro",
+    "kit-product-review",
 )
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer")
 DEVKIT_MENTION = re.compile(r"\.devkit/|`devkit |\bdevkit (sync|add|get-context|docs|rules)\b")
@@ -59,14 +59,14 @@ def test_global_scope_admits_the_essential_presets(presets: list[str]) -> None:
 
 @pytest.mark.contract(GLOBAL_ELIGIBILITY)
 @pytest.mark.parametrize("preset", ["skills", "all"])
-def test_global_sync_projects_moonshot_and_orchestrate_for_explicit_use(tmp_path: Path, preset: str) -> None:
+def test_global_sync_projects_all_skills_for_explicit_use(tmp_path: Path, preset: str) -> None:
     sync_global(tmp_path, [_installed()], agents=["codex"], presets={"essential": [preset]})
-    for name in ("moonshot", "orchestrate"):
+    for name in SKILLS:
         root = tmp_path / ".agents/skills" / name
         assert (root / "SKILL.md").is_file()
         policy = yaml.safe_load((root / "agents/openai.yaml").read_text())["policy"]
         assert policy["allow_implicit_invocation"] is False
-    moonshot = tmp_path / ".agents/skills/moonshot"
+    moonshot = tmp_path / ".agents/skills/kit-moonshot"
     stance = (moonshot / "orchestration.md").read_bytes()
     assert stance == (BUNDLE / "orchestration.md").read_bytes()
     for pattern in (BUNDLE / "orchestration").glob("*.md"):
@@ -76,7 +76,7 @@ def test_global_sync_projects_moonshot_and_orchestrate_for_explicit_use(tmp_path
 
 @pytest.mark.contract(GLOBAL_ELIGIBILITY)
 def test_the_moonshot_skill_needs_no_devkit_workspace() -> None:
-    for path in (BUNDLE / "skills/moonshot").rglob("*.md"):
+    for path in (BUNDLE / "skills/kit-moonshot").rglob("*.md"):
         text = path.read_text()
         assert not DEVKIT_MENTION.search(text), path
         assert not DOC_ID.search(text), path

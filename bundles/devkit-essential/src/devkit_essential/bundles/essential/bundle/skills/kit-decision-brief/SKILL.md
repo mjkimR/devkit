@@ -1,9 +1,9 @@
 ---
-name: decision-brief
+name: kit-decision-brief
 description: >-
   Lays out the decisions pending in the current work with a recommendation for
   each, comparing options only where the choice is a real trade-off. Use only
-  when the user explicitly invokes /decision-brief or $decision-brief.
+  when the user explicitly invokes /kit-decision-brief or $kit-decision-brief.
 ---
 
 # Decision Brief

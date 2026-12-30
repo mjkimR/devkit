@@ -57,65 +57,65 @@ source = "moonshot.md"
 # Explicitly invoked skills: user-only, self-contained, needing no context load; every devkit mention in their
 # bodies is conditional, so each is eligible for `devkit add --global`.
 [[assets]]
-id = "orchestrate"
+id = "kit-orchestrate"
 kind = "skill"
-source = "skills/orchestrate"
+source = "skills/kit-orchestrate"
 invocation = "user"
 context_prerequisite = false
 global_eligible = true
 
 [[assets]]
-id = "moonshot"
+id = "kit-moonshot"
 kind = "skill"
-source = "skills/moonshot"
+source = "skills/kit-moonshot"
 invocation = "user"
 context_prerequisite = false
 global_eligible = true
 
 [[assets]]
-id = "decision-brief"
+id = "kit-decision-brief"
 kind = "skill"
-source = "skills/decision-brief"
+source = "skills/kit-decision-brief"
 invocation = "user"
 context_prerequisite = false
 global_eligible = true
 
 [[assets]]
-id = "code-sweep"
+id = "kit-code-sweep"
 kind = "skill"
-source = "skills/code-sweep"
+source = "skills/kit-code-sweep"
 invocation = "user"
 context_prerequisite = false
 global_eligible = true
 
 [[assets]]
-id = "review-triage"
+id = "kit-review-triage"
 kind = "skill"
-source = "skills/review-triage"
+source = "skills/kit-review-triage"
 invocation = "user"
 context_prerequisite = false
 global_eligible = true
 
 [[assets]]
-id = "polish-skill"
+id = "kit-polish-skill"
 kind = "skill"
-source = "skills/polish-skill"
+source = "skills/kit-polish-skill"
 invocation = "user"
 context_prerequisite = false
 global_eligible = true
 
 [[assets]]
-id = "retro"
+id = "kit-retro"
 kind = "skill"
-source = "skills/retro"
+source = "skills/kit-retro"
 invocation = "user"
 context_prerequisite = false
 global_eligible = true
 
 [[assets]]
-id = "product-review"
+id = "kit-product-review"
 kind = "skill"
-source = "skills/product-review"
+source = "skills/kit-product-review"
 invocation = "user"
 context_prerequisite = false
 global_eligible = true
@@ -128,5 +128,5 @@ assets = [
 
 [presets.skills]
 assets = [
-    "orchestrate", "moonshot", "decision-brief", "code-sweep", "review-triage", "polish-skill", "retro", "product-review",
+    "kit-orchestrate", "kit-moonshot", "kit-decision-brief", "kit-code-sweep", "kit-review-triage", "kit-polish-skill", "kit-retro", "kit-product-review",
 ]

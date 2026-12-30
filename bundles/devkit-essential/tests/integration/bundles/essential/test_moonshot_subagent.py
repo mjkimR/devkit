@@ -23,7 +23,7 @@ from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
-CORE = BUNDLE / "skills/moonshot/references/core.md"
+CORE = BUNDLE / "skills/kit-moonshot/references/core.md"
 DOCS_BUNDLE = PACKAGE.parents[1] / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle"
 HOSTS = ("claude-code", "codex", "antigravity")
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")

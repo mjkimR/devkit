@@ -78,9 +78,9 @@ its common CLI boundary, and docs and spec each own `adapters/cli.py` for the se
 may retain their existing bundle-only layouts. The content-only `devkit_essential` owns the auto-selected `essential`
 bundle under `devkit_essential/bundles/essential/bundle/`: its default `subagents` preset carries the generic
 `role-worker`, `scout`, `reviewer`, `implementer` and `moonshot-designer` subagents and the bundle-root `orchestration.md`
-and `moonshot.md` documents, and its opt-in `skills` preset carries the user-invoked `orchestrate`, `moonshot`, `decision-brief`, `code-sweep`,
-`review-triage`, `polish-skill`, `retro` and `product-review` skills, with no runtime dependency or feature layer
-(`CAP-DIST-essential-bundle`). The `moonshot` skill carries the design guidance in `references/core.md` and the
+and `moonshot.md` documents, and its opt-in `skills` preset carries the user-invoked `kit-orchestrate`, `kit-moonshot`, `kit-decision-brief`, `kit-code-sweep`,
+`kit-review-triage`, `kit-polish-skill`, `kit-retro` and `kit-product-review` skills, with no runtime dependency or feature layer
+(`CAP-DIST-essential-bundle`). The `kit-moonshot` skill carries the design guidance in `references/core.md` and the
 delegation stance in `orchestration.md` with its links resolved under the skill's own `orchestration/` directory.
 The content-only catalog owns the opt-in `deep-research` bundle under
 `devkit_catalog/deep_research/bundle/` and the `app-uiux-improve`, `design-explore` and `pilot-debrief` bundles below.
@@ -175,7 +175,7 @@ guidance absorbs documentation drift without blocking: the Adaptive Host activat
 when work is integrated or dropped, and the `spec` milestone completion review, the planned inventory of the
 `devkit_spec.features.governance` hygiene extension, the non-blocking stale-trace notice of the
 `devkit_docs.features.governance` hygiene extension (`CAP-DOCS-document-model#stale-trace-notice`) and the
-user-invoked `code-sweep` skill of the opt-in `essential:skills` preset
+user-invoked `kit-code-sweep` skill of the opt-in `essential:skills` preset
 (`CAP-DLV-maintenance-sweep`) report stale planned direction as notices or findings (`CAP-HARN-agent-guidance`).
 
 Repository structure rules check folder conventions, layer direction and explicit per-feature

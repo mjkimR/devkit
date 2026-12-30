@@ -41,7 +41,7 @@ Applies: global/intent/milestone-independence
   `spec-next` ranking; milestone themes, close, drop, reopen, merge and storage; direct unit prerequisites and the
   lifecycle decisions that touch them.
 - **Out-of-Scope**:
-  - Classification, depth changes and closes of running work: `CAP-HARN-agent-guidance`; the milestone code-sweep
+  - Classification, depth changes and closes of running work: `CAP-HARN-agent-guidance`; the milestone `kit-code-sweep`
     offer: `CAP-HARN-agent-guidance#milestone-code-sweep-offer`.
   - Proposal creation, Planning and handoff: `CAP-DLV-proposal-planning`; acceptance: `CAP-DLV-proposal-acceptance`.
   - Milestone identity, placement and completion assertions as document data: `CAP-DOCS-document-model`; their

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-SKILL = Path(__file__).resolve().parents[4] / "src/devkit_essential/bundles/essential/bundle/skills/polish-skill"
+SKILL = Path(__file__).resolve().parents[4] / "src/devkit_essential/bundles/essential/bundle/skills/kit-polish-skill"
 SCRIPT = SKILL / "scripts/inspect_skill.py"
 pytestmark = pytest.mark.contract("CAP-DIST-essential-bundle#skill-inspection")
 
@@ -84,4 +84,4 @@ def test_frontmatter(target: Path, header: str, status: int) -> None:
 
 def test_skill_uses_its_own_helper() -> None:
     assert "scripts/inspect_skill.py" in (SKILL / "SKILL.md").read_text(encoding="utf-8")
-    assert "FIELD name length=12" in _run(SKILL, 0)
+    assert f"FIELD name length={len(SKILL.name)}" in _run(SKILL, 0)

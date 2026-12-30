@@ -1,4 +1,4 @@
-"""The ``orchestrate`` skill: the orchestration stance plus dispatch, a roster, routing and host checks.
+"""The ``kit-orchestrate`` skill: the orchestration stance plus dispatch, a roster, routing and host checks.
 
 The manifest cannot deploy one source twice, so the skill carries its own copy of the stance and this test holds
 it byte-identical to the stance document.
@@ -16,7 +16,7 @@ from distsupport.guidance import assert_rule
 PACKAGE = Path(__file__).resolve().parents[4]
 BUNDLE = PACKAGE / "src/devkit_essential/bundles/essential/bundle"
 STANCE = BUNDLE / "orchestration.md"
-SKILL = BUNDLE / "skills/orchestrate"
+SKILL = BUNDLE / "skills/kit-orchestrate"
 SUBAGENTS = ("role-worker", "scout", "reviewer", "implementer", "moonshot-designer")
 ONE_SOURCE = "CAP-DIST-essential-bundle#one-stance-source"
 ROUTING = "CAP-DIST-essential-bundle#orchestrate-routing"
@@ -69,7 +69,7 @@ def test_the_description_is_plain_and_explicit_only() -> None:
     assert_rule(
         description,
         "coordinates subagents for the current task or a supplied task",
-        "use only when the user explicitly invokes /orchestrate with or without a task",
+        "use only when the user explicitly invokes /kit-orchestrate with or without a task",
     )
     assert "`" not in description
 
@@ -222,7 +222,7 @@ def test_routing_sends_each_task_type_to_its_subagent() -> None:
     assert_rule(routing, "otherwise", "before dispatch", "reserve", "within budget")
     assert_rule(routing, "someone other than the designer", "test the riskiest assumption")
     assert_rule(routing, "if blocked", "hypothesis as untested", "reusable mechanisms", "even on failure")
-    assert "`/moonshot`" not in routing
+    assert "`/kit-moonshot`" not in routing
 
 
 @pytest.mark.contract(ROUTING, REVIEW_TIMING)

@@ -83,7 +83,7 @@ Applies: global/intent/spec-history
 1. **One definition per classification**: the workflow id is `sdd-<planning-depth>[-<task-kind>]`. `session` uses
    `sdd-session-feature` or `sdd-session-bugfix`, `spec` uses `sdd-spec-feature` or `sdd-spec-bugfix`, `proposal` uses
    `sdd-proposal` until handoff and then `sdd-spec-<task_kind>`. A team review is `proposal` depth plus PR policy, not
-   a workflow. A behavior-preserving change across several areas, including a finding agreed in the `code-sweep`
+   a workflow. A behavior-preserving change across several areas, including a finding agreed in the `kit-code-sweep`
    skill's decision round (`CAP-DLV-maintenance-sweep`), takes the ordinary task kind and depth criteria and is
    normally `spec` depth with waves (`ADR-remove-overall-refactor`). The axes are not stored as fields: the Unit's
    kind and the bound workflow show them.
@@ -139,7 +139,7 @@ Applies: global/intent/spec-history
    `RULE-reconcile-contract` requires when a commit newly resolves the record (`ADR-formal-document-review`).
    Core identity and role policy remain with `CAP-DOCS-document-model` and `CAP-DOCS-documentation-ownership`.
    Per-feature `spec-sync` reflects the core contract delta. The docs drift area of the separately invoked
-   `code-sweep` skill (`CAP-DLV-maintenance-sweep`) reviews accumulated drift; it adds no delivery stage
+   `kit-code-sweep` skill (`CAP-DLV-maintenance-sweep`) reviews accumulated drift; it adds no delivery stage
    or scheduler. Each mismatch needs the user's explicit disposition before corrections enter this workflow.
 10. **Integration is a stage, not a persona**: its code authority is limited to conflict resolution and the
     verification that needs; its docs authority is the reflection the approved change requires. It re-verifies only

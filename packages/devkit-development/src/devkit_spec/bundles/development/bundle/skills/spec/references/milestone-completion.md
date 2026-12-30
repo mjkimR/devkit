@@ -15,7 +15,7 @@ Read for a requested Backlog close review, or to propose one after the milestone
    - Check remaining scope on a returned attempt's successor. Keep deferred requests until authorized disposition, regardless of age or milestone closure.
    - A retained rejected member needs an explicit scope disposition.
    - Handoff, deletion, rejection or reassignment alone proves no delivery.
-5. Review planned direction for rot: run `devkit rules check -p hygiene` and read its `SPEC_PLANNED_INVENTORY` notice for planned rules and `status: planned` documents that delivered or dropped work left behind. If the `code-sweep` skill is projected, offer the user to invoke it for its docs drift area with the candidate.
+5. Review planned direction for rot: run `devkit rules check -p hygiene` and read its `SPEC_PLANNED_INVENTORY` notice for planned rules and `status: planned` documents that delivered or dropped work left behind. If the `kit-code-sweep` skill is projected, offer the user to invoke it for its docs drift area with the candidate.
    - Report each stale planned item or drift as feedback or follow-up work. Such a finding alone keeps no milestone open and adds no gate.
 6. If work is outstanding, the exit condition is unmet or required evidence is missing or inconclusive, keep the milestone open and name the remaining check. Report missing user confirmation separately from evidence gaps.
 
