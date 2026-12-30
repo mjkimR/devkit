@@ -17,8 +17,14 @@ Keep findings in the conversation. Skip installation, scaffolding, generated inv
 
 ## 1. Trace the reader's question
 
-1. Limit the review to the supplied area, path, question or focus.
-   Without one, choose one consequential path from current work or a public entry.
+1. Start immediately for a kind (Intent or Knowledge), drift, an area, a path, a question or a deliberate broad pass.
+   Combine supplied constraints, such as Intent for failed imports.
+   For a broad pass, sample one consequential reader path across relevant kinds.
+   Only if focus is unclear, ask once in one line with a reasoned recommendation and wait for the choice before deeper discovery.
+   Before asking, use at most a quick permitted status check.
+   For example, “The import command changed, so I suggest drift. Check that, Intent, Knowledge or a broad pass?”
+   Without a signal, recommend one public reader path and say why.
+   Start the chosen review without asking again.
    State what you cover and omit. Avoid a repository-wide scan.
 2. Start at a real entry such as an import command, failing check or maintenance task.
    Look for warnings, recurring support requests, boundary tests or non-obvious choices.
@@ -30,6 +36,10 @@ Keep findings in the conversation. Skip installation, scaffolding, generated inv
    For other questions, try the reader's words and alternatives such as an error message and a symptom.
 4. Try the reader's lookup before going to a known answer.
    Follow entry instructions, indexes, links and current owners across relevant packages.
+   Across kinds, follow only evidence needed for the chosen focus within the permitted read scope.
+   For Intent, trace the decision in force to its original basis.
+   For Knowledge, compare matching senses and supporting material.
+   For drift, compare the affected contract, behavior and tests.
    Check relevant decisions, runbooks, issue resolutions, research notes and measurements.
    Match the reader's mode, version and filters. A full view can hide a broken filtered view.
 5. Verify passages against their sources at the applicable revision and examples against behavior, tests or direct evidence.
@@ -45,7 +55,11 @@ Keep findings in the conversation. Skip installation, scaffolding, generated inv
    If one rule answers the choice and cost everywhere it applies, use that rule.
 2. For Knowledge, verify each reusable claim against an exact passage or reproducible result.
    Check applicable meaning, version, date, workload and limits.
-   Propose updating the matching sense in place. Keep distinct senses and versions clear.
+   Treat a Knowledge focus as lookup only, even with general edit permission.
+   Without a curation request or an explicitly enabled workflow step, offer no curation candidates and make no Knowledge edits.
+   This skill enables no automatic curation.
+   For authorized curation, follow project rules and prefer updating the matching sense in place.
+   Keep distinct senses and versions clear.
    Leave raw runs and one-off observations in their original materials.
    One faster sample run justifies neither a general speed claim nor project adoption.
 3. Match other gaps to the reader's task.
@@ -55,7 +69,9 @@ Keep findings in the conversation. Skip installation, scaffolding, generated inv
    Leave instructions and permissions with that owner.
 4. If sources disagree, check the decision in force before proposing a correction to stale guidance.
    Report code defects separately and preserve the contract.
-   If intent conflicts or remains unclear, hold that change and name the missing evidence.
+   Hold unsupported changes and name the missing check and its impact.
+   Ask only if a person must settle intent, resolve a conflict or choose an exception beyond your discretion.
+   Choose reversible wording yourself.
 
 ## 3. Challenge each proposal
 
@@ -74,25 +90,47 @@ Keep findings in the conversation. Skip installation, scaffolding, generated inv
    If a guide explains why a trace can be empty, skip a new design page.
    If a summary hides when a warning becomes an error, propose only a summary correction pointing to the rule.
 
-## 4. Present the options
+## 4. Separate verified fixes from decisions
 
-1. Group by reader problem. Rank by evidence of recurrence, cost of error and strength of evidence.
-   Show at most five actionable groups by default, with no quota or coverage score.
-   Number each option and give the gap type, reader question, why the lookup falls short, consequence,
-   exact evidence and location, smallest edit location and proposed wording.
-   List significant unchecked leads and conflicts separately with the missing check and its impact.
-2. If nothing merits a change, report that within the checked scope and stop.
-   Without edit authority, invite selection by number and stop.
+1. If nothing merits upkeep, give a brief result with checked scope and material limitations, then stop.
+   Keep significant conflicts, unchecked leads and code defects visible even in this case.
+2. Group by reader problem and rank by recurrence, cost of error and strength of evidence.
+   By default show at most five groups in total across fixes and decisions.
+   Use no quota or coverage score.
+   Reserve room for a pending decision even when fixes outrank it.
+   Lead with checked scope, omissions and counts of offered fixes and decisions.
+   If groups are omitted, give their count and offer to show them.
+   Omit empty sections.
+3. Batch verified fixes with a clear owner and a supported correction, including stale guidance and fully sourced recurring choices.
+   Give each fix one short change and destination.
+   Keep a stable number for each fix even within a cluster.
+   Offer details by number instead of showing the full audit by default.
+4. Ask each open question separately.
+   Show only materially different options with the cases each covers and its important consequence.
+   Recommend one when evidence supports it.
+   Keep code defects, conflicts and missing checks separate from the batch and explain their impact briefly.
+5. Keep details available by item in the conversation within disclosure limits.
+   On “details for 2”, give only that item's reader question, lookup trace, gap, risk, exact source lines and proposed wording.
+   Distinguish verified drafts from alternatives awaiting a decision.
+   Honor requests for more detail without treating them as approval.
+6. For fixes without prior authorization, offer selection by number and wait before applying them.
+   “Apply all” selects only the displayed batch, leaving hidden fixes and decisions untouched.
+   Accept exclusions (“apply except 2”) and subsets (“only 2”).
+   A decision answer selects no batch fixes.
+   Follow any separate project duty to record a lasting answer.
 
 ## 5. Apply only explicitly selected or previously authorized documentation changes
 
-1. Follow the project's workflow. Before each edit, reopen the evidence and target.
+1. Treat invocation, focus selection and detail requests alone as read-only.
+   Honor an explicit prior grant only for matching changes after verification and challenge.
+   For example, “fix broken links in the import guide” covers only those link repairs.
+   Follow the project's workflow. Before each edit, reopen the evidence and target.
    Check for concurrent changes and confirm scope.
-   If the basis changed, reassess and hold anything beyond the grant.
+   If the basis changed, reassess and hold anything beyond the grant or no longer supported.
    Maintain one source per fact and preserve unrelated edits and history.
 2. Run applicable checks and inspect the diff and affected links.
    Repeat the lookup from the reader's entry with different wording and the original mode and filters.
    Follow the result to the exact passage and verify the answer and limits.
    Fix misses within scope and retry. Stop if blocked or no further improvement is justified.
-3. Report changes, holds, lookup results and unverified checks.
+3. Report changes, holds, checks run, lookup results and unverified checks.
    Claim success only for answers the reader can now reach and use.
