@@ -2,7 +2,7 @@
 id: PROP-knowledge-evidence-applicability
 title: Assess evidence and applicability before reusing a Knowledge claim
 summary: "Help readers distinguish what a source establishes from whether a method helps their objective. Keep adoption with the responsible project owner."
-status: draft
+status: reviewing
 created_at: 2026-12-30
 target_area: behavior/capabilities/documents/
 priority: high
