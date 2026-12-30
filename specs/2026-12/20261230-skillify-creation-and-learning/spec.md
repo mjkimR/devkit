@@ -2,7 +2,7 @@
 id: SPEC-skillify-creation-and-learning
 title: Create skills from experience or requirements and choose whether they learn
 summary: Let developers combine verified work and requested steps in a repository skill. Ask once at creation whether to include continuous improvement, with learning off by default.
-status: in-progress
+status: completed
 created: 2026-12-30
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
