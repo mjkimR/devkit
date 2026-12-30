@@ -134,6 +134,7 @@ def test_the_subagents_preset_projects_each_generic_subagent(synced: Path, name:
             "--kind knowledge",
         )
         assert_rule(prompt, "prior observations, experiments", "repository-only assignment", "--kind knowledge")
+        assert_rule(prompt, "unfamiliar terms", "patterns", "search Knowledge first", "--kind knowledge")
         assert_rule(
             prompt, "direct checks of current state", "known addresses", "metadata", "unavailable or empty", "gap"
         )

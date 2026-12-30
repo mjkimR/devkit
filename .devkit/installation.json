@@ -1392,7 +1392,7 @@
     },
     ".agents/agents/scout.md": {
       "mode": 420,
-      "sha256": "3f21ba0729735ef298ebb3606e896e3a07186876451fd4ddc2208e34f683ba8d"
+      "sha256": "001ef8cfe3a00427d84ae56ce53b702f509407e719ef80b373bfd4d420d72892"
     },
     ".agents/agents/triage.md": {
       "mode": 420,
@@ -1872,7 +1872,7 @@
     },
     ".claude/agents/scout.md": {
       "mode": 420,
-      "sha256": "4388261cac8981809a19d7bd5a409327b22b45cf7566f9bdc0974bfd15622207"
+      "sha256": "0e52306024a486fa9f0c27a18016681a0bf15b15911028ff510414e4350c8d54"
     },
     ".claude/agents/triage.md": {
       "mode": 420,
@@ -2328,7 +2328,7 @@
     },
     ".codex/agents/scout.toml": {
       "mode": 420,
-      "sha256": "fcc1c4a555126090045d516f8e5e9eca3c84b3c4b8de58763c0b99d3e4278d5d"
+      "sha256": "dded499b954ddfc6b68fcbc7910ca17a76cd2dc7448fe654de7a9ca50efa16d8"
     },
     ".codex/agents/triage.toml": {
       "mode": 420,
@@ -3520,7 +3520,7 @@
     },
     ".devkit/managed/essential/subagents/scout.md": {
       "mode": 420,
-      "sha256": "d4a13fc236924d7cf377d3efd34f63fca0d5af07ad6eb85ec8847bd8e14f2031"
+      "sha256": "c555438fb5fbfaffede25a37d2d6b27f8e90ea8fed4206e8921221ccf5525f74"
     },
     ".devkit/managed/harness/AGENTS.md": {
       "mode": 420,
