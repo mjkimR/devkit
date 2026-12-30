@@ -1,15 +1,15 @@
 ---
 sources:
-  ARCH-08-1-agent-output: 2b2baaab9067f27b211e688778862e6e8e6dd458
-  CAP-ADV-agent-advisory-protocol: fcd93e0b6391f829e0833add2b1201bbcf0e419b
-  CAP-CMP-bounded-execution: 77ed7fbbb02394688fe95574eda79781a4049128
+  ARCH-08-1-agent-output: 35a38a8e1b109cc0767ef01b1f5c0f1af72f7af3
+  CAP-ADV-agent-advisory-protocol: 75a35cb5d91962b4b596ef94e91d194a924af6ef
+  CAP-CMP-bounded-execution: a44c266ece52aacf0205ca8afbe6308f6a7ff2dd
 title: Compact command output
 ---
 
 # Compact command output
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -86,7 +86,7 @@ the advisory detail lines both of those reuse.
 
 ## Sources
 
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-08-1-agent-output.md)
-- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md)
-- [CAP-CMP-bounded-execution](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/compact/CAP-CMP-bounded-execution.md)
-- [Compact reference](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/development/reference/compact.md)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-08-1-agent-output.md)
+- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md)
+- [CAP-CMP-bounded-execution](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/compact/CAP-CMP-bounded-execution.md)
+- [Compact reference](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/reference/development/reference/compact.md)

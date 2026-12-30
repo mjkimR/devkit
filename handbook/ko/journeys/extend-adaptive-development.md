@@ -4,13 +4,13 @@ sources:
   CAP-DLV-adaptive-kernel: null
   UC-extend-adaptive-development: null
 title: 도메인 번들로 적응형 개발 확장하기
-translated_from: en/journeys/extend-adaptive-development.md@7553eddea9f15928
+translated_from: en/journeys/extend-adaptive-development.md@f420a9b0366307ef
 ---
 
 # 도메인 번들로 적응형 개발 확장하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `dcbf48eec3e8` 기준 devkit `v0.4.0` 스냅숏이며 2026-12-30에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -46,6 +46,6 @@ translated_from: en/journeys/extend-adaptive-development.md@7553eddea9f15928
 
 ## 출처
 
-- [UC-extend-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-extend-adaptive-development.md) (영어 원문)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [UC-extend-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-extend-adaptive-development.md) (영어 원문)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)

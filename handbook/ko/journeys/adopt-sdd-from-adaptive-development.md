@@ -4,13 +4,13 @@ sources:
   CAP-HARN-agent-guidance: null
   UC-adopt-sdd-from-adaptive-development: null
 title: 적응형 개발에서 SDD 도입하기
-translated_from: en/journeys/adopt-sdd-from-adaptive-development.md@d63949bf7cd43fdd
+translated_from: en/journeys/adopt-sdd-from-adaptive-development.md@50596007485b94c2
 ---
 
 # 적응형 개발에서 SDD 도입하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `dcbf48eec3e8` 기준 devkit `v0.4.0` 스냅숏이며 2026-12-30에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -29,7 +29,7 @@ translated_from: en/journeys/adopt-sdd-from-adaptive-development.md@d63949bf7cd4
 3. 프로젝트 검사를 실행하고 대표적인 사용자 흐름을 직접 확인합니다. 보고서에서 각 유지 항목을 구현, 문서,
    검증 결과와 연결합니다. 제외한 항목은 사유와 함께 별도로 기록합니다.
 
-기본 보고서 경로는 `docs/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`입니다. 문서와 구현이 다르거나
+기본 보고서 경로는 `docs/reference/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`입니다. 문서와 구현이 다르거나
 필수 검사 중 하나라도 실행하지 않았거나 실패했다면 아직 전환할 수 없습니다. 문제를 해결하거나 범위를 좁히거나 도입을 미룹니다.
 
 ## 전환 승인하기
@@ -44,6 +44,6 @@ translated_from: en/journeys/adopt-sdd-from-adaptive-development.md@d63949bf7cd4
 
 ## 출처
 
-- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md) (영어 원문)
-- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md) (영어 원문)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md) (영어 원문)
+- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)

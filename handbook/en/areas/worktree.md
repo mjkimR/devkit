@@ -1,15 +1,15 @@
 ---
 sources:
-  CAP-DLV-project-policy: e5492926f23dd543a038e9c30bccae3d6e666a9c
+  CAP-DLV-project-policy: 9c1376afd7ba1e0e48731c1b3dc36ab5699bc3e9
   CAP-INT-mcp-services: 44f0843cee5cf6b14f2af083b7f233643e230310
-  CAP-WT-task-worktrees: 81b3708b63b131ece97b7a43189300a8d709ea34
+  CAP-WT-task-worktrees: 2246e03c5b6c0130bc0eb6323a2233b88adae35e
 title: Worktree
 ---
 
 # Worktree
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -55,6 +55,6 @@ Use its execution ID for cleanup. It has no activity branch to finish.
 
 ## Sources
 
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-project-policy.md)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/integration/CAP-INT-mcp-services.md)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/worktree/CAP-WT-task-worktrees.md)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-project-policy.md)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/integration/CAP-INT-mcp-services.md)

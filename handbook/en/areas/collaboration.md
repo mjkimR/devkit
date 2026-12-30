@@ -1,6 +1,6 @@
 ---
 sources:
-  CAP-COLL-work-scope-registry: 0c8ad9d651d84e1c14b5e890f5427f9450d5402c
+  CAP-COLL-work-scope-registry: 770a9a34e1df5991c3a8440ae65617044dfa52a3
   UC-run-parallel-work-safely: 2668db0fa7e786a98b799cf873c638ff67dbd6e5
 title: Collaboration
 ---
@@ -8,7 +8,7 @@ title: Collaboration
 # Collaboration
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -51,5 +51,5 @@ from its worktree. If a record outlives its worktree, inspect `uv run devkit spe
 
 ## Sources
 
-- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md)
-- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/collaboration/UC-run-parallel-work-safely.md)
+- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/collaboration/CAP-COLL-work-scope-registry.md)
+- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/collaboration/UC-run-parallel-work-safely.md)

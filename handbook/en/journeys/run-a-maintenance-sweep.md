@@ -1,21 +1,21 @@
 ---
 sources:
-  CAP-DIST-essential-bundle: fa322ab17b927532e67165f6cbdedd4ee0038b6f
-  CAP-DLV-maintenance-sweep: 81ff7aca1b36e0eef47c3d74f9800d67cf988456
-  UC-run-a-maintenance-sweep: 15b6545973d7b36b511fa1d35046349a3a34a90b
+  CAP-DIST-essential-bundle: 66a7fcf77bd2d95f8e02a190aa0a66766f5023a2
+  CAP-DLV-maintenance-sweep: 76950c08378920e113c424b5c7d02baa62b74736
+  UC-run-a-maintenance-sweep: 558e1a982ae1a6fda8653fff5d21474cd8c2469c
 title: Run a maintenance sweep
 ---
 
 # Run a maintenance sweep
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
 
 Before a release, you might want to know which CLI options still have callers or why tests take longer.
-Invoke `/code-sweep` and name the areas and paths to examine. The optional `essential:skills` preset supplies
+Invoke `/kit-code-sweep` and name the areas and paths to examine. The optional `essential:skills` preset supplies
 this skill. If a user-global copy has the same name, check which one your agent loads.
 
 ## Set the scope
@@ -45,6 +45,6 @@ the agreed changes.
 
 ## Sources
 
-- [UC-run-a-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/governance/UC-run-a-maintenance-sweep.md)
-- [CAP-DLV-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md)
-- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-essential-bundle.md)
+- [UC-run-a-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/governance/UC-run-a-maintenance-sweep.md)
+- [CAP-DLV-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-maintenance-sweep.md)
+- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md)

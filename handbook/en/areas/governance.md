@@ -1,19 +1,19 @@
 ---
 sources:
-  CAP-GOV-evaluation-lifecycle: d8dbaa871872b092d3251d2383eb360ddd603e63
-  CAP-GOV-rule-authoring: 8cefb750f6c88327cd797b8b9fb6df939a427481
-  CAP-GOV-rules-engine: 2857691e86c95133c42787f13a37e97c7b139c60
-  CAP-GOV-spec-rules: bb7fc28bb358debab053a40df2f16a57279a42e3
-  UC-adopt-in-an-existing-repository: 3ffd322a9667feedb2acf07b9a8ce31e12c09dc0
-  UC-keep-the-living-spec-consistent: 049e946bbce1217af398f750a93075f3be7e678e
-  UC-resolve-stale-activity-branches: b19fb4071f1680f2fa080aab2b6f4b7a7d22741c
+  CAP-GOV-evaluation-lifecycle: 8133b664632a28c28c8d58f04db36b375691f117
+  CAP-GOV-rule-authoring: dbace851def18f7037eb87c15c866d3e6f701644
+  CAP-GOV-rules-engine: 917e8eb540946fb708f73e9f4b518811683504c6
+  CAP-GOV-spec-rules: 03f9a6b53b1f069a887f2be0db0740e960f85037
+  UC-adopt-in-an-existing-repository: 7f1211d7f2f6cab208e4028022b07d6911bc8e27
+  UC-keep-the-living-spec-consistent: 1e25a2213d46438a89fd2f7f2ef3d04ca56fc47f
+  UC-resolve-stale-activity-branches: 0f7dc54601803ba5a1f78d797158ca0c202a7370
 title: Governance rules
 ---
 
 # Governance rules
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -52,11 +52,11 @@ For a custom rule, keep `rule.py`, `guide.md` and `tests/` together. Read files 
 
 ## Sources
 
-- [CAP-GOV-evaluation-lifecycle](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md)
-- [CAP-GOV-rule-authoring](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-rule-authoring.md)
-- [CAP-GOV-rules-engine](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-rules-engine.md)
-- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-spec-rules.md)
-- [UC-adopt-in-an-existing-repository](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/harness/UC-adopt-in-an-existing-repository.md)
-- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/governance/UC-keep-the-living-spec-consistent.md)
-- [UC-resolve-stale-activity-branches](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-resolve-stale-activity-branches.md)
-- [Rules reference](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/development/reference/rules.md)
+- [CAP-GOV-evaluation-lifecycle](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/governance/CAP-GOV-evaluation-lifecycle.md)
+- [CAP-GOV-rule-authoring](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/governance/CAP-GOV-rule-authoring.md)
+- [CAP-GOV-rules-engine](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/governance/CAP-GOV-rules-engine.md)
+- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/governance/CAP-GOV-spec-rules.md)
+- [UC-adopt-in-an-existing-repository](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/harness/UC-adopt-in-an-existing-repository.md)
+- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/governance/UC-keep-the-living-spec-consistent.md)
+- [UC-resolve-stale-activity-branches](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-resolve-stale-activity-branches.md)
+- [Rules reference](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/reference/development/reference/rules.md)

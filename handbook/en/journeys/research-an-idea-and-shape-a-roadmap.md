@@ -1,7 +1,7 @@
 ---
 sources:
-  CAP-DLV-deep-research: abdecf11e18e8a7f4e41064149a173f2332b45fa
-  CAP-HARN-agent-guidance: 3452c085bf2520803ece39b59d882837513ff294
+  CAP-DLV-deep-research: 8b1f88462f5f7b6741468724ec9655a19e16d006
+  CAP-HARN-agent-guidance: 0a59d0863f541e23c71a093754abfad8e925f715
   UC-research-an-idea-and-shape-a-roadmap: 2dd3c6ab9d8b0fedf0a5a2d25a6ceac4e8677d02
 title: Research an idea and shape a roadmap
 ---
@@ -9,7 +9,7 @@ title: Research an idea and shape a roadmap
 # Research an idea and shape a roadmap
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -28,7 +28,7 @@ Deep research gives you a recommendation with sources and, when useful, a condit
 3. The coordinator checks actual returns and reopens sources for consequential gaps or contradictions.
    Alternatives keep distinct premises; observations, inference, assumptions and unknowns remain separate.
 4. Useful synthesis and stable supporting evidence enter one indexed material under
-   `docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`, with `id: MAT-<slug>` and `Status: complete` or `partial`.
+   `docs/reference/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/`, with `id: MAT-<slug>` and `Status: complete` or `partial`.
 5. The result names the material, evidence limits and next decision. Commit it under the project's Git policy
    before later proposals, specs, decisions or adaptive current context cite its ID.
 
@@ -54,6 +54,6 @@ When useful, the coordinator can prepare a bounded safe request for a user-opera
 
 ## Sources
 
-- [UC-research-an-idea-and-shape-a-roadmap](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-research-an-idea-and-shape-a-roadmap.md)
-- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-deep-research.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [UC-research-an-idea-and-shape-a-roadmap](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-research-an-idea-and-shape-a-roadmap.md)
+- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-deep-research.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md)

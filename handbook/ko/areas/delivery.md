@@ -27,13 +27,13 @@ sources:
   CAP-DLV-workflow-envelopes: null
   CAP-DLV-workflow-orchestration: null
 title: 전달
-translated_from: en/areas/delivery.md@09ecce63d3265df3
+translated_from: en/areas/delivery.md@56a730c9d754e8a8
 ---
 
 # 전달
 
 <!-- handbook:provenance -->
-> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `dcbf48eec3e8` 기준 devkit `v0.4.0` 스냅숏이며 2026-12-30에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -66,10 +66,12 @@ translated_from: en/areas/delivery.md@09ecce63d3265df3
 
 ## 작업을 대기열에 넣고 제안 방향 정하기
 
-나중에 시작할 작업은 저장소 백로그의 `docs/proposals/PROP-<slug>/`에 중립 요청(neutral request)으로 남깁니다.
+나중에 시작할 작업은 저장소 백로그의 `docs/work/proposals/PROP-<slug>/`에 중립 요청(neutral request)으로 남깁니다.
 SDD와 적응형 개발은 이 백로그를 함께 씁니다. 요청은 인수하기 전까지 어느 방식에도 속하지 않습니다.
 `/spec-next`로 진행 중인 작업을 이어 가거나 선행 조건을 충족한 요청이나 초안을 찾습니다.
-마일스톤은 관련 작업을 묶습니다. 활성화하거나 종료하거나 폐기할 시점은 사용자가 정합니다.
+관련 제안을 묶으려면 마일스톤의 `proposals` 목록에 각 제안의 정확한 ID를 적습니다.
+제안은 한 마일스톤에만 속할 수 있습니다. 명세는 목록에서 제외합니다.
+마일스톤을 닫기 전에 목록에서 빠진 제안까지 포함해 실제 결과를 확인합니다.
 초안의 일부를 독립적으로 출시하고 되돌릴 수 있다면 분리를 검토합니다. 크기는 추정치로만 씁니다.
 
 요청을 인수할 때 직접 지정한 진입점이나 프로젝트 기본값에 따라 개발 방식이 정해집니다.
@@ -140,7 +142,7 @@ uv run devkit adaptive plan --tier batch --base <rev>
 
 두 명령은 할 일을 보여 주며, 검사는 Host가 실행합니다.
 작업 단위 검사(task tier)에서는 각 작업자의 변경이 배정한 범위에 맞는지 확인하고 해당 검사를 실행합니다.
-일괄 검사(batch tier)에서는 Host가 합친 결과를 검증하고 독립 검토를 받은 뒤 프로젝트 문서와 `.devkit/adaptive-dev.md`를 갱신합니다.
+일괄 검사(batch tier)에서는 Host가 합친 결과를 검증하고 필요한 추가 검토를 정한 뒤 프로젝트 문서와 `.devkit/adaptive-dev.md`를 갱신합니다.
 `uv run devkit adaptive context check`로 현재 기록을 확인합니다.
 
 백로그에서 가져온 적응형 작업 공간은 일시 중지했다가 원래 작업으로 재개할 수 있습니다.
@@ -157,11 +159,11 @@ uv run devkit adaptive plan --tier batch --base <rev>
 
 | 목표 | 진입점 |
 | --- | --- |
-| 아이디어 구체화 또는 근거 비교 | `/discovery`로 대화에서 아이디어를 구체화합니다. `/deep-research`로 심층 조사(deep research) 결과와 출처를 `docs/materials/`에 남깁니다. |
+| 아이디어 구체화 또는 근거 비교 | `/discovery`로 대화에서 아이디어를 구체화합니다. `/deep-research`로 심층 조사(deep research) 결과와 출처를 `docs/reference/materials/`에 남깁니다. |
 | 설계 방식 탐색 또는 인터페이스 개선 | `/design-explore`로 설계를 비교합니다. `/app-uiux-improve`로 승인된 인터페이스 변경을 구현할 수 있습니다. |
 | 에이전트 응답 비교 | `devkit-dispatch`와 별도의 `acpx` 런타임, 대상 에이전트를 설치한 뒤 `devkit dispatch compare`로 각 대상에 같은 입력을 보냅니다. `devkit dispatch status`로 부분 출력을 포함한 저장 결과를 확인합니다. |
 | 비대화형 Codex 세션에 위임 | `devkit-dispatch`의 `devkit codex status`로 실행 중인 세션을 확인합니다. Antigravity의 주 에이전트는 사용자 전역 devkit 도구를 통해 `/orchestrate-codex`를 쓸 수 있습니다. |
-| 유지보수 비용 점검 | `/code-sweep`으로 [유지보수 점검](../journeys/run-a-maintenance-sweep.md)을 실행합니다. 검증한 항목을 한 번에 결정하고 변경은 별도 작업으로 적용합니다. |
+| 유지보수 비용 점검 | `/kit-code-sweep`으로 [유지보수 점검](../journeys/run-a-maintenance-sweep.md)을 실행합니다. 검증한 항목을 한 번에 결정하고 변경은 별도 작업으로 적용합니다. |
 | 세션에서 불편했던 점 파악 | `/pilot-debrief`로 [세션을 돌아봅니다](../journeys/debrief-an-agent-session.md). 작업 중 관찰 내용을 모으려면 `/pilot-debrief start`를 씁니다. |
 
 릴리스를 준비할 때 `devkit-dev/handbook`을 요청하면 Living Spec을 바탕으로 핸드북을 갱신합니다.
@@ -169,29 +171,29 @@ uv run devkit adaptive plan --tier batch --base <rev>
 
 ## 출처
 
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
-- [CAP-DLV-agent-dispatch](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-agent-dispatch.md) (영어 원문)
-- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md) (영어 원문)
-- [CAP-DLV-cli-and-output](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-cli-and-output.md) (영어 원문)
-- [CAP-DLV-codex-dispatch](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-codex-dispatch.md) (영어 원문)
-- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-deep-research.md) (영어 원문)
-- [CAP-DLV-delivery-roles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-roles.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-DLV-design-exploration](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-design-exploration.md) (영어 원문)
-- [CAP-DLV-human-interaction](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-human-interaction.md) (영어 원문)
-- [CAP-DLV-idea-discovery](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-idea-discovery.md) (영어 원문)
-- [CAP-DLV-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md) (영어 원문)
-- [CAP-DLV-pilot-debrief](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-pilot-debrief.md) (영어 원문)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
-- [CAP-DLV-proposal-acceptance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md) (영어 원문)
-- [CAP-DLV-proposal-authoring](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-authoring.md) (영어 원문)
-- [CAP-DLV-proposal-handoff](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-handoff.md) (영어 원문)
-- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-planning.md) (영어 원문)
-- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-release-handbook.md) (영어 원문)
-- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md) (영어 원문)
-- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-spec-bundles.md) (영어 원문)
-- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-uiux-improvement.md) (영어 원문)
-- [CAP-DLV-workflow-definitions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-definitions.md) (영어 원문)
-- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md) (영어 원문)
-- [CAP-DLV-workflow-orchestration](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-orchestration.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-kernel.md) (영어 원문)
+- [CAP-DLV-agent-dispatch](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-agent-dispatch.md) (영어 원문)
+- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-backlog-and-milestones.md) (영어 원문)
+- [CAP-DLV-cli-and-output](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-cli-and-output.md) (영어 원문)
+- [CAP-DLV-codex-dispatch](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-codex-dispatch.md) (영어 원문)
+- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-deep-research.md) (영어 원문)
+- [CAP-DLV-delivery-roles](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-delivery-roles.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-DLV-design-exploration](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-design-exploration.md) (영어 원문)
+- [CAP-DLV-human-interaction](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-human-interaction.md) (영어 원문)
+- [CAP-DLV-idea-discovery](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-idea-discovery.md) (영어 원문)
+- [CAP-DLV-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-maintenance-sweep.md) (영어 원문)
+- [CAP-DLV-pilot-debrief](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-pilot-debrief.md) (영어 원문)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-project-policy.md) (영어 원문)
+- [CAP-DLV-proposal-acceptance](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-proposal-acceptance.md) (영어 원문)
+- [CAP-DLV-proposal-authoring](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-proposal-authoring.md) (영어 원문)
+- [CAP-DLV-proposal-handoff](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-proposal-handoff.md) (영어 원문)
+- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md) (영어 원문)
+- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-release-handbook.md) (영어 원문)
+- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md) (영어 원문)
+- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-spec-bundles.md) (영어 원문)
+- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-uiux-improvement.md) (영어 원문)
+- [CAP-DLV-workflow-definitions](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-workflow-definitions.md) (영어 원문)
+- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-workflow-envelopes.md) (영어 원문)
+- [CAP-DLV-workflow-orchestration](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-workflow-orchestration.md) (영어 원문)

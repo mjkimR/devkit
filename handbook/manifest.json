@@ -1,14 +1,14 @@
 {
-  "tag": "v0.3.0",
-  "source_commit": "16248adfb316f23485935c1c3f70502e281a3ed1",
+  "tag": "v0.4.0",
+  "source_commit": "dcbf48eec3e8d967449c75d6d8c9599ae637bacb",
   "repository": "mjkimR/devkit",
   "langs": [
     "en",
     "ko"
   ],
-  "generated": "2026-12-24",
+  "generated": "2026-12-30",
   "previous": {
-    "tag": "v0.2.0",
-    "source_commit": "a1fea1ae8816f42a4dafa30897fce4ee4c070cdd"
+    "tag": "v0.3.0",
+    "source_commit": "16248adfb316f23485935c1c3f70502e281a3ed1"
   }
 }

@@ -1,7 +1,7 @@
 ---
 sources:
-  CAP-DLV-sdd-baseline-adoption: 43b32954acce7b806165f60c2dfbd75daa5ce0f4
-  CAP-HARN-agent-guidance: 3452c085bf2520803ece39b59d882837513ff294
+  CAP-DLV-sdd-baseline-adoption: f484d0aafde76d17eabe083bb1c92e58851f133e
+  CAP-HARN-agent-guidance: 0a59d0863f541e23c71a093754abfad8e925f715
   UC-adopt-sdd-from-adaptive-development: 6551c0f5aac098cba12495eaeb98050c56a15169
 title: Adopt SDD from adaptive development
 ---
@@ -9,7 +9,7 @@ title: Adopt SDD from adaptive development
 # Adopt SDD from adaptive development
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -30,7 +30,7 @@ You can keep using adaptive development for as long as it suits your project. If
 3. Run the project's checks and exercise representative user flows. The report links each retained item to its
    implementation, documentation and results. It records exclusions separately with a reason.
 
-The default report is `docs/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`. A mismatch or a missing,
+The default report is `docs/reference/materials/<YYYY-MM>/<YYYYMMDD>-sdd-baseline/report.md`. A mismatch or a missing,
 skipped or failed required check leaves a gap. Resolve the gap, narrow the scope or postpone adoption.
 
 ## Approve the switch
@@ -45,6 +45,6 @@ If a step fails, check the reported state and recovery steps before resuming. Ea
 
 ## Sources
 
-- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md)
-- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md)
+- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md)

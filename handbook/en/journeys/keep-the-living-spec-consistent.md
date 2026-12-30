@@ -1,18 +1,18 @@
 ---
 sources:
-  CAP-DOCS-document-model: 8f3d59e91f4078c12a29059da83f0398d16ddf41
-  CAP-DOCS-namespaces: 70df69e04ebc6f2893cb8beb5eff4bf89388d7d0
-  CAP-GATE-commit-gates: 6dcf25e2cbd00c5f24cee377edf6fc5f627b70bf
-  CAP-GOV-spec-rules: bb7fc28bb358debab053a40df2f16a57279a42e3
-  CAP-TRACE-code-entrypoints: 0b76df0e3cc265231eb99f9f1ba5909dbfa1520b
-  UC-keep-the-living-spec-consistent: 049e946bbce1217af398f750a93075f3be7e678e
+  CAP-DOCS-document-model: 2256821eb03e9c7fe2173f56835a5c35cd0468ef
+  CAP-DOCS-namespaces: c8289a411a7cc599c4af67087ebfd298dc6b9d6d
+  CAP-GATE-commit-gates: ea12b181971a89f6970341371b0af1df2a470f1c
+  CAP-GOV-spec-rules: 03f9a6b53b1f069a887f2be0db0740e960f85037
+  CAP-TRACE-code-entrypoints: b1f8aee2f2162c4966a14f45d8e4f9160904246c
+  UC-keep-the-living-spec-consistent: 1e25a2213d46438a89fd2f7f2ef3d04ca56fc47f
 title: Keep the Living Spec consistent
 ---
 
 # Keep the Living Spec consistent
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -51,9 +51,9 @@ A `[planned]` rule describes intended behavior. At milestone close, with the `de
 
 ## Sources
 
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-model.md)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-namespaces.md)
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/gate/CAP-GATE-commit-gates.md)
-- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-spec-rules.md)
-- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md)
-- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/governance/UC-keep-the-living-spec-consistent.md)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-model.md)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-namespaces.md)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/gate/CAP-GATE-commit-gates.md)
+- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/governance/CAP-GOV-spec-rules.md)
+- [CAP-TRACE-code-entrypoints](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/traceability/CAP-TRACE-code-entrypoints.md)
+- [UC-keep-the-living-spec-consistent](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/governance/UC-keep-the-living-spec-consistent.md)

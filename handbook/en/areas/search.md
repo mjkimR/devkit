@@ -1,15 +1,15 @@
 ---
 sources:
-  CAP-DIST-context-and-playbooks: f520c7d7b2aca8a87deddddac3076cbb4ac8e217
-  CAP-DOCS-document-search: 32c3a197358562df072dfc395612682785f28677
-  CAP-SRCH-document-search: 6a356b840a073d18fed0259b95ca8610971bf14b
+  CAP-DIST-context-and-playbooks: 263d2d7fa7518a713932edc64539fbdc843fd5d0
+  CAP-DOCS-document-search: 557e6c51c3eea6d14902d43a9635a185357781d0
+  CAP-SRCH-document-search: b7a37797accd1fa9215e0212bf69bce266cd0ea9
 title: Search
 ---
 
 # Search
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -47,12 +47,12 @@ even in `auto`. Use `--mode lexical` to search without loading it.
 
 ## Match the project's vocabulary
 
-Document search expands synonyms from `docs/steering/glossary.yaml` and then selected packages'
-`docs/packages/<name>/steering/glossary.yaml` files in namespace-name order. This lets a local term
+Document search expands synonyms from `docs/reference/background/glossary.yaml` and then selected packages'
+`docs/packages/<name>/reference/background/glossary.yaml` files in namespace-name order. This lets a local term
 find an English summary. Files in unselected namespaces have no effect.
 
 ## Sources
 
-- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/search/CAP-SRCH-document-search.md)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-search.md)
-- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md)
+- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/search/CAP-SRCH-document-search.md)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-search.md)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-context-and-playbooks.md)

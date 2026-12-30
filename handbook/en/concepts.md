@@ -1,37 +1,37 @@
 ---
 sources:
-  ARCH-08-1-agent-output: 2b2baaab9067f27b211e688778862e6e8e6dd458
-  CAP-COLL-work-scope-registry: 0c8ad9d651d84e1c14b5e890f5427f9450d5402c
-  CAP-DIST-agent-projections: 591fd14e568db7d3fb5e7ec4dea53fa07d52f25d
-  CAP-DIST-context-and-playbooks: f520c7d7b2aca8a87deddddac3076cbb4ac8e217
-  CAP-DIST-essential-bundle: fa322ab17b927532e67165f6cbdedd4ee0038b6f
-  CAP-DIST-global-scope: 99148b80a4359540e2717da49699bd373152493c
-  CAP-DIST-manifest-spec: e1b9b3ec6902befe65f9768fa5cf7b0618deec67
-  CAP-DIST-sync-and-transactions: 8d3dcc27372c84a5957c48e4449a7bc1e0e15931
+  ARCH-08-1-agent-output: 35a38a8e1b109cc0767ef01b1f5c0f1af72f7af3
+  CAP-COLL-work-scope-registry: 770a9a34e1df5991c3a8440ae65617044dfa52a3
+  CAP-DIST-agent-projections: de19c7b0c787e1883ee9a6243e53412ae411206e
+  CAP-DIST-context-and-playbooks: 263d2d7fa7518a713932edc64539fbdc843fd5d0
+  CAP-DIST-essential-bundle: 66a7fcf77bd2d95f8e02a190aa0a66766f5023a2
+  CAP-DIST-global-scope: 538ed69980c9c19c55ffabf9ff7709d346e2da19
+  CAP-DIST-manifest-spec: 873a9b9942daa15e7bcc2fdfe146a7b54badc33b
+  CAP-DIST-sync-and-transactions: e195a9f7167374fd324338950aa90af2dbe2df41
   CAP-DIST-workspace-ownership: 0c6798099c9efc13c7177ad8e68175abec151dec
-  CAP-DLV-adaptive-development: 6ea997298493339e10854c4083cc7bac51830c2f
-  CAP-DLV-adaptive-kernel: a167fa7113dfb365b26f6693cbe6d773279a2871
-  CAP-DLV-backlog-and-milestones: 825857a178f18687f9de0b75a098a7611e42f7a8
-  CAP-DLV-delivery-workflows: 49e557377a0aff8ba29a9c83a2534cbc0c1dc67d
-  CAP-DLV-project-policy: e5492926f23dd543a038e9c30bccae3d6e666a9c
-  CAP-DLV-proposal-planning: d9918d4f58363bf459667fe594de1669cf01139d
-  CAP-DLV-spec-bundles: bd5de3d10c15cf096451e338712ab62ebfe49d5f
-  CAP-DLV-workflow-envelopes: ed392f96b1a03c4d80bf4892a2f4c8a8e024759b
-  CAP-DLV-workflow-orchestration: 0d17deb3f82453a4032f7ce02d1bdac6e68048f9
-  CAP-DOCS-contract-evidence: 5a954f19cead709e569a7a2ff65ecdfa63152529
-  CAP-DOCS-document-model: 8f3d59e91f4078c12a29059da83f0398d16ddf41
-  CAP-GATE-commit-gates: 6dcf25e2cbd00c5f24cee377edf6fc5f627b70bf
-  CAP-GOV-rules-engine: 2857691e86c95133c42787f13a37e97c7b139c60
-  CAP-HARN-agent-guidance: 3452c085bf2520803ece39b59d882837513ff294
+  CAP-DLV-adaptive-development: 85fd8614744e2c3d762d8f3ec65aa41e113f0016
+  CAP-DLV-adaptive-kernel: 4f932d53e520fe8fe34cad21510a214f0e7fb7ae
+  CAP-DLV-backlog-and-milestones: eb8ecaf3e72a33fe57b73f7c3a60e2e1828547a2
+  CAP-DLV-delivery-workflows: 24df8421f884de1af1a703ff3cefd0bb1228eff1
+  CAP-DLV-project-policy: 9c1376afd7ba1e0e48731c1b3dc36ab5699bc3e9
+  CAP-DLV-proposal-planning: 2c9919f9ab7f1c266fd3b16b3cd2671be0104585
+  CAP-DLV-spec-bundles: 9de831ec11ad09c78f3423c05b8ae315f23b4860
+  CAP-DLV-workflow-envelopes: 4845dc511b192cae5386746433a5e724475f8075
+  CAP-DLV-workflow-orchestration: 9d43a87bf751384ae9685ad25c3e82cacaded331
+  CAP-DOCS-contract-evidence: b6d362775c5c2d5bd60c230da2c104c266edd839
+  CAP-DOCS-document-model: 2256821eb03e9c7fe2173f56835a5c35cd0468ef
+  CAP-GATE-commit-gates: ea12b181971a89f6970341371b0af1df2a470f1c
+  CAP-GOV-rules-engine: 917e8eb540946fb708f73e9f4b518811683504c6
+  CAP-HARN-agent-guidance: 0a59d0863f541e23c71a093754abfad8e925f715
   CAP-INT-mcp-services: 44f0843cee5cf6b14f2af083b7f233643e230310
-  CAP-WT-task-worktrees: 81b3708b63b131ece97b7a43189300a8d709ea34
+  CAP-WT-task-worktrees: 2246e03c5b6c0130bc0eb6323a2233b88adae35e
 title: Concepts
 ---
 
 # Concepts
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 Follow a change from the first instruction an agent reads to the last check after integration.
@@ -43,7 +43,7 @@ A **bundle** groups assets such as instructions, skills and rules in a `bundle.t
 a subset. A wheel can supply bundles to many projects, and a repository can also define its own bundles.
 Run `uv run devkit status --bundles` to see what is available and which presets the project selects.
 For example, the default `essential:subagents` provides five generic roles and guidance on choosing a collaboration pattern. The optional `essential:skills`
-provides user-invoked skills such as `code-sweep`. To select both, use `essential:all`.
+provides user-invoked skills such as `kit-code-sweep`. To select both, use `essential:all`.
 
 `uv run devkit sync` deploys the selection. When you review the resulting files, look at who owns each one.
 
@@ -115,7 +115,7 @@ verifies the work. Planning depth determines what you need to settle first.
 | --- | --- | --- |
 | `session` | The change fits the existing contract and can be checked in the session. | The conversation and commits. |
 | `spec` | The direction is clear and the change needs an explicit plan. | `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/`, where requirements, plan and tasks guide implementation. |
-| `proposal` | The direction still needs a decision. | `docs/proposals/PROP-<slug>/`, where Planning records the options and the chosen direction. |
+| `proposal` | The direction still needs a decision. | `docs/work/proposals/PROP-<slug>/`, where Planning records the options and the chosen direction. |
 
 A **Unit** is the proposal or spec directory a workflow
 operates on. A session has no Unit. For a Unit, `uv run devkit workflow next --unit <dir>` names the current
@@ -156,28 +156,28 @@ runtime and checks the final result. A successful merge alone leaves those check
 
 ## Sources
 
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-08-1-agent-output.md)
-- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md)
-- [CAP-DIST-agent-projections](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-agent-projections.md)
-- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md)
-- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-essential-bundle.md)
-- [CAP-DIST-global-scope](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-global-scope.md)
-- [CAP-DIST-manifest-spec](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-manifest-spec.md)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
-- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-workspace-ownership.md)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
-- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-project-policy.md)
-- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-planning.md)
-- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-spec-bundles.md)
-- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
-- [CAP-DLV-workflow-orchestration](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-orchestration.md)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-model.md)
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/gate/CAP-GATE-commit-gates.md)
-- [CAP-GOV-rules-engine](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-rules-engine.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
-- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/integration/CAP-INT-mcp-services.md)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-08-1-agent-output.md)
+- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/collaboration/CAP-COLL-work-scope-registry.md)
+- [CAP-DIST-agent-projections](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-agent-projections.md)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-context-and-playbooks.md)
+- [CAP-DIST-essential-bundle](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md)
+- [CAP-DIST-global-scope](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-global-scope.md)
+- [CAP-DIST-manifest-spec](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-manifest-spec.md)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [CAP-DIST-workspace-ownership](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-workspace-ownership.md)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
+- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-backlog-and-milestones.md)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-project-policy.md)
+- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md)
+- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-spec-bundles.md)
+- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
+- [CAP-DLV-workflow-orchestration](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-workflow-orchestration.md)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-contract-evidence.md)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-model.md)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/gate/CAP-GATE-commit-gates.md)
+- [CAP-GOV-rules-engine](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/governance/CAP-GOV-rules-engine.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [CAP-INT-mcp-services](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/integration/CAP-INT-mcp-services.md)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/worktree/CAP-WT-task-worktrees.md)

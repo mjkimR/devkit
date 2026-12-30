@@ -1,13 +1,13 @@
 ---
 sources:
-  CAP-VIEW-repository-viewer: ba33da469ab16d030212914764daff922f278076
+  CAP-VIEW-repository-viewer: 714ff56ec8662477c87d54af98535af4408df145
 title: Viewer
 ---
 
 # Viewer
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -50,4 +50,4 @@ The viewer does not watch the filesystem.
 
 ## Sources
 
-- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md)
+- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/viewer/CAP-VIEW-repository-viewer.md)

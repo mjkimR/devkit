@@ -3,13 +3,13 @@ sources:
   CAP-DLV-uiux-improvement: null
   UC-improve-an-interface-and-user-flow: null
 title: 인터페이스와 사용 흐름 개선하기
-translated_from: en/journeys/improve-an-interface-and-user-flow.md@e934ea11bd4824f3
+translated_from: en/journeys/improve-an-interface-and-user-flow.md@0315dee95fb82efe
 ---
 
 # 인터페이스와 사용 흐름 개선하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `dcbf48eec3e8` 기준 devkit `v0.4.0` 스냅숏이며 2026-12-30에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -35,9 +35,11 @@ Impeccable 사용 여부를 정하지 않았다면 에이전트는 처음 질문
 
 ## 컨텍스트 링크
 
-요청된 설정에서 `sh <installed-skill>/scripts/link-impeccable-context.sh`로 루트 컨텍스트를 현재 워크트리의 `docs/materials/impeccable`에 연결합니다. 로컬 Git 제외 항목 `/PRODUCT.md`, `/DESIGN.md`, `/.impeccable`을 추가하기 전에 해당 줄을 보여 줍니다. `--check`는 쓰기 없이 차이를 확인합니다. 추적 중인 루트, 기존 항목과 교체된 항목을 보존하며 내용이 다르면 사용자 지시에 따라 병합합니다.
+이전 경로의 파일 때문에 설정 중 `LINK_SOURCE_INVALID`가 표시되면 기존 작업을 덮어쓰지 않도록 해당 파일을 `docs/reference/materials/impeccable`로 옮깁니다.
+
+요청된 설정에서 `sh <installed-skill>/scripts/link-impeccable-context.sh`로 루트 컨텍스트를 현재 워크트리의 `docs/reference/materials/impeccable`에 연결합니다. 로컬 Git 제외 항목 `/PRODUCT.md`, `/DESIGN.md`, `/.impeccable`을 추가하기 전에 해당 줄을 보여 줍니다. `--check`는 쓰기 없이 차이를 확인합니다. 추적 중인 루트, 기존 항목과 교체된 항목을 보존하며 내용이 다르면 사용자 지시에 따라 병합합니다.
 
 ## 출처
 
-- [UC-improve-an-interface-and-user-flow](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-improve-an-interface-and-user-flow.md) (영어 원문)
-- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-uiux-improvement.md) (영어 원문)
+- [UC-improve-an-interface-and-user-flow](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-improve-an-interface-and-user-flow.md) (영어 원문)
+- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-uiux-improvement.md) (영어 원문)

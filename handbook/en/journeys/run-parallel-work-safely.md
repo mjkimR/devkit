@@ -1,8 +1,8 @@
 ---
 sources:
-  CAP-COLL-work-scope-registry: 0c8ad9d651d84e1c14b5e890f5427f9450d5402c
-  CAP-DLV-project-policy: e5492926f23dd543a038e9c30bccae3d6e666a9c
-  CAP-WT-task-worktrees: 81b3708b63b131ece97b7a43189300a8d709ea34
+  CAP-COLL-work-scope-registry: 770a9a34e1df5991c3a8440ae65617044dfa52a3
+  CAP-DLV-project-policy: 9c1376afd7ba1e0e48731c1b3dc36ab5699bc3e9
+  CAP-WT-task-worktrees: 2246e03c5b6c0130bc0eb6323a2233b88adae35e
   UC-run-parallel-work-safely: 2668db0fa7e786a98b799cf873c638ff67dbd6e5
 title: Run parallel work safely
 ---
@@ -10,7 +10,7 @@ title: Run parallel work safely
 # Run parallel work safely
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -40,7 +40,7 @@ before starting the next conflicting activity.
 
 ## Sources
 
-- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/collaboration/UC-run-parallel-work-safely.md)
-- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-project-policy.md)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
+- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/collaboration/UC-run-parallel-work-safely.md)
+- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/collaboration/CAP-COLL-work-scope-registry.md)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-project-policy.md)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/worktree/CAP-WT-task-worktrees.md)

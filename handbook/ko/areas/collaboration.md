@@ -3,13 +3,13 @@ sources:
   CAP-COLL-work-scope-registry: null
   UC-run-parallel-work-safely: null
 title: 협업
-translated_from: en/areas/collaboration.md@9704674a4b80ab93
+translated_from: en/areas/collaboration.md@bec14dc6bc43c52d
 ---
 
 # 협업
 
 <!-- handbook:provenance -->
-> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `dcbf48eec3e8` 기준 devkit `v0.4.0` 스냅숏이며 2026-12-30에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -54,5 +54,5 @@ uv run devkit spec scope collect --base main --fetch origin --format json
 
 ## 출처
 
-- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md) (영어 원문)
-- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/collaboration/UC-run-parallel-work-safely.md) (영어 원문)
+- [CAP-COLL-work-scope-registry](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/collaboration/CAP-COLL-work-scope-registry.md) (영어 원문)
+- [UC-run-parallel-work-safely](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/collaboration/UC-run-parallel-work-safely.md) (영어 원문)

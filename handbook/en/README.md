@@ -1,21 +1,21 @@
 ---
 sources:
-  ARCH-01-introduction-and-goals: d9400dd13b6f9c3d206bdacadd72a4659a1d2b21
+  ARCH-01-introduction-and-goals: 4f31292373a6e8b4af0ba8230f9c9360f151eeee
   ARCH-03-context: da101a47ee997b3705720a96951abc661301ea62
-  ARCH-05-1-containers: 35176ba8a36d4b8eb5d5752243e5496418a88feb
-  CAP-DIST-content-packages: 9c89b21fdfc9723177eb2de22c786d0467069db6
-  CAP-DIST-sync-and-transactions: 8d3dcc27372c84a5957c48e4449a7bc1e0e15931
-  CAP-DLV-adaptive-development: 6ea997298493339e10854c4083cc7bac51830c2f
-  CAP-DLV-delivery-workflows: 49e557377a0aff8ba29a9c83a2534cbc0c1dc67d
-  CAP-DLV-release-handbook: c1a06e94c66b2be876f1bd4a94571441ca0df523
-  CAP-DLV-sdd-baseline-adoption: 43b32954acce7b806165f60c2dfbd75daa5ce0f4
+  ARCH-05-1-containers: d7d9888d937af61e97acf8f0f9fd9ddced7a350f
+  CAP-DIST-content-packages: b3ea83a599056148454e35a9db674fae58314c1f
+  CAP-DIST-sync-and-transactions: e195a9f7167374fd324338950aa90af2dbe2df41
+  CAP-DLV-adaptive-development: 85fd8614744e2c3d762d8f3ec65aa41e113f0016
+  CAP-DLV-delivery-workflows: 24df8421f884de1af1a703ff3cefd0bb1228eff1
+  CAP-DLV-release-handbook: e925ea890539690137e0ff12506a40e17afe9ac6
+  CAP-DLV-sdd-baseline-adoption: f484d0aafde76d17eabe083bb1c92e58851f133e
 title: devkit handbook
 ---
 
 # devkit handbook
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 devkit gives coding agents such as Codex, Claude Code and Antigravity a shared set of instructions and checks.
@@ -116,12 +116,12 @@ start your request with `/spec` or `/adaptive-dev`.
 
 ## Sources
 
-- [ARCH-01-introduction-and-goals](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-01-introduction-and-goals.md)
-- [ARCH-03-context](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-03-context.md)
-- [ARCH-05-1-containers](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-05-1-containers.md)
-- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-content-packages.md)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
-- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-release-handbook.md)
-- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md)
+- [ARCH-01-introduction-and-goals](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-01-introduction-and-goals.md)
+- [ARCH-03-context](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-03-context.md)
+- [ARCH-05-1-containers](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-05-1-containers.md)
+- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-content-packages.md)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md)
+- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-release-handbook.md)
+- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md)

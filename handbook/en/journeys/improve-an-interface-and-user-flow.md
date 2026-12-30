@@ -1,6 +1,6 @@
 ---
 sources:
-  CAP-DLV-uiux-improvement: 6fb0c6e1f2511001248bb8178075fbbb60f44116
+  CAP-DLV-uiux-improvement: cfddd228a90279ea9489af7d30799fd3dda3fa1f
   UC-improve-an-interface-and-user-flow: da715f31ce5c1d09dd1aeeaa57ebfb01575406f0
 title: Improve an interface and user flow
 ---
@@ -8,7 +8,7 @@ title: Improve an interface and user flow
 # Improve an interface and user flow
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -34,9 +34,11 @@ Accept only listed edits that stay within the approved goal, and report any othe
 
 ## Context links
 
-On requested setup, `sh <installed-skill>/scripts/link-impeccable-context.sh` links root context to `docs/materials/impeccable` in the current worktree. Show `/PRODUCT.md`, `/DESIGN.md` and `/.impeccable` before adding these local Git excludes. `--check` inspects drift without writes. Preserve tracked roots and occupied or replaced entries; merge differing content only on your direction.
+If setup reports `LINK_SOURCE_INVALID` for files at the previous path, move those files into `docs/reference/materials/impeccable` without overwriting existing work.
+
+On requested setup, `sh <installed-skill>/scripts/link-impeccable-context.sh` links root context to `docs/reference/materials/impeccable` in the current worktree. Show `/PRODUCT.md`, `/DESIGN.md` and `/.impeccable` before adding these local Git excludes. `--check` inspects drift without writes. Preserve tracked roots and occupied or replaced entries; merge differing content only on your direction.
 
 ## Sources
 
-- [UC-improve-an-interface-and-user-flow](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-improve-an-interface-and-user-flow.md)
-- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-uiux-improvement.md)
+- [UC-improve-an-interface-and-user-flow](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-improve-an-interface-and-user-flow.md)
+- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-uiux-improvement.md)

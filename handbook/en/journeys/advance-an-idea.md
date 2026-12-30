@@ -1,17 +1,17 @@
 ---
 sources:
-  CAP-DIST-sync-and-transactions: 8d3dcc27372c84a5957c48e4449a7bc1e0e15931
-  CAP-DLV-adaptive-development: 6ea997298493339e10854c4083cc7bac51830c2f
-  CAP-DLV-adaptive-kernel: a167fa7113dfb365b26f6693cbe6d773279a2871
-  CAP-HARN-agent-guidance: 3452c085bf2520803ece39b59d882837513ff294
-  UC-advance-an-idea: 3efad27f6ec65b17626fd5511077ece95aa33b89
+  CAP-DIST-sync-and-transactions: e195a9f7167374fd324338950aa90af2dbe2df41
+  CAP-DLV-adaptive-development: 85fd8614744e2c3d762d8f3ec65aa41e113f0016
+  CAP-DLV-adaptive-kernel: 4f932d53e520fe8fe34cad21510a214f0e7fb7ae
+  CAP-HARN-agent-guidance: 0a59d0863f541e23c71a093754abfad8e925f715
+  UC-advance-an-idea: 2e17fbcac8bbe3e867799eb5b2b837a3506bd247
 title: Advance an idea
 ---
 
 # Advance an idea
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -51,12 +51,13 @@ An existing [SDD task](route-development-intent.md) continues under SDD.
 ## Compare trials
 
 For a specific action, the Host performs it and runs the usual checks. For an outcome such as making drafts
-easier to find, agree on the success criteria, permitted changes and effort limit. If observation leaves
+easier to find, the Host reads the project’s active Steering before defining success or choosing an experiment.
+Agree on the success criteria, permitted changes and effort limit. If observation leaves
 a choice open, the Host preserves the verified version and tries the least costly test that could settle it.
 
-For one trial, the Host compares the result directly with the baseline under the same conditions.
-For competing trials, an independent reviewer reproduces the baseline and each finalist on the same inputs,
-even when the trials ran in sequence. A tie or inconclusive evidence favors the eligible existing version.
+Compare alternatives on the same inputs, environment and checks. For a close or consequential result,
+ask someone other than the author to reproduce it. Keep the strongest verified version. On a tie or
+an inconclusive comparison, keep the existing version if it still qualifies.
 The Host checks the retained version through representative use and reports any gaps.
 
 If evidence challenges an assumption, or you ask what depends on it, the Host reports the current choices explicitly
@@ -65,13 +66,13 @@ separately. The review itself changes no decision, record or work status.
 
 ## Check the work
 
-The Host can use a planner, clarifier, implementer, reviewer or documenter. Each role reports to the Host.
-Concurrent writers work in separate worktrees. The Host records each delegation with a boundary snapshot,
-then checks the returned changes and runs the task tier for each writing task. An out-of-scope change
-requires investigation before the Host can accept the result.
+The Host can work alone or delegate. Ask for `with lead` to give each independent task a lead.
+Writers sharing a worktree edit separate files. Once they finish, one person or agent commits the combined work.
+The Host checks actual changes against the assignment and can use a boundary snapshot for comparison.
 
-Before landing, the Host runs the batch tier on the combined result, including full verification, review and
-document checks. `uv run devkit adaptive plan --tier batch --base <commit>` lists the checks, document targets
+Before landing, run the checks the project and its extensions require, including applicable task and batch checks.
+The Host chooses additional probes and reviews based on risk.
+`uv run devkit adaptive plan --tier batch --base <commit>` lists the checks, document targets
 and uncovered paths. The Host runs the checks separately. See [Extend adaptive development](extend-adaptive-development.md)
 for project-specific checks and roles.
 
@@ -103,8 +104,8 @@ active assignments and recovery action. The file also records the goal, decision
 
 ## Sources
 
-- [UC-advance-an-idea](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-advance-an-idea.md)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [UC-advance-an-idea](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-advance-an-idea.md)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-sync-and-transactions.md)

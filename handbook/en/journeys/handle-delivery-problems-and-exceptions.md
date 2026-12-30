@@ -1,16 +1,16 @@
 ---
 sources:
-  CAP-DLV-delivery-workflows: 49e557377a0aff8ba29a9c83a2534cbc0c1dc67d
-  CAP-DLV-workflow-envelopes: ed392f96b1a03c4d80bf4892a2f4c8a8e024759b
-  CAP-WT-task-worktrees: 81b3708b63b131ece97b7a43189300a8d709ea34
-  UC-handle-delivery-problems-and-exceptions: e5ff24aeeb17d43e8b8ae6379f5ea0882eb570fe
+  CAP-DLV-delivery-workflows: 24df8421f884de1af1a703ff3cefd0bb1228eff1
+  CAP-DLV-workflow-envelopes: 4845dc511b192cae5386746433a5e724475f8075
+  CAP-WT-task-worktrees: 2246e03c5b6c0130bc0eb6323a2233b88adae35e
+  UC-handle-delivery-problems-and-exceptions: 9a228ac7b2d74db52f1589d39fd88d2875bd010c
 title: Handle delivery problems and exceptions
 ---
 
 # Handle delivery problems and exceptions
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -67,7 +67,7 @@ If a final check fails **after landing**, keep the completed Git effects, repair
 
 ## Sources
 
-- [UC-handle-delivery-problems-and-exceptions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-handle-delivery-problems-and-exceptions.md)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
-- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
-- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/worktree/CAP-WT-task-worktrees.md)
+- [UC-handle-delivery-problems-and-exceptions](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-handle-delivery-problems-and-exceptions.md)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md)
+- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
+- [CAP-WT-task-worktrees](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/worktree/CAP-WT-task-worktrees.md)

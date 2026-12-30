@@ -4,13 +4,13 @@ sources:
   CAP-DOCS-document-search: null
   CAP-SRCH-document-search: null
 title: 검색
-translated_from: en/areas/search.md@04543a544fc53a06
+translated_from: en/areas/search.md@636e5598c850ef1d
 ---
 
 # 검색
 
 <!-- handbook:provenance -->
-> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `dcbf48eec3e8` 기준 devkit `v0.4.0` 스냅숏이며 2026-12-30에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -48,12 +48,12 @@ uv run devkit playbook search "review open feedback" --limit 3
 
 ## 프로젝트 용어로 찾기
 
-문서 검색은 `docs/steering/glossary.yaml`의 동의어를 먼저 반영한 뒤 선택한 패키지의
-`docs/packages/<name>/steering/glossary.yaml`을 네임스페이스 이름 순으로 읽습니다.
+문서 검색은 `docs/reference/background/glossary.yaml`의 동의어를 먼저 반영한 뒤 선택한 패키지의
+`docs/packages/<name>/reference/background/glossary.yaml`을 네임스페이스 이름 순으로 읽습니다.
 이렇게 등록한 현지어 용어로 영어 요약을 찾을 수 있습니다. 선택하지 않은 네임스페이스의 파일은 영향을 주지 않습니다.
 
 ## 출처
 
-- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/search/CAP-SRCH-document-search.md) (영어 원문)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
-- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)
+- [CAP-SRCH-document-search](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/search/CAP-SRCH-document-search.md) (영어 원문)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
+- [CAP-DIST-context-and-playbooks](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-context-and-playbooks.md) (영어 원문)

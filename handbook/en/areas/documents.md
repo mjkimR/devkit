@@ -1,12 +1,13 @@
 ---
 sources:
-  CAP-DOCS-contract-evidence: 5a954f19cead709e569a7a2ff65ecdfa63152529
-  CAP-DOCS-docs-bundle: 57a4fb464f52f0905c59a5e93ec4d9c92e935ee7
-  CAP-DOCS-document-lookup: c52d4d86380d2d79efdc2706986e3c44d7df26a6
-  CAP-DOCS-document-model: 8f3d59e91f4078c12a29059da83f0398d16ddf41
-  CAP-DOCS-document-search: 32c3a197358562df072dfc395612682785f28677
-  CAP-DOCS-documentation-ownership: 4e6031f70257741e74b66ba43a6e8b5cbb57ef33
-  CAP-DOCS-namespaces: 70df69e04ebc6f2893cb8beb5eff4bf89388d7d0
+  CAP-DOCS-contract-evidence: b6d362775c5c2d5bd60c230da2c104c266edd839
+  CAP-DOCS-docs-bundle: 71ca9d7172e1689e8f9a1ead72a0edb65e0a33ab
+  CAP-DOCS-document-lookup: 5760ddfb4eb9e2c3acff25445b0c56fa9a5b4815
+  CAP-DOCS-document-model: 2256821eb03e9c7fe2173f56835a5c35cd0468ef
+  CAP-DOCS-document-search: 557e6c51c3eea6d14902d43a9635a185357781d0
+  CAP-DOCS-documentation-ownership: 4492b5ae2daa14adeec8beb5bdd92e9b009b5c32
+  CAP-DOCS-invariant-models: 6a5893c586e285e59edfb5f9802fffe3afd9bc23
+  CAP-DOCS-namespaces: c8289a411a7cc599c4af67087ebfd298dc6b9d6d
   CAP-DOCS-volatile-remarks: c5d0bc35bda9b15909fa954e8c6a06983508caed
 title: Documents
 ---
@@ -14,7 +15,7 @@ title: Documents
 # Documents
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -35,8 +36,9 @@ The optional `docs:docs-skeleton` preset seeds only missing files. Your project 
 | What should I do when this happens? | An operations guide pointing to the procedure owner |
 
 Give independently maintained detail its own ID. Keep a supporting file with its parent.
-A steering document such as `docs/steering/glossary.md` carries background without an ID.
-Read the steering files whose summaries apply to your decision.
+A background document such as `docs/reference/background/glossary.md` explains terminology.
+Look in `docs/direction/steering/` for project values and goals. Check `docs/direction/intents/`
+for an intent record before asking someone to settle the same trade-off again.
 
 To connect an action to a specific item in a UX document, end the list item under Content with
 ` {#item:files}` and the Trigger cell under Interactions with ` {item:files}`.
@@ -66,7 +68,7 @@ stays visible. Add `--history` to `devkit docs list` or `devkit docs search` to 
 
 When retiring a Living Spec document, change its status to `retired` and move it under the same docs root's
 `_archive/` in one change. Preserve the rest of the path, ID and aliases. Move supporting files with their
-parent and repair links. For example, a done milestone goes in `docs/_archive/roadmap/`. The logical
+parent and repair links. For example, a done milestone goes in `docs/_archive/work/roadmap/`. The logical
 path omits `_archive/` when determining ownership, while lookups report the file's actual location.
 
 ## Inspect a rule and its evidence
@@ -85,6 +87,14 @@ It says nothing about whether the test passed. `unlinked` means no counted test 
 `planned` and `partial` take priority over those labels. If a missing evidence source could change
 an otherwise unlinked result, `status=-` leaves the result open.
 
+## Check a rule shared across capabilities
+
+An invariant document in `docs/direction/invariants/` gives a shared rule one home.
+Use `uv run devkit docs show INV-ID#slug` with the rule’s ID. If the document has a model,
+`uv run devkit docs model check INV-ID` runs its configurations. A full run with the expected
+outcomes writes `record.json`. A run with `--only` leaves the record untouched.
+The record covers the model inputs. Check the implementation separately.
+
 ## Leave a temporary observation
 
 A volatile remark records a caveat, diagnostic hint, unverified environment or boundary without a next action.
@@ -94,11 +104,12 @@ To resolve it, remove its file under `remarks/<area>/` in an authored change. Si
 
 ## Sources
 
-- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-docs-bundle.md)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-model.md)
-- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-documentation-ownership.md)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-search.md)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-namespaces.md)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md)
-- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-volatile-remarks.md)
+- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-model.md)
+- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-search.md)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-namespaces.md)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-contract-evidence.md)
+- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-volatile-remarks.md)
+- [CAP-DOCS-invariant-models](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-invariant-models.md)

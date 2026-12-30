@@ -4,13 +4,13 @@ sources:
   CAP-HARN-agent-guidance: null
   UC-research-an-idea-and-shape-a-roadmap: null
 title: 아이디어 조사와 로드맵 구체화하기
-translated_from: en/journeys/research-an-idea-and-shape-a-roadmap.md@0faf1522bbcbb188
+translated_from: en/journeys/research-an-idea-and-shape-a-roadmap.md@a45a4c75eb140bb0
 ---
 
 # 아이디어 조사와 로드맵 구체화하기
 
 <!-- handbook:provenance -->
-> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `dcbf48eec3e8` 기준 devkit `v0.4.0` 스냅숏이며 2026-12-30에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -28,7 +28,7 @@ translated_from: en/journeys/research-an-idea-and-shape-a-roadmap.md@0faf1522bbc
    승인된 실험의 작업 지시에는 실행 환경과 방법, 변경을 허용한 경로를 명시합니다.
 3. 조정자는 실제 반환 결과를 확인하고 중요한 누락·모순에 대해 출처를 다시 엽니다.
    대안의 전제를 구분하고 관찰·추론·가정·미확인 사항을 나눕니다.
-4. 유용한 종합과 안정적인 근거를 `docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` 아래 하나의 자료(material)로 보존합니다.
+4. 유용한 종합과 안정적인 근거를 `docs/reference/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` 아래 하나의 자료(material)로 보존합니다.
    인덱스는 `id: MAT-<slug>`와 `Status: complete` 또는 `partial`을 가집니다.
 5. 결과는 자료, 근거의 한계와 다음 결정을 알려 줍니다. 이후 제안·스펙·결정·적응형 개발 현재 컨텍스트가 ID를 인용하기 전에
    프로젝트 Git 정책에 따라 커밋합니다.
@@ -55,6 +55,6 @@ translated_from: en/journeys/research-an-idea-and-shape-a-roadmap.md@0faf1522bbc
 
 ## 출처
 
-- [UC-research-an-idea-and-shape-a-roadmap](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-research-an-idea-and-shape-a-roadmap.md) (영어 원문)
-- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-deep-research.md) (영어 원문)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [UC-research-an-idea-and-shape-a-roadmap](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-research-an-idea-and-shape-a-roadmap.md) (영어 원문)
+- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-deep-research.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)

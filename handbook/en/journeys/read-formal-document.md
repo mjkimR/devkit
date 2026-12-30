@@ -1,19 +1,19 @@
 ---
 sources:
-  CAP-VIEW-repository-viewer: ba33da469ab16d030212914764daff922f278076
-  UC-read-formal-document: 40fe92598138f7bc3e7ee2232d292fdbd95e8ec3
+  CAP-VIEW-repository-viewer: 714ff56ec8662477c87d54af98535af4408df145
+  UC-read-formal-document: 2bd8b13407cba68b858ba881c6be5724a67cac08
 title: Read a formal document
 ---
 
 # Read a formal document
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
 
-1. In [the viewer](../areas/viewer.md), open a design, domain or operations document in **Files**.
+1. In [the viewer](../areas/viewer.md), open a design, domain, operations or invariant document in **Files**.
    For a proposal or spec, choose its bundle in **Proposals** or **Specs**. Clear the filters if the list is empty.
 2. Check the canonical ID, status and source above the body. A retired document is available for historical context.
 3. Follow an incoming or outgoing reference to see related work. Historical origin appears separately.
@@ -28,5 +28,5 @@ Changing repositories cancels pending reads.
 
 ## Sources
 
-- [UC-read-formal-document](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/viewer/UC-read-formal-document.md)
-- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/viewer/CAP-VIEW-repository-viewer.md)
+- [UC-read-formal-document](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/viewer/UC-read-formal-document.md)
+- [CAP-VIEW-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/viewer/CAP-VIEW-repository-viewer.md)

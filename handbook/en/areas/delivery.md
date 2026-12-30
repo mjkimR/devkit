@@ -1,38 +1,38 @@
 ---
 sources:
-  CAP-DLV-adaptive-development: 6ea997298493339e10854c4083cc7bac51830c2f
-  CAP-DLV-adaptive-kernel: a167fa7113dfb365b26f6693cbe6d773279a2871
-  CAP-DLV-agent-dispatch: 143c9d3e65f140911dbcb19137a7ce4c82fa8e9a
-  CAP-DLV-backlog-and-milestones: 825857a178f18687f9de0b75a098a7611e42f7a8
-  CAP-DLV-cli-and-output: c30f5cc41988662c6fdbaab6a0b034ceaeb6d191
-  CAP-DLV-codex-dispatch: fd9dd5c64f30badc7995b3d5f4b9beacabea176b
-  CAP-DLV-deep-research: abdecf11e18e8a7f4e41064149a173f2332b45fa
-  CAP-DLV-delivery-roles: 0e7d6275c7d55544d71cab70f08f8c40cdaf10f0
-  CAP-DLV-delivery-workflows: 49e557377a0aff8ba29a9c83a2534cbc0c1dc67d
+  CAP-DLV-adaptive-development: 85fd8614744e2c3d762d8f3ec65aa41e113f0016
+  CAP-DLV-adaptive-kernel: 4f932d53e520fe8fe34cad21510a214f0e7fb7ae
+  CAP-DLV-agent-dispatch: 11003c361a29bb6de7dbc261e5c5207bf7facb02
+  CAP-DLV-backlog-and-milestones: eb8ecaf3e72a33fe57b73f7c3a60e2e1828547a2
+  CAP-DLV-cli-and-output: 7f63e3ffe2dc0a25b432b635a4ac00f92d57c5ff
+  CAP-DLV-codex-dispatch: 6d6d9f07505bd00b7e8095e3e27f80a017b107a3
+  CAP-DLV-deep-research: 8b1f88462f5f7b6741468724ec9655a19e16d006
+  CAP-DLV-delivery-roles: 525dbc4a57c1b913698b1c5c4153ac2e2ac1fd45
+  CAP-DLV-delivery-workflows: 24df8421f884de1af1a703ff3cefd0bb1228eff1
   CAP-DLV-design-exploration: 1fc1acf3a11236a76debe35b627609b8473abd9e
-  CAP-DLV-human-interaction: 6497cb8c2424af729974b423a79d66797c42f5ee
+  CAP-DLV-human-interaction: 6384d5bc37f75c9b48a0d6a05b27fee07b5e2c26
   CAP-DLV-idea-discovery: 0d596896b5aff78905bea9b850a4e3f575276779
-  CAP-DLV-maintenance-sweep: 81ff7aca1b36e0eef47c3d74f9800d67cf988456
+  CAP-DLV-maintenance-sweep: 76950c08378920e113c424b5c7d02baa62b74736
   CAP-DLV-pilot-debrief: fad344645f67fd6e08699bab7c56f1669807cefa
-  CAP-DLV-project-policy: e5492926f23dd543a038e9c30bccae3d6e666a9c
-  CAP-DLV-proposal-acceptance: ba08487140d280a4b2d4cc565477da34b7c73bb2
-  CAP-DLV-proposal-authoring: 42c67aa82ff40b25cdc840a25712fe42529a0994
-  CAP-DLV-proposal-handoff: b6488cb5652bcb0e2bacd9481a40c4ced70dc862
-  CAP-DLV-proposal-planning: d9918d4f58363bf459667fe594de1669cf01139d
-  CAP-DLV-release-handbook: c1a06e94c66b2be876f1bd4a94571441ca0df523
-  CAP-DLV-sdd-baseline-adoption: 43b32954acce7b806165f60c2dfbd75daa5ce0f4
-  CAP-DLV-spec-bundles: bd5de3d10c15cf096451e338712ab62ebfe49d5f
-  CAP-DLV-uiux-improvement: 6fb0c6e1f2511001248bb8178075fbbb60f44116
+  CAP-DLV-project-policy: 9c1376afd7ba1e0e48731c1b3dc36ab5699bc3e9
+  CAP-DLV-proposal-acceptance: 1983ef06561ffadf038ab30ae7be3b7e78efbfcc
+  CAP-DLV-proposal-authoring: ef0c1488c532d3e179412550ad92c89fab5573b0
+  CAP-DLV-proposal-handoff: e0e1d1878ef6bba2b7dfed4b6d449684204828a8
+  CAP-DLV-proposal-planning: 2c9919f9ab7f1c266fd3b16b3cd2671be0104585
+  CAP-DLV-release-handbook: e925ea890539690137e0ff12506a40e17afe9ac6
+  CAP-DLV-sdd-baseline-adoption: f484d0aafde76d17eabe083bb1c92e58851f133e
+  CAP-DLV-spec-bundles: 9de831ec11ad09c78f3423c05b8ae315f23b4860
+  CAP-DLV-uiux-improvement: cfddd228a90279ea9489af7d30799fd3dda3fa1f
   CAP-DLV-workflow-definitions: 3eb1c6fb5ae155fe69b3aee6b82d13ecc9331173
-  CAP-DLV-workflow-envelopes: ed392f96b1a03c4d80bf4892a2f4c8a8e024759b
-  CAP-DLV-workflow-orchestration: 0d17deb3f82453a4032f7ce02d1bdac6e68048f9
+  CAP-DLV-workflow-envelopes: 4845dc511b192cae5386746433a5e724475f8075
+  CAP-DLV-workflow-orchestration: 9d43a87bf751384ae9685ad25c3e82cacaded331
 title: Delivery
 ---
 
 # Delivery
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -65,10 +65,12 @@ change in the result. A reason that cannot be verified becomes a finding. Adapti
 
 ## Queue work and settle a proposal
 
-Work you want to start later goes into the repository Backlog as a neutral request under `docs/proposals/PROP-<slug>/`.
+Work you want to start later goes into the repository Backlog as a neutral request under `docs/work/proposals/PROP-<slug>/`.
 SDD and adaptive development share this Backlog. A request belongs to neither approach until pickup.
 Use `/spec-next` to resume work or find a request or draft whose prerequisites are met.
-Milestones group related work. You decide when to activate, close or drop one.
+To group proposals, put each exact proposal ID in the milestone’s `proposals` list.
+Each proposal can belong to one milestone. Specs stay outside the list. Before closing a milestone,
+check the delivered results, including those of proposals that have left the list.
 If parts of a draft can ship and roll back independently, consider splitting it. Size is only an estimate.
 
 At pickup, your explicit entry or the project default sets the approach.
@@ -136,7 +138,7 @@ uv run devkit adaptive plan --tier batch --base <rev>
 
 These commands describe the work. The Host runs the checks. At the task tier, the Host audits each writer's
 changes against the assigned boundary and runs the applicable checks. At the batch tier, the Host verifies the
-combined result, obtains an independent review and updates the project documents and `.devkit/adaptive-dev.md`.
+combined result, chooses any further review and updates the project documents and `.devkit/adaptive-dev.md`.
 Run `uv run devkit adaptive context check` to check the current record.
 
 An Adaptive workspace taken from the Backlog can be paused and resumed under its original task. On completion, it
@@ -153,11 +155,11 @@ The project stays in adaptive development while you verify retained behavior and
 
 | Goal | Entry |
 | --- | --- |
-| Clarify an idea or compare evidence | `/discovery` refines an idea in conversation. `/deep-research` retains sourced results under `docs/materials/`. |
+| Clarify an idea or compare evidence | `/discovery` refines an idea in conversation. `/deep-research` retains sourced results under `docs/reference/materials/`. |
 | Explore a mechanism or improve an interface | `/design-explore` compares designs. `/app-uiux-improve` can implement an approved interface change. |
 | Compare agents’ answers | With `devkit-dispatch`, a separate `acpx` runtime and installed targets, `devkit dispatch compare` sends the same input to each target. Use `devkit dispatch status` to inspect saved results, including partial output. |
 | Delegate to a headless Codex session | With `devkit-dispatch`, `devkit codex status` lists live runs. An Antigravity lead can use `/orchestrate-codex` through the user's global devkit tool. |
-| Inspect maintenance costs | [Run a maintenance sweep](../journeys/run-a-maintenance-sweep.md) with `/code-sweep`. You decide on verified findings in one round. Applying changes is a separate task. |
+| Inspect maintenance costs | [Run a maintenance sweep](../journeys/run-a-maintenance-sweep.md) with `/kit-code-sweep`. You decide on verified findings in one round. Applying changes is a separate task. |
 | Understand friction in a session | [Debrief the session](../journeys/debrief-an-agent-session.md) with `/pilot-debrief`. Use `/pilot-debrief start` to collect observations as you work. |
 
 During release preparation, request `devkit-dev/handbook` to refresh these pages from the Living Spec.
@@ -165,29 +167,29 @@ Each page identifies the release it describes.
 
 ## Sources
 
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md)
-- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
-- [CAP-DLV-agent-dispatch](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-agent-dispatch.md)
-- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md)
-- [CAP-DLV-cli-and-output](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-cli-and-output.md)
-- [CAP-DLV-codex-dispatch](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-codex-dispatch.md)
-- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-deep-research.md)
-- [CAP-DLV-delivery-roles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-roles.md)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md)
-- [CAP-DLV-design-exploration](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-design-exploration.md)
-- [CAP-DLV-human-interaction](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-human-interaction.md)
-- [CAP-DLV-idea-discovery](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-idea-discovery.md)
-- [CAP-DLV-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md)
-- [CAP-DLV-pilot-debrief](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-pilot-debrief.md)
-- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-project-policy.md)
-- [CAP-DLV-proposal-acceptance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md)
-- [CAP-DLV-proposal-authoring](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-authoring.md)
-- [CAP-DLV-proposal-handoff](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-handoff.md)
-- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-proposal-planning.md)
-- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-release-handbook.md)
-- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md)
-- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-spec-bundles.md)
-- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-uiux-improvement.md)
-- [CAP-DLV-workflow-definitions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-definitions.md)
-- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
-- [CAP-DLV-workflow-orchestration](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-workflow-orchestration.md)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md)
+- [CAP-DLV-adaptive-kernel](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-kernel.md)
+- [CAP-DLV-agent-dispatch](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-agent-dispatch.md)
+- [CAP-DLV-backlog-and-milestones](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-backlog-and-milestones.md)
+- [CAP-DLV-cli-and-output](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-cli-and-output.md)
+- [CAP-DLV-codex-dispatch](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-codex-dispatch.md)
+- [CAP-DLV-deep-research](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-deep-research.md)
+- [CAP-DLV-delivery-roles](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-delivery-roles.md)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md)
+- [CAP-DLV-design-exploration](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-design-exploration.md)
+- [CAP-DLV-human-interaction](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-human-interaction.md)
+- [CAP-DLV-idea-discovery](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-idea-discovery.md)
+- [CAP-DLV-maintenance-sweep](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-maintenance-sweep.md)
+- [CAP-DLV-pilot-debrief](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-pilot-debrief.md)
+- [CAP-DLV-project-policy](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-project-policy.md)
+- [CAP-DLV-proposal-acceptance](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-proposal-acceptance.md)
+- [CAP-DLV-proposal-authoring](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-proposal-authoring.md)
+- [CAP-DLV-proposal-handoff](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-proposal-handoff.md)
+- [CAP-DLV-proposal-planning](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md)
+- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-release-handbook.md)
+- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md)
+- [CAP-DLV-spec-bundles](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-spec-bundles.md)
+- [CAP-DLV-uiux-improvement](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-uiux-improvement.md)
+- [CAP-DLV-workflow-definitions](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-workflow-definitions.md)
+- [CAP-DLV-workflow-envelopes](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-workflow-envelopes.md)
+- [CAP-DLV-workflow-orchestration](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-workflow-orchestration.md)

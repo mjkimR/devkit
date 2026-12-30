@@ -8,14 +8,15 @@ sources:
   CAP-HARN-command-design: null
   CAP-HARN-command-mount: null
   CAP-HARN-isolated-execution: null
+  CAP-HARN-shared-code: null
 title: 하네스
-translated_from: en/areas/harness.md@1a3629f799ab7ecd
+translated_from: en/areas/harness.md@f4051fffee330893
 ---
 
 # 하네스
 
 <!-- handbook:provenance -->
-> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `dcbf48eec3e8` 기준 devkit `v0.4.0` 스냅숏이며 2026-12-30에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -37,6 +38,13 @@ translated_from: en/areas/harness.md@1a3629f799ab7ecd
 
 규칙 위반의 원인을 살펴보려면 `uv run devkit rules explain <RULE-id>`를 사용합니다. 안내 문구는 달라질 수 있으므로 자동화할 때는 고정된 코드를 비교하거나 지원하는 명령에서 `--format json`을 지정합니다.
 
+## 재사용할 코드 찾기
+
+도우미 함수를 추가하기 전에 `uv run devkit shared map --for <directory>`로 공유 코드 지도(Shared code map)를 엽니다.
+`--topic <name>`을 추가해 공유 심벌(Shared symbol)마다 `USE_WHEN`과 `NOT_WHEN`을 비교합니다.
+구현을 읽고 입력, 오류와 부수 효과를 확인합니다. 알맞은 주제가 없으면 `--functions`를 사용합니다.
+표시 형식과 중복된 Python 함수를 검사하려면 `harness:shared-code`를 선택합니다.
+
 ## 실행 방법 선택하기
 
 저장소 규칙을 검사하려면 `uv run devkit rules check`를 실행합니다. 다른 작업을 이어 가면서 특정 커밋에서 프로젝트 명령을 실행하려면 [격리된 명령 실행하기](../journeys/execute-an-isolated-command.md)를 참고하세요. 현재 체크아웃에서 동기 실행 결과를 받으려면 [컴팩트 출력(Compact output)](compact.md)을 참고하세요.
@@ -45,11 +53,12 @@ translated_from: en/areas/harness.md@1a3629f799ab7ecd
 
 ## 출처
 
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
-- [CAP-HARN-command-mount](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-command-mount.md) (영어 원문)
-- [CAP-HARN-command-design](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-command-design.md) (영어 원문)
-- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-isolated-execution.md) (영어 원문)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-08-1-agent-output.md) (영어 원문)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md) (영어 원문)
+- [CAP-HARN-command-mount](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-command-mount.md) (영어 원문)
+- [CAP-HARN-command-design](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-command-design.md) (영어 원문)
+- [CAP-HARN-isolated-execution](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-isolated-execution.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/governance/CAP-GOV-spec-rules.md) (영어 원문)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-08-1-agent-output.md) (영어 원문)
+- [CAP-HARN-shared-code](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-shared-code.md) (영어 원문)

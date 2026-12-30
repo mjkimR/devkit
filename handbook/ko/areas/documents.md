@@ -6,16 +6,17 @@ sources:
   CAP-DOCS-document-model: null
   CAP-DOCS-document-search: null
   CAP-DOCS-documentation-ownership: null
+  CAP-DOCS-invariant-models: null
   CAP-DOCS-namespaces: null
   CAP-DOCS-volatile-remarks: null
 title: 문서
-translated_from: en/areas/documents.md@5c226c2067bda36d
+translated_from: en/areas/documents.md@9c4ae5b342deefdc
 ---
 
 # 문서
 
 <!-- handbook:provenance -->
-> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `dcbf48eec3e8` 기준 devkit `v0.4.0` 스냅숏이며 2026-12-30에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 [핸드북](../README.md)
@@ -36,8 +37,9 @@ translated_from: en/areas/documents.md@5c226c2067bda36d
 | 이런 상황에서는 어떻게 해야 하나요? | 운영 가이드에서 해당 절차를 관리하는 문서로 안내합니다. |
 
 독립적으로 관리할 세부 문서에는 별도 ID를 부여합니다. 지원 파일은 상위 문서와 함께 둡니다.
-`docs/steering/glossary.md` 같은 스티어링 문서(Steering document)는 ID 없이 배경 정보를 담습니다.
-요약을 보고 지금 내릴 결정과 관련된 파일을 읽습니다.
+`docs/reference/background/glossary.md` 같은 배경 문서(Background document)에서 용어를 확인합니다.
+프로젝트의 가치와 목표는 `docs/direction/steering/`에서 찾습니다. 같은 선택을 다시 묻기 전에
+`docs/direction/intents/`에 의도 기록(Intent record)이 있는지 확인합니다.
 
 UX 문서에서 특정 항목과 동작을 연결하려면 Content 목록 항목 끝에 ` {#item:files}`를,
 Interactions 표의 Trigger 셀 끝에 ` {item:files}`를 붙입니다.
@@ -67,7 +69,7 @@ Interactions 표의 Trigger 셀 끝에 ` {item:files}`를 붙입니다.
 
 Living Spec 문서를 폐기할 때는 상태를 `retired`로 바꾸면서 해당 문서 루트 보관소(Docs-root archive)인
 `_archive/` 아래로 옮깁니다. 나머지 경로와 ID, 별칭은 유지합니다. 지원 파일도 상위 문서와 함께 옮기고 링크를 고칩니다.
-예를 들어 완료한 마일스톤은 `docs/_archive/roadmap/`에 둡니다. 소유 범위를 판별하는 논리 경로(Logical path)에서는
+예를 들어 완료한 마일스톤은 `docs/_archive/work/roadmap/`에 둡니다. 소유 범위를 판별하는 논리 경로(Logical path)에서는
 `_archive/`를 빼고, 조회 결과에는 실제 파일 위치를 표시합니다.
 
 ## 규칙과 테스트 근거 확인하기
@@ -86,6 +88,14 @@ uv run devkit docs evidence CAP-DOCS-document-model --status unlinked
 `planned`와 `partial`이 두 상태보다 우선합니다. 누락된 근거 출처에 따라 `unlinked` 판정이 달라질 수 있으면
 `status=-`로 표시해 판단을 보류합니다.
 
+## 여러 기능에 걸친 규칙 확인하기
+
+공통 규칙은 `docs/direction/invariants/`의 불변 조건 문서(Invariant document) 한 곳에서 관리합니다.
+규칙 ID를 넣어 `uv run devkit docs show INV-ID#slug`를 실행합니다. 모델이 있으면
+`uv run devkit docs model check INV-ID`로 각 구성을 검사합니다. 전체 실행 결과가 예상과 일치하면
+모델 실행 기록(Model run record) `record.json`을 씁니다. `--only`를 쓰면 기록을 그대로 둡니다.
+기록은 모델 입력에 대한 근거이므로 구현은 따로 확인합니다.
+
 ## 일시적인 상황 기록하기
 
 임시 메모(Volatile remark)에는 후속 조치가 없는 주의 사항, 진단 단서, 검증하지 않은 환경이나 제약을 기록합니다.
@@ -95,11 +105,12 @@ uv run devkit docs evidence CAP-DOCS-document-model --status unlinked
 
 ## 출처
 
-- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-docs-bundle.md) (영어 원문)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
-- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-documentation-ownership.md) (영어 원문)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
-- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-contract-evidence.md) (영어 원문)
-- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-volatile-remarks.md) (영어 원문)
+- [CAP-DOCS-docs-bundle](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md) (영어 원문)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-model.md) (영어 원문)
+- [CAP-DOCS-documentation-ownership](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-documentation-ownership.md) (영어 원문)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md) (영어 원문)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-search.md) (영어 원문)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-namespaces.md) (영어 원문)
+- [CAP-DOCS-contract-evidence](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-contract-evidence.md) (영어 원문)
+- [CAP-DOCS-volatile-remarks](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-volatile-remarks.md) (영어 원문)
+- [CAP-DOCS-invariant-models](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-invariant-models.md) (영어 원문)

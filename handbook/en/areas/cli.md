@@ -1,16 +1,16 @@
 ---
 sources:
-  ARCH-05-3-command-plugins: ac21c6772ca7a3a8e11971cfd65624afc8485be6
-  ARCH-08-1-agent-output: 2b2baaab9067f27b211e688778862e6e8e6dd458
-  CAP-ADV-agent-advisory-protocol: fcd93e0b6391f829e0833add2b1201bbcf0e419b
-  CAP-CLI-agent-cli-toolkit: 2def4faf9510ba7a98fbe5904341ad55281142ca
+  ARCH-05-3-command-plugins: 585dc5311bf973f538dcd2899ed922b2a22c2133
+  ARCH-08-1-agent-output: 35a38a8e1b109cc0767ef01b1f5c0f1af72f7af3
+  CAP-ADV-agent-advisory-protocol: 75a35cb5d91962b4b596ef94e91d194a924af6ef
+  CAP-CLI-agent-cli-toolkit: 0a1d3328e7c7e94a9e4e3924f04977ab4e7f56cd
 title: Agent-first CLI toolkit
 ---
 
 # Agent-first CLI toolkit
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -57,7 +57,7 @@ For your own tool, select `uv run devkit add cli-tool` from `devkit-catalog`. Th
 
 ## Sources
 
-- [ARCH-05-3-command-plugins](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-05-3-command-plugins.md)
-- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-08-1-agent-output.md)
-- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md)
-- [CAP-CLI-agent-cli-toolkit](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md)
+- [ARCH-05-3-command-plugins](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-05-3-command-plugins.md)
+- [ARCH-08-1-agent-output](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-08-1-agent-output.md)
+- [CAP-ADV-agent-advisory-protocol](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md)
+- [CAP-CLI-agent-cli-toolkit](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/cli/CAP-CLI-agent-cli-toolkit.md)

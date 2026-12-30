@@ -1,18 +1,18 @@
 ---
 sources:
   ADR-repository-viewer: 03ec044583fc80329b9ceb0009e92bf68436a59a
-  CAP-DOCS-document-lookup: c52d4d86380d2d79efdc2706986e3c44d7df26a6
-  CAP-DOCS-document-model: 8f3d59e91f4078c12a29059da83f0398d16ddf41
-  CAP-DOCS-document-search: 32c3a197358562df072dfc395612682785f28677
-  CAP-DOCS-namespaces: 70df69e04ebc6f2893cb8beb5eff4bf89388d7d0
-  UC-find-the-right-documents: e509c3bcb7ccafef74d3749d11803be4415dab84
+  CAP-DOCS-document-lookup: 5760ddfb4eb9e2c3acff25445b0c56fa9a5b4815
+  CAP-DOCS-document-model: 2256821eb03e9c7fe2173f56835a5c35cd0468ef
+  CAP-DOCS-document-search: 557e6c51c3eea6d14902d43a9635a185357781d0
+  CAP-DOCS-namespaces: c8289a411a7cc599c4af67087ebfd298dc6b9d6d
+  UC-find-the-right-documents: ddea35bf79b83613b351710d1cc64733146f7ba7
 title: Find the right documents
 ---
 
 # Find the right documents
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -59,6 +59,15 @@ Omit `--depth` in both views.
 Only custom read-only Cypher queries need the optional graph engine.
 Run `uv run devkit docs graph schema` for the supported relationships and a query example.
 
+For several lookups, give each request a `seed`. To compare incoming and outgoing links, run
+`uv run devkit docs graph paths --batch '[{"seed":"CAP-DOCS-document-model","direction":"in"},{"seed":"CAP-DOCS-document-model","direction":"out"}]'`.
+
+## Find a reusable observation
+
+Search with `uv run devkit docs search "query" --kind knowledge`. Keep each hit’s `address`.
+Two entries can share a document ID and file. Open the exact entry with `uv run devkit docs show <address>`
+and check its sources before relying on it. For a list of files, use `uv run devkit docs list knowledge`.
+
 ## Widen the search if needed
 
 - Inside a registered package, `list` and `search` include its namespace and global documents.
@@ -74,9 +83,9 @@ Run `uv run devkit docs graph schema` for the supported relationships and a quer
 
 ## Sources
 
-- [UC-find-the-right-documents](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/documents/UC-find-the-right-documents.md)
-- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-lookup.md)
-- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-model.md)
-- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-document-search.md)
-- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/documents/CAP-DOCS-namespaces.md)
-- [ADR-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/decisions/2026-11/20261102-repository-viewer.md)
+- [UC-find-the-right-documents](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/documents/UC-find-the-right-documents.md)
+- [CAP-DOCS-document-lookup](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-lookup.md)
+- [CAP-DOCS-document-model](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-model.md)
+- [CAP-DOCS-document-search](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-document-search.md)
+- [CAP-DOCS-namespaces](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/documents/CAP-DOCS-namespaces.md)
+- [ADR-repository-viewer](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/direction/decisions/2026-11/20261102-repository-viewer.md)

@@ -10,13 +10,13 @@ sources:
   CAP-DLV-release-handbook: null
   CAP-DLV-sdd-baseline-adoption: null
 title: devkit 핸드북
-translated_from: en/README.md@76bd99651795fc9c
+translated_from: en/README.md@c2abf8f95cab10d8
 ---
 
 # devkit 핸드북
 
 <!-- handbook:provenance -->
-> 소스 커밋 `16248adfb316` 기준 devkit `v0.3.0` 스냅숏이며 2026-12-24에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
+> 소스 커밋 `dcbf48eec3e8` 기준 devkit `v0.4.0` 스냅숏이며 2026-12-30에 생성되었습니다. 내용이 다르면 `docs/`의 Living Spec이 우선하며, 이 페이지는 다음 갱신 전까지 바뀌지 않습니다.
 <!-- /handbook:provenance -->
 
 devkit을 쓰면 Codex, Claude Code, Antigravity 같은 코딩 에이전트가 같은 지침과 검사 기준에 따라 작업합니다.
@@ -119,12 +119,12 @@ devkit을 쓰면 Codex, Claude Code, Antigravity 같은 코딩 에이전트가 �
 
 ## 출처
 
-- [ARCH-01-introduction-and-goals](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-01-introduction-and-goals.md) (영어 원문)
-- [ARCH-03-context](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-03-context.md) (영어 원문)
-- [ARCH-05-1-containers](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/architecture/ARCH-05-1-containers.md) (영어 원문)
-- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-content-packages.md) (영어 원문)
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
-- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
-- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
-- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-release-handbook.md) (영어 원문)
-- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md) (영어 원문)
+- [ARCH-01-introduction-and-goals](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-01-introduction-and-goals.md) (영어 원문)
+- [ARCH-03-context](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-03-context.md) (영어 원문)
+- [ARCH-05-1-containers](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/system/architecture/ARCH-05-1-containers.md) (영어 원문)
+- [CAP-DIST-content-packages](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-content-packages.md) (영어 원문)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-sync-and-transactions.md) (영어 원문)
+- [CAP-DLV-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-adaptive-development.md) (영어 원문)
+- [CAP-DLV-delivery-workflows](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-delivery-workflows.md) (영어 원문)
+- [CAP-DLV-release-handbook](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-release-handbook.md) (영어 원문)
+- [CAP-DLV-sdd-baseline-adoption](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/delivery/CAP-DLV-sdd-baseline-adoption.md) (영어 원문)

@@ -1,15 +1,15 @@
 ---
 sources:
-  CAP-DIST-sync-and-transactions: 8d3dcc27372c84a5957c48e4449a7bc1e0e15931
-  CAP-GATE-commit-gates: 6dcf25e2cbd00c5f24cee377edf6fc5f627b70bf
-  CAP-GEN-tracked-artifacts: 264a3f779b3da189da81a4e999f37dd252c6ddd0
+  CAP-DIST-sync-and-transactions: e195a9f7167374fd324338950aa90af2dbe2df41
+  CAP-GATE-commit-gates: ea12b181971a89f6970341371b0af1df2a470f1c
+  CAP-GEN-tracked-artifacts: f82e24cb0c666c7a7a8fa27904b25ca53ce32b52
 title: Generated Files
 ---
 
 # Generated Files
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -107,6 +107,6 @@ and `CAP-DIST-sync-and-transactions`.
 
 ## Sources
 
-- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
-- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/gate/CAP-GATE-commit-gates.md)
-- [CAP-GEN-tracked-artifacts](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/generated/CAP-GEN-tracked-artifacts.md)
+- [CAP-DIST-sync-and-transactions](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/distribution/CAP-DIST-sync-and-transactions.md)
+- [CAP-GATE-commit-gates](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/gate/CAP-GATE-commit-gates.md)
+- [CAP-GEN-tracked-artifacts](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/generated/CAP-GEN-tracked-artifacts.md)

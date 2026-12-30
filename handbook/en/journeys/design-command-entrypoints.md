@@ -1,6 +1,6 @@
 ---
 sources:
-  CAP-HARN-command-design: f5c86e84c01fbc731c688a555c1929af4ac5dd7f
+  CAP-HARN-command-design: 7488168382f9cabf10cedfea7cfab29ea92fce27
   UC-design-command-entrypoints: bb2bf8a8f1c45ded20ae3462b50f2fc2ad325ce0
 title: Design necessary command entry points
 ---
@@ -8,7 +8,7 @@ title: Design necessary command entry points
 # Design necessary command entry points
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -29,5 +29,5 @@ For Python CLI implementation, see [Agent-first CLI toolkit](../areas/cli.md).
 
 ## Sources
 
-- [CAP-HARN-command-design](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-command-design.md)
-- [UC-design-command-entrypoints](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/harness/UC-design-command-entrypoints.md)
+- [CAP-HARN-command-design](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-command-design.md)
+- [UC-design-command-entrypoints](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/harness/UC-design-command-entrypoints.md)

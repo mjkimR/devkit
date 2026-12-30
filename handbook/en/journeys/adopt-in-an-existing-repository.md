@@ -1,9 +1,9 @@
 ---
 sources:
-  CAP-GOV-spec-rules: bb7fc28bb358debab053a40df2f16a57279a42e3
-  CAP-HARN-agent-guidance: 3452c085bf2520803ece39b59d882837513ff294
-  CAP-HARN-command-mount: 9b5ce0832e0c0fab87c54ce60a7b076bddfc85ef
-  UC-adopt-in-an-existing-repository: 3ffd322a9667feedb2acf07b9a8ce31e12c09dc0
+  CAP-GOV-spec-rules: 03f9a6b53b1f069a887f2be0db0740e960f85037
+  CAP-HARN-agent-guidance: 0a59d0863f541e23c71a093754abfad8e925f715
+  CAP-HARN-command-mount: ac91ba5963dabe8071fa28e49918ece5ab0725d1
+  UC-adopt-in-an-existing-repository: 7f1211d7f2f6cab208e4028022b07d6911bc8e27
   UC-adopt-sdd-from-adaptive-development: 6551c0f5aac098cba12495eaeb98050c56a15169
 title: Adopt devkit in an existing repository
 ---
@@ -11,7 +11,7 @@ title: Adopt devkit in an existing repository
 # Adopt devkit in an existing repository
 
 <!-- handbook:provenance -->
-> Snapshot of devkit `v0.3.0` at source commit `16248adfb316`, generated 2026-12-24. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
+> Snapshot of devkit `v0.4.0` at source commit `dcbf48eec3e8`, generated 2026-12-30. The Living Spec under `docs/` prevails on any conflict; this page is not updated between refreshes.
 <!-- /handbook:provenance -->
 
 [Handbook](../README.md)
@@ -20,7 +20,7 @@ To use spec-driven delivery (SDD) for new work while migrating legacy documents 
 
 ## 1. Install and check the project commands
 
-In a project managed with `uv`, follow the [installation guide](https://github.com/mjkimR/devkit/blob/v0.3.0/guides/INSTALL_GUIDE.md) for `devkit-development`. It brings the harness and `devkit-docs`. Use one consistent set of package sources. If the project already has `devkit-spec` or `devkit-adaptive`, first follow the [paired upgrade](https://github.com/mjkimR/devkit/blob/v0.3.0/guides/install/paired-development.md).
+In a project managed with `uv`, follow the [installation guide](https://github.com/mjkimR/devkit/blob/v0.4.0/guides/INSTALL_GUIDE.md) for `devkit-development`. It brings the harness and `devkit-docs`. Use one consistent set of package sources. If the project already has `devkit-spec` or `devkit-adaptive`, first follow the [paired upgrade](https://github.com/mjkimR/devkit/blob/v0.4.0/guides/install/paired-development.md).
 
 ```sh
 uv run devkit add development
@@ -36,7 +36,7 @@ Confirm that the shared approach is `sdd`. Check that `development` and `docs` a
 
 ## 2. Separate legacy material
 
-Review the initial rule findings. If the legacy files need to move, request the `brownfield-adoption` playbook or confirm its offer. Review the proposed file list, keeping formal documents and their supporting files together. The agent moves selected legacy Markdown to `docs/materials/_legacy/` and repairs references.
+Review the initial rule findings. If the legacy files need to move, request the `brownfield-adoption` playbook or confirm its offer. Review the proposed file list, keeping formal documents and their supporting files together. The agent moves selected legacy Markdown to `docs/reference/materials/_legacy/` and repairs references.
 
 If a tool depends on the original location, decide which file to defer. Record your reason directly above the corresponding `.devkit/config.toml` entry. Keep the rules intact.
 
@@ -46,8 +46,8 @@ Rerun `uv run devkit rules check` and review the moves separately from content r
 
 ## Sources
 
-- [UC-adopt-in-an-existing-repository](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/harness/UC-adopt-in-an-existing-repository.md)
-- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md)
-- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-agent-guidance.md)
-- [CAP-HARN-command-mount](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/harness/CAP-HARN-command-mount.md)
-- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.3.0/docs/capabilities/governance/CAP-GOV-spec-rules.md)
+- [UC-adopt-in-an-existing-repository](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/harness/UC-adopt-in-an-existing-repository.md)
+- [UC-adopt-sdd-from-adaptive-development](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/usecases/delivery/UC-adopt-sdd-from-adaptive-development.md)
+- [CAP-HARN-agent-guidance](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-agent-guidance.md)
+- [CAP-HARN-command-mount](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/harness/CAP-HARN-command-mount.md)
+- [CAP-GOV-spec-rules](https://github.com/mjkimR/devkit/blob/v0.4.0/docs/behavior/capabilities/governance/CAP-GOV-spec-rules.md)
