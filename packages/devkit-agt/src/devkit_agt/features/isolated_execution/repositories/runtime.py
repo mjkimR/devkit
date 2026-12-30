@@ -147,21 +147,23 @@ def _discover(
             groups.remove(group)
 
     for pid in list(known):
+        current = table.get(pid)
+        if current is not None and same(known[pid], current):
+            # A child can create a new group after its first observation.
+            groups.add(current["pgid"])
+            continue
         if pid in groups:
             # Keep the original leader birth even while only orphans remain.
             continue
-        if pid in table:
-            if same(known[pid], table[pid]):
-                continue
-            # A different birth ends the old identity. The replacement must
-            # qualify on its own through ancestry or current group membership.
-        else:
+        if current is None:
             try:
                 os.getpgid(pid)
             except ProcessLookupError:
                 pass
             else:
                 continue
+        # An absent PID or a different birth ends the ordinary identity.
+        # Any replacement must qualify independently below.
         del known[pid]
 
     changed = True
