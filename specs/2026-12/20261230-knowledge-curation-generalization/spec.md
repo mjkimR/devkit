@@ -2,7 +2,7 @@
 id: SPEC-knowledge-curation-generalization
 title: Share evidence-based Knowledge curation across workflows
 summary: Curate Knowledge only on user request or in a workflow that explicitly enables automatic curation. Provide an explicit kit-knowledge entry for conversation experience and designated Materials.
-status: in-progress
+status: completed
 created: 2026-12-30
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance, CAP-DIST-essential-bundle]
 related_usecases: []
