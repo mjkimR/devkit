@@ -103,10 +103,11 @@ composition retains helpers such as `sync_project`, `load_bundle`, `plan_bundle`
 `get_project_listing`. CLI adapters expose these operations through use cases; internal services MUST NOT
 import transport code.
 
-Built-in data bundles live under `devkit_dist.bundles`: `devkit` (distribution guidance only), `advisory` and
-`git_commits`. devkit-essential registers `essential` for shared delegation and user-invoked skills.
+Built-in data bundles live under `devkit_dist.bundles`: `devkit` (distribution guidance only), `advisory`,
+`context_reminder` and `git_commits`. The reminder service lives in `devkit_dist.features.host`.
+devkit-essential registers `essential` for shared delegation and user-invoked skills.
 The harness and authoring bundles belong to `devkit_agt.bundles`. Bundle names presented to consumers
-remain `devkit`, `advisory`, `git-commits`, `harness` and `authoring`. Output and exit codes follow
+are `devkit`, `advisory`, `context-reminder`, `git-commits`, `harness` and `authoring`. Output and exit codes follow
 `ARCH-08-1-agent-output` and the [reference conventions](../../reference/development/reference/distribution.md#1-quick-start).
 
 ## Configurable content rendering

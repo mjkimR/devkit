@@ -2,28 +2,28 @@
 
 On change or reuse see "Recheck affected work" in
 `.devkit/managed/development/context/working-context.md` even without notes.
-Optional notes within read scope:
-"After loss run `uv run devkit context refresh` without input. Before acting let the Host confirm or reissue the brief.
-Use `context refresh --confirm` only with independent evidence."
-Give `moonshot-designer` only the brief, without a reminder, note or receipt.
+If read scope allows optional notes:
+"After loss reload guidance. Even without a hook or remembered assignment, run `uv run devkit context refresh` without input. Before acting have the Host confirm or reissue the brief.
+`context refresh --confirm` requires independent evidence."
+`moonshot-designer`: brief only, without a reminder, note or receipt.
 
 | Field | Content |
 | :--- | :--- |
 | `task_goal` | One goal |
 | `relevant_files` | Files, AC, non-goals, ADRs |
-| `settled_decisions` | **Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role except `moonshot-designer`, settled proposal and PADR decisions included. For early Scout evidence give only known constraints and sources under **Do not re-ask** |
+| `settled_decisions` | **Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role except `moonshot-designer`, including settled proposal and PADR decisions. Early Scout evidence: only known constraints and sources under **Do not re-ask** |
 | `allowed_boundaries` | Declared read, write and denied paths |
 | `changed_paths` | Review roles: `changed_paths` of `devkit spec worker inspect --format json`, or `git diff --no-renames --name-only <base> <head>` |
-| `diff_scope` | Reviewers, workers and scouts get base and head (one snapshot: HEAD twice). |
-| `expected_output_format` | Summary, comparison table, envelope or docs diff |
+| `diff_scope` | Reviewers, workers, scouts: base and head (snapshot: HEAD twice). |
+| `expected_output_format` | Summary, table, envelope or docs diff |
 
 | Role | `relevant_files` | Also pass |
 | --- | --- | --- |
-| `scout` | Starting points | See Early Scout evidence below. For artifacts pass the `materials/` path and require full backticked document IDs |
+| `scout` | Starting points | See Early Scout evidence. For artifacts give `materials/` path and require full backticked document IDs |
 | `challenger` | Proposal or spec, AC, non-goals, ADRs, capabilities and invariant documents as paths; at `high` the `scout` list | `activity-effort` |
-| `code-reviewer` | `spec.md`, `plan.md`, `tasks.md`, touched capabilities, invariant documents and ADRs | Your check results; `activity-effort`; an ignored probe path inside the worktree for throwaway probe tests, preparing one if none exists, and this round's own subdirectory of it (e.g. `<probe path>/review-NN/`), or for a lens leaf its lens's subdirectory within it |
-| `ux-reviewer` | The Screens drafts (`spec.md` or `target-docs.md`), the use cases they list, `docs/reference/background/ux-objects.md` and selected namespace `docs/packages/<name>/reference/background/ux-objects.md` when they exist, the linked Evidence | Round (at most two), prior envelope, last commit and any uncommitted draft |
-| `triage` | The open-feedback listing (`devkit docs list feedback --status open --all-namespaces -n 0`) or the user's named subset | The clean base HEAD as `diff_scope.head` |
+| `code-reviewer` | `spec.md`, `plan.md`, `tasks.md`, touched capabilities, invariant documents and ADRs | Checks; `activity-effort`; an ignored probe path inside the worktree for throwaway probe tests, preparing one if none exists, and this round's own subdirectory of it (e.g. `<probe path>/review-NN/`), or for a lens leaf its lens's subdirectory within it |
+| `ux-reviewer` | Screens drafts (`spec.md` or `target-docs.md`), the use cases they list, `docs/reference/background/ux-objects.md` and selected namespace `docs/packages/<name>/reference/background/ux-objects.md` when they exist, the linked Evidence | Round (at most two), prior envelope, last commit and any uncommitted draft |
+| `triage` | Open feedback (`devkit docs list feedback --status open --all-namespaces -n 0`) or the user's named subset | The clean base HEAD as `diff_scope.head` |
 | `decomposer` | The draft's directory (`proposal.md`, `target-docs.md`, `decisions/`, `envelopes/`, `materials/`) and its `devkit docs refs PROP-<slug> --direction in -n 0` listing | The clean base HEAD as `diff_scope.head`; the trigger (`needs_decompose`, the user's request, a screen that found separate goals); the parent's milestone; edges the user waived |
 | `reconcile-reviewer` | `spec.md`, `reconcile.md`, the deciding review envelope, the docs `devkit docs refs <ID> --direction in` lists | `activity-effort` |
 | `implementer` | Current interface, prior wave handoff and ACs | Absolute worktree, baseline HEAD, wave and task IDs, literal edit paths (including the leaf's own ignored scratch directory `<probe path>/<task ID>/`), reserved outputs and permitted read-only checks, including `uv run --frozen devkit get-context development` and reading `.devkit/managed/development/context/sdd.md`; write every `uv` command as `uv run --frozen`. Pass the carried expected-failure list by test ID with its clearing task, marked not to be fixed unless the leaf's task clears it. Name the file editor as the way to edit and give absolute paths, also for a sibling worktree (`<parent>/<repo>-wt-<branch>/src/app.py`); never ask for shell edits, and say which writes need the host's approval. Keep the **Do not re-ask** block in the brief. Require actual paths by task, checks/results, deviations and blockers. |

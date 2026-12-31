@@ -1,8 +1,10 @@
 # Recover an assignment
 
 1. After context loss, reload `uv run devkit get-context development`.
+   Even without a hook or remembered assignment, check for work. This includes a native child or unsupported host.
+   Without a read grant, skip notes and recover the brief alone.
    Within your read grant, run `uv run devkit context refresh` without input in the bound checkout before reconstructing the task.
-   Use the reminder to locate original evidence in the conversation, handoff or project records.
+   A hook assigns no work. Use any note to locate original evidence in the conversation, handoff or project records.
    On `CONTEXT_UNVERIFIED` (exit 2), expect no private data and recover the brief independently.
 2. Before acting, reload the required approach and role guidance.
    As a delegate, ask the Host to confirm or reissue the brief.

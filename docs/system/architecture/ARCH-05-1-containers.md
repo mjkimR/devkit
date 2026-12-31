@@ -135,8 +135,8 @@ dependencies to their selected actual versions (`ADR-selective-package-versions`
   packages mount through `devkit.commands` (`ARCH-05-3-command-plugins`).
 - **Contents**: Project configuration, receipts and optional assignment notes (`devkit_dist.features.project`), shared CLI boundary (`devkit_dist.adapters.cli`, `devkit-cli` bound to devkit), document search (`devkit_dist.features.search`), host hooks
   (`devkit_dist.features.host`), asset distribution (`devkit_dist.features.distribution`) with the `.devkit/config.toml` schema and the receipt,
-  the root command line (`devkit_dist.cli`, `devkit_dist.__main__`) and the built-in bundles `devkit`, `advisory` and
-  `git-commits` (`ADR-package-ownership-and-release-version`).
+  the root command line (`devkit_dist.cli`, `devkit_dist.__main__`) and the built-in bundles `devkit`, `advisory`,
+  `context-reminder` and `git-commits` (`ADR-package-ownership-and-release-version`).
 - **Dependencies**: `click`, `jinja2`, `pyyaml`, `tomlkit`, `devkit-core`, `devkit-cli` and `devkit-advisory` (internal wheels pinned to selected actual versions);
   extra `search` (numpy, tokenizers, `devkit-embed`). It never depends on `devkit-agt`, and its tests also
   run in an environment without it (`just test-dist`).

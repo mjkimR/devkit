@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T08:35:07.830392Z'
+status: completed
+summary: 'Completed AC-01 through AC-03 and all seven Living Spec targets. Shipped an unselected context-reminder bundle and stateless handler with manual recovery guidance. Sole tracked sync output: .devkit/installation.json (sync output). Independent code and reconciliation reviews passed. No integration performed.'
+findings: []
+assumptions:
+- Emulated boundaries checked with worktree paths, explicit commits and matching before/after snapshots. Includes the Host-approved identical CAP-HARN-agent-guidance digest correction from a2915df1b.
+unverified_areas:
+- Live delivery outside macOS Codex CLI 0.180.0. Children saw no fresh cue. Actual transport and unaided model simulations were separate trials.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 8707c1acf0371c5fb08389aadb28934118d486c6 full 11553 passed 4 skipped at 3d2b04560c5459014ca1a7e70b7f88f318f1526a, just test-dist 1738, targeted CLI and wheel E2E 18 including 6 rerun
+  build: PASS just smoke, just check, sync --check
+  lint: PASS just lint-check, rules check --ci 29, hygiene 32, diff --check
+  host: SKIP Host reports 3/3 root modes delivered and zero fresh child or disabled cues. 15/15 scripted reads and 3 independent model simulations in tasks.md.
+diff_scope:
+  base: 8ac055779dc5ba5389503a1e2886f2dd636d8ed9
+  head: 56dc70340605d194c29cae87ec5c562bcfa06e4d
+activity_effort: medium

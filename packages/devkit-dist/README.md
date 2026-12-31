@@ -17,7 +17,9 @@ schema and the receipt format, and runs no repository rules, commit gates or del
 - Commands: `devkit sync`, `add`, `remove`, `status`, `config`, `context`, `get-context`, `playbook`, `override`, `bundle` and
   `host hook` ([distribution reference](../../docs/reference/development/reference/distribution.md)); `devkit add --global`
   deploys global-eligible assets once per home directory (`CAP-DIST-global-scope`).
-- Built-in bundles: `devkit` and `advisory` (auto-selected) and opt-in `git-commits`
+- Built-in bundles: `devkit` and `advisory` (auto-selected), opt-in
+  [`context-reminder`](../../docs/reference/development/reference/host.md) for Codex compaction,
+  and opt-in `git-commits`
   ([gate reference](../../docs/reference/development/reference/gate.md#built-in-git-commits-bundle)).
 - In a distribution-only installation, harness command names answer `HARNESS_COMMAND_UNAVAILABLE` and deployed
   rule, gate or workflow assets warn `HARNESS_ENGINE_MISSING` (`ARCH-05-3-command-plugins`).

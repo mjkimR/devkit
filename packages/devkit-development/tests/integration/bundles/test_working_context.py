@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from devkit_dist.features.distribution.usecases.context import GetContext
+from devkit_dist.features.host import DispatchHostHook, InspectHost
 from devkit_dist.features.project.usecases.task_approach import ResolveTaskApproach
 from devkit_dist.features.project.usecases.working_context import WorkingContext
 from distsupport.guidance import assert_rule
@@ -27,6 +28,9 @@ def test_context_loss_routes_to_a_current_brief_before_work() -> None:
             raw(path), "optional notes", DEPLOYED, "confirm or reissue", "context refresh --confirm", "read scope"
         )
         assert_rule(raw(path), "context refresh` without input", "before acting")
+    for path in ("AGENTS.md", GUIDE, PAYLOAD, DELEGATION):
+        assert_rule(raw(path), "without a hook or remembered assignment", "uv run devkit context refresh")
+    assert_rule(raw(GUIDE), "native child", "unsupported host", "without a read grant", "skip notes", "assigns no work")
     assert_rule(raw(PAYLOAD), "moonshot-designer", "without a reminder, note or receipt")
     assert_rule(raw(DELEGATION), "brief alone", "reader without access")
     guide = raw(GUIDE)
@@ -138,6 +142,11 @@ def test_reload_keeps_the_active_task_and_workflow(
 ) -> None:
     repo = _copy_repo(synced_template, tmp_path).resolve()
     config = repo / ".devkit/config.toml"
+    if workspace:
+        _cli(repo, "add", "development:all")
+        assert not InspectHost().execute(repo).hooks
+        _cli(repo, "add", "context-reminder")
+        assert len(InspectHost().execute(repo).hooks) == 1
     original = config.read_text()
     config.write_text(original + f'\n[development]\napproach = "{default}"\n')
     resolver = ResolveTaskApproach()
@@ -165,6 +174,8 @@ def test_reload_keeps_the_active_task_and_workflow(
     before = evidence()
     expected = GetContext().execute(repo, "development")
     assert expected.constitution and "context refresh" in expected.constitution
+    assert "without a hook or remembered assignment" in expected.constitution
+    assert "read scope allows optional notes" in expected.constitution
     directory = repo / ".git/devkit-context"
     monkeypatch.setenv("CODEX_THREAD_ID", "host-thread")
     notes = WorkingContext()
@@ -180,6 +191,11 @@ def test_reload_keeps_the_active_task_and_workflow(
     )
 
     def check_reload():
+        if workspace:
+            payload = {"hook_event_name": "SessionStart", "source": "compact", "session_id": "private-session"}
+            response = DispatchHostHook().execute(repo, "codex", "context-reminder:refresh", payload)
+            assert "context refresh" in response["hookSpecificOutput"]["additionalContext"]
+            assert "private-session" not in str(response)
         for _ in range(2):
             assert GetContext().execute(repo, "development") == expected
             assert asdict(resolver.execute(repo, continuation).task) == task

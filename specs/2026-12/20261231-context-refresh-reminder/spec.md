@@ -1,89 +1,46 @@
 ---
-id: PROP-context-refresh-reminder
+id: SPEC-context-refresh-reminder
 title: Remind agents to refresh their context after compaction
 summary: Offer an optional reminder to recover assigned work when a host reports compaction.
-status: accepted
-created_at: 2026-12-31
-target_area: host/
-priority: medium
-size: M
-planning_effort: medium
-dev_effort: medium
-boundaries:
-  owns:
-    - docs/behavior/capabilities/host/
-    - docs/behavior/capabilities/distribution/CAP-DIST-content-packages.md
-    - docs/reference/development/reference/
-    - docs/reference/operations/OPS-host-hook-dispatch-routing.md
-    - docs/system/architecture/ARCH-05-1-containers.md
-    - docs/system/architecture/ARCH-05-4-distribution-components.md
-    - packages/devkit-dist/
-    - packages/devkit-development/src/devkit_spec/bundles/development/bundle/
-    - packages/devkit-development/tests/
-  excludes:
-    - docs/direction/decisions/
-task_kind: feature
-workflow: sdd-proposal
-depends_on: [SPEC-agent-working-context]
+status: completed
+created: 2026-12-31
+depends_on:
+  - SPEC-agent-working-context
+related_capabilities: [CAP-HOST-lifecycle-observation, CAP-DIST-content-packages, CAP-DIST-working-context, CAP-HARN-agent-guidance]
+related_usecases: []
+workflow: sdd-spec-feature
 ---
 
-# [PROP-context-refresh-reminder] Remind agents to refresh their context after compaction
+# [SPEC-context-refresh-reminder] Remind agents to refresh their context after compaction
+
+## 1. Problem Statement & Motivation
 
 **Purpose.** After compaction, an agent with assigned work gets a timely reminder to refresh its own
 context. The reminder should work without exposing task notes or making recovery depend on hooks.
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
 An agent can forget both the assignment and the command that helps recover it. The current
 development constitution explains manual recovery when reloaded. A short cue immediately
 after compaction can surface that step before the next action.
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-- **Who gets the signal?** The [delivery comparison](materials/compact-delivery.md) supports
-  local Codex CLI root sessions on POSIX, with direct observations limited to macOS 0.180.0.
-  Native children missed the signal in every tested mode. They need an independent manual path.
-- **Who checks for work?** The recipient can try bare refresh without remembering any assignment.
-  The hook cannot establish which work is current and never looks for it.
+- **US-1**. As a project owner I can opt into a short local Codex reminder and remove it without disturbing other hooks.
+- **US-2**. As an agent I can recover after compaction even when I remember no assignment or receive no signal.
 
-## 3. Proposed Design & Impact
+## 3. Non-Goals
 
-### Planning decisions
-
-Ship one optional `context-reminder` data bundle with `devkit-dist`, alongside its host handler.
-Select it for the project with `uv run devkit add context-reminder` in a Codex project and remove it
-with `uv run devkit remove context-reminder`. Committing selection and receipt shares the choice across checkouts.
-Host review, trust, permissions and launch PATH remain independent.
-A separate manifest costs one inventory entry but keeps existing selections, including
-`development:all`, free of new hooks. Reuse sync and its receipt for activation and removal.
-
-Register `SessionStart` with matcher `^compact$`. The handler also checks the exact source
-because dispatch validates the event but leaves matching to Codex. Return fixed text such as
-
-> After compaction, reload required guidance. If allowed, try `uv run devkit context refresh`
-> even if you forgot the assignment. Verify current work independently before acting.
-> If uncertain, recover the brief.
-
-Every eligible session receives the same cue, including unassigned sessions. A permitted
-read may find nothing. The hook runs no command on the recipient's behalf. Use
-`packages/devkit-dist/src/devkit_dist/features/host/usecases/runner.py#DispatchHostHook` and
-`packages/devkit-dist/src/devkit_dist/features/host/models/hooks/model.py#HookResponse`.
-Keep the handler separate from `services/observation.py#observe`, which records the
-latest observation. No new feature dependency or event type.
-
-Keep the manual instruction visible on reloading development guidance and in permitted delegate
-briefs even when hooks are disabled. Exclude brief-only roles. The note reader owns any selection
-and disclosure. Recovered text can inform verification but cannot authorize resumption.
-Preserve the existing SDD and Adaptive checks and latest user correction.
-
-## Non-Goals
-
-No note injection, assignment lookup by hooks, automatic writes, targeting by identity,
+**Scope Excluded**. No note injection, assignment lookup by hooks, automatic writes, targeting by identity,
 child forwarding, runtime control, new host adapter or change to read or write permissions.
 
-## Acceptance Criteria
+## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Select and remove the reminder
+
+- Given a clean project or one using development:all
+- When the owner selects context-reminder and syncs for Codex
+- Then exactly one owned group appears and removing the selection leaves zero.
 
 In a project with Codex selected, compare default sync and an existing `development:all`
 installation with explicit opt-in. Only opt-in adds one owned matcher group.
@@ -95,6 +52,10 @@ unsupported agent. Keep existing deployment and failure handling in
 `CAP-HOST-lifecycle-observation` §§2–5 and `global/intent/standalone-distribution`, Priority.
 
 ### [AC-02] Deliver only a cue
+
+- Given a trusted, enabled local Codex root with a single installed reminder
+- When Codex sends SessionStart with source compact
+- Then the handler returns fixed additional context and the next model request includes that cue.
 
 For manual, automatic pre-turn and automatic mid-turn compaction, record actual compaction,
 hook invocation and fresh text before the next request separately by host version and role.
@@ -112,6 +73,10 @@ under `global/intent/agent-runtime-ownership`, Priority and Left open, and
 `ADR-reject-adaptive-lifecycle-hooks` §4. Wording stays open.
 
 ### [AC-03] Recover without a remembered assignment
+
+- Given a permitted reader after context loss, with or without a cue
+- When it reloads development guidance
+- Then it tries bare refresh before work and takes zero task actions without independent confirmation.
 
 After losing all identifiers and awareness of prior work, start a permitted root with only
 the delivered cue from AC-02 and normal project access. Without evaluator hints, observe guidance reload and bare refresh
@@ -132,8 +97,8 @@ no task. Check both approaches with and without notes. Keep notes optional under
 The extra exchange preserves
 `global/intent/orchestration-purpose`, Priority, and `ADR-task-approach` §4.
 
-## 4. Lifecycle & Retirement Criteria
+## 5. Privacy and evidence
 
-Verify registration and subprocess output separately from delivery and first action.
-Keep any unexercised cell unverified. Missing root delivery fails AC-02. Recheck delivery
-when expanding host coverage. Keep manual discovery available after removal.
+Keep the native response constant across task, project and caller. Exercise both the hook and manual paths.
+The [Planning trial](../../../docs/reference/materials/2026-12/20261231-context-refresh-reminder/compact-delivery.md)
+used a marker. Verify the shipped response separately.

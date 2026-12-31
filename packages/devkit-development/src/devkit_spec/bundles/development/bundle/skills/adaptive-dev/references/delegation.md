@@ -50,9 +50,10 @@ When instructions change or before using a result, follow “Recheck affected wo
 `.devkit/managed/development/context/working-context.md` even without notes.
 Keep brief-only roles within their limits. Send any authorized change in the brief itself.
 
-If using optional notes, follow `.devkit/managed/development/context/working-context.md` and include this reminder
-in the permitted brief.
-“After loss reload development guidance. Within your read scope, run `uv run devkit context refresh` without input in the bound checkout.
+If the read scope allows optional notes, follow `.devkit/managed/development/context/working-context.md`
+and include this reminder in the brief.
+“After loss reload development guidance. Even without a hook or remembered assignment,
+within your read scope, run `uv run devkit context refresh` without input in the bound checkout.
 Have the Host confirm or reissue the brief and reload approach and role guidance before acting.
 Use `uv run devkit context refresh --confirm` for an independently verified assignment.”
 Keep the brief alone for a reader without access or a brief-only designer.

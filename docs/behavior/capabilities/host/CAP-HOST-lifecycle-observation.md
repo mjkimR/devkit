@@ -1,12 +1,13 @@
 ---
 id: CAP-HOST-lifecycle-observation
 title: "Host Lifecycle Observation"
-summary: "Host lifecycle hook dispatch to installed handlers and read-only hook installation diagnostics in devkit-dist; host trust, permissions and global settings stay host-owned."
+summary: "Host hook dispatch, optional Codex compaction reminders and read-only installation diagnostics in devkit-dist. Trust and permissions stay host-owned."
 area: host
 status: active
 entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/host/cli.py
   - packages/devkit-dist/src/devkit_dist/features/host/models/errors.py
+  - packages/devkit-dist/src/devkit_dist/features/host/services/reminder.py
 created_at: 2026-10-17
 ---
 
@@ -134,6 +135,23 @@ host-defined behavior. Domain services MUST enforce their own readiness and auth
 `devkit host hook` is a documented host-protocol exception to normal CLI output: stdout MUST be the native response,
 with no result sentinels or ordinary error object. `devkit host` has no other visible subcommand; hook inspection is
 part of `devkit status`, which follows the normal output/advisory contract.
+
+### Optional compaction reminder
+
+The [installed service](../../../../packages/devkit-dist/src/devkit_dist/features/host/services/reminder.py)
+uses the `context-reminder` handler entry point. See the [host reference](../../../reference/development/reference/host.md#compaction-reminder)
+for delivery limits and the manual path.
+
+1. **Compact cue**: WHEN the handler receives Codex `SessionStart` with source `compact`, it MUST return
+   fixed advisory context directing the recipient to reload guidance, try `uv run devkit context refresh`
+   within its permissions even if it forgot the assignment, and verify current work independently before acting.
+   `packages/devkit-dist/tests/integration/features/host/test_reminder.py`
+2. **Other sources**: IF host, event or exact source differs or the source is missing, THEN the handler MUST
+   return an empty response.
+   `packages/devkit-dist/tests/integration/features/host/test_reminder.py`
+3. **Stateless reminder**: The handler MUST operate without reading assignments, persisting data, copying
+   event fields into output or initiating recovery.
+   `packages/devkit-dist/tests/integration/features/host/test_reminder.py`
 
 ## 5. Observer and inspection
 

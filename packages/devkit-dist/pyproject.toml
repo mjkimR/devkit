@@ -27,11 +27,13 @@ search = [
 devkit = "devkit_dist.cli:cli"
 
 [project.entry-points."devkit.bundles"]
+context-reminder = "devkit_dist.bundles.context_reminder"
 devkit = "devkit_dist.bundles.devkit"
 advisory = "devkit_dist.bundles.advisory"
 git-commits = "devkit_dist.bundles.git_commits"
 
 [project.entry-points."devkit.host.handlers"]
+context-reminder = "devkit_dist.features.host.services.reminder:remind"
 observe = "devkit_dist.features.host.services.observation:observe"
 
 # The dist-only check (`just test-dist`) syncs devkit-dist with this group alone, without the workspace's.

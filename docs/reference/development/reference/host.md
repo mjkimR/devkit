@@ -29,6 +29,32 @@ distribution's existing path advisory contract. A valid installation is not proo
 it. Host-authorized integration preparation and execution are described in `CAP-INT-mcp-services`.
 
 
+## Compaction reminder
+
+In a project with Codex selected, run `uv run devkit add context-reminder` to register
+`context-reminder:refresh`. It matches `SessionStart` with source `compact`.
+Even `development:all` leaves it off. Commit the project selection and receipt with the
+other tracked sync changes. Sync in each checkout. Review the generated registration in
+`.codex/hooks.json` and check project and hook trust, enablement and execution permissions
+in Codex separately. Keep the installed `devkit` on the host's launch PATH. For a local install,
+launch Codex with `.venv/bin` first on PATH.
+
+The adapter targets local Codex CLI on POSIX. On macOS with Codex CLI 0.180.0 the root received
+a fresh cue before the next model request after manual, automatic pre-turn and automatic
+mid-turn compaction. Native children received none. Other versions and platforms may differ.
+Any recipient can receive the same text, even repeatedly or without an assignment.
+Old text can remain in resumed history.
+
+With or without a signal, reload required guidance after context loss. If your read scope
+allows optional notes, try `uv run devkit context refresh` without input in the bound checkout,
+even if you forgot the assignment. Verify the current brief independently before acting.
+If the read is unavailable or unverified, recover the brief from the handoff or have it
+reissued. A child needs Host confirmation. Hold uncertain work.
+See `CAP-DIST-working-context` and `CAP-HARN-agent-guidance`.
+
+Run `uv run devkit remove context-reminder` to remove the owned group. Keep manual recovery
+available after removal and on unsupported hosts.
+
 ## Presentation language
 
 Set `[presentation] language = "ko"` in shared config or ignored `.devkit/config.local.toml` for approval text.

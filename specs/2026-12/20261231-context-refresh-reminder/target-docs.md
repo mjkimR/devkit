@@ -2,7 +2,7 @@
 id: PROP-context-refresh-reminder-target
 title: Target Living Spec Structure for PROP-context-refresh-reminder
 status: draft
-proposal: PROP-context-refresh-reminder
+proposal: SPEC-context-refresh-reminder
 created_at: 2026-12-31
 targets:
   - file: docs/behavior/capabilities/host/CAP-HOST-lifecycle-observation.md
