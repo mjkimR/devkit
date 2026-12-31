@@ -24,12 +24,13 @@ Installing devkit-development installs devkit-docs. To use it on its own:
 ```bash
 uv add --dev "devkit-docs @ git+https://github.com/mjkimR/devkit.git@<tag>#subdirectory=packages/devkit-docs"
 uv run devkit sync                     # deploy docs:core without SDD lifecycle assets
-uv run devkit add docs:docs-skeleton   # optional absent document scaffolds
 uv run devkit docs list                # the current Living Spec documents
 ```
 
-Both presets [maintain six shared READMEs](../../guides/INSTALL_GUIDE.md#maintain-shared-guides)
-through `uv run devkit sync`. Keep project additions in adjacent `LOCAL.md` files.
+`docs:core` [maintains six shared READMEs](../../guides/INSTALL_GUIDE.md#maintain-shared-guides).
+For area-specific notes, create an optional adjacent `LOCAL.md`.
+In an empty project, sync also creates 13 project-owned files under `docs/` covering navigation,
+architecture, terminology and contributor guidance. Sync preserves edits to these files.
 
 From the devkit repository root, compare who handles a small fix in Adaptive and explicit orchestration.
 

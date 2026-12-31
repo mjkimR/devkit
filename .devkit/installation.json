@@ -2649,7 +2649,7 @@
     },
     ".devkit/managed/development/playbooks/brownfield-adoption/SKILL.md": {
       "mode": 420,
-      "sha256": "a46998265bebcaa3ae539f3ecc7cf68bb017322eb4bbaa5b847c41958be397ea"
+      "sha256": "1a2f7ef44b7857bea1b9a04077ec591b22353396aed6e1192d24d062a156588d"
     },
     ".devkit/managed/development/playbooks/brownfield-adoption/references/migration.md": {
       "mode": 420,
@@ -3177,7 +3177,7 @@
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
-      "sha256": "26690ec2ec33c578afe20c660a014ad4242eda160d953d3a4c71426512b9d5dc"
+      "sha256": "f5fc9c6c032998f587d4fc4db6ccc9a4299bee72a9e8ac8d5dbbb2ebd482aab8"
     },
     ".devkit/managed/docs/guidance/docs-pointer.md": {
       "mode": 420,
@@ -3787,8 +3787,7 @@
         "viewer"
       ],
       "docs": [
-        "core",
-        "docs-skeleton"
+        "core"
       ],
       "essential": [
         "subagents"

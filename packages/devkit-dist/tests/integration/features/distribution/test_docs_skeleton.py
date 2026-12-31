@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from devkit_dist.base.docs_layout import GUIDE_PATHS, render_guide
 from devkit_dist.features.distribution.models.content import Content
-from devkit_dist.features.distribution.models.errors import ConflictError, ReceiptStaleError
+from devkit_dist.features.distribution.models.errors import ConflictError, ReceiptStaleError, UnsafeWorkspaceError
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import update_config
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
@@ -75,6 +75,63 @@ kind = "document"
 source = "guides"
 """)
     return root, [InstalledBundle("docs-content", "0.1.0", load_bundle(bundle))]
+
+
+def test_project_chapters_survive_preview_check_and_apply(starter: tuple[Path, list[InstalledBundle]]) -> None:
+    root, installed = starter
+    bundle = installed[0].bundle.root
+    source = bundle / "chapters"
+    source.mkdir()
+    for name in ("ARCH-03-context.md", "ARCH-05-1-containers.md", "ARCH-05-2-components.md", "ARCH-06-runtime.md"):
+        (source / name).write_text("Starter")
+    with (bundle / "bundle.toml").open("a") as manifest:
+        manifest.write("""
+[[assets]]
+id = "docs-skeleton"
+kind = "document"
+seeded = true
+source = "chapters"
+target = "docs/system/architecture"
+""")
+    installed = [InstalledBundle("docs-content", "0.1.0", load_bundle(bundle))]
+    directory = root / "docs/system/architecture"
+    directory.mkdir(parents=True)
+    package = root / "docs/packages/game/system/architecture"
+    package.mkdir(parents=True)
+    (package / "ARCH-06-runtime.md").write_text("Package")
+    existing = {
+        "ARCH-03-system-context.md": "Project",
+        "local.md": "---\nid: 'ARCH-05-1-containers'\n---\nLocal",
+        "ARCH-05-overview.md": "Overview",
+        "notes.md": "Example\nid: ARCH-06-runtime",
+    }
+    for name, body in existing.items():
+        (directory / name).write_text(body)
+    (directory / "ARCH-06-linked.md").symlink_to(package / "ARCH-06-runtime.md")
+    expected = {"docs/system/architecture/ARCH-05-2-components.md", "docs/system/architecture/ARCH-06-runtime.md"}
+    for dry_run, preview in ((True, True), (True, False), (False, True)):
+        result = sync_project(root, installed, dry_run=dry_run, preview=preview)
+        seeded = {item.path for item in result.actions if item.action == "seed" and item.path.startswith("docs/")}
+        assert seeded == expected
+        assert all((root / path).exists() != dry_run for path in expected)
+    assert not (directory / "ARCH-03-context.md").exists()
+    assert not (directory / "ARCH-05-1-containers.md").exists()
+    assert all((directory / name).read_text() == body for name, body in existing.items())
+    assert not any(item.action == "seed" for item in sync_project(root, installed).actions)
+    (directory / "ARCH-06-runtime.md").unlink()
+    sync_project(root, installed, locked=True)
+    assert not (directory / "ARCH-06-runtime.md").exists()
+
+
+def test_equivalent_chapter_does_not_hide_unsafe_seed_target(tmp_path: Path) -> None:
+    dest = "docs/system/architecture/ARCH-03-context.md"
+    target = tmp_path / dest
+    target.parent.mkdir(parents=True)
+    target.with_name("ARCH-03-system-context.md").write_text("Project")
+    target.symlink_to("dangling")
+    selected = {dest: Seed("docs", "docs-skeleton", Content(b"Starter", 0o644))}
+    with pytest.raises(UnsafeWorkspaceError):
+        _plan_seeds(tmp_path, selected, set(), {}, [], locked=False)
 
 
 def test_guides_follow_installed_sources_without_a_ledger(starter: tuple[Path, list[InstalledBundle]]) -> None:

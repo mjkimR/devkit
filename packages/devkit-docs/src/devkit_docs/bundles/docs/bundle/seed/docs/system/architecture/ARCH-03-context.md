@@ -8,7 +8,7 @@ status: planned
 # [ARCH-03-context] System Scope and Context
 
 - **arc42**: §3 System Scope and Context / C4 Model Level 1 (System Context)
-- Background, goals, and stakeholders reside in `ARCH-01-introduction-and-goals`.
+- Use the project’s introduction and goals chapter for background, goals and stakeholders.
 
 ---
 

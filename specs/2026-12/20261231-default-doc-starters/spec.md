@@ -2,7 +2,7 @@
 id: SPEC-default-doc-starters
 title: Seed project documentation by default
 summary: Install project-owned starters through docs core, preserve equivalent documents and surface unfinished starter content in documentation reviews.
-status: planned
+status: in-progress
 created: 2026-12-31
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-DIST-sync-and-transactions, CAP-HARN-agent-guidance, CAP-DIST-essential-bundle]
 related_usecases: [UC-adopt-in-an-existing-repository]

@@ -26,6 +26,10 @@ CONFIG = (
 )
 API = "docs/packages/api/reference/background"
 WEB = "docs/packages/web/reference/background"
+GLOBAL_DOCUMENTS = [
+    "docs/reference/background/glossary.md",
+    *(f"docs/reference/background/topic-{n}.md" for n in range(9)),
+]
 
 
 @pytest.fixture
@@ -151,8 +155,13 @@ def project(tmp_path: Path) -> Path:
         (root / directory).mkdir(parents=True, exist_ok=True)
     for directory in ("docs/reference/background", API, WEB):
         # RULE-steering-documents defaults: max_files 10, max_summary_length 300
-        for number in range(10):
-            (root / directory / f"topic-{number}.md").write_text(_steering("t" * 60, "s" * 300))
+        # Fill all ten slots to their limits, including the glossary installed by core.
+        topics = [root / directory / f"topic-{number}.md" for number in range(10)]
+        if directory == "docs/reference/background":
+            topics[-1] = root / directory / "glossary.md"
+            assert topics[-1].is_file()
+        for topic in topics:
+            topic.write_text(_steering("t" * 60, "s" * 300))
         (root / directory / "README.md").write_text("# Steering\n")
     return root
 
@@ -186,7 +195,7 @@ def test_a_package_directory_and_for_list_that_package_beside_the_root(project: 
     assert from_package["documents_elsewhere"] == with_for["documents_elsewhere"]
     names = _names(from_package, project)
     assert names[:10] == sorted(f"{API}/topic-{n}.md" for n in range(10))
-    assert names[10:] == sorted(f"docs/reference/background/topic-{n}.md" for n in range(10))
+    assert names[10:] == GLOBAL_DOCUMENTS
     assert not any(name.startswith(WEB) for name in names)
     assert from_package["documents_elsewhere"] == [{"path": str(project / WEB), "files": 10}]
     assert from_package["notices"] == []
@@ -196,7 +205,7 @@ def test_a_package_directory_and_for_list_that_package_beside_the_root(project: 
 @pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_the_root_lists_the_global_directory_and_names_every_namespace(project: Path) -> None:
     context = _context(project)
-    assert _names(context, project) == sorted(f"docs/reference/background/topic-{n}.md" for n in range(10))
+    assert _names(context, project) == GLOBAL_DOCUMENTS
     assert context["documents_elsewhere"] == [
         {"path": str(project / API), "files": 10},
         {"path": str(project / WEB), "files": 10},
@@ -209,7 +218,7 @@ def test_a_malformed_registry_degrades_to_the_root_directory_with_a_warning(proj
     result = _devkit(project, "get-context", "docs", cwd=project / "packages/api")
     assert result.returncode == 0, result.stdout + result.stderr
     context = json.loads(result.stdout)
-    assert _names(context, project) == sorted(f"docs/reference/background/topic-{n}.md" for n in range(10))
+    assert _names(context, project) == GLOBAL_DOCUMENTS
     assert context["documents_elsewhere"] == []
     [notice] = context["notices"]
     assert notice["code"] == "CONTEXT_DOCUMENTS_EXTENSION_FAILED"
@@ -255,7 +264,7 @@ def test_old_files_are_ignored_in_strict_context(project: Path) -> None:
     (previous / "other.md").write_text(_steering("Other", "Prior"))
     context = _context(project, "--strict")
     assert not context["notices"]
-    assert _names(context, project) == sorted(f"docs/reference/background/topic-{n}.md" for n in range(10))
+    assert _names(context, project) == GLOBAL_DOCUMENTS
 
 
 def test_mixed_index_ignores_old_files_even_with_matching_ids(workspace: Path, write: Write) -> None:
@@ -310,7 +319,10 @@ def test_project_goals_leave_background_and_hints_intact(monorepo: Path, package
     original = runner.invoke(devkit_cli, command)
     assert original.exit_code == 0, original.output
     before = json.loads(original.output)
-    assert len(before["documents"]) == (2 if package else 1)
+    expected = ["docs/reference/background/glossary.md", "docs/reference/background/term.md"]
+    if package:
+        expected.insert(0, f"{API}/term.md")
+    assert _names(before, monorepo) == expected
     assert len(before["documents_elsewhere"]) == (1 if package else 2)
     for root in ("docs", "docs/packages/api"):
         directory = monorepo / root / "direction/steering"

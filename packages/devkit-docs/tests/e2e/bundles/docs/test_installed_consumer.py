@@ -46,7 +46,14 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
     cli("sync")
     guides = list((consumer / "docs").glob("*/*/README.md"))
     assert len(guides) == 6 and all("LOCAL.md" in guide.read_text() for guide in guides)
-    assert not (consumer / "docs/README.md").exists()
+    assert not list((consumer / "docs").rglob("LOCAL.md"))
+    starters = [path for path in (consumer / "docs").rglob("*") if path.is_file() and path not in guides]
+    assert len(starters) == 13
+    starter = consumer / "docs/README.md"
+    assert starter in starters
+    starter.write_text("# 프로젝트 문서\n")
+    cli("sync")
+    assert starter.read_text() == "# 프로젝트 문서\n"
     context = json.loads(cli("get-context", "docs"))
     shipped = {path.name for path in DOCS_INSTRUCTIONS.glob("*.md")}
     assert "living-spec-writing.md" in shipped
@@ -68,7 +75,6 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
     receipt = json.loads((consumer / ".devkit/installation.json").read_text())
     assert '"spec"' not in json.dumps(receipt)
     assert '"development"' not in json.dumps(receipt)
-    cli("add", "docs:docs-skeleton")
     for kind, path, prefix in [
         ("design", "system/designs/core/DESIGN-sample/design.md", "DESIGN"),
         ("domain", "system/domain/core/DOMAIN-sample.md", "DOMAIN"),
@@ -111,7 +117,7 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
 
     assert json.loads(cli("config", "show"))["configuration"]["development"]["approach"] == "sdd"
     config = consumer / ".devkit/config.toml"
-    config.write_text(config.read_text() + '\n[development]\napproach = "adaptive-dev"\n')
+    config.write_text('schema = 1\n[development]\napproach = "adaptive-dev"\n')
     inspected = json.loads(cli("config", "show"))
     assert inspected["configuration"]["development"]["approach"] == "adaptive-dev"
     assert inspected["sources"]["development.approach"] == ".devkit/config.toml"

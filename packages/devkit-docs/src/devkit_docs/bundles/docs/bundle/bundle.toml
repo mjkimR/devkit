@@ -237,6 +237,7 @@ assets = [
     "spec-format",
     "traceability-link",
     "area-guides",
+    "docs-skeleton",
     "docs-entrypoint",
     "document-summary",
     "steering-documents",
@@ -247,6 +248,3 @@ assets = [
     "docs-pointer",
     "roles",
 ]
-
-[presets.docs-skeleton]
-assets = ["docs-skeleton", "area-guides", "docs-entrypoint"]

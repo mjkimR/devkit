@@ -26,14 +26,20 @@ Before retrieving the playbook, verify the runtime binding and then prepare asse
 
 ```bash
 uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibYAML binding is unavailable'"
+uv run devkit sync --dry-run
+```
+
+[Review proposed starters](existing-repository.md#check-saved-seeds) before applying the approved plan.
+
+```bash
 uv run devkit sync
 uv run devkit status --bundles
 ```
 
 Check for the assets of both `docs:core` and `development:core`. An existing `all` selection also suffices.
 If either set of assets is missing, include restoration in the approved
-plan and run `uv run devkit add docs:core development:core`. This keeps other selected presets such as
-`docs:docs-skeleton`. Recheck `uv run devkit status --bundles` before retrieving the playbook.
+plan and preview `uv run devkit add --dry-run docs:core development:core`. If the additions fit,
+run `uv run devkit add docs:core development:core`. Recheck `uv run devkit status --bundles` before retrieving the playbook.
 
 ```bash
 uv run devkit config show

@@ -6,7 +6,7 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 
 | Change | Check this if the project has… |
 | --- | --- |
-| [Shared documentation guides](#shared-documentation-guides) | Projects using either docs preset |
+| [Shared documentation guides](#shared-documentation-guides) | Automatic or explicit docs selection |
 | [0.4.0 Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
 | [0.4.0 milestone membership](#milestone-membership) | Proposal placement, milestone references or proposal creation scripts |
 | [0.4.0 essential skills](#essential-skill-names) | Essential skills, a custom moonshot role or a separate moonshot selection |
@@ -24,7 +24,10 @@ old runtime before replacing it. Check document paths before the first sync with
 
 ## Shared documentation guides
 
-Both presets now maintain [six area READMEs](INSTALL_GUIDE.md#maintain-shared-guides).
+Before running the upgraded CLI, check `[presets]` in `.devkit/config.toml`.
+Replace `docs = ["docs-skeleton"]` or `docs = ["core", "docs-skeleton"]` with `docs = ["core"]`.
+Keep automatic selection, explicit opt-outs and `all` unchanged. Replace `docs:docs-skeleton` in scripts
+with `docs:core`. Core creates missing project-owned starters and maintains [six area READMEs](INSTALL_GUIDE.md#maintain-shared-guides).
 Replace the retired `docs skeleton` command and its `--fix` and `--diff` options in automation with sync preview, sync and checks.
 
 1. Back up existing guides and notes, including untracked files. Run `uv run devkit sync --dry-run`.
@@ -33,7 +36,9 @@ Replace the retired `docs skeleton` command and its `--fix` and `--diff` options
    Locate that directory with the command below. Merge useful project details into a sibling
    `LOCAL.md`, preserving existing notes. Update links to moved sections. Move the conflicting
    README aside only after checking the backup. Inspect unsafe paths separately before proceeding.
-3. Preview again and run `uv run devkit sync`. Verify with `uv run devkit sync --check` and
+3. [Review proposed starters](INSTALL_GUIDE.md#create-the-initial-project-documents) against existing topics.
+   Check equivalents without a matching project chapter number or ID manually before applying sync.
+4. Preview again and run `uv run devkit sync`. Verify with `uv run devkit sync --check` and
    `uv run devkit rules check`. Commit the generated guides, notes and updated links together.
    Follow the project's receipt policy. Remove an old `.devkit/docs-skeleton.json` after review.
    Sync leaves that unused file alone.

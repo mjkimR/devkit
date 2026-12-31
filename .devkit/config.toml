@@ -2,7 +2,7 @@
 
 [presets]
 advisory = "python"
-docs = ["core", "docs-skeleton"]
+docs = "core"
 authoring = ["skill-authoring", "agent-guide-authoring"]
 devkit-dev = ["structure", "handbook", "viewer"]
 deep-research = "core"
