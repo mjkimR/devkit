@@ -291,8 +291,8 @@ Sync maintains the README in each of these directories under `docs/` for both pr
 - `behavior/capabilities/`, `behavior/usecases/` and `behavior/ux/`
 - `direction/decisions/`, `reference/materials/` and `system/architecture/`
 
-On a new project, commit these guides as generated. Add a sibling `LOCAL.md` only where a reader
-needs project details, such as the path from a playable scene to its architecture chapters.
+On a new project, commit these guides as generated. Prefer existing project documents.
+Add a sibling `LOCAL.md` only for recurring area guidance that has no other home.
 Link to those notes from `docs/README.md`. Read the notes alongside the guide.
 
 On an existing project, [migrate local additions](MIGRATION.md#shared-documentation-guides)

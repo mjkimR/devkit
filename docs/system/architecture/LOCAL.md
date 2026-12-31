@@ -20,5 +20,5 @@ The optional `devkit-agt` harness adds repository checks, delivery workflows and
 
 Under `CAP-DOCS-documentation-ownership`, architecture explains system responsibilities and constraints.
 Keep local mechanisms in design and recovery procedures with their operational owners. For arc42
-chapters 09 and 12, use the [decision ledger](../../direction/decisions/LOCAL.md) and
+chapters 09 and 12, use the [decision ledger](../../direction/decisions/README.md) and
 [glossary](../../reference/background/glossary.md).

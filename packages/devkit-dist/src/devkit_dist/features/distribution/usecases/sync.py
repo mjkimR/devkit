@@ -658,7 +658,7 @@ def _plan_area_guides(root: Path, inventory: Inventory, changes: Changes, action
             "Fixed docs guides contain local changes or unsafe paths",
             *conflicts,
             target_files=conflicts,
-            fix="Merge notes into sibling LOCAL.md files, move original READMEs aside and rerun devkit sync",
+            fix="Merge notes into sibling LOCAL.md files, move original READMEs aside and rerun uv run devkit sync",
         )
 
 
