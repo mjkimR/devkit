@@ -92,6 +92,7 @@ from devkit_dist.features.distribution.services.installation.workspace import (
     directory_at,
     occupied,
     owned_prefix,
+    project_path,
     snapshot,
 )
 from devkit_dist.features.distribution.services.subagents import validate_role_overrides
@@ -565,7 +566,7 @@ def _plan_guidance_block(
 def _plan_seeds(
     root: Path,
     seeds: dict[str, Seed],
-    recorded: frozenset[str],
+    recorded: dict[str, SeededRecord],
     changes: Changes,
     actions: list[Action],
     *,
@@ -575,7 +576,7 @@ def _plan_seeds(
 
     A seeded file is written only when its destination is absent. Afterwards it
     is project-owned: never compared, updated, removed or hash-checked. The
-    record is informational (which selected asset seeded which path). A path the
+    record retains the digest of the seed bytes only when sync wrote them. A path the
     previous receipt records as seeded (``recorded``) is only tested for
     presence, so whatever the project put there (a symlink, a directory) is
     left alone; one the project deleted is seeded again, except under
@@ -592,13 +593,19 @@ def _plan_seeds(
                 target_files=["docs", ".devkit/config.toml"],
                 fix="Move old files manually to grouped paths without overwriting, or deselect docs-skeleton",
             ) from exc
-    for dest in sorted(seeds):
-        if dest in recorded and (locked or occupied(root, dest) or _linked_parent(root, dest)):
-            continue
-        if snapshot(root, dest) is None:
-            changes[dest] = seeds[dest].content
+    records = []
+    for dest, seed in sorted(seeds.items()):
+        previous = recorded.get(dest)
+        baseline = None
+        if previous and (previous.bundle, previous.id) == (seed.bundle, seed.asset):
+            baseline = previous.baseline_sha256
+        protected = previous is not None and (locked or occupied(root, dest) or _linked_parent(root, dest))
+        if not protected and not project_path(root, dest).exists():
+            changes[dest] = seed.content
             actions.append(Action(dest, "seed"))
-    return tuple(SeededRecord(seed.bundle, seed.asset, dest) for dest, seed in sorted(seeds.items()))
+            baseline = signature(seed.content)[0]
+        records.append(SeededRecord(seed.bundle, seed.asset, dest, baseline))
+    return tuple(records)
 
 
 def _linked_parent(root: Path, name: str) -> bool:
@@ -1145,7 +1152,7 @@ def commit_locked(
     deployed = read_deployed(root)
     plan_host_hooks(root, previous.host_hooks if previous else (), inventory.host_hooks, changes, actions)
     notices.extend(plan_managed_files(root, old_files, deployed, effective.files, changes, actions, conflicts))
-    recorded_seeds = frozenset(entry.path for entry in previous.seeded) if previous else frozenset()
+    recorded_seeds = {entry.path: entry for entry in previous.seeded} if previous else {}
     seeded = _plan_seeds(root, inventory.seeds, recorded_seeds, changes, actions, locked=locked)
     _plan_devkit_gitignore(root, changes, actions)
     fresh_ignore = not (root / DEVKIT_GITIGNORE).exists()

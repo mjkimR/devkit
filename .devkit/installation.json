@@ -1132,6 +1132,16 @@
     },
     {
       "bundle": "docs",
+      "id": "docs-entrypoint",
+      "kind": "rule",
+      "paths": [
+        ".devkit/managed/docs/rules/docs_entrypoint/guide.md",
+        ".devkit/managed/docs/rules/docs_entrypoint/rule.py",
+        ".devkit/managed/docs/rules/docs_entrypoint/tests/test_rule.py"
+      ]
+    },
+    {
+      "bundle": "docs",
       "id": "document-summary",
       "kind": "rule",
       "paths": [
@@ -3160,7 +3170,7 @@
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
-      "sha256": "05d5fab0f666d4358d73e6f4032cb7952e90b416afc1c4a995c758626caf5e2a"
+      "sha256": "9574bf7f9afca66af898261c514a262541468e269fcbd61c9d7fd3facf99d819"
     },
     ".devkit/managed/docs/guidance/docs-pointer.md": {
       "mode": 420,
@@ -3269,6 +3279,18 @@
     ".devkit/managed/docs/rules/decision_supersession/tests/test_rule.py": {
       "mode": 420,
       "sha256": "9cdc6e43589bedc999a899b46c847e399675e16a3a900d8710d857d0a4427b03"
+    },
+    ".devkit/managed/docs/rules/docs_entrypoint/guide.md": {
+      "mode": 420,
+      "sha256": "34eebd3ca568db1e9f08c0548067cb86f33b22248ad46b9b07d43b348a9969c0"
+    },
+    ".devkit/managed/docs/rules/docs_entrypoint/rule.py": {
+      "mode": 420,
+      "sha256": "401027840acaa8a2c5524d147882104f0b64279e8d0e811eb2f687c91051aead"
+    },
+    ".devkit/managed/docs/rules/docs_entrypoint/tests/test_rule.py": {
+      "mode": 420,
+      "sha256": "25a62bc64b734717fffdf12c58a57332fdb532d49109d2e2b9aac33079c49289"
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,

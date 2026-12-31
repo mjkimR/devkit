@@ -19,6 +19,7 @@ from devkit_docs.features.documents.cli.commands import list_cmd, refs_cmd, reso
 from devkit_docs.features.documents.cli.graph import graph_cmd
 from devkit_docs.features.documents.cli.knowledge import knowledge_cmd, terms_cmd
 from devkit_docs.features.documents.cli.search import search_cmd
+from devkit_docs.features.documents.cli.skeleton import skeleton_cmd
 from devkit_docs.features.evidence.cli.commands import evidence_cmd
 from devkit_docs.features.evidence.cli.show import show_cmd
 from devkit_docs.features.invariant_models.cli.commands import model_cmd
@@ -41,6 +42,7 @@ cli.add_command(choices_cmd)
 cli.add_command(knowledge_cmd)
 cli.add_command(terms_cmd)
 cli.add_command(search_cmd)
+cli.add_command(skeleton_cmd)
 cli.add_command(evidence_cmd)
 cli.add_command(show_cmd)
 cli.add_command(remarks_cmd)

@@ -1,0 +1,32 @@
+kind: review
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T00:04:20.951854Z'
+status: completed
+summary: Independent review identified inconsistent ignored-file handling, missing persistence documentation and ambiguous Materials guidance.
+findings:
+- issue: Core repair scans ignored Markdown
+  evidence: features/documents/repositories/skeleton.py lines 61-69 versus WorkspaceCache.find_files
+  failure_condition: An ignored document populates an otherwise empty area
+  suggested_action: Share visible files and add regression coverage
+  resolution: open
+  severity: P2
+- issue: Comparison and persisted origins are undocumented
+  evidence: CAP-DIST-workspace-ownership section 7 and CAP-DIST-sync-and-transactions seeded and CAP-DOCS-docs-bundle section 4.2
+  failure_condition: An explicit comparison reads a seeded file or needs to interpret an original hash
+  suggested_action: Scope comparison and document both hash stores
+  resolution: open
+  severity: P2
+- issue: Materials guide is named as a storage destination
+  evidence: seed/docs/README.md lines 31-32
+  failure_condition: An author appends evidence to the navigation page
+  suggested_action: Point to the directory
+  resolution: open
+  severity: P3
+checks:
+  tests: SKIP host performed verification
+diff_scope:
+  base: 7193a2b38544ca0b4eaba3d710192358896de1de
+  head: b0884a22d0b546aed709ca1e3edf1c21908b48d3
+activity_effort: medium

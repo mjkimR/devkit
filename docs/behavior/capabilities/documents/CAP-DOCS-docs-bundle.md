@@ -8,6 +8,8 @@ created_at: 2026-12-09
 usecases:
   - UC-adopt-in-an-existing-repository
 entrypoints:
+  - packages/devkit-docs/src/devkit_docs/features/documents/cli/skeleton.py
+  - packages/devkit-docs/src/devkit_docs/features/governance/usecases/docs_entrypoint.py
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/AGENTS.md
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/knowledge-usage.md
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/knowledge-writing.md
@@ -79,6 +81,19 @@ Tests: `packages/devkit-docs/tests/integration/bundles/docs/` and `packages/devk
 2. **Doc-writer route**: The `document-writing` instruction MUST tell an agent that delegates a document draft to spawn
    `implementer` with the `doc-writer` role file.
    `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+
+3. **Missing documentation guides**: WHEN a starter README is absent in an area containing Markdown
+   beyond READMEs, `RULE-docs-entrypoint` MUST warn without writing. Core checks the project docs root
+   and the supplied area guides, excluding archived roots, hidden paths and package docs. With
+   `docs:docs-skeleton` the warning covers every missing starter. Rule exclusions and the evaluated
+   snapshot apply. Steering stays project-authored.
+4. **Restore missing guides**: WHEN the project uses core alone, `devkit docs skeleton --fix` MUST
+   create only absent eligible READMEs from the installed package without following project links.
+   With the full skeleton, use plain sync under `CAP-DIST-workspace-ownership#seeded-files-write-once-scaffolding`.
+5. **Compare starters**: WHEN a maintainer runs `devkit docs skeleton`, the command MUST compare regular
+   project files offline with the installed defaults and any recorded original, preserving existing content.
+   Only `--diff` includes the local-to-installed text differences. A difference without an original remains
+   unknown. Manual merge guidance accompanies differences.
 
 ### 3.2 Shared writing instructions
 
@@ -192,6 +207,14 @@ no ID, because an Intent record has none (`CAP-DOCS-document-model#intent-record
 `.devkit/managed/docs/templates/reference.md` shapes a reference page without frontmatter or ID (section 3.1).
 
 ### 4.2 Docs Skeleton
+
+Core repair stores a JSON object in `.devkit/docs-skeleton.json` mapping project-relative POSIX paths
+to the original seed SHA-256 (64 lowercase hexadecimal digits). A matching docs skeleton receipt hash
+takes precedence. Comparison reports paths in lexical order. Equal bytes are current, otherwise the
+original distinguishes a package update, a project edit or changes on both sides. For absent paths,
+a full starter without a previous entry is new. Other eligible absences are missing.
+See the [command reference](../../../reference/development/reference/docs.md#compare-documentation-starters)
+for the status names, repair commands and error handling.
 
 The docs bundle's `docs-skeleton` asset seeds `docs/`, each file written once where absent and then project-owned:
 

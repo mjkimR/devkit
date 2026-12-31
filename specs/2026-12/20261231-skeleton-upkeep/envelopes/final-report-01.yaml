@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T00:08:25.885070Z'
+status: completed
+summary: Core restores missing visible guides. Full installations use sync. Local diffs and creation hashes guide manual updates. Older customized files retain unknown provenance.
+findings: []
+checks:
+  tests: PASS 11389 passed, 4 skipped, then 11 CLI tests after visibility fix
+  build: PASS just check and installed CLI smoke
+  lint: PASS just lint-check and branch rules
+diff_scope:
+  base: 7193a2b38544ca0b4eaba3d710192358896de1de
+  head: 5f7039b39dd1dabfbc884bc4dc9497ed5aa84c69

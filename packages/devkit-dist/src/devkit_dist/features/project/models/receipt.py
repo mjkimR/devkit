@@ -84,6 +84,7 @@ class SeededRecord:
     bundle: str
     id: str
     path: str
+    baseline_sha256: str | None = None
 
 
 @dataclass(frozen=True)

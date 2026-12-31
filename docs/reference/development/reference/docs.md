@@ -42,6 +42,31 @@ capabilities and invariant documents with rule-status counts, its other document
 Outcome traces name them and the related operations guides) with the opt-in options `with_evidence`, `active_work`,
 `blockers` and `with_remarks`.
 
+## Compare documentation starters
+
+Run `uv run devkit docs skeleton` in the project or pass `-w <root>`. It compares local files with the
+installed package offline. Add `--format json` for `full`, `files`, `created`, `guidance` and `notices`.
+Only `--diff` includes project text. Its unified diff shows the local file on the left and the installed
+starter on the right. Review it locally and merge useful changes by hand.
+
+| File status | Meaning and action |
+| --- | --- |
+| `current` | The bytes match the installed starter. |
+| `update` | The project still has the original. Review the newer starter. |
+| `customized` | Only the project changed. Keep its wording. |
+| `both_changed` | Both sides differ from the original. Adapt useful additions to the project. |
+| `unknown` | The files differ and no original hash is available. Preserve local work. |
+| `new` | The full preset offers an absent file without a prior record. Preview sync. |
+| `missing` | A required path is absent. Follow the repair guidance below. |
+| `created` | This run created the missing guide. |
+| `blocked` | Inspect the path and its parents for links or inaccessible entries. |
+
+For `docs:core`, `uv run devkit docs skeleton --fix` creates only missing starter READMEs in areas
+with Markdown content. It records their original hashes in `.devkit/docs-skeleton.json`. For the full
+preset, run `uv run devkit sync --dry-run` and then `uv run devkit sync`. Sync records the original hash
+at creation in `.devkit/installation.json`. Older receipts can lack this field. Keep the relevant file
+under version control. Repeating repair preserves edits. Neither route creates Steering guidance.
+
 ## Find and maintain Knowledge
 
 Keep lookup and reuse read-only. To request curation, name the finding or invoke `/kit-knowledge`
@@ -404,6 +429,7 @@ without statuses (`CAP-DOCS-contract-evidence` section 3.7).
 | `ARGUMENT_INVALID` | error | A command-level `error` rejects an outer selector, repeated batch flag, invalid object or source-independent argument before lookup | Correct the input and resubmit the array. |
 | `ARGUMENT_INVALID` | error | A batch entry in `errors` names `positions` with an unknown namespace or a seed excluded by its filters | Keep the successful answers. Correct the namespace or filters and retry only the listed requests. |
 | `DOCS_ID_UNRESOLVED` | error | In a paths batch with valid seeds around a missing ID, only position 2 fails | Keep positions 1 and 3. Correct the second seed and retry it separately. |
+| `DOCS_SKELETON_UNAVAILABLE` | error | Inspection or creation failed, or the original hash file is malformed | Check permissions, regular files and the recorded SHA-256 values before retrying. |
 | `DOCS_CHOICES_INCOMPLETE` | warning | A declaration, source, target, clause, scope, coverage pattern or purpose link is missing, ambiguous, cyclic or inconsistent | Check the reported source and links, resolve the conflict and repeat with `--strict` |
 | `DOCS_ENTRY_UNRESOLVED` | error | Invalid or missing entry key | Show the parent glossary and use its exact key. |
 | `DOCS_ENTRY_DUPLICATE` | error | Several headings declare this key | Inspect all listed lines, separate the keys and repair references. |

@@ -18,7 +18,7 @@ Schema (``schema = 1``)::
       "tool"?: {"package", "version"},
       "overrides"?: {bundle: {asset: {"kind", "relative_path",
                                       "baseline_upstream_sha256", "override_sha256"}}},
-      "seeded"?: [{"bundle", "id", "path"}],
+      "seeded"?: [{"bundle", "id", "path", "baseline_sha256"?: hex64}],
       "guidance_block"?: hex64,
       "host_hooks"?: [{"host", "asset", "event", "handler", "command", "matcher", "timeout"}]
     }
@@ -233,12 +233,15 @@ def _seeded(value: Any) -> tuple[SeededRecord, ...]:
     records = []
     for index, item in enumerate(_list(value, "seeded")):
         where = f"seeded[{index}]"
-        item = _object(item, where, {"bundle", "id", "path"})
+        item = _object(item, where, {"bundle", "id", "path"}, {"baseline_sha256"})
         records.append(
             SeededRecord(
                 bundle=_slug(item["bundle"], f"{where}.bundle"),
                 id=_slug(item["id"], f"{where}.id"),
                 path=_path(item["path"], f"{where}.path"),
+                baseline_sha256=(
+                    _sha256(item["baseline_sha256"], f"{where}.baseline_sha256") if "baseline_sha256" in item else None
+                ),
             )
         )
     return tuple(records)

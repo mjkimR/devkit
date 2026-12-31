@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from contextlib import contextmanager
 from pathlib import Path
@@ -168,6 +169,8 @@ def test_seeded_files_are_written_once_and_then_project_owned(installed: list[In
     receipt = json.loads((target / RECEIPT_PATH).read_text())
     assert not any(name.startswith("docs/") for name in receipt["files"])
     assert ".devkit/managed/sdd/reference.md" in receipt["files"]
+    for entry in receipt["seeded"]:
+        assert entry.pop("baseline_sha256") == hashlib.sha256((target / entry["path"]).read_bytes()).hexdigest()
     assert receipt["seeded"] == [
         {"bundle": "sdd", "id": "docs-readme", "path": "docs/README.md"},
         {"bundle": "sdd", "id": "docs-tree", "path": "docs/spec/check.sh"},
@@ -209,7 +212,41 @@ def test_existing_target_is_not_a_collision(installed: list[InstalledBundle], ta
     result = sync_project(target, installed).to_dict()
     assert "docs/README.md" not in {a["path"] for a in result["actions"]}
     assert (target / "docs/README.md").read_text() == "# Existing\n"
-    assert any(entry["path"] == "docs/README.md" for entry in json.loads((target / RECEIPT_PATH).read_text())["seeded"])
+    entry = json.loads((target / RECEIPT_PATH).read_text())["seeded"][0]
+    assert entry == {"bundle": "sdd", "id": "docs-readme", "path": "docs/README.md"}
+
+
+def test_seed_baseline_changes_only_on_creation(installed: list[InstalledBundle], target: Path) -> None:
+    sync_project(target, installed)
+    receipt = target / RECEIPT_PATH
+    original = receipt.read_bytes()
+    readme = target / "docs/README.md"
+    readme.write_text("# Local edit\n")
+    upstream = installed[0].bundle.root / "seed/README.md"
+    upstream.write_bytes(b"# New version\r\n")
+    sync_project(target, installed)
+    assert receipt.read_bytes() == original
+    readme.unlink()
+    sync_project(target, installed, locked=True)
+    assert receipt.read_bytes() == original and not readme.exists()
+    sync_project(target, installed)
+    assert readme.read_bytes() == upstream.read_bytes()
+    assert (
+        json.loads(receipt.read_bytes())["seeded"][0]["baseline_sha256"]
+        == hashlib.sha256(readme.read_bytes()).hexdigest()
+    )
+
+
+def test_legacy_seeds_keep_unknown_baseline(installed: list[InstalledBundle], target: Path) -> None:
+    sync_project(target, installed)
+    receipt = target / RECEIPT_PATH
+    data = json.loads(receipt.read_bytes())
+    for entry in data["seeded"]:
+        del entry["baseline_sha256"]
+    receipt.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n")
+    sync_project(target, installed, locked=True)
+    sync_project(target, installed)
+    assert json.loads(receipt.read_bytes())["seeded"] == data["seeded"]
 
 
 @pytest.mark.contract("CAP-DIST-sync-and-transactions#pre-flight")
@@ -232,7 +269,8 @@ def test_dry_run_and_check_list_pending_seeds_without_writing(
     (target / "docs/README.md").write_text("edited\n")
     assert runner.invoke(cli, ["sync", "--workspace-root", str(target), "--check"]).exit_code == 0
     listed = json.loads(runner.invoke(cli, ["status", "--bundles", "--workspace-root", str(target)]).output)
-    assert {"bundle": "sdd", "id": "docs-readme", "path": "docs/README.md"} in listed["seeded"]
+    assert listed["seeded"] == json.loads((target / RECEIPT_PATH).read_bytes())["seeded"]
+    assert listed["seeded"][0]["baseline_sha256"] == hashlib.sha256(b"# Docs\n").hexdigest()
 
 
 def test_seeded_target_collision_between_bundles(tmp_path: Path, target: Path) -> None:
@@ -386,6 +424,8 @@ def test_seeded_document_is_not_bundle_context(installed: list[InstalledBundle],
         "x",
         {"bundle": "sdd", "id": "docs-readme"},
         {"bundle": "Bad", "id": "docs-readme", "path": "docs/README.md"},
+        {"bundle": "sdd", "id": "docs-readme", "path": "docs/README.md", "baseline_sha256": "bad"},
+        {"bundle": "sdd", "id": "docs-readme", "path": "docs/README.md", "baseline_sha256": None},
         {"bundle": "sdd", "id": "docs-readme", "path": "../README.md"},
         {"bundle": "sdd", "id": "docs-readme", "path": ".devkit/managed/x"},
     ],

@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T00:07:42.756810Z'
+status: completed
+summary: Independent review found missing design coverage for persisted starter origins.
+findings:
+- issue: Missing design datasheet for starter origins
+  evidence: reconcile.md line 14 and features/documents/repositories/skeleton.py lines 73-89
+  failure_condition: A later comparison needs the digest format and its derivation
+  suggested_action: Document both stores, ordering and examples in a design
+  resolution: open
+  severity: P1
+checks: {}
+diff_scope:
+  base: 7193a2b38544ca0b4eaba3d710192358896de1de
+  head: 2a9d5422d76924e1f937f523b942abfa7d232ed7
+activity_effort: medium
