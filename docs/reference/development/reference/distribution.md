@@ -62,7 +62,7 @@ Shared-file ownership, codes and setup: [Host Integration Reference](host.md).
 | `devkit config show` | Read-only effective checkout preferences (shared `.devkit/config.toml` with the ignored `.devkit/config.local.toml` over it, then defaults): `configuration`, `sources` (the workspace-relative file, or `default`, behind each dotted key), `presentation_language` and `notices` (`PRESENTATION_LANGUAGE_UNSUPPORTED`, `CONFIG_TABLE_DEPRECATED`). |
 | `devkit config task-approach` | Resolve or inspect one task alongside the current project default. See [Task approach](#task-approach). |
 | `devkit config template` | Writes the commented template into `.devkit/config.toml`: devkit's top-level keys, the tables installed engines register for the reserved names (`devkit.config_tables`: `gates`, `workflow` and `worktree` with `devkit-agt`), and the `[tool.<name>]` tables of the installed tools, at defaults or with marked examples when unset, only the parts the file lacks, keeping the bytes and line endings of existing lines (`CAP-DIST-sync-and-transactions`). Prints `path`, `state` (`created`, `updated`, or `unchanged` exactly when the file's bytes stay the same), `added` (every key and table name written, commented ones included) and `notices`; an invalid file is `CONFIG_INVALID` and is left alone. `--print` writes nothing and adds `text`, the whole file a write would produce. |
-| `devkit context <operation>` | [Assignment notes](#assignment-notes) for an independently verified task. |
+| `devkit context <operation>` | [Assignment notes](#assignment-notes) for recovery and verified updates. |
 | `devkit get-context <bundle>` | The bundle constitution, the header catalog of its instructions and the `documents` list of its declared context directory merged with the directories the installed `devkit.context_documents` providers list for the working directory (`--for <dir>`, else the cwd inside the project, else the root; a bad `--for` is `ARGUMENT_INVALID`); `documents_elsewhere` names the directories they only mention (`path`, `files`), and `notices` carries one `CONTEXT_DOCUMENTS_EXTENSION_FAILED` per failed provider (exit `1` under `--strict`). JSON-only (`CAP-DIST-context-and-playbooks`). |
 | `devkit playbook get <bundle>/<playbook>` | Exact receipt-backed retrieval by asset ID or declared alias (an exact ID wins; `alias` names the alias used; an alias several effective headers declare is `PLAYBOOK_ALIAS_AMBIGUOUS`): complete body, effective metadata, source path/hash and context requirements. JSON-only, no execution or discovery (`CAP-DIST-context-and-playbooks`). |
 | `devkit playbook search <query>` | Search over synchronized playbook `name` and `description` (aliases are identifiers, never ranked): hybrid with the `search` extra (`devkit-dist[search]` or `devkit-agt[search]`), else lexical BM25; `--mode`, `--min-score`, `--min-similarity`, `--limit`, `--max-bytes` (`CAP-DIST-context-and-playbooks`). |
@@ -140,13 +140,23 @@ If the live handoff independently identifies `a7`, retry with its ID. Its task s
 `CAP-DIST-working-context` covers optional notes. Run `uv run devkit context <operation>` in the bound
 checkout or select it with `-w, --workspace-root`. Use `--format text` (default) for a `CONTEXT` line
 and any `EVIDENCE` lines, or `--format json` for one object. Success exits 0.
-Bare `refresh` reads no input and exits 2 without private data. Recover the current brief independently.
-For a delegate, get current Host confirmation. If the shell lacks a distinct `CODEX_THREAD_ID`, use the brief alone.
+After loading development guidance, run `uv run devkit context refresh` before reconstructing the task.
+No stdin, name, receipt or task ID is needed. A distinct Codex thread with a native binding in the checkout
+gets a verification reminder and its latest saved check. With several notes it gets `contexts` grouped
+by original task, one row per assignment. Check pending decisions, corrections and outstanding work.
 
-**If you forgot the task ID**, a local note cannot identify it for you. Even the Host needs the
-original task object from the conversation, a handoff or an existing project record. The Host's key
-is always `host`. A delegate asks the Host to confirm or reissue the assignment. If evidence is missing,
-hold dependent actions. A branch name, a single matching thread or a saved receipt cannot fill the gap.
+- Use `uv run devkit context refresh --tag research` for a filtered overview.
+- Use `uv run devkit context refresh search` for one detail. For equal names across tasks append
+  `--task-id build-7` using the overview. Add `--evidence` only for a single detail.
+- A detail includes the confirmed view plus `task_id`, `approach`, `origin`, `request`, `tags` and
+  `reminder`. Neither a filter nor a detail selects a target for writes.
+- Older version 1 notes remain confirmed-only until the Host verifies and replaces them.
+  Use `refresh --confirm` separately. A failed confirmation never falls back to a native read.
+
+Recover original evidence independently from the conversation, a handoff or an active record.
+A delegate asks the Host to confirm or reissue the current brief. Reload approach and role guidance.
+If the original evidence is missing, request confirmation and hold the work. A reminder, branch or receipt
+alone cannot establish task continuity. With no distinct thread, use the verified brief alone.
 
 | Source | What to recover for `refresh --confirm` |
 | --- | --- |
@@ -158,21 +168,24 @@ Before resuming, compare the result with current instructions, ownership, files 
 Read success grants no permission to write or retry. A reader cannot checkpoint. An authorized writer
 or Host can use the returned version to checkpoint within its existing scope.
 
-Each explicit operation takes one UTF-8 JSON object on stdin with unique keys and no extra fields.
+Each operation other than native refresh takes one UTF-8 JSON object on stdin with unique keys and no extra fields.
 Text fields require nonblank strings. Exclude secrets, personal data and transcripts.
 
 - Include `task_context` (the [active continuation](#task-approach) object), `project` (canonical absolute
   common Git directory), `worktree` (canonical absolute checkout root), `request` (stable request reference)
   and `assignment` (stable key).
 - For Host operations add `host` (observed Host thread) and `authorized: true`.
-  Bind only after receiving a distinct delegate thread through the handoff. Reserve key and role
-  `host` for the Host's own thread. Other roles are `reader` and `writer`.
+  Bind early after verifying the shell ID. For a delegate, compare its distinct ID from spawn
+  (when it identifies the shell) or early handoff with the Host and siblings. Use role `host`
+  and key `host` for the main assignment. Additional Host assignments need separate keys
+  and unique Host names within the task. A child has one `reader` or `writer` assignment per checkout.
 - For confirmed reads and checkpoints add `caller` (observed thread), `role`, exact `scope`
   and `confirmed: true`. A thread match or old receipt alone proves no assignment.
 
 | Operation | Additional input | Result |
 | --- | --- | --- |
-| `bind` | Host fields plus `caller`, `role`, `scope`, `name`, `completion` and `brief`. | Nonsecret receipt with `assignment`, UUID `generation` and integer `revision` starting at 0. |
+| `bind` | Host fields plus `caller`, `role`, `scope`, `name`, `completion`, `brief` and optional `tags` (array of distinct nonblank strings). | Nonsecret receipt with `assignment`, UUID `generation` and integer `revision` starting at 0. |
+| `bind` to report a collision | Five common fields and Host fields plus `caller`, `generation`, `revision` and `shared: true`. | `{"shared": true}` without a new assignment. |
 | `refresh --confirm [--evidence]` | Confirmed read fields. No name or receipt needed. | Receipt, name, role, scope, completion, brief and saved fields. Only `--evidence` includes saved links. |
 | `checkpoint` | Confirmed read fields plus observed `generation`, `revision` and nonempty `changes` object. | Generation and incremented revision. |
 | `bind --replace --preview` or `retire --preview` | Host fields plus independently verified `previous_caller` and `stopped: true`. | Generation and revision only. |
@@ -183,8 +196,23 @@ Host and writer checkpoints accept `progress`, `pending`, `next_action` and `evi
 Include `instruction`, `rationale` and `next_action` together for a correction. Only the Host may add
 `outstanding`. Readers cannot checkpoint. Recheck ownership and the previous caller's stop before applying a preview.
 
+If two actors report the same ID in a checkout, withhold child access before any lookup.
+For an existing binding, have its authorized Host report the collision using the current pair.
+If the version is lost, verify cessation and preview first. The hold blocks native and confirmed
+reads for the ID in that checkout until withdrawal of the last affected binding there.
+If reporting fails, stop using that route. Use briefs until verified replacement onto distinct threads.
+The command cannot detect silent reuse of an identical environment.
+
+To close search, verify that its activity has stopped. Check each delegate's independent stop and report.
+Transfer applicable findings with source assignment and version, scope, rationale, open checks and
+evidence to an authorized parent checkpoint or handoff. Reread the destination. Retire stopped children
+one at a time, then search by exact assignment and version. The Host can continue navigation.
+For a Host's own note, `stopped: true` refers to that assignment. A delegate cannot attest to its own stop.
+After interruption compare retained sources with remaining bindings. After a stale preview recheck the
+new facts before repeating it.
+
 Run this simulation from the project root. It uses a disposable Git repository and synthetic caller
-to demonstrate confirmed recovery without passing the receipt back to refresh.
+to demonstrate both reads after one binding.
 
 ```sh
 uv run python - <<'PYTHON'
@@ -209,6 +237,10 @@ with tempfile.TemporaryDirectory() as directory:
     run("checkpoint", **receipt, confirmed=True,
         changes=dict(instruction="Leave the index alone", rationale="Separate staging",
                      next_action="Inspect the unstaged diff"))
+    first = subprocess.check_output(
+        [sys.executable, "-m", "devkit_dist", "context", "refresh"],
+        cwd=root, env=dict(os.environ, CODEX_THREAD_ID="example"), stdin=subprocess.DEVNULL)
+    assert b"Inspect the unstaged diff" in first and b"Verify" in first
     print(run("refresh", "--confirm", confirmed=True)["next_action"])
 PYTHON
 ```
@@ -451,7 +483,7 @@ checkout policy before task input. Existing file and schema errors retain their 
 
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
-| `CONTEXT_UNVERIFIED` | ERROR | Bare refresh, absent binding on read, missing confirmation, identity mismatch or forbidden role. | Recover the verified brief and original evidence. Use `refresh --confirm` only with a distinct matching caller. |
+| `CONTEXT_UNVERIFIED` | ERROR | Absent or ambiguous match, missing confirmation, shared or mismatched caller, wrong checkout or forbidden role. | Recover the verified brief and original evidence. Use `refresh --confirm` only with a distinct matching caller. |
 | `CONTEXT_STALE` | ERROR | Occupied slot on bind, missing note on update or changed generation or revision. | Check the assignment again. Refresh or repeat the Host preview and review differences before retrying. |
 | `CONTEXT_UNAVAILABLE` | ERROR | Inaccessible storage, nonprivate permissions or invalid record format. | Use the confirmed brief and verify the store before using notes again. |
 | `PATH_UNSAFE` | ERROR | The store lies in a trackable checkout path or has an unsafe type or link. | Use the verified brief and inspect the private paths. |

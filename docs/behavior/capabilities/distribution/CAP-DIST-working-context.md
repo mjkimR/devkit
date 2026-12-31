@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-working-context
 title: Recover a private assignment note
-summary: "An agent can save its next action and recover it after independent confirmation. Local notes confer no authority and are optional for every task."
+summary: "A bound Codex thread can recover its next action before it knows the task. Local notes confer no authority and are optional for every task."
 area: distribution
 status: active
 usecases: [UC-route-development-intent]
@@ -20,7 +20,7 @@ The Host and each delegate have separate notes. Corrections reach other agents t
 
 ## 2. Scope & Boundary
 
-- **In-Scope**. Explicit binding, confirmed reads, conditional changes and retirement in one Git repository.
+- **In-Scope**. Explicit binding, discovery, confirmed reads, conditional changes and retirement in one Git repository.
   The command checks the observed caller against truthful handoff evidence within one user's permissions.
   It cannot authenticate the Host or isolate files from arbitrary same-user processes.
 - **Out-of-Scope**. `CAP-DIST-sync-and-transactions` resolves the original task.
@@ -39,9 +39,10 @@ The Host and each delegate have separate notes. Corrections reach other agents t
 4. **Private refresh**: WHEN a caller confirms its current assignment, refresh MUST return only that caller's
    brief, version and saved fields, including evidence links only on request.
    `packages/devkit-dist/tests/integration/cli/test_context.py`
-5. **Independent proof**: Without a proven independent channel for both current generation and distinct caller,
-   unconfirmed refresh MUST refuse with `CONTEXT_UNVERIFIED` (exit 2).
-   `packages/devkit-dist/tests/integration/cli/test_context.py`
+5. **Independent proof**: WHEN a distinct Codex thread runs bare refresh in its bound checkout,
+   refresh MUST return only the caller's active native reminders, including current corrections,
+   pending decisions and next checks, without requiring task or assignment input.
+   `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
 6. **Ambiguous lookup**: IF identity is missing or conflicting, THEN lookup MUST withhold private values and
    direct the caller to recover the verified brief or original task evidence.
    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
@@ -65,19 +66,49 @@ The Host and each delegate have separate notes. Corrections reach other agents t
 15. **Unsafe storage**: IF the store is unsafe, inaccessible or malformed, THEN the command MUST refuse without
     exposing or overwriting stored content.
     `packages/devkit-dist/tests/integration/features/project/test_context_store.py`
-16. **Recovery preview**: WHEN the authorized Host verifies task, ownership, assignment and former caller's stop,
+16. **Recovery preview**: WHEN the authorized Host verifies task, ownership, assignment and the former caller's stop
+    or cessation of the Host's own activity on that assignment,
     preview MUST return just the matching generation and revision without requiring a receipt.
     `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
 17. **Conditional mutation**: IF the observed version has changed, THEN checkpoint, replacement and retirement
     MUST refuse with `CONTEXT_STALE` (exit 2) without changing the current record.
     `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+18. **Unavailable identity**: IF the checkout, distinct thread or native binding is missing, THEN
+    native refresh MUST return `CONTEXT_UNVERIFIED` (exit 2) without private data.
+    `packages/devkit-dist/tests/integration/cli/test_context.py`
+19. **Concurrent names**: WHEN adding Host work, bind MUST require a separate assignment key and
+    a unique active Host name within the task.
+    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+20. **Conflicting callers**: IF a binding would mix roles or give a child multiple assignments in
+    one checkout, THEN bind MUST refuse without changing the bindings.
+    `packages/devkit-dist/tests/integration/features/project/test_context_store.py`
+21. **Scoped inspection**: WHEN inspecting by name or tag, refresh MUST filter only readable
+    assignments without selecting a write target.
+    `packages/devkit-dist/tests/integration/cli/test_context.py`
+22. **Exact target**: A save, replacement or retirement MUST require the explicit verified task
+    and assignment even when only one note remains.
+    `packages/devkit-dist/tests/integration/cli/test_context.py`
+23. **Preserve conclusions**: Before retirement the Host MUST verify that applicable conclusions,
+    source assignment and version, scope, rationale, open checks and evidence survive in a permitted
+    parent note or handoff.
+24. **Reported sharing**: WHEN the binding Host reports a shared caller with current evidence,
+    refresh MUST withhold native and confirmed views for that identity in the checkout until its
+    last binding there is withdrawn.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+25. **Self retirement**: WHEN the Host attests to its own assignment stop, preview and apply MUST
+    check the stored Host role, owner, caller and assignment. Delegates cannot attest to their own stop.
+    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
 
 ## 4. Interfaces & Data Contracts
 
-`devkit context` offers `bind [--replace [--preview]]`, `refresh [--confirm] [--evidence]`,
-`checkpoint` and `retire [--preview]`. No native assignment channel is enabled.
-Confirmed operations take one UTF-8 JSON object on stdin. Bare refresh ignores stdin.
-On success (exit 0), `--format text` prints a `CONTEXT` sentinel plus any requested `EVIDENCE` lines.
+`devkit context` offers `bind [--replace [--preview]]`, `refresh [NAME [--task-id ID] | --tag TAG | --confirm] [--evidence]`,
+`checkpoint` and `retire [--preview]`. A new binding permits native reminders. Earlier bindings stay
+confirmed-only until verified replacement. A session ID alone cannot distinguish agents.
+Use a verified brief when a distinct thread or read grant is unavailable.
+Confirmed operations take one UTF-8 JSON object on stdin. Native refresh ignores stdin.
+One match gives a detail. Several matches or a tag filter give a task-ordered overview.
+A name must resolve to exactly one match. Evidence links require one detail.
+On success (exit 0), `--format text` prints one `CONTEXT` sentinel per result plus any requested `EVIDENCE` lines.
 `--format json` emits one object. Failures use the shared advisory boundary, including
 `CONTEXT_UNVERIFIED`, `CONTEXT_STALE` and `CONTEXT_UNAVAILABLE` (exit 2).
 See the [distribution reference](../../../reference/development/reference/distribution.md#assignment-notes)

@@ -69,6 +69,12 @@ After the writer stops, the Host replaces it. The replacement receives generatio
 for `parser`. The old receipt can no longer update it. The other two generations and the Unit stay
 unchanged. The same thread ID alone would establish none of those relationships.
 
+The same Host can also bind `navigation` and `search` for `build-7`. Inspecting `search` leaves
+the next checkpoint addressed to `navigation` when the Host supplies that key and version.
+After preserving search findings in the parent, the Host retires that assignment. Reusing its
+name gives no continuity of generation. A second task can have its own `search` even while both
+investigations run. The task ID distinguishes the two details.
+
 ## Update triggers
 
 Recheck the delegate example when `CAP-DIST-working-context` changes assignment keys, callers,

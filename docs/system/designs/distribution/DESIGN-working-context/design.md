@@ -21,7 +21,9 @@ a candidate. Only a validated binding can supply that caller's next action.
 `WorkingContext.execute` checks the operation, exact request fields, observed `CODEX_THREAD_ID` and
 resolved workspace root. `ResolveTaskApproach` verifies the supplied active continuation.
 `ContextStore` queries Git for the top level and absolute common directory without inherited Git overrides.
-Both paths must match the canonical checkout and project supplied.
+When supplied, both paths must match the canonical checkout and project.
+With no explicit workspace root, an independent Git lookup from the current directory checks the
+resolved root before access. A redirected lookup cannot select a different checkout.
 The store checks ancestors up to Git's excluded `.git` directory or the filesystem root.
 A checkout containing the common directory outside that exclusion makes the path unsafe,
 even when the caller uses a linked checkout.
@@ -32,17 +34,31 @@ The directory is `<git-common-dir>/devkit-context/` (0700). Encode the ordered a
 `<digest>.lock` (0600). No user string becomes a path segment. The directory and regular files belong
 to the effective user. Links, multiple file links and unexpected modes or types fail inspection.
 
-## Version 1 record
+## Discovery and shared callers
+
+Bare refresh checks every private record against its filename, project, task schema and binding before
+rendering. Only version 2 records with this checkout root and observed thread qualify. A child holds one
+assignment per checkout. Host names are unique within a task. Bind rejects conflicting request or task
+evidence for the same task ID. The overview sorts by task ID then name using Python string order.
+It shows the brief when no next action exists and omits progress and evidence links.
+
+A confirmed collision creates an empty private `<digest>.hold` file (0600) in the same directory.
+Derive the digest as above from `[worktree, caller]`, for example `["/work/parser","thread-b"]`.
+Its presence blocks both reads for the caller there before filtering. Replacing or retiring the last
+binding for that checkout and caller removes the hold. If cleanup fails after the change, the old ID stays blocked. There is no selection file or history.
+
+## Assignment record
 
 One UTF-8 JSON object and a newline. Object key order is insignificant. Duplicate keys, nonfinite numbers,
 unknown fields or versions and invalid types fail validation. Text is nonblank.
 
 | Fields | Representation |
 | --- | --- |
-| `version`, `task` | Integer 1 and the original object with `task_id`, `approach` and `origin`. |
+| `version`, `task` | Integer 1 or 2 and the original object with `task_id`, `approach` and `origin`. |
 | `project`, `worktree`, `request`, `assignment` | Absolute common directory, absolute checkout root, stable request reference and assignment key. |
-| `host`, `caller`, `role`, `scope` | Binding Host and assigned thread IDs, role and exact scope. Only the Host's own assignment uses role and key `host` and equal thread IDs. |
+| `host`, `caller`, `role`, `scope` | Binding Host and assigned thread IDs, role and exact scope. Host roles have equal thread IDs and reserve the main key `host`. |
 | `name`, `completion`, `brief` | Display name, completion condition and current authorized brief. |
+| `tags` | Version 2 only. Ordered array of distinct nonblank strings, empty by default. |
 | `generation`, `revision` | Canonical version 4 UUID string and nonnegative integer starting at zero. |
 | `fields` | Object with optional `progress`, `pending`, `next_action`, `instruction`, `rationale`, ordered `evidence` string array and Host-only `outstanding`. Readers have an empty object. |
 
@@ -50,7 +66,7 @@ For example, the linked parser checkout after one checkpoint has this record (fo
 
 ```json
 {
-  "version": 1, "task": {"task_id":"build-7","approach":"sdd","origin":"default"},
+  "version": 2, "tags":["research"], "task": {"task_id":"build-7","approach":"sdd","origin":"default"},
   "project":"/work/app/.git", "worktree":"/work/parser", "request":"build-7-request",
   "assignment":"parser", "host":"thread-a", "caller":"thread-b", "role":"writer",
   "scope":"src/parser/", "name":"Parser", "completion":"Parser tests pass",
@@ -61,8 +77,13 @@ For example, the linked parser checkout after one checkpoint has this record (fo
 
 ## Compare and replace
 
-Refresh and preview read one complete record without creating a lock. A mutation takes just the slot's
-lock with a ten-second timeout. Only a fresh bind initializes storage. Under that lock the command
+The same example at version 1 omits `tags` and allows only confirmed reads.
+A checkpoint preserves the format. Verified replacement emits version 2.
+
+Only a fresh bind initializes storage. Refresh takes a shared lock on the existing directory.
+Bind, collision report, replacement and retirement take an exclusive directory lock first, then
+the target slot lock. Checkpoint takes only the slot lock. Each lock waits up to ten seconds.
+Preview reads one complete record without locking. Before mutation the command
 rereads the file, validates schema, task, location and caller evidence and compares any required version.
 A correction carries instruction, rationale and next action together. Checkpoint merges the changed
 fields and increments the revision. Replacement resets it to zero with a fresh generation and keeps
