@@ -356,7 +356,12 @@ def _new_binding(data: dict[str, Any], previous: dict[str, Any] | None) -> dict[
     binding = {key: data[key] for key in _BINDING | {"tags"}}
     binding.update(version=2, task=data["task"], generation=str(uuid4()), revision=0, fields={})
     if previous and previous["role"] == data["role"] and previous["scope"] == data["scope"]:
-        changed = any(data[key] != previous[key] for key in ("brief", "completion"))
+        # The Host may restore the original brief after a different local instruction.
+        changed = (
+            data["brief"] != previous["brief"]
+            or data["completion"] != previous["completion"]
+            or data["brief"] != previous["fields"].get("instruction", previous["brief"])
+        )
         binding["fields"] = _progress(previous) if changed else _local_fields(previous)
         if "correction" in previous:
             correction = data.get("correction", previous["correction"])

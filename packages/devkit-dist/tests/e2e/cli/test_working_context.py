@@ -502,9 +502,13 @@ def _check_direction(root, proof, expected):
             assert "evidence" not in view and _REPORT["evidence"][0] not in result.stdout
 
 
-def test_replacement_and_live_correction_supersede_only_the_affected_work(repo, linked):
+@pytest.mark.parametrize(
+    ("brief", "completion"),
+    [("Edit README (obsolete)", "Commit obsolete edit"), ("Review README only", "Report findings")],
+)
+def test_replacement_and_live_correction_supersede_only_the_affected_work(repo, linked, brief, completion):
     writer = _proof(repo, linked)
-    initial = _bind(linked, writer, brief="Edit README (obsolete)", completion="Commit obsolete edit")
+    initial = _bind(linked, writer, brief=brief, completion=completion)
     edits = dict(
         instruction="Edit README (obsolete)",
         rationale="obsolete request",
