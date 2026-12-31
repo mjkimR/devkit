@@ -1,7 +1,21 @@
 # Reference and Research Materials
 
-Save raw material without deciding whether you need it or will reuse it.
-Keep reports, clippings and trial outputs in their original form.
+Keep source reports, clippings and experiments in their original form. A source can be worth saving
+before you know where it will be used. Leave routine run output in local logs or build artifacts.
+
+## Finding and retaining evidence
+
+Use a short reading path and a directory pattern for material without IDs. For example, run
+`git ls-files -- docs/reference/materials/` to find tracked files. Avoid maintaining a second
+inventory by hand.
+
+For a result another person will rely on, keep the build or input identity, observation, limits and
+source location together. Update the same claim when retesting it. Preserve a meaningful original
+failure and its decisive recheck. An unchanged pass needs no new entry. If a local artifact is
+missing, identify the gap before relying on that claim.
+
+## From evidence to knowledge
+
 Keep project terms in `reference/background/glossary.md`. When the user requests curation or a
 workflow explicitly enables it, read `knowledge-writing`. In `docs/reference/knowledge/<topic>/`,
 use `knowledge.md` for a verified finding or `knowledge-glossary.md` for short definitions.
@@ -10,14 +24,14 @@ limits of the finding.
 
 ---
 
-## 1. Operating Principles: Free-form
+## Formats
 - **Format-Agnostic**: Store reference materials in any format, including Markdown (`.md`), JSON, plain text, code snippets, or diagrams.
 - **No Mandatory Metadata**: Creation dates and modification histories are managed by Git commit history; unnecessary frontmatter metadata is not enforced.
 - **Project Autonomy**: File naming conventions and subfolder structures can be determined freely to suit each project's context.
 
 ---
 
-## 2. Recommended Best Practices
+## Source notes
 So readers and agents know why a material is kept, follow these recommendations:
 
 1. **Top Purpose Note (for Markdown files)**:

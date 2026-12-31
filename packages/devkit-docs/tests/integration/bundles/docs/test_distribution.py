@@ -104,6 +104,10 @@ def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> No
     invoke(tmp_path, "add", "docs:docs-skeleton")
     seed = tmp_path / "docs/README.md"
     guide = seed.read_text()
+    assert "devkit docs list" in guide and "devkit docs refs <ID> --direction in" in guide
+    materials = (seed.parent / "reference/materials/README.md").read_text()
+    assert "git ls-files -- docs/reference/materials/" in materials
+    assert "An unchanged pass needs no new entry" in materials
     for link in re.findall(r"\]\(([^)]+)\)", guide):
         assert (seed.parent / link).is_file(), link
     templates = tmp_path / ".devkit/managed/docs/templates"

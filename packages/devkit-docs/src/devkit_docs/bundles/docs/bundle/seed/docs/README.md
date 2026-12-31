@@ -20,6 +20,17 @@ how the exporter streams rows. Record each fact once and cite its owner elsewher
    use case and `active` for retained behavior. Link use cases and capabilities in both directions.
    Run `uv run devkit rules check` and check the new ID with `uv run devkit docs resolve <ID>`.
 
+## Keep the guide current
+
+Give readers a starting point for each common goal. Use `uv run devkit docs list` for the document
+inventory and `uv run devkit docs refs <ID> --direction in` for incoming references. Keep status in the owning
+document and history in Git. Avoid duplicating those results in README tables.
+
+Keep current behavior and structure in the Living Spec. In Adaptive projects, update
+`.devkit/adaptive-dev.md` in place with unfinished work, recovery details and the next action.
+Keep detailed execution logs in local artifacts. Save raw sources, significant observations and their limits
+in [Materials](reference/materials/README.md).
+
 ## Where to write
 
 Paths below are relative to the docs root. Create a missing directory when its first document is needed.
