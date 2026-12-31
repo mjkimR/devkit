@@ -55,6 +55,8 @@ ls "$(git rev-parse --git-common-dir)/hooks"
   hooks keep running on every commit and the gate would repeat them.
 - Commit style: `git log --format=%s -n 50`; mostly `type(scope): subject` means Conventional Commits.
 - Agent-authored content: `SKILL.md` files, playbooks, a long root `AGENTS.md` or `CLAUDE.md`.
+- Documentation: check the README, `docs/`, existing specs and linked guides for coverage and naming.
+  Note any documents that already cover a topic under a different path or ID.
 
 ## 2. Present the plan
 
@@ -64,6 +66,8 @@ Summarize for the user, then wait for approval:
 - the [runtime](../INSTALL_GUIDE.md#choose-the-runtime), optional extras and target agents for `--agent`.
 - for document projects, whether to enable Cypher or check the staged graph on commit.
   Both are optional and independent. Existing UX tables work without adding item keys.
+- which [initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents) are missing,
+  which existing files to keep and which workflow to document first if the user wants a draft.
 - what changes in `AGENTS.md` (a managed block appended at the end) and in Git hooks;
 - conflicts or decisions found (other Python managers, `requires-python`, `core.hooksPath`, name clashes);
 - recommended bundles from [Bundle Recommendations](bundle-recommendations.md), with evidence.
@@ -140,6 +144,8 @@ uv run devkit sync --dry-run --agent codex
 ## 5. First rules check
 
 Select the approved [bundles](bundle-recommendations.md) before checking their rules.
+If approved, [create the initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents)
+and [draft from existing evidence](#draft-from-existing-evidence) to the agreed extent.
 With distribution alone, skip rules and gates. With the harness, run the following command.
 
 ```bash
@@ -159,6 +165,21 @@ fix the findings, park a rule in the `hygiene` phase or lower its severity in `[
 `[gates.settings.rules-check]` until they are resolved.
 
 Then continue with [Installation Guide, step 5](../INSTALL_GUIDE.md#step-5-verify-and-report).
+
+### Draft from existing evidence
+
+1. Use the inventory from step 1. Link to existing guides where they already cover a topic.
+   Leave file moves and bulk migrations out of installation.
+2. Check the README's setup commands against the package manifest, task runner and CI configuration.
+   Record verified steps in `docs/reference/development/setup.md` and CI checks in
+   `docs/reference/development/ci-cd.md` where those guides are missing or incomplete.
+3. Trace one common workflow from its entry point through the implementation and tests. Use that
+   evidence to fill in `ARCH-03-context` and `ARCH-05-1-containers`. Add terms from the code and
+   their identifiers to `docs/reference/background/glossary.md`.
+4. Reuse the matching use case and capability, or [draft the missing ones](../INSTALL_GUIDE.md#create-the-initial-project-documents).
+   For example, compare the CSV export handler with its tests before documenting which orders a merchant
+   can export. Cite the relevant code and tests. If the README and implementation disagree, show the
+   discrepancy to the user and ask which behavior is intended. Mark only verified current documents `active`.
 
 ## Monorepo or nested project
 

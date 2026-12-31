@@ -230,6 +230,41 @@ for research or idea discovery. Explain that it requires devkit-catalog and devk
 Its two entries require explicit user invocation; selection starts no research and adds no always-loaded guidance
 or registered research subagents. Declining it does not block installation.
 
+### Create the initial project documents
+
+With `devkit-docs` or `devkit-development`, `docs:core` supplies writing instructions and templates.
+Offer the optional `docs:docs-skeleton` preset in the installation plan if the project needs starter
+files under `docs/`. Agree whether to generate files only or also draft the first documents.
+
+For an approved skeleton, preview it as part of bundle selection.
+
+```bash
+uv run devkit add --dry-run docs:docs-skeleton
+```
+
+The preset creates only missing files. It checks paths, so compare the preview with existing guides
+on the same topics. If it would duplicate them, keep `docs:core` and draft only the agreed gaps.
+If the preview matches the plan, run `uv run devkit add docs:docs-skeleton`. The project owns the
+generated files. Start at `docs/README.md` for the directory map. If the user requested generation
+only, return to the installation route here.
+
+For an approved draft, run `uv run devkit get-context docs` and read the writing instructions for
+each document kind. Check `uv run devkit docs list` for existing IDs. Follow the
+[new repository](install/new-repository.md#draft-the-first-documents) or
+[existing repository](install/existing-repository.md#draft-from-existing-evidence) route.
+
+The skeleton includes architecture chapters, a glossary and development guides. For use cases and
+capabilities it creates directory READMEs. Copy missing documents from `.devkit/managed/docs/templates/`
+using the following paths. Leave the managed originals untouched.
+
+| Template | Project file |
+| --- | --- |
+| `usecase.md` | `docs/behavior/usecases/<area>/UC-<slug>.md` |
+| `capability.md` | `docs/behavior/capabilities/<area>/CAP-<AREA>-<slug>.md` |
+
+Fill in the frontmatter. List the capability ID in the use case's `capabilities` and the use case ID
+in the capability's `usecases`. Replace placeholders and remove authoring comments in completed drafts.
+
 ## Step 5: Verify and report
 
 ```bash
@@ -243,6 +278,9 @@ once. It is a report, not a second readiness check.
 
 Before reporting success, recheck [native projection coverage](install/new-repository.md#4-ignore-the-native-projections).
 Check `uv run devkit config show` and `uv run devkit status --bundles` against the approved plan.
+If you created or drafted documents, check their IDs with `uv run devkit docs list` and run
+`uv run devkit rules check`. Reuse the [existing repository check](install/existing-repository.md#5-first-rules-check)
+if the documents have not changed since that check. Report which files still need project input.
 
 ### Verify document graphs
 

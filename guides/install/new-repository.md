@@ -15,6 +15,8 @@ Ask these in one message, with the defaults stated so the user can answer "defau
 3. **Workflow and documents** — Offer the harness by default. Ask whether they need document
    navigation, Cypher queries, or the paired Adaptive and SDD workflows. Include the selected
    runtime, extras and [bundle recommendations](bundle-recommendations.md) in one plan.
+   If the runtime includes `devkit-docs`, offer the [initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents).
+   If the user wants a draft, ask who needs to do what and how they will know it worked.
    Ask about Conventional Commits, skill authoring and optional checks only where relevant.
 
 Then present the plan (the steps below with the chosen values) and wait for approval.
@@ -76,6 +78,8 @@ leave native skills and subagents visible to Git. Keep the project-owned files b
 ## 5. Continue
 
 1. Select bundles with [Bundle Recommendations](bundle-recommendations.md), using the approved plan.
+   If approved, [create the initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents)
+   and [draft the first documents](#draft-the-first-documents) to the agreed extent.
 2. With the harness, the `rules-check` commit gate (on by default) already runs `devkit-agt`'s built-in rules on every
    commit (Markdown links, secrets, committed binaries and logs, `devkit` command citations); rules from selected bundles
    join it. When the project has fast verification commands, offer to run them before every commit too:
@@ -89,6 +93,21 @@ leave native skills and subagents visible to Git. Keep the project-owned files b
    Call tools through `uv run` or a recipe runner; Git hooks do not have `.venv/bin` on `PATH`.
 3. Verify and report as in [Installation Guide, step 5](../INSTALL_GUIDE.md#step-5-verify-and-report). Suggest adding
    the [group-aware restore commands](../INSTALL_GUIDE.md#keep-the-projects-dependency-group) to the project's README or setup recipe.
+
+### Draft the first documents
+
+1. Start with the user's answers. In `ARCH-01-introduction-and-goals`, record the problem, intended
+   outcome, success criteria and explicit non-goals. If the user names a lasting project goal, capture
+   it in a short file under `docs/direction/steering/`. For example, create `access.md` with “Keep
+   checkout usable with a keyboard.” The skeleton leaves these files to the project.
+2. Sketch the actors and external systems in `ARCH-03-context`. Define project terms in
+   `docs/reference/background/glossary.md` as they come up.
+3. Draft one use case and its capability from the [templates](../INSTALL_GUIDE.md#create-the-initial-project-documents).
+   For example, the use case describes how a merchant downloads the selected orders.
+   The capability specifies which rows and columns appear in the CSV.
+4. Keep unbuilt behavior and proposed architecture at `status: planned`. Fill in the remaining chapters
+   as the design takes shape. Add setup and verification commands to `docs/reference/development/`
+   once you can run them successfully.
 
 ### Development entries
 
