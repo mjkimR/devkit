@@ -9,6 +9,7 @@ supporting_actors:
 status: active
 entrypoints:
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/SKILL.md.jinja
+  - packages/devkit-dist/src/devkit_dist/features/project/cli.py
 created_at: 2026-10-13
 capabilities:
   - CAP-DLV-proposal-handoff
