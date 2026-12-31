@@ -45,3 +45,14 @@ plan: PLAN-agent-working-context
   - _Exit-Check: uv run devkit rules check_
 
 ## Wave handoffs
+
+### Wave 1 / attempt 1 — held
+
+Starting HEAD `7d222d9c7326046f4c15737a562426bdc2ace457`. Observed base `c3fef301e5efd58de4a1198691a2c5cd072885b8`.
+Tasks T-01, T-02, T-03, T-04 and T-05.
+
+1. Each of the five implementers returned its declared files. T-04 added `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/working-context.md` within its context directory. The orchestrator updated `.devkit/installation.json` (sync output), corrected the migration example, kept the README linked to the available guide, reduced the reminder to fit the budget, repaired test typing and added a regression for a child confirming its own stop. HEAD and index matched before and after dispatch. Union inspection on the emulated host cannot attribute a sibling-path edit.
+2. Manual confirmation is the only enabled route. The accepted contract and reference updates need to accompany the source because the guidance markers and advisory code checks read those documents. Automatic approval refused the document write and the narrower guidance contract request. The Host requested direct user approval. The new guide has no modeled transition. Its inventory still needs a static entry and the changed guidance and contract hashes need review.
+3. Initial sync check passed. Focused tests passed (123, five unresolved contract warnings), as did the corrected lifecycle and linked tests (72), lint, types, standalone tests (1686), sync check and bundle tests after shortening the brief (824, five warnings). The full selected unit/integration run had 11472 passed, 4 skipped and 25 failures including the corrected brief budget, pending inventory and code reference. Full selected E2E had 507 passed, 13 skipped and one pending inventory failure. Working-tree rules identified migration and README citations, both corrected. No live host compaction or independent reviews ran.
+4. T-03 needs the distribution reference, its runnable example and capability links. T-04 needs the guidance rules and reviewed `packages/devkit-development/tests/support/spec_support/context_spans.tsv`. T-05 needs the full combined check rerun. All five tasks await a verified green attempt. Living Spec reconciliation, independent review and final reporting remain unassigned until release. The Host owns the live comparison.
+5. Hold all release. After authorization, resolve the problem record with the repair, verify the same continuation and current files, rerun all declared checks and append the next attempt. No expected failures are admitted.

@@ -14,7 +14,7 @@ schema and the receipt format, and runs no repository rules, commit gates or del
 
 ## Provides
 
-- Commands: `devkit sync`, `add`, `remove`, `status`, `config`, `get-context`, `playbook`, `override`, `bundle` and
+- Commands: `devkit sync`, `add`, `remove`, `status`, `config`, `context`, `get-context`, `playbook`, `override`, `bundle` and
   `host hook` ([distribution reference](../../docs/reference/development/reference/distribution.md)); `devkit add --global`
   deploys global-eligible assets once per home directory (`CAP-DIST-global-scope`).
 - Built-in bundles: `devkit` and `advisory` (auto-selected) and opt-in `git-commits`
@@ -34,9 +34,19 @@ uv run devkit sync            # deploys every installed bundle that declares aut
 uv run devkit add <bundle>    # selects any other bundle
 ```
 
+## Recover an assignment
+
+`devkit get-context` loads bundle guidance. `uv run devkit context refresh` is for optional local
+notes. Bare refresh withholds them with `CONTEXT_UNVERIFIED` (exit 2). Recover the current brief
+from the Host or an independent handoff. Check the live request, original task, worktree, caller
+and scope before using `refresh --confirm`. Without that evidence or a distinct shell thread,
+work from the reissued brief and hold any unverified action. See the
+[working context guide](../devkit-development/src/devkit_spec/bundles/development/bundle/context/working-context.md)
+for the stdin format, checkpoints and recovery after an interruption.
+
 ## Structure and Verification
 
-- `src/devkit_dist/features/`: `project` (configuration, receipt, workspace queries), `distribution` (bundles,
+- `src/devkit_dist/features/`: `project` (configuration, receipt, workspace queries, assignment notes), `distribution` (bundles,
   sync, context, playbooks, overrides; CLI modules composed in `cli/app.py`), `host` (hooks, host adapters,
   `devkit status`) and `search`. Edges: distribution uses project, search and host; host uses project
   (`.devkit/architecture.toml`).

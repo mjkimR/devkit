@@ -1,0 +1,114 @@
+"""Check the recovery route shipped to a Host or delegate, including the no-notes handoff."""
+
+import json
+import re
+
+import pytest
+from distsupport.guidance import assert_rule
+from spec_support.bundle_text import raw
+
+GUIDE = "context/working-context.md"
+DEPLOYED = f".devkit/managed/development/{GUIDE}"
+PAYLOAD = "skills/spec-delegate/references/payload.md"
+DELEGATION = "skills/adaptive-dev/references/delegation.md"
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#working-context-discovery")
+def test_context_loss_routes_to_a_current_brief_before_work() -> None:
+    assert_rule(raw("AGENTS.md"), "after context loss", "before acting", "current brief", "context refresh", DEPLOYED)
+    for path in (PAYLOAD, DELEGATION):
+        assert_rule(
+            raw(path), "optional notes", DEPLOYED, "confirm or reissue", "context refresh --confirm", "read scope"
+        )
+    assert_rule(raw(PAYLOAD), "moonshot-designer", "without a reminder, note or receipt")
+    assert_rule(raw(DELEGATION), "brief alone", "reader without access")
+    guide = raw(GUIDE)
+    assert_rule(guide, "original task", "approach and origin", "never restart intake")
+    assert_rule(guide, "optional", "no task", "no workflow record or approval")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#working-context-discovery")
+def test_confirm_example_needs_independent_evidence_but_no_saved_receipt() -> None:
+    guide = raw(GUIDE)
+    assert_rule(guide, "context refresh", "without input", "CONTEXT_UNVERIFIED", "no private data")
+    assert_rule(guide, "CODEX_THREAD_ID", "distinct caller", "current Host confirmation", "thread alone")
+    assert_rule(guide, "CONTEXT_UNAVAILABLE", "verified brief alone")
+    assert "uv run devkit context refresh --confirm --format json" in guide
+    example = json.loads(guide.split("```json\n", 1)[1].split("```", 1)[0])
+    assert set(example) == {
+        "task_context",
+        "project",
+        "worktree",
+        "request",
+        "assignment",
+        "caller",
+        "role",
+        "scope",
+        "confirmed",
+    }
+    assert example["confirmed"] is True
+    continuation = example["task_context"]
+    assert continuation == {
+        "mode": "continue",
+        "task_id": continuation["task_id"],
+        "state": "active",
+        "evidence": [{"task_id": continuation["task_id"], "approach": "sdd", "origin": "default"}],
+    }
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#manual-progress")
+def test_scoped_correction_replaces_the_obsolete_action_together() -> None:
+    guide = raw(GUIDE)
+    assert_rule(guide, "brief first", "distinct caller", "batch forbids writes", "comparison passes")
+    assert_rule(guide, "permitted writer", "reader never checkpoints", "context checkpoint", "generation", "revision")
+    assert_rule(guide, "latest user instruction", "returned report", "hold", "each affected agent")
+    assert_rule(guide, "Host's `outstanding`", "same update")
+    (correction,) = re.findall(r"`(\{[^\n]+})`", guide)
+    change = json.loads(correction)
+    assert set(change) == {"instruction", "rationale", "next_action"}
+    assert "index" in change["instruction"] and "unstaged diff" in change["next_action"]
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#interrupted-recovery")
+def test_effects_and_ownership_are_checked_before_retry_or_takeover() -> None:
+    guide = raw(GUIDE)
+    assert_rule(guide, "published owner", "Git history", "index", "dirty and untracked", "workflow records", "receipts")
+    assert_rule(guide, "uncertain effects", "hold unsafe retries", "unmerged file")
+    assert_rule(guide, "previous caller has stopped", "ownership and authorization", "stop that change")
+    assert_rule(
+        guide, "bind --replace --preview", "retire --preview", "previous_caller", "stopped", "generation", "revision"
+    )
+    assert_rule(guide, "observed pair", "CONTEXT_STALE", "repeat the checks and preview")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#durable-handoff")
+def test_handoff_survives_a_checkout_without_notes() -> None:
+    guide = raw(GUIDE)
+    assert_rule(
+        guide, "original task", "source revision", "ownership", "source links", "next authorized", "run and verify"
+    )
+    assert_rule(guide, "SDD Unit", "proposal or spec", "SDD session", "without creating a Unit")
+    assert_rule(guide, "verify the destination", "before", "retires", "hold dependent actions")
+    assert_rule(
+        guide,
+        ".devkit/adaptive-dev.md",
+        "pause",
+        "handoff",
+        "failure with unfinished work",
+        "landing that changes what a later session needs",
+        "may delegate",
+        "one writer",
+        "reread",
+        "preserve unrelated",
+        "discretion",
+    )
+    assert_rule(
+        guide,
+        "one pointer",
+        "In flight",
+        "current context and Git",
+        ".devkit/transient/adaptive/",
+        "never checkpoint or commit",
+        "no command reads",
+        "only the user removes",
+    )

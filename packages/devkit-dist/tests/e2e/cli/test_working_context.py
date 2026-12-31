@@ -1,0 +1,331 @@
+"""Real processes and Git checkouts, with simulated threads sharing one session."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import pytest
+from coresupport.git import git
+from coresupport.git import isolated_git as isolated_git
+from coresupport.git import repo as repo
+from devkit_core.core.git import dirty_paths, ignored_paths
+
+HOST = "host-thread"
+TASK = {"task_id": "patch", "approach": "sdd", "origin": "default"}
+ACTIVE = {"mode": "continue", "task_id": "patch", "state": "active", "evidence": [TASK]}
+UNVERIFIED = "CONTEXT_UNVERIFIED"
+STALE = "CONTEXT_STALE"
+REFRESH = "context refresh --confirm"
+SAVE = "context checkpoint"
+
+
+@pytest.fixture(autouse=True)
+def _shell(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    for key in list(os.environ):
+        if key.startswith(("CODEX_", "DEVKIT_")):
+            monkeypatch.delenv(key)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("CODEX_SESSION_ID", "shared-session")
+
+
+def _invoke(
+    root: Path, thread: str | None, command: str, payload=None, *, text=False, stdout=subprocess.PIPE
+) -> subprocess.CompletedProcess[str]:
+    env = os.environ.copy()
+    if thread:
+        env["CODEX_THREAD_ID"] = thread
+    args = [sys.executable, "-m", "devkit_dist", *command.split()]
+    if not command.startswith("get-context"):
+        args.extend(("--format", "text" if text else "json"))
+    return subprocess.run(
+        args,
+        cwd=root,
+        env=env,
+        input=json.dumps(payload) if payload is not None else "",
+        stdout=stdout,
+        stderr=subprocess.PIPE,
+        encoding="utf-8",
+        timeout=30,
+    )
+
+
+def _ok(result):
+    assert (result.returncode, result.stderr) == (0, ""), result
+    return json.loads(result.stdout)
+
+
+def _denied(result, code=UNVERIFIED):
+    assert result.returncode == 2, result
+    assert "private-" not in result.stdout + result.stderr
+    if result.stderr:
+        assert result.stdout == "" and f"({code})" in result.stderr and "[ACTION]" in result.stderr
+    else:
+        error = json.loads(result.stdout)["error"]
+        assert error["code"] == code and error["advisory"]["action"]
+
+
+def _proof(repo: Path, root: Path, assignment="patch-file", role="writer", caller="writer-thread"):
+    return {
+        "task_context": ACTIVE,
+        "project": str(repo / ".git"),
+        "worktree": str(root),
+        "request": "private-request",
+        "assignment": assignment,
+        "role": role,
+        "scope": f"private-{role}-scope",
+        "caller": caller,
+        "confirmed": True,
+    }
+
+
+def _bind(root, proof):
+    binding = {key: value for key, value in proof.items() if key != "confirmed"}
+    binding.update(
+        host=HOST,
+        authorized=True,
+        name=f"private-{proof['role']}-name",
+        completion="private-check-passes",
+        brief=f"private-{proof['role']}-brief",
+    )
+    receipt = _ok(_invoke(root, HOST, "context bind", binding))
+    assert receipt.pop("assignment") == proof["assignment"] and receipt["revision"] == 0
+    return receipt
+
+
+@pytest.fixture
+def linked(repo: Path) -> Path:
+    git(repo, "commit", "--allow-empty", "-qm", "base")
+    root = repo.parent / "linked"
+    git(repo, "worktree", "add", "--detach", str(root))
+    return root
+
+
+def test_confirmed_views_isolate_concurrent_revisions(repo: Path, linked: Path) -> None:
+    host = _proof(repo, repo, "host", "host", HOST)
+    writer = _proof(repo, linked)
+    reader = _proof(repo, repo, "review", "reader", "review-thread")
+    initial = _bind(repo, host)
+    draft = _bind(linked, writer)
+    read_only = _bind(repo, reader)
+    assert len(list((repo / ".git/devkit-context").glob("*.json"))) == 3
+
+    old = host | initial | {"changes": {"next_action": "stage the edit"}}
+    version = _ok(_invoke(repo, HOST, SAVE, old))
+    correction = {
+        "instruction": "leave the index alone",
+        "rationale": "private-host-decision",
+        "next_action": "inspect the unstaged diff",
+        "outstanding": "private-host-waiting-for-review",
+        "pending": "private-host-open-question",
+    }
+    evidence = ["https://example.invalid/private-writer-evidence"]
+    progress = {"next_action": "private-writer-run-tests", "evidence": evidence}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        first = pool.submit(_invoke, repo, HOST, SAVE, host | version | {"changes": correction})
+        second = pool.submit(_invoke, linked, writer["caller"], SAVE, writer | draft | {"changes": progress})
+        review = pool.submit(_invoke, repo, reader["caller"], REFRESH, reader)
+    assert _ok(first.result()) == version | {"revision": 2}
+    current = _ok(second.result())
+    assert current == draft | {"revision": 1}
+    view = _ok(review.result())
+    assert view["brief"] == "private-reader-brief"
+    assert "private-host" not in review.result().stdout and "private-writer" not in review.result().stdout
+    _denied(_invoke(repo, reader["caller"], SAVE, reader | read_only | {"changes": progress}))
+    assert _ok(_invoke(repo, reader["caller"], REFRESH, reader)) == view
+
+    # Each new process starts with an independent brief and no remembered receipt.
+    recovered = _ok(_invoke(repo, HOST, REFRESH, host))
+    assert correction.items() <= recovered.items()
+    assert "stage the edit" not in str(recovered) and "private-writer" not in str(recovered)
+    own = _ok(_invoke(linked, writer["caller"], REFRESH, writer))
+    assert own["next_action"] == progress["next_action"] and "evidence" not in own
+    assert "private-host" not in str(own) and "private-reader" not in str(own)
+    assert _ok(_invoke(linked, writer["caller"], REFRESH + " --evidence", writer)) == own | {"evidence": evidence}
+
+    edits = [writer | current | {"changes": {"progress": f"private-version-{i}"}} for i in range(2)]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        attempts = [pool.submit(_invoke, linked, writer["caller"], SAVE, edit) for edit in edits]
+    results = [attempt.result() for attempt in attempts]
+    assert sorted(result.returncode for result in results) == [0, 2]
+    winner = next(i for i, result in enumerate(results) if result.returncode == 0)
+    assert _ok(results[winner]) == current | {"revision": 2}
+    _denied(results[1 - winner], STALE)
+    latest = _ok(_invoke(linked, writer["caller"], REFRESH, writer))
+    assert latest["progress"] == f"private-version-{winner}" and latest["revision"] == 2
+    assert dirty_paths(repo) == dirty_paths(linked) == []
+
+
+def test_ambiguous_shell_and_broken_storage_never_disclose_a_candidate(repo: Path, linked: Path) -> None:
+    proof = _proof(repo, linked)
+    thread = proof["caller"]
+    initial = _bind(linked, proof)
+    (record,) = (repo / ".git/devkit-context").glob("*.json")
+    saved = record.read_bytes()
+    _denied(_invoke(linked, thread, "context refresh", proof, text=True))
+    _denied(_invoke(linked, None, REFRESH, proof))
+    _denied(_invoke(linked, HOST, REFRESH, proof))
+    _denied(_invoke(repo, thread, REFRESH, proof | {"worktree": str(repo)}))
+    _denied(_invoke(linked, thread, REFRESH, proof | {"confirmed": False}))
+    conflict = ACTIVE | {"evidence": [TASK, TASK | {"origin": "/spec"}]}
+    _denied(_invoke(linked, thread, REFRESH, proof | {"task_context": conflict}), "TASK_APPROACH_UNRESOLVED")
+    assert record.read_bytes() == saved
+    target = record.with_suffix(".saved")
+    record.rename(target)
+    record.symlink_to(target)
+    changes = {"changes": {"progress": "private-resumed"}}
+    _denied(_invoke(linked, thread, SAVE, proof | initial | changes), "PATH_UNSAFE")
+    assert record.is_symlink() and target.read_bytes() == saved
+    record.unlink()
+    target.rename(record)
+    view = _ok(_invoke(linked, thread, REFRESH, proof))
+    assert view["brief"] == "private-writer-brief"
+    refreshed = {key: view[key] for key in ("generation", "revision")}
+    assert _ok(_invoke(linked, thread, SAVE, proof | refreshed | changes)) == initial | {"revision": 1}
+
+    record.write_bytes(b'{"private-malformed":')
+    for text in (False, True):
+        _denied(_invoke(linked, thread, REFRESH, proof, text=text), "CONTEXT_UNAVAILABLE")
+    assert record.read_bytes() == b'{"private-malformed":'
+
+
+@pytest.mark.parametrize("operation", ["context bind --replace", "context retire"])
+def test_lost_receipt_and_interrupted_work_require_new_preview(repo: Path, linked: Path, operation: str) -> None:
+    proof = _proof(repo, linked)
+    writer = proof["caller"]
+    initial = _bind(linked, proof)
+    pending = {"pending": "private-verify-publication-before-retry"}
+    # Lose the acknowledgement after saving. The caller must reconcile before retrying.
+    read_fd, write_fd = os.pipe()
+    os.close(read_fd)
+    try:
+        lost = _invoke(linked, writer, SAVE, proof | initial | {"changes": pending}, stdout=write_fd)
+    finally:
+        os.close(write_fd)
+    assert (lost.returncode, lost.stderr) == (2, "")
+    (linked / "patch").write_text("unsaved in note")
+    (linked / "foreign").write_text("another assignment")
+
+    host = "returning-host"
+    owner = {k: proof[k] for k in ("task_context", "project", "worktree", "request", "assignment")}
+    owner.update(host=host, authorized=True, previous_caller=writer, stopped=True)
+    preview = operation + " --preview"
+    _denied(_invoke(linked, host, preview, owner | {"stopped": False}))
+    observed = _ok(_invoke(linked, host, preview, owner))
+    assert observed == initial | {"revision": 1}
+    assert dirty_paths(linked) == ["foreign", "patch"]
+    assert (linked / "patch").read_text() == "unsaved in note"
+    assert git(linked, "diff", "--cached") == ""
+
+    # Model a delayed checkpoint arriving between observation and apply.
+    delayed = proof | observed | {"changes": {"progress": "private-late-edit"}}
+    updated = _ok(_invoke(linked, writer, SAVE, delayed))
+    assert updated == initial | {"revision": 2}
+    apply = owner.copy()
+    if operation == "context bind --replace":
+        apply.update(
+            caller="replacement",
+            role="writer",
+            scope=proof["scope"],
+            name="private-writer-name",
+            completion="verify the diff",
+            brief="private-new-brief",
+        )
+    _denied(_invoke(linked, host, operation, apply | observed), STALE)
+    latest = _ok(_invoke(linked, writer, REFRESH, proof))
+    assert latest["progress"] == "private-late-edit" and latest["pending"] == pending["pending"]
+    fresh = _ok(_invoke(linked, host, preview, owner))
+    assert fresh == updated
+    receipt = _ok(_invoke(linked, host, operation, apply | fresh))
+    _denied(_invoke(linked, writer, REFRESH, proof))
+    _denied(_invoke(linked, writer, SAVE, delayed | fresh), STALE)
+    if operation == "context retire":
+        assert receipt == {"retired": True}
+        rebound = _bind(linked, proof)
+        assert rebound["generation"] != initial["generation"]
+        _denied(_invoke(linked, writer, SAVE, delayed | initial), STALE)
+        assert "pending" not in _ok(_invoke(linked, writer, REFRESH, proof))
+    else:
+        assert receipt["generation"] != initial["generation"] and receipt["revision"] == 0
+        resumed = _ok(_invoke(linked, "replacement", REFRESH, proof | {"caller": "replacement"}))
+        assert resumed["brief"] == "private-new-brief" and resumed["pending"] == pending["pending"]
+        assert resumed["progress"] == "private-late-edit"
+    assert (linked / "foreign").read_text() == "another assignment"
+    assert (linked / "patch").read_text() == "unsaved in note"
+
+
+@pytest.mark.parametrize("approach,changed", [("sdd", "adaptive-dev"), ("adaptive-dev", "sdd")])
+def test_guidance_and_note_loss_keep_the_original_task(repo: Path, approach: str, changed: str) -> None:
+    config = repo / ".devkit/config.toml"
+    config.parent.mkdir()
+    config.write_text(f'[development]\napproach = "{approach}"\n')
+    _ok(_invoke(repo, HOST, "sync --no-agents"))
+    command = "config task-approach"
+    task = _ok(_invoke(repo, HOST, command, {"mode": "new", "task_id": "patch"}))["task"]
+    assert task == {"task_id": "patch", "approach": approach, "origin": ".devkit/config.toml"}
+    continuation = ACTIVE | {"evidence": [task]}
+    before = dirty_paths(repo)
+    guidance = _ok(_invoke(repo, HOST, "get-context devkit"))
+    assert _ok(_invoke(repo, HOST, "get-context devkit")) == guidance
+    assert dirty_paths(repo) == before and not (repo / ".git/devkit-context").exists()
+
+    proof = _proof(repo, repo, "host", "host", HOST) | {"task_context": continuation}
+    _bind(repo, proof)
+    config.write_text(f'[development]\napproach = "{changed}"\n')
+    assert _ok(_invoke(repo, HOST, REFRESH, proof))["brief"] == "private-host-brief"
+    (record,) = (repo / ".git/devkit-context").glob("*.json")
+    record.unlink()
+    _denied(_invoke(repo, HOST, REFRESH, proof))
+    resumed = _ok(_invoke(repo, HOST, command, continuation))
+    assert resumed["task"] == task and resumed["project"]["approach"] == changed
+    assert dirty_paths(repo) == before and not record.exists()
+
+
+def test_fresh_clone_recovers_only_durable_facts(repo: Path) -> None:
+    git(repo, "commit", "--allow-empty", "-qm", "source")
+    source = git(repo, "rev-parse", "HEAD").strip()
+    task = TASK | {"approach": "adaptive-dev", "origin": "/adaptive-dev"}
+    handoff = repo / ".devkit/adaptive-dev.md"
+    handoff.parent.mkdir()
+    handoff.write_text(
+        f"# Current context\nSource: {source}\n"
+        "## Goal and intended usage\nVerify the patch.\n"
+        "## Retained decisions and current choices\nKeep the index unchanged.\n"
+        "## Documents\nUndocumented.\n"
+        "## Run and verify\nRun git diff --check after recovery.\n"
+        f"## In flight\nTask: {json.dumps(task)}\nWriter owns unmerged patch in {repo}.\n"
+        f"Sequence from {source}: inspection done, verify the patch next.\n"
+        "## Open questions and limitations\nPublication unconfirmed.\n"
+        "## Next useful action\nRecover patch before verification.\n"
+    )
+    (repo / ".gitignore").write_text(".devkit/transient/\n")
+    git(repo, "add", ".gitignore", ".devkit/adaptive-dev.md")
+    git(repo, "commit", "-qm", "handoff")
+    scratch = ".devkit/transient/adaptive/batch/notes"
+    assert ignored_paths(repo, [scratch]) == {scratch}
+    (repo / scratch).parent.mkdir(parents=True)
+    (repo / scratch).write_text("private-scratchpad")
+    (repo / "patch").write_text("unfinished")
+    proof = _proof(repo, repo)
+    proof["task_context"] = ACTIVE | {"evidence": [task]}
+    _bind(repo, proof)
+
+    receiver = repo.parent / "other" / repo.name
+    git(repo, "clone", "-q", str(repo), str(receiver))
+    received = (receiver / ".devkit/adaptive-dev.md").read_text()
+    evidence = json.loads(received.split("Task: ")[1].splitlines()[0])
+    continuation = ACTIVE | {"evidence": [evidence]}
+    assert _ok(_invoke(receiver, HOST, "config task-approach", continuation))["task"] == task
+    assert f"Writer owns unmerged patch in {repo}" in received and "Recover patch before verification" in received
+    assert "Keep the index unchanged" in received and "git diff --check" in received
+    assert f"Sequence from {source}" in received and not (receiver / "patch").exists()
+    _denied(_invoke(receiver, proof["caller"], REFRESH, proof))
+    local = _proof(receiver, receiver) | {"task_context": continuation}
+    _denied(_invoke(receiver, proof["caller"], REFRESH, local))
+    assert not (receiver / ".git/devkit-context").exists() and not (receiver / scratch).exists()
+    assert (repo / scratch).read_text() == "private-scratchpad"
+    assert dirty_paths(repo) == ["patch"] and dirty_paths(receiver) == []

@@ -7,6 +7,8 @@
 - Before work, including direct skill and playbook execution and delegated roles, read the document for `task.approach` once per agent context and again after context loss.
   - `sdd` → `.devkit/managed/development/context/sdd.md`. For each new task intake, follow the `spec` skill's intake step first.
   - `adaptive-dev` → `.devkit/managed/development/context/adaptive-dev.md`. Use the `adaptive-dev` skill with independent checks and without implicit SDD records.
+- After context loss, before acting, recover the current brief or, if using notes, try `uv run devkit context refresh` and obtain independent confirmation.
+  If using optional notes, read `.devkit/managed/development/context/working-context.md` for confirmation and handoff.
 - When setting direction, follow “Read project Steering” in `.devkit/managed/development/context/project-steering.md` at the triggers in your approach context. This timing binds in both approaches.
 - An experiment resolves uncertainty to choose a method. A test verifies expected behavior.
 - In SDD and Adaptive, if the method is uncertain, read `.devkit/managed/development/context/reference-first.md` as Host or delegate, even during implementation. Do this before starting or delegating an optional experiment.
