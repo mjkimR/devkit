@@ -41,6 +41,8 @@ published ownership with `INV-request-ownership`.
 13. **Local data**: The store MUST keep notes local to the repository and outside tracked files, sync, boundary records and project handoffs.
 14. **Data minimization**: Agents MUST exclude secrets, personal data and transcripts from note inputs.
 15. **Unsafe storage**: IF storage is unsafe, inaccessible, malformed or unsupported, THEN the command MUST refuse the operation without exposing or overwriting the stored content.
+16. **Recovery preview**: WHEN the authorized Host independently verifies the active task, ownership, assignment and former actor's stop for replacement or retirement, the preview MUST return only the matching generation and revision without requiring a previous receipt.
+17. **Conditional mutation**: IF either observed value has changed, THEN the store MUST refuse replacement or retirement without changing the current record.
 
 #### Proposed interface
 
@@ -50,11 +52,11 @@ stdin, never raw notes in arguments or diagnostics.
 
 | Entry under `uv run devkit context` | Input and result |
 | --- | --- |
-| `bind` | Host-confirmed continuation, project, request reference, worktree, caller, role, assignment key, name, scope, completion condition, brief. Return a scoped receipt and initial revision. Refuse an existing slot. |
-| `bind --replace` | Same inputs plus confirmed previous stop and expected prior generation and revision. Rotate only the matched assignment. For a lost receipt recover through independently verified original task and assignment evidence and explicit Host confirmation before replacement. |
-| `refresh [--confirm] [--evidence]` | Native proof or a fresh confirmation with continuation, receipt, caller and current assignment from the handoff. Return the caller view, observed generation and revision. Include links only with `--evidence`. |
+| `bind` | After caller identification, Host-confirmed continuation, project, request reference, worktree, caller, role, assignment key, name, scope, completion condition, brief. Return a scoped receipt and initial revision. Refuse an existing slot. |
+| `bind --replace [--preview]` | Independently verified Host, continuation, request, worktree, exact assignment and confirmed former actor and stop. Preview reads only the matching generation and revision. Apply additionally requires that pair and the new caller and approved scope. Recheck under lock before rotating the generation. |
+| `refresh [--confirm] [--evidence]` | Native proof or a fresh confirmation with original continuation, live request, checkout, observed distinct caller, current assignment, role and scope from the handoff. Explicit confirmation needs no cached receipt. Return the caller view, observed generation and revision. Include links only with `--evidence`. |
 | `checkpoint` | Current proof, expected generation and revision, scoped progress, instruction and rationale, pending questions, next step or evidence links. Return the new revision. |
-| `retire` | Confirmed Host, matched receipt and expected revision after preserving handoff facts. Invalidate and remove only that note. |
+| `retire [--preview]` | Same Host-only verification and version preview as replacement. After preserving handoff facts, require the observed generation and revision under lock to remove only that note. |
 
 Success exits 0. Missing or ambiguous proof gives `CONTEXT_UNVERIFIED`, obsolete mutations give
 `CONTEXT_STALE`, and unavailable storage gives `CONTEXT_UNAVAILABLE` (exit 2). Keep existing argument,
@@ -85,7 +87,7 @@ No human screen changes.
 
 Update `ARCH-05-1-containers` and `ARCH-05-2-components` for the neutral project responsibility.
 Add the lazy built-in `context` to the reserved list of `ARCH-05-3-command-plugins`.
-Check installed plugin names before rollout and document how a conflicting third-party provider must
+No installed command plugin named `context` appeared in the Planning checkout. Recheck before rollout and document how a conflicting third-party provider must
 rename its entry in `guides/MIGRATION.md`. Preserve built-in precedence. No ADR changes or new feature edge.
 Existing context loading, transaction journal, host hooks and Adaptive boundary files keep their owners.
 

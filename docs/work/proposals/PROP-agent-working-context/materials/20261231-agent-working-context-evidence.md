@@ -13,13 +13,13 @@ The role boundaries were emulated through scoped reads and comparisons.
 ## Identity evidence
 
 The reported local probes in the original draft did not test compaction. They were not repeated here.
-In the tagged Codex source, [thread and session accessors](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/session/session.rs#L700-L708)
+In the tagged Codex source, [thread and session accessors](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/session/session.rs#L732-L740)
 distinguish a concrete caller from its shared session.
-[Session initialization](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/session/session.rs#L1061-L1072)
-can reuse a resumed or inherited identity. Use the accessor names to locate the passage if source
-renderers count lines differently from the original draft. The
-[shell environment](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/shell_environment.rs#L152-L160)
-sets the thread variable conditionally, and [session injection](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/exec_env.rs#L26-L38)
+[Session initialization](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/session/session.rs#L1095-L1111)
+can reuse a resumed or inherited identity. These links use literal tagged file lines checked with `nl -ba`.
+The second Scout’s shell links use rendered offsets. The links here correct those offsets. The
+[shell environment](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/protocol/src/shell_environment.rs#L172-L175)
+sets the thread variable conditionally, and [session injection](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/exec_env.rs#L37-L42)
 is separate. Claude Code documents a [shell session ID](https://code.claude.com/docs/en/env-vars) and
 [a child identifier in hook events](https://code.claude.com/docs/en/hooks#common-input-fields).
 [PostCompact](https://code.claude.com/docs/en/hooks#postcompact) describes events. It does not establish
@@ -41,6 +41,15 @@ If the host replays g1 on a reused thread, the observations are indistinguishabl
 cannot qualify for implicit refresh. Test that exact case with the actual host before enabling it.
 Without an independent assignment channel use a confirmed handoff. No live host permission, timing,
 compaction or improvement claim follows from the simulation.
+
+### Lost receipt
+
+A second in-memory check used a single record keyed by project, tree, task, request, Host slot, role
+and scope. With those facts supplied independently, the same thread could recover the view without
+the generation. A different task or missing evidence withheld it. A new thread got nothing before
+stop confirmation, then only the observed version (g1, 3) for replacement. That version matched
+until an intervening update to (g1, 4). All seven predicate checks passed. They assume a truthful
+independent confirmation. They do not establish how a native host supplies it.
 
 ## Storage and cost comparison by Planning
 

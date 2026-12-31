@@ -72,25 +72,30 @@ It cannot tell whether a reused thread still has the same job from the thread ID
    action on assigned work, try `uv run devkit context refresh` if using notes or recover the current
    brief directly. A caller that forgot even the assignment name can start there. Loading guidance, ordinary
    intake and repeated refresh never create, select, resume or update work.
-3. **Require current assignment evidence.** At verified intake or delegation the authorized Host uses
+3. **Require current assignment evidence.** After verifying the active request the authorized Host uses
    `uv run devkit context bind` with the active continuation, project, request reference, source worktree,
    assignment, readable name, role, scope, completion condition and brief. Make a fresh nonsecret generation
    for that binding. Give the scoped receipt to the assigned caller through its existing handoff.
-   A receipt identifies the assignment and generation. It grants no rights.
+   A receipt identifies the assignment and generation. It grants no rights. For an ordinary child,
+   send the brief first. Bind only after the child can report its distinct caller identity through the
+   existing handoff channel. Only an authorized Host may provision a reader's brief, and only where the batch allows writes. With no exchange, keep the brief
+   alone. Do not guess a future child ID or require a delegate to write.
 4. **Use a native match only when proven.** For argument-free refresh the host must independently supply
    the current receipt to that caller's shell, rotate it at reassignment and exclude inheritance by siblings.
    Match its project, worktree, task, assignment, generation and separate native caller identity to the
-   stored binding. A host can supply a per-assignment environment value at launch. Re-reading an old value
+   stored binding. An integration could supply a scoped value on each tool call. Re-reading an old value
    from the notes, inheriting a parent environment or finding a single matching thread is insufficient.
    Treat `CODEX_THREAD_ID` as a candidate. Never use a shared session ID, PID, branch, name, newest note
    or previous lookup as proof. Leave the native route off where those conditions are unverified.
 5. **Recover explicitly elsewhere.** With no unique match give only the next verification step, without
    listing candidates or private fields. A delegate gets the Host to confirm or reissue the current brief.
-   A Host checks independent task evidence in the request, handoff or workflow. With a fresh confirmation
-   of that assignment, use `refresh --confirm` with the current receipt and matching continuation on stdin.
-   A name alone can help the Host find the brief outside the command. With no verifiable confirmation
-   proceed from the reissued brief alone, repeating missing investigation as needed. A conflict holds
-   only the affected action. Do not restart intake.
+   For example, on stock Codex with a distinct thread but no assignment channel, use
+   `uv run devkit context refresh --confirm`. Supply the original continuation from the handoff or
+   project record, the independently checked live request, source worktree and current assignment
+   (the Host's own slot is always `host`). Check the observed shell thread, role and exact scope against
+   the binding. This reads the current version without a remembered receipt, name or launcher.
+   A delegate needs the Host's current confirmation. If there is no distinct caller or original evidence,
+   use the reissued brief and ordinary recovery. Hold unverified actions, never restart intake.
 6. **Checkpoint deliberately.** Use `uv run devkit context checkpoint` with the last observed generation
    and revision, writing only the caller's allowed fields. Save a changed decision before relying on an
    old next step, when delegating or before leaving long work. Record the current instruction, scope and
@@ -99,6 +104,7 @@ It cannot tell whether a reused thread still has the same job from the thread ID
    Keep evidence links available on demand. Check returned reports against the latest instruction before reuse.
    Example: after “leave the index alone”, replace “stage the edit” with “inspect the unstaged diff”.
    A read-only delegate gets its brief and permitted reports from the Host and never checkpoints.
+   If a batch forbids writes, use the brief alone until all readers finish and the comparison passes.
 7. **Keep one copy per assignment across worktrees.** Use a dedicated, untracked
    `<git-common-dir>/devkit-context/` store, separate from Adaptive boundaries and sync.
    Validate the repository and permitted worktree before lookup. Derive safe file keys from the project,
@@ -111,7 +117,12 @@ It cannot tell whether a reused thread still has the same job from the thread ID
    records or change bindings. Use independent files for unrelated updates. Refresh reads one complete
    version without creating a lock. For replacement, confirm the former actor has stopped, check
    ownership and original evidence, then explicitly rebind the same assignment with a fresh generation
-   and the approved scope. A surviving note alone proves none of those things. Preserve progress for
+   and the approved scope. If a checkpoint went unreported or the receipt was lost, the authorized Host can use
+   `bind --replace --preview` or `retire --preview` with the verified original continuation, ownership,
+   exact request and assignment, independently checked previous actor and confirmation of its stop.
+   Return only the matched generation and revision, never private content. Reject ambiguity and
+   recheck the pair under lock at apply. A failed comparison requires a fresh review.
+   A surviving note alone proves none of those things. Preserve progress for
    the same authorized role only, narrowing the brief before sharing if access changed. Reject late
    writes even after deletion, rebinding or name reuse. Retire the specific binding on completion.
    Preserve needed conclusions first. Remove only the corresponding disposable note on authorized retirement.
@@ -189,7 +200,9 @@ manual recovery decision in §3. Extra verification time is accepted.
 Vary missing and inherited caller or receipt, shared session, reused thread, conflicting task,
 concurrent repositories with identical names, closed assignment, denied storage and corrupt record.
 Assert no private output, binding change or silent fallback to another note. Confirm or reissue one
-assignment explicitly and check the next authorized action. Test omitting notes entirely. Native
+assignment explicitly and check the next authorized action. In a stock shell with a matching
+thread and independent confirmation, discard the receipt and recover the caller view. Remove the
+confirmation or change the thread and verify that the same read discloses nothing. Test omitting notes entirely. Native
 transport remains open subject to §4. Read `CAP-DIST-context-and-playbooks` §2 and
 `CAP-DIST-sync-and-transactions#task-continuity` before changing discovery.
 
@@ -206,7 +219,9 @@ Read `ADR-devkit-local-concurrency` §4, `global/intent/local-concurrency`, Prio
 
 Save a checkpoint, edit a file and exit before saving again. Check the fresh Host confirms the old
 actor stopped, verifies assignment and files, recovers the unsaved edit and identifies an unresolved
-external effect before retrying. Repeat without notes and with another actor still running. Preserve
+external effect before retrying. Have a delegate save revision 1 and stop while the Host has revision 0. Lose the receipt.
+Run replacement and retirement separately. Verify each preview returns just the current version,
+that a concurrent edit blocks apply and that a fresh check permits the intended operation. Repeat without notes and with another actor still running. Preserve
 foreign changes and leave the unresolved action pending. Read `INV-request-ownership` §2 and
 `ADR-adaptive-host-discretion` §4. Do not infer completion from a note.
 
