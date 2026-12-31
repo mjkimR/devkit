@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-content-packages
 title: "Content Packages"
-summary: "Content wheel packaging, bundle distribution and dependency boundaries, the devkit-dist and devkit-agt installations and their built-in bundles, including the auto-selected harness bundle, the devkit-essential dependency position and standalone signals."
+summary: "Content wheel packaging, bundle distribution and dependency boundaries, the devkit-dist and devkit-agt installations and their built-in bundles, including the optional compaction reminder, the auto-selected harness bundle, the devkit-essential dependency position and standalone signals."
 area: distribution
 status: active
 entrypoints:
@@ -9,6 +9,7 @@ entrypoints:
   - packages/devkit-agt/src/devkit_agt/bundles/harness/
   - bundles/devkit-catalog/src/devkit_catalog/
   - bundles/devkit-essential/pyproject.toml
+  - packages/devkit-dist/src/devkit_dist/bundles/context_reminder/bundle/bundle.toml
 created_at: 2026-10-17
 usecases:
   - UC-snapshot-bundle-sources
@@ -141,9 +142,14 @@ Bundles registered by either wheel are built in (`builtin` in `devkit status --b
 | --- | --- | --- | --- |
 | `devkit` | `devkit-dist` | Auto-selected (`core`, its only preset) | The consumption contracts and instructions of distribution and the `content-snapshot` playbook; it ships no development asset; it names no harness command as a directive, and describes rule, gate and workflow assets only as kinds it deploys. |
 | `advisory` | `devkit-dist` | Auto-selected (`core`); opt-in `python` | The Agent Advisory Protocol guides; `python` adds the library guide and `RULE-advisory-unique-code`. |
+| `context-reminder` | `devkit-dist` | Opt-in | One Codex `SessionStart` hook with matcher `^compact$` (`CAP-HOST-lifecycle-observation` §§2–4). |
 | `git-commits` | `devkit-dist` | Opt-in | Commit message conventions and their `AGENTS.md` pointer. |
 | `harness` | `devkit-agt` | Auto-selected (`core`); opt-in `run` and `shared-code`; `harness = false` opts out | The constitution with the rules-and-gates contract and the snapshot-gate contract (snapshot gates trust the committed receipt), the instructions `harness-consumption` (configuration tables of the engines, workflows, rules and commit gates), `harness-assets` (running and testing rule, gate and workflow assets, rules of an in-repository bundle in Git snapshot gates) and `devkit-run`; the `run` preset adds the `run-pointer` guidance line, and `shared-code` the marker rules and `RULE-function-copy` (`CAP-HARN-shared-code`). |
 | `authoring` | `devkit-agt` | Opt-in | Size rules and restructuring playbooks for skills and agent guides, the `agent-asset-writing` instruction and its wording rule. |
+
+1. **Optional reminder**: The `devkit-dist` wheel MUST ship `context-reminder` as a separately selected bundle
+   with automatic selection disabled.
+   `packages/devkit-dist/tests/integration/features/host/test_reminder.py`
 
 The `harness` bundle is the bundle of this capability; the `devkit-development` capability area of the same name
 (`CAP-HARN-agent-guidance`) is unrelated to it. The `run` preset and the `devkit-run` and `run-pointer` assets belong
