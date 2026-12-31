@@ -2,7 +2,7 @@
 id: PROP-proposal-outcome-scenario
 title: Check a proposal’s purpose from the caller’s starting point
 summary: Trace one realistic path from the caller’s available inputs to the promised result. Identify when a design moves the burden back to the caller or leaves no supported way to succeed.
-status: draft
+status: reviewing
 created_at: 2026-12-31
 target_area: delivery/
 priority: medium
