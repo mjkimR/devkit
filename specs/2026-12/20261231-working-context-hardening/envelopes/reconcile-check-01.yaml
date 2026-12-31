@@ -1,0 +1,28 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T10:00:39.863016Z'
+status: completed
+summary: round 1; Checked both capabilities, three delivery use cases, DESIGN-working-context, command references and their consumers against AC-01–07. Found one missing recovery target and one imprecise retirement sequence.
+findings:
+- issue: The host recovery reference still directs a read based on scope alone and is absent from the reconciliation targets.
+  evidence: docs/reference/development/reference/host.md:48-53, docs/reference/development/reference/distribution.md:143-149, packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/working-context.md:3-8, specs/2026-12/20261231-working-context-hardening/reconcile.md:4-20
+  failure_condition: After compaction a child has permission to read its own notes but cannot establish that its shell ID is distinct. Following the host reference can expose another actor’s reminder before sharing has been reported.
+  suggested_action: Require both a distinct thread and read permission in host.md. Direct shared or uncertain callers to skip both reads, recover the brief independently and report sharing. Add host.md to reconcile.md.
+  resolution: open
+  severity: P1
+- issue: The Planning use case leaves retirement before draft deletion unspecified for rejection and session reclassification.
+  evidence: docs/behavior/usecases/delivery/UC-plan-and-hand-off-a-proposal.md:121-126,132-137, packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/proposal-rejection.md:5-7, specs/2026-12/20261231-working-context-hardening/tasks.md:57
+  failure_condition: A Host following extension 2c or 5a can delete the draft before preserving and retiring Planning notes. The installed procedure requires active evidence before that deletion.
+  suggested_action: In 2c and 5a place preservation, destination verification and retirement of stopped Planning bindings before the base commit deleting the draft. Hold deletion if the proof is missing.
+  resolution: open
+  severity: P2
+assumptions:
+- Emulated Codex isolation. Fresh reviewer and identical worktree, index and HEAD snapshots.
+checks:
+  tests: SKIP independent inspection, no test rerun
+  lint: PASS git diff --check
+diff_scope:
+  base: cb1badbc2879e2d1102276c421e63653e6cc79e4
+  head: 7fe97bef7da4307a4e239313f4f2a98dac8c7878
