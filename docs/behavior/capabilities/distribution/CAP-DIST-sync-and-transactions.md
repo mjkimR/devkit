@@ -89,14 +89,10 @@ The receipt is the single record of the installed state, committed to Git, `sche
   `guidance_block = false`. `AGENTS.md` itself is never listed under `files`.
 - `seeded`: for every selected seeded asset, the paths it seeds (bundle, asset id, path), sorted by path; present
   only while such an asset is selected, informational, never a selection input.
-  When sync creates a file, it records `baseline_sha256` as 64 lowercase hexadecimal digits for the seed bytes.
-  For the same bundle, asset ID and path it keeps that value until it creates the file again. Existing files
-  without a known origin and records from older installations can omit the field. Sync MUST NOT infer a
-  baseline from project bytes or a later package version.
-  With `docs:docs-skeleton` selected, plain sync MUST journal the shared origins file with the seed writes.
-  It replaces an entry on actual creation and fills gaps from known matching receipt hashes, preserving
-  other entries. A malformed ledger stops the transaction with `SYNC_CONFLICT`. Preview and check report
-  the planned change without writing it. Locked sync leaves the ledger alone. See `DESIGN-starter-origins`.
+  Older receipts may include `baseline_sha256`. Readers validate and discard this field.
+  Seed digests never authorize replacement. Shared guide writes use the sync journal and a
+  path-bound marker independent of the receipt (`DESIGN-starter-origins`).
+
 - `tool`: the distributor that wrote the receipt, `devkit-dist` (`ADR-package-ownership-and-release-version`). A different
   running tool alone is not a change: a sync with nothing else to do keeps the receipt byte for byte (so
   `sync --check` stays clean across teammates on different versions); the next sync that writes anything records the

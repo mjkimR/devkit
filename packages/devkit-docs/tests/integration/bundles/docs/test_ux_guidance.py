@@ -22,9 +22,9 @@ def test_the_template_carries_the_element_links_and_sections() -> None:
     assert COLUMNS in template and "ux-writing" in template
 
 
-def test_the_seed_holds_the_ux_directory_but_no_register() -> None:
+def test_the_bundle_supplies_the_ux_guide_but_no_register() -> None:
     seed = BUNDLE / "seed/docs"
-    assert (seed / "behavior/ux/README.md").is_file()
+    assert (BUNDLE / "guides/behavior/ux/README.md").is_file()
     assert not (seed / "reference/background/ux-objects.md").exists()
     assert "| **`behavior/ux/`** | UX Documents |" in raw("seed/docs/README.md")
     assert (

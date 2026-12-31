@@ -2,7 +2,7 @@
 id: SPEC-fixed-guides
 title: Manage common documentation guides and preserve local notes
 summary: Synchronize fixed area guides and leave local explanations and starter content under project ownership.
-status: planned
+status: in-progress
 created: 2026-12-31
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-DIST-workspace-ownership, CAP-DIST-sync-and-transactions]
 related_usecases: []

@@ -234,14 +234,13 @@ def _seeded(value: Any) -> tuple[SeededRecord, ...]:
     for index, item in enumerate(_list(value, "seeded")):
         where = f"seeded[{index}]"
         item = _object(item, where, {"bundle", "id", "path"}, {"baseline_sha256"})
+        if "baseline_sha256" in item:  # Earlier releases stored a seed digest. Never use it to authorize writes.
+            _sha256(item["baseline_sha256"], f"{where}.baseline_sha256")
         records.append(
             SeededRecord(
                 bundle=_slug(item["bundle"], f"{where}.bundle"),
                 id=_slug(item["id"], f"{where}.id"),
                 path=_path(item["path"], f"{where}.path"),
-                baseline_sha256=(
-                    _sha256(item["baseline_sha256"], f"{where}.baseline_sha256") if "baseline_sha256" in item else None
-                ),
             )
         )
     return tuple(records)

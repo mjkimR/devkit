@@ -69,7 +69,7 @@ def test_ux_objects_are_optional_local_rows_read_with_global_rows() -> None:
 
 
 def test_seed_ux_creates_only_registers_with_needed_rows() -> None:
-    guide = (BUNDLE / "seed/docs/behavior/ux/README.md").read_text()
+    guide = (BUNDLE / "guides/behavior/ux/README.md").read_text()
     assert_rule(guide, "`docs/reference/background/ux-objects.md`", "created only when shared rows are needed")
     assert_rule(
         guide,
@@ -122,7 +122,7 @@ def test_the_seed_holds_the_steering_glossary_and_no_root_copy() -> None:
     assert isinstance(summary, str) and not foreign_letters(summary) and len(summary) <= 300
     assert "| Term | Definition | Owner | Avoid | Code identifiers |" in parsed.body
     assert sorted(path.name for path in (seed / "reference/background").iterdir()) == ["glossary.md", "glossary.yaml"]
-    assert "`../../reference/background/glossary.md`" in raw("seed/docs/system/architecture/README.md")
+    assert "`../../reference/background/glossary.md`" in raw("guides/system/architecture/README.md")
     assert "**`reference/background/`**" in raw("seed/docs/README.md") and "`glossary.md`" in raw("seed/docs/README.md")
 
 

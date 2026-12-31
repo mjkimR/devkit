@@ -1,66 +1,55 @@
 ---
 id: DESIGN-starter-origins
-title: Comparing project guides with installed starters
+title: Recognizing shared documentation guides
 status: active
-summary: "Explains the two stores of original seed hashes used by offline documentation comparison."
+summary: "Explains how sync recognizes intact guides after a package upgrade or receipt loss."
 area: documents
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-DIST-workspace-ownership, CAP-DIST-sync-and-transactions]
 entrypoints:
-  - packages/devkit-docs/src/devkit_docs/features/documents/usecases/skeleton.py
-  - packages/devkit-docs/src/devkit_docs/features/documents/repositories/skeleton.py
+  - packages/devkit-dist/src/devkit_dist/base/docs_layout.py
   - packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py
+  - packages/devkit-docs/src/devkit_docs/features/governance/usecases/docs_entrypoint.py
 ---
 
-# [DESIGN-starter-origins] Comparing project guides with installed starters
+# [DESIGN-starter-origins] Recognizing shared documentation guides
 
-A translated guide and a newer starter can differ for two independent reasons. A digest of the bytes
-written at creation lets the next comparison identify which side changed without storing a copy of the text.
+An earlier guide may differ from the installed package because the author edited it or because
+the package changed. Sync needs to distinguish those cases even in a clone without a receipt.
 
-## Choosing the original
+## Guide layout
 
-The [comparison](../../../../../packages/devkit-docs/src/devkit_docs/features/documents/usecases/skeleton.py)
-looks up the project-relative path in the shared ledger first. A missing entry falls back to a
-receipt digest for the same path, bundle `docs` and asset `docs-skeleton`. Equal project and installed bytes
-need no original. If the bytes differ and neither store has a digest, the origin stays unknown.
+For each of the six README paths in `CAP-DOCS-docs-bundle`, `render_guide` writes UTF-8 Markdown.
+The first line contains the lowercase SHA-256 of the workspace-relative POSIX path encoded as
+UTF-8, one NUL byte and the exact packaged body bytes, in that order. The second line directs
+readers to optional project notes. A blank line separates it from the body.
 
-## Original hash datasheet
+For `docs/behavior/ux/README.md` and a body of `# UX` followed by one LF, the output is
 
-Both files use UTF-8 JSON. Paths use forward slashes relative to the project root. Hash the exact seed
-bytes with SHA-256 and encode the result as 64 lowercase hexadecimal characters. Line endings count.
-For example, the three bytes `old` with no trailing newline give the digest below.
+```markdown
+<!-- devkit-docs managed guide sha256=de5a3d6239e7cd66efe43c5ab7c13d5c21dcc1f8fe37a894c804b6efb9a5f1df -->
+> Managed by devkit-docs. Keep project notes in `LOCAL.md` beside this file. Read it when present. Do not edit this guide.
 
-- Core repair writes `.devkit/docs-skeleton.json` after each creation. Full sync journals it together
-  with the starters. The [shared codec](../../../../../packages/devkit-dist/src/devkit_dist/features/project/models/starter_origins.py)
-  accepts canonical paths under `docs/` and sorts object keys by path. A missing file means an empty
-  mapping. Plain full sync fills gaps from known receipt hashes. A new checkout can compare files
-  using the tracked mapping even with a locally generated receipt.
-
-```json
-{"docs/README.md": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4"}
+# UX
 ```
 
-- [Sync](../../../../../packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py)
-  writes the optional `seeded` array of `.devkit/installation.json` in path order. This fragment shows
-  one item. Its identity combines `bundle`, asset `id` and `path`. Recreating a file refreshes
-  `baseline_sha256`. An existing project file can have a record without this optional field.
+## Upgrade decisions
 
-```json
-{"bundle": "docs", "id": "docs-skeleton", "path": "docs/README.md", "baseline_sha256": "cba06b5736faf67e54b07b561eae94395e774c517a7d910a54369e1263ccfbd4"}
-```
-
-If the ledger holds this hash, the receipt holds a different one and the project file still reads
-`old`, a different installed starter yields `update`. A project edit to `customized` yields `both_changed`.
+Sync renders the existing body again at the requested path and compares the entire file.
+This catches accidental edits to the notice and copies from another area. Anyone can regenerate
+a marker, so the marker cannot establish authorship. The rule independently compares the whole
+file with the installed version. An exact bare package body can also be adopted on first sync.
+A conflict leaves project prose available for migration into `LOCAL.md`.
 
 ## Authority boundary
 
-`CAP-DOCS-docs-bundle` owns repair and comparison. `CAP-DIST-workspace-ownership` governs preservation
-of project edits and `CAP-DIST-sync-and-transactions` owns receipt fields and synchronization.
+`CAP-DOCS-docs-bundle` owns guide locations and checks. `CAP-DIST-workspace-ownership` governs
+replacement and `CAP-DIST-sync-and-transactions` governs preview and journaled writes.
 
 ## Update triggers
 
-Recheck this example when `devkit docs skeleton`, `devkit sync`, the ledger layout or the receipt
-field `baseline_sha256` changes.
+Recheck the example when `render_guide`, the path list, sync conflict handling or guide validation
+changes. Run the following command from the workspace root.
 
 ```bash
-uv run pytest packages/devkit-docs/tests/integration/features/documents/test_skeleton.py
+uv run python -c 'from devkit_dist.base.docs_layout import render_guide; print(render_guide("docs/behavior/ux/README.md", b"# UX\n").decode())'
 ```

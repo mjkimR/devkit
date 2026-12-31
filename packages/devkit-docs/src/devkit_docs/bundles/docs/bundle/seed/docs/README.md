@@ -33,9 +33,10 @@ under `reference/materials/`. Follow the guidance in `reference/materials/README
 
 ## Where to write
 
-Paths are relative to `docs/` and include optional guides. Run `uv run devkit docs skeleton`
-to see which files this project uses.
-The skeleton creates starting files only where absent. Later syncs preserve project edits.
+Paths are relative to `docs/`. The project owns this page and the other starting files created
+by `docs:docs-skeleton`. Sync preserves edits to these files.
+Both docs presets install six shared area READMEs. Sync updates them with the installed bundle.
+Keep project-specific guidance in an optional `LOCAL.md` beside the relevant area README.
 
 ### Direction
 

@@ -1,7 +1,7 @@
 """The document index of a workspace: every ID-bearing Markdown file under ``docs/`` and ``specs/``.
 
 Every load walks and reads the files; they are the only source of truth.
-Files and directories starting with ``.``, ``README.md`` files, templates
+Files and directories starting with ``.``, ``README.md`` files, sibling ``LOCAL.md`` notes of fixed guides, templates
 (``*-template.md``, ``*_template.md``) and the remark stores
 (``docs/remarks/``, ``docs/packages/<name>/remarks/``, ``in_remark_store``) are
 not documents (``is_document_path``), and the walk skips symbolic links. Scan errors,
@@ -38,7 +38,7 @@ from pathlib import Path
 
 from devkit.advisory import AdvisoryError
 from devkit_core.core import FrontmatterError, require_libyaml
-from devkit_dist.base.docs_layout import grouped_path
+from devkit_dist.base.docs_layout import GUIDE_PATHS, grouped_path
 from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_docs.base.errors import (
@@ -72,6 +72,7 @@ from devkit_docs.features.documents.repositories.memo import (
 )
 
 SOURCE_DIRECTORIES = ("docs", "specs")
+LOCAL_NOTES = tuple(path.removesuffix("README.md") + "LOCAL.md" for path in GUIDE_PATHS)
 COMPLETED = "completed"
 _PARSED_LIMIT = 20_000
 _READ_ONLY = ContextVar("read_only_index", default=False)
@@ -142,6 +143,7 @@ def is_document_path(relative: str) -> bool:
     name = relative.rsplit("/", 1)[-1]
     return (
         is_document_file(name)
+        and relative not in LOCAL_NOTES
         and not name.startswith(".")
         and in_source_directory(relative)
         and in_live_store(relative)

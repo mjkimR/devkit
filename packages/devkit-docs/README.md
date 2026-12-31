@@ -10,7 +10,7 @@ may require the foundation libraries, devkit-dist, devkit-agt and the content bu
 ## Provides
 
 - The `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `graph`, `list`, `choices`, `search`, `evidence`, `show`,
-  `model`, `remarks` and `skeleton`.
+  `model` and `remarks`.
 - The pytest plugin `devkit-contract` (`pytest11`), which validates `contract` markers at collection.
 - The auto-selected `docs` bundle: writing instructions, templates, the `doc-writer` role file and the document rules.
 - The `[tool.docs]` settings (document namespaces, evidence sources and the checker pin of models).
@@ -28,9 +28,8 @@ uv run devkit add docs:docs-skeleton   # optional absent document scaffolds
 uv run devkit docs list                # the current Living Spec documents
 ```
 
-Run `uv run devkit docs skeleton` to [compare installed starters](../../docs/reference/development/reference/docs.md#compare-documentation-starters).
-For core, `--fix` creates missing guides in populated areas. For the full preset, run `uv run devkit sync`.
-Use `--diff` to review additions before merging them by hand.
+Both presets [maintain six shared READMEs](../../guides/INSTALL_GUIDE.md#maintain-shared-guides)
+through `uv run devkit sync`. Keep project additions in adjacent `LOCAL.md` files.
 
 From the devkit repository root, compare who handles a small fix in Adaptive and explicit orchestration.
 

@@ -44,6 +44,9 @@ def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
         return run(python, "-m", "devkit_dist", *args, "-w", str(consumer), cwd=consumer)
 
     cli("sync")
+    guides = list((consumer / "docs").glob("*/*/README.md"))
+    assert len(guides) == 6 and all("LOCAL.md" in guide.read_text() for guide in guides)
+    assert not (consumer / "docs/README.md").exists()
     context = json.loads(cli("get-context", "docs"))
     shipped = {path.name for path in DOCS_INSTRUCTIONS.glob("*.md")}
     assert "living-spec-writing.md" in shipped

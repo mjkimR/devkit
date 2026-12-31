@@ -35,15 +35,15 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
   These files have no ID and stay out of the index; uniquely resolving code-span aliases are fixable without reference-graph edges. An ID already checked
   as a glossary Owner in the same file and line is reported once.
 - **Quick references**: every backtick-quoted full ID in the visible text of the ID-free Markdown files the
-  `quick_references` setting matches (by default developer references, installation guides and package and tool
-  READMEs) must resolve uniquely; one written with an alias is reported and fixable. A matching file that declares an
+  `quick_references` setting matches (by default developer references, installation guides, package and tool
+  READMEs and `LOCAL.md` beside each of the six fixed guides) must resolve uniquely. The rule reports and can fix aliases. A matching file that declares an
   ID under `docs/` or `specs/` is checked once, as a document, and background files keep their own check. These files
   stay out of the index: no reference-graph edges. Other ID-free files are outside both extensions.
 - **What is not**: reference extraction skips code fences, indented code, inline code other than a single ID, HTML
   comments, escapes, link labels, `~~strikethrough~~` (a historical mention of a removed document stays allowed
   there) and a heading's own ID. External URLs, images, code files, documents without IDs, links with a fragment or
-  query and root-relative links keep Markdown links. Materials (`docs/reference/materials/`, any `/materials/` directory) are
-  free-form; their prose and unrelated fields are not checked, while explicitly declared related_designs,
+  query and root-relative links keep Markdown links. Materials (`docs/reference/materials/`, any `/materials/` directory)
+  except `docs/reference/materials/LOCAL.md` are free-form. Their prose and unrelated fields are not checked, while explicitly declared related_designs,
   related_domains and related_operations retain the typed role-reference contract.
 - **History**: completed spec bundles and valid returned Adaptive attempts, except for live feedback,
   and `done` or `dropped` milestones are
@@ -147,7 +147,7 @@ live outgoing dependencies. A returned attempt cannot satisfy a prerequisite.
 
 | Setting | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `quick_references` | list of path patterns | `docs/reference/development/**/*.md`, `guides/**/*.md`, `packages/*/README.md`, `tools/*/README.md` | The ID-free Markdown files whose cited IDs are checked, in the `**` grammar of `[rules] exclude`; `[]` turns the check off. An invalid pattern fails the run with `RULES_SETTINGS_INVALID`. |
+| `quick_references` | list of path patterns | `docs/reference/development/**/*.md`, `guides/**/*.md`, `packages/*/README.md`, `tools/*/README.md` and the six fixed guides’ sibling `LOCAL.md` paths | The ID-free Markdown files whose cited IDs are checked, in the `**` grammar of `[rules] exclude`; `[]` turns the check off. An invalid pattern fails the run with `RULES_SETTINGS_INVALID`. |
 
 ## 5. Exceptions
 

@@ -1,18 +1,17 @@
 """A previously selected skeleton cannot move a project implicitly."""
 
-import json
-from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from devkit_dist.base.docs_layout import GUIDE_PATHS, render_guide
 from devkit_dist.features.distribution.models.content import Content
-from devkit_dist.features.distribution.models.errors import ConflictError, UnsafeWorkspaceError
+from devkit_dist.features.distribution.models.errors import ConflictError, ReceiptStaleError
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import update_config
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
 from devkit_dist.features.distribution.services.installation.inventory import Seed
 from devkit_dist.features.distribution.usecases.sync import _plan_seeds, sync_project
-from devkit_dist.features.project.models.receipt import SeededRecord
+from devkit_dist.features.project.repositories.receipt import RECEIPT_PATH
 
 
 @pytest.mark.parametrize("locked", [True, False])
@@ -41,7 +40,7 @@ def test_grouped_seed_refuses_legacy_root_before_writing(
         target.write_bytes(b"customized")
     selected = {dest: Seed("docs", "docs-skeleton", Content(b"terms: []", 0o644))}
     old_path = "docs/steering/glossary.yaml"
-    recorded = {old_path: SeededRecord("docs", "docs-skeleton", old_path)}
+    recorded = {old_path}
     with pytest.raises(ConflictError, match=r"custom\.md") as caught:
         _plan_seeds(tmp_path, selected, recorded, {}, [], locked=locked)
     assert caught.value.code == "SYNC_CONFLICT"
@@ -63,81 +62,102 @@ def starter(tmp_path: Path) -> tuple[Path, list[InstalledBundle]]:
     root.mkdir()
     update_config(root, presets={"docs": ["all"]}, agents=["codex"])
     bundle = tmp_path / "bundle"
-    (bundle / "seed").mkdir(parents=True)
-    (bundle / "seed/README.md").write_text("Original")
+    for name in GUIDE_PATHS:
+        source = bundle / "guides" / name.removeprefix("docs/")
+        source.parent.mkdir(parents=True)
+        source.write_text("Original")
     (bundle / "bundle.toml").write_text("""schema = 1
 name = "docs"
 version = "0.1.0"
 [[assets]]
-id = "docs-skeleton"
+id = "area-guides"
 kind = "document"
-seeded = true
-source = "seed"
-target = "docs"
+source = "guides"
 """)
     return root, [InstalledBundle("docs-content", "0.1.0", load_bundle(bundle))]
 
 
-LEDGER = ".devkit/docs-skeleton.json"
-ROOT = "docs/README.md"
-
-
-def test_full_sync_records_only_actual_creations_and_migrates_known_hashes(
-    starter: tuple[Path, list[InstalledBundle]],
-) -> None:
+def test_guides_follow_installed_sources_without_a_ledger(starter: tuple[Path, list[InstalledBundle]]) -> None:
     root, installed = starter
-    ledger = root / LEDGER
-    preview = sync_project(root, installed, dry_run=True).to_dict()
-    assert {"path": LEDGER, "action": "create"} in preview["actions"]
-    assert not ledger.exists()
+    name = GUIDE_PATHS[0]
+    guide = root / name
+    guide.parent.mkdir(parents=True)
+    guide.write_text("Original")
+    notes = guide.with_name("LOCAL.md")
+    notes.write_text("Local")
+    overview = root / "docs/README.md"
+    overview.write_text("Overview")
+    sync_project(root, installed, dry_run=True)
+    assert guide.read_text() == "Original"
     sync_project(root, installed)
-    original = {ROOT: sha256(b"Original").hexdigest()}
-    assert json.loads(ledger.read_bytes()) == original
-    (root / ROOT).write_text("번역")
-    (installed[0].bundle.root / "seed/README.md").write_text("Newer")
-    ledger.unlink()
+    for path in GUIDE_PATHS:
+        assert (root / path).read_bytes() == render_guide(path, b"Original")
+    assert not (root / ".devkit/docs-skeleton.json").exists()
     sync_project(root, installed, locked=True)
-    assert not ledger.exists()
+    guide.unlink()
+    with pytest.raises(ReceiptStaleError):
+        sync_project(root, installed, locked=True)
+    assert not guide.exists()
     sync_project(root, installed)
-    assert json.loads(ledger.read_bytes()) == original
-    different = {ROOT: "0" * 64, "docs/other.md": "1" * 64}
-    ledger.write_text(json.dumps(different))
-    assert sync_project(root, installed).to_dict()["actions"] == []
-    assert json.loads(ledger.read_bytes()) == different
-    assert (root / ROOT).read_text() == "번역"
-    (root / ROOT).unlink()
+    assert guide.read_bytes() == render_guide(name, b"Original")
+    (root / RECEIPT_PATH).unlink()
+    (installed[0].bundle.root / "guides" / name.removeprefix("docs/")).write_text("New")
     sync_project(root, installed)
-    assert json.loads(ledger.read_bytes()) == {**different, ROOT: sha256(b"Newer").hexdigest()}
+    assert guide.read_bytes() == render_guide(name, b"New")
+    sync_project(root, installed, deselect=["docs"])
+    assert guide.read_bytes() == render_guide(name, b"New")
+    assert notes.read_text() == "Local"
+    assert overview.read_text() == "Overview"
 
 
-def test_preexisting_guide_gets_no_invented_origin(starter: tuple[Path, list[InstalledBundle]]) -> None:
+@pytest.mark.parametrize("kind", ["edited", "foreign", "sibling", "symlink", "directory", "override", "extra"])
+def test_guide_conflicts_precede_any_write(starter: tuple[Path, list[InstalledBundle]], kind: str) -> None:
     root, installed = starter
-    (root / ROOT).parent.mkdir()
-    (root / ROOT).write_text("Original")
-    sync_project(root, installed)
-    sync_project(root, installed)
-    assert not (root / LEDGER).exists()
-
-
-@pytest.mark.parametrize("kind", ["directory", "symlink", "invalid", "duplicate", "escape"])
-def test_unsafe_starter_ledger_stops_sync_before_writes(starter: tuple[Path, list[InstalledBundle]], kind: str) -> None:
-    root, installed = starter
-    ledger = root / LEDGER
-    outside = root.parent / "other.json"
-    outside.write_text("{}")
-    if kind == "directory":
-        ledger.mkdir()
+    name = GUIDE_PATHS[-1]
+    path = root / name
+    path.parent.mkdir(parents=True)
+    if kind == "edited":
+        path.write_bytes(render_guide(name, b"Original") + b"Edited")
+    elif kind == "foreign":
+        path.write_bytes(b"Local")
+    elif kind == "sibling":
+        path.write_bytes(render_guide(GUIDE_PATHS[0], b"Original"))
     elif kind == "symlink":
-        ledger.symlink_to(outside)
-    elif kind == "duplicate":
-        pair = f'"docs/a.md":"{"a" * 64}"'
-        ledger.write_text("{" + pair + "," + pair + "}")
-    elif kind == "escape":
-        ledger.write_text(json.dumps({"docs/../other.md": "a" * 64}))
+        path.symlink_to("dangling")
+    elif kind == "directory":
+        path.mkdir()
+    elif kind == "override":
+        path = root / ".devkit/overrides/docs/guides" / name.removeprefix("docs/")
+        path.parent.mkdir(parents=True)
+        path.write_text("override")
     else:
-        ledger.write_text("bad ledger")
-    with pytest.raises((ConflictError, UnsafeWorkspaceError)):
+        path = installed[0].bundle.root / "guides/README.md"
+        path.write_text("extra")
+    before = path.read_bytes() if path.is_file() else None
+    with pytest.raises(ConflictError) as error:
         sync_project(root, installed)
-    assert not (root / ROOT).exists()
-    assert not (root / ".devkit/installation.json").exists()
-    assert outside.read_text() == "{}"
+    assert error.value.fix and "LOCAL.md" in error.value.fix
+    assert not (root / GUIDE_PATHS[0]).exists()
+    assert not (root / RECEIPT_PATH).exists()
+    assert path.exists() or path.is_symlink()
+    if before is not None:
+        assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("dest", [GUIDE_PATHS[0], GUIDE_PATHS[0].lower(), GUIDE_PATHS[0] + "/nested", "docs/behavior"])
+def test_no_seed_can_claim_a_guide(starter: tuple[Path, list[InstalledBundle]], dest: str) -> None:
+    root, installed = starter
+    bundle = installed[0].bundle.root
+    (bundle / "seed.md").write_text("Local")
+    with (bundle / "bundle.toml").open("a") as manifest:
+        manifest.write(f"""
+[[assets]]
+id = "other"
+kind = "document"
+seeded = true
+source = "seed.md"
+target = "{dest}"
+""")
+    with pytest.raises(ConflictError, match="overlap"):
+        sync_project(root, [InstalledBundle("docs-content", "0.1.0", load_bundle(bundle))])
+    assert not (root / "docs").exists()

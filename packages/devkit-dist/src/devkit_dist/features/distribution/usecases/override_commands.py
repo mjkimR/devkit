@@ -156,6 +156,11 @@ def _require_overridable(root: Path, installed: list[InstalledBundle], item: Ins
             fix=commands[0] if len(commands) <= 2 else devkit_command("status --bundles"),
             target_files=["SELECTOR"],
         )
+    if (name, asset.id) == ("docs", "area-guides"):
+        raise SelectionError(
+            "docs:area-guides provides fixed guides",
+            fix="Keep project notes in LOCAL.md beside the relevant README.md",
+        )
     if asset.seeded:
         raise SelectionError(
             f"{name}:{asset.id} is a seeded asset: its files are project-owned",

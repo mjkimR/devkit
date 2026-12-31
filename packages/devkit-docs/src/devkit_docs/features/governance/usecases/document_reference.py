@@ -23,7 +23,7 @@ typed role relation fields on indexed materials:
   an alias, and the Owner cells of the five-column tables of the root and registered namespace ``reference/background/glossary.md`` files likewise; neither
   is added to the reference graph;
 - in the quick references (the ID-free Markdown files the ``quick_references`` setting matches, by default
-  ``docs/reference/development/``, ``guides/`` and the package and tool READMEs), every backtick-quoted ID must resolve, and one
+  ``docs/reference/development/``, ``guides/`` package and tool READMEs and ``LOCAL.md`` beside fixed guides), every backtick-quoted ID must resolve, and one
   written with an alias is fixable; they are not added to the reference graph either;
 - a knowledge citation whose key does not resolve uniquely on its own glossary;
 - a rule citation (``<document ID>#<fragment>``, ``ADR-rule-references``) whose fragment is not a valid slug or whose
@@ -68,6 +68,7 @@ from devkit_docs.features.documents import (
 from devkit_docs.features.documents.models.ids import ID_SOURCE, Kind, is_rule_slug
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import BODY, is_unit_anchor
+from devkit_docs.features.documents.repositories.index import LOCAL_NOTES
 from devkit_docs.features.documents.services.dependencies import cycle_members, on_cycles, target_problem
 from devkit_docs.features.documents.services.handoff import handed_off
 from devkit_docs.features.documents.services.namespaces import docs_roots
@@ -96,6 +97,7 @@ QUICK_REFERENCES = (
     "guides/**/*.md",
     "packages/*/README.md",
     "tools/*/README.md",
+    *LOCAL_NOTES,
 )
 # The relation fields a spec material (``is_material``) may carry and that are checked in it.
 _ROLE_FIELDS = frozenset({"related_designs", "related_domains", "related_operations"})
@@ -723,7 +725,7 @@ class DocumentReferenceRule(BaseRule):
                 or grouped_path(path) != path
                 or path in indexed
                 or _is_steering(path, steering)
-                or is_material_path(path)
+                or (is_material_path(path) and path not in LOCAL_NOTES)
                 or (targeted and not ctx.is_file_targeted(path))
             ):
                 continue

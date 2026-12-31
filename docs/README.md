@@ -1,6 +1,8 @@
 # Documentation Guide
 
-This project manages its documentation based on **Spec-Driven Development (SDD)** and the **arc42 + C4 Model** architectural frameworks.
+devkit combines Spec-Driven Development (SDD) with arc42 and the C4 model.
+The docs bundle maintains the shared area READMEs. Add devkit examples and navigation to
+a sibling `LOCAL.md`. The directory table below links to those local notes.
 
 ---
 
@@ -54,11 +56,11 @@ To trace a specific purpose through its parent group, run a query such as
 
 | Directory | Focus Area | Description |
 | :--- | :--- | :--- |
-| **`system/architecture/`** | System Architecture | System blueprints (C4 L1-L3, runtime sequences, deployment infrastructure, cross-cutting concepts) |
-| **`behavior/capabilities/`** | System Capabilities (Living Spec) | Permanent functional capabilities and contracts partitioned by area (`CAP-<AREA>-<slug>`) |
-| **`direction/decisions/`** | Architecture Decisions (ADR) | Context and rationale for critical technology selection and structural decisions (`ADR-<slug>`) |
-| **`behavior/usecases/`** | Use Cases | How each actor reaches a goal: main success scenario, extensions, postconditions, acceptance criteria (`UC-<slug>`) |
-| **`behavior/ux/`** | UX Documents | What a person sees and operates: one screen, modal or panel per document, linked from the use case steps it serves (`UX-<slug>`) |
+| **`system/architecture/`** | [System Architecture](system/architecture/LOCAL.md) | System blueprints (C4 L1-L3, runtime sequences, deployment infrastructure, cross-cutting concepts) |
+| **`behavior/capabilities/`** | [System Capabilities (Living Spec)](behavior/capabilities/LOCAL.md) | Permanent functional capabilities and contracts partitioned by area (`CAP-<AREA>-<slug>`) |
+| **`direction/decisions/`** | [Architecture Decisions (ADR)](direction/decisions/LOCAL.md) | Context and rationale for critical technology selection and structural decisions (`ADR-<slug>`) |
+| **`behavior/usecases/`** | [Use Cases](behavior/usecases/LOCAL.md) | How each actor reaches a goal: main success scenario, extensions, postconditions, acceptance criteria (`UC-<slug>`) |
+| **`behavior/ux/`** | [UX Documents](behavior/ux/LOCAL.md) | What a person sees and operates: one screen, modal or panel per document, linked from the use case steps it serves (`UX-<slug>`) |
 | **`direction/invariants/`** | Invariant Documents | Every behavior rule of one subject: which states, results and changes are allowed (`<area>/INV-<slug>.md`, its TLA+ model under `INV-<slug>/model/`) |
 | **`direction/intents/`** | Intent Records | Settled trade-offs that recur, one ID-free file each (`<area>/<key>.md`); read them with `devkit docs choices` |
 | **`system/designs/`** | Implementation Design | Formal DESIGN IDs for mechanisms, worked examples and datasheets, one bundle per design (`<area>/DESIGN-<slug>/design.md`); parent-owned support lives in the bundle, and independent details are peer bundles |
@@ -66,7 +68,7 @@ To trace a specific purpose through its parent group, run a query such as
 | **`reference/operations/`** | Operations | Formal OPS IDs for symptom/evidence → existing action owner → normal-state observation (flat `OPS-<slug>.md`; support under `<ID>/artifacts/`) |
 | **`work/roadmap/`** | Milestones | Planned and active milestone themes (`MS-<slug>.md`); see `work/roadmap/README.md` |
 | **`_archive/`** | Archive | Retired Living Spec documents and done or dropped milestones, kept resolvable under the same kind directories (`_archive/behavior/capabilities/...`, `_archive/work/roadmap/...`) |
-| **`reference/materials/`** | Reference & Spikes | Raw material saved without assessing future use |
+| **`reference/materials/`** | [Reference & Spikes](reference/materials/LOCAL.md) | Raw material saved without assessing future use |
 | **`reference/knowledge/`** | Knowledge | Verified findings from internal and external sources |
 | **`work/proposals/`** | Proposals | Pre-spec proposals that plan uncertain work (`PROP-<slug>`) |
 | **`reference/development/`** | Development & Collaboration | Local environment setup, Git workflow, commit/PR conventions, CI/CD pipelines, and CLI/API quick references in `reference/development/reference/` |

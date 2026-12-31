@@ -1095,29 +1095,36 @@
     },
     {
       "bundle": "docs",
+      "id": "area-guides",
+      "kind": "document",
+      "paths": [
+        ".devkit/managed/docs/guides/behavior/capabilities/README.md",
+        ".devkit/managed/docs/guides/behavior/usecases/README.md",
+        ".devkit/managed/docs/guides/behavior/ux/README.md",
+        ".devkit/managed/docs/guides/direction/decisions/README.md",
+        ".devkit/managed/docs/guides/reference/materials/README.md",
+        ".devkit/managed/docs/guides/system/architecture/README.md"
+      ]
+    },
+    {
+      "bundle": "docs",
       "id": "docs-skeleton",
       "kind": "document",
       "paths": [],
       "seeded": [
         "docs/README.md",
-        "docs/behavior/capabilities/README.md",
-        "docs/behavior/usecases/README.md",
-        "docs/behavior/ux/README.md",
-        "docs/direction/decisions/README.md",
         "docs/reference/background/glossary.md",
         "docs/reference/background/glossary.yaml",
         "docs/reference/development/ci-cd.md",
         "docs/reference/development/setup.md",
         "docs/reference/development/workflow.md",
-        "docs/reference/materials/README.md",
         "docs/system/architecture/ARCH-01-introduction-and-goals.md",
         "docs/system/architecture/ARCH-03-context.md",
         "docs/system/architecture/ARCH-05-1-containers.md",
         "docs/system/architecture/ARCH-05-2-components.md",
         "docs/system/architecture/ARCH-06-runtime-view.md",
         "docs/system/architecture/ARCH-07-deployment.md",
-        "docs/system/architecture/ARCH-08-cross-cutting.md",
-        "docs/system/architecture/README.md"
+        "docs/system/architecture/ARCH-08-cross-cutting.md"
       ]
     },
     {
@@ -3170,11 +3177,35 @@
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
-      "sha256": "9574bf7f9afca66af898261c514a262541468e269fcbd61c9d7fd3facf99d819"
+      "sha256": "26690ec2ec33c578afe20c660a014ad4242eda160d953d3a4c71426512b9d5dc"
     },
     ".devkit/managed/docs/guidance/docs-pointer.md": {
       "mode": 420,
       "sha256": "edd58119efbb1ebfc41555ba78d1aeae24e6918e4add6dade46cc1a0feaa8342"
+    },
+    ".devkit/managed/docs/guides/behavior/capabilities/README.md": {
+      "mode": 420,
+      "sha256": "131e1f6016221e74fa2c08ee35728fe865c680e29c77264d27fd7b55b635efb1"
+    },
+    ".devkit/managed/docs/guides/behavior/usecases/README.md": {
+      "mode": 420,
+      "sha256": "6e53699451d3a44d983aeaac04643994080f666ed882615c31f1c30fca288abd"
+    },
+    ".devkit/managed/docs/guides/behavior/ux/README.md": {
+      "mode": 420,
+      "sha256": "3ec4d1550aad2c6502e8445927facd327500045fcf252e99c6b986f464d6c197"
+    },
+    ".devkit/managed/docs/guides/direction/decisions/README.md": {
+      "mode": 420,
+      "sha256": "b71230a2c439634f66e2798edc0ec560fa2b822937a0f8985c0ea42615b8263f"
+    },
+    ".devkit/managed/docs/guides/reference/materials/README.md": {
+      "mode": 420,
+      "sha256": "dd9cec476ff9ae25538ce8643e3ca3631ba37e6417c5ad5fe53f3f8c744b499e"
+    },
+    ".devkit/managed/docs/guides/system/architecture/README.md": {
+      "mode": 420,
+      "sha256": "f88ec17fd56c9d56c759c9fdc236bbe0e7f5911e490c60bab481a0f979d8b7d9"
     },
     ".devkit/managed/docs/instructions/architecture-writing.md": {
       "mode": 420,
@@ -3282,19 +3313,19 @@
     },
     ".devkit/managed/docs/rules/docs_entrypoint/guide.md": {
       "mode": 420,
-      "sha256": "34eebd3ca568db1e9f08c0548067cb86f33b22248ad46b9b07d43b348a9969c0"
+      "sha256": "537ad4314f8ab266835c1fc7f04a44c61a195bbad79bad6b4fddf596d393a1f7"
     },
     ".devkit/managed/docs/rules/docs_entrypoint/rule.py": {
       "mode": 420,
-      "sha256": "401027840acaa8a2c5524d147882104f0b64279e8d0e811eb2f687c91051aead"
+      "sha256": "af6e38442bae290aa6ac3e05b263ffd359cb152dfdd0ebfbd5d53e4768d39b8d"
     },
     ".devkit/managed/docs/rules/docs_entrypoint/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "25a62bc64b734717fffdf12c58a57332fdb532d49109d2e2b9aac33079c49289"
+      "sha256": "76e2bf696bdf7ab19c785ca3fa0fe85bf8d428a8389af4769d954effdc6b8b9a"
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,
-      "sha256": "c64f940b7c9db01ca85a168cfcc9e5fccbe92c47014de96e1ff31af380cdd9c1"
+      "sha256": "9e7528c4e681500b6d1e664a56ea857bad8eafc728ee4b223843a26115d9e3ba"
     },
     ".devkit/managed/docs/rules/document_reference/rule.py": {
       "mode": 420,
@@ -3666,26 +3697,6 @@
     {
       "bundle": "docs",
       "id": "docs-skeleton",
-      "path": "docs/behavior/capabilities/README.md"
-    },
-    {
-      "bundle": "docs",
-      "id": "docs-skeleton",
-      "path": "docs/behavior/usecases/README.md"
-    },
-    {
-      "bundle": "docs",
-      "id": "docs-skeleton",
-      "path": "docs/behavior/ux/README.md"
-    },
-    {
-      "bundle": "docs",
-      "id": "docs-skeleton",
-      "path": "docs/direction/decisions/README.md"
-    },
-    {
-      "bundle": "docs",
-      "id": "docs-skeleton",
       "path": "docs/reference/background/glossary.md"
     },
     {
@@ -3707,11 +3718,6 @@
       "bundle": "docs",
       "id": "docs-skeleton",
       "path": "docs/reference/development/workflow.md"
-    },
-    {
-      "bundle": "docs",
-      "id": "docs-skeleton",
-      "path": "docs/reference/materials/README.md"
     },
     {
       "bundle": "docs",
@@ -3747,11 +3753,6 @@
       "bundle": "docs",
       "id": "docs-skeleton",
       "path": "docs/system/architecture/ARCH-08-cross-cutting.md"
-    },
-    {
-      "bundle": "docs",
-      "id": "docs-skeleton",
-      "path": "docs/system/architecture/README.md"
     }
   ],
   "selection": {
