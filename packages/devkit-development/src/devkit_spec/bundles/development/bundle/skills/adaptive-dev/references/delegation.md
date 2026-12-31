@@ -46,19 +46,9 @@ Give each agent what it needs to finish without asking back:
 Recommended when a decision could change the assignment: give the purpose and the settled decisions as
 `.devkit/managed/development/context/settled-decisions.md` shows. This is no further limit.
 
-When instructions change or before using a result, follow “Recheck affected work” in
-`.devkit/managed/development/context/working-context.md` even without notes.
-Keep brief-only roles within their limits. Send any authorized change in the brief itself.
-
-At first delegation, optionally bind a distinct thread after sending the brief.
-If the read scope allows optional notes, follow `.devkit/managed/development/context/working-context.md`
-and include this reminder in the brief.
-“After loss reload development guidance. Even without a hook or remembered assignment,
-on a distinct thread within your read scope, run `uv run devkit context refresh` without input in the bound checkout.
-Use `request` to find the original task in the handoff or `.devkit/adaptive-dev.md` under `In flight`.
-Have the Host confirm or reissue the brief and reload approach and role guidance before acting.
-Use `uv run devkit context refresh --confirm` for an independently verified assignment.”
-Keep the brief alone for a reader without access or a brief-only designer.
+After context loss, confirm or reissue the current brief before the delegate resumes.
+Send corrections within the brief's scope and check late results against the latest instruction.
+Keep brief-only roles within their limits.
 
 In a shared worktree, also tell each writer to avoid commands that write outside its paths, such as a repository-wide
 formatter, and to report a failure outside them instead of fixing it.

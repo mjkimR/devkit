@@ -1,7 +1,7 @@
 ---
 id: PROP-context-checkpoint-automation
 title: Update working context from verified devkit operations
-summary: Reduce repeated note-taking by recording verified task changes and prompting agents when progress needs review.
+summary: Reduce repeated note-taking by recording verified task changes and prompting the Host when progress needs review.
 status: draft
 created_at: 2026-12-31
 target_area: distribution/
@@ -18,25 +18,25 @@ boundaries:
     - docs/direction/decisions/
 task_kind: feature
 workflow: sdd-proposal
-depends_on: [SPEC-agent-working-context]
+depends_on: [SPEC-working-context-host-only]
 ---
 
 # [PROP-context-checkpoint-automation] Update working context from verified devkit operations
 
-**Purpose.** Agents should spend less time copying facts that devkit already knows into working notes.
-After a refresh they should see current progress alongside the decisions and reasoning they recorded themselves.
+**Purpose.** The Host should spend less time copying facts that devkit already knows into working notes.
+After a refresh the Host should see current progress alongside its own decisions and reasoning.
 
 ## 1. Background & Hypothesis
 
-After a handoff, an agent might manually copy the assignment and evidence location into a checkpoint.
-That copy can become stale. Start with examples of repeated manual entries from `SPEC-agent-working-context`.
+After a handoff, the Host might manually copy the assignment and evidence location into a checkpoint.
+That copy can become stale. Start with repeated manual entries under `SPEC-working-context-host-only`.
 Prefer looking up current facts during refresh when the source can already answer the question.
 For example, `devkit workflow next` derives the current stage from exit checks
 (`docs/behavior/capabilities/delivery/CAP-DLV-workflow-orchestration.md:19-22`).
 
 ## 2. Technical Spike Questions
 
-- Which repeated entries cost agents the most effort or most often disagree with the workflow record?
+- Which repeated entries cost the Host the most effort or most often disagree with the workflow record?
 - Which operations can identify both the affected assignment and the confirmed change?
 - On which hosts would a signal to review notes reduce omissions enough to justify its cost?
 
@@ -48,7 +48,7 @@ For example, `devkit workflow next` derives the current stage from exit checks
 2. After a successful change, use the same scoped update operation as manual checkpoints. Record only the
    affected facts and their source. Preserve agent decisions, corrections, rationale and next steps. A
    boundary release alone cannot establish that the work passed verification. Limit automatic writes
-   to local notes. Leave project handoffs and the selection of durable facts to the existing workflows.
+   to the current Host’s own notes. Never infer an assignment from a delegate command. Leave project handoffs and the selection of durable facts to the existing workflows.
 3. Skip ambiguous targets and stale updates. Repeated events must not duplicate entries. If recording fails,
    distinguish the successful operation from the missing update so the agent can reconcile it manually.
 4. Evaluate optional host signals separately. Where reliable, suggest reviewing a checkpoint after relevant
@@ -69,4 +69,4 @@ and repairing notes. Report stale facts, review prompts, token use and total ela
 
 Exercise failed commands, repeated and delayed events, simultaneous assignments, a manual edit between
 updates and an unavailable hook. Verify that no stale event overwrites newer work, that unrelated contexts
-stay unchanged and that an agent can still checkpoint and refresh manually.
+stay unchanged and that the Host can still checkpoint and refresh manually.

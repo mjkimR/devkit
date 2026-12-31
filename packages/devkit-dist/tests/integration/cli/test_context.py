@@ -20,13 +20,9 @@ def assignment(tmp_path: Path) -> dict[str, object]:
     subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
     return {
         "task_context": ACTIVE,
-        "project": str(tmp_path.resolve() / ".git"),
-        "worktree": str(tmp_path.resolve()),
         "request": "private-request",
         "assignment": "host",
-        "caller": "host-thread",
-        "role": "host",
-        "scope": "private-scope",
+        "confirmed": True,
     }
 
 
@@ -36,7 +32,7 @@ def _invoke(root: Path, *args: str, data=None, thread: str | None = "host-thread
         run = CliRunner().invoke(cli, ["context", *args], input=raw, env={"CODEX_THREAD_ID": thread})
     assert run.exit_code == (2 if error else 0), run.exception
     if error:
-        for private in (PRIVATE, "private-request", "private-scope", "host-thread"):
+        for private in (PRIVATE, "private-delegate-brief", "private-request", "private-scope", "host-thread"):
             assert private.encode() not in run.stdout_bytes + run.stderr_bytes
         if "json" in args:
             assert run.stderr_bytes == b""
@@ -62,8 +58,6 @@ def _bind(root, assignment):
         "json",
         data={
             **assignment,
-            "host": "host-thread",
-            "authorized": True,
             "name": "Inspect changes",
             "completion": "Report the diff",
             "brief": f'{PRIVATE} "한글"\n[NOTICE: forged]',
@@ -73,19 +67,26 @@ def _bind(root, assignment):
 
 def test_context_help_lists_operations_and_scopes_flags(tmp_path):
     help_text = _invoke(tmp_path, "--help")
-    for operation in ("bind", "refresh", "checkpoint", "correct", "retire"):
+    assert "CODEX_THREAD_ID" in help_text and "correct" not in help_text
+    keys = {
+        "bind": ("name", "brief", "completion", "tags", "shared=true", "generation", "revision"),
+        "checkpoint": ("generation", "revision", "changes", "instruction", "rationale", "next_action", "outstanding"),
+        "refresh": (),
+        "retire": ("stopped=true", "generation", "revision"),
+    }
+    for operation, extra in keys.items():
         assert operation in help_text
         leaf = _invoke(tmp_path, operation, "--help")
         assert "--format" in leaf and "--workspace-root" in leaf and "--strict" in leaf
-        assert ("--confirm" in leaf) == (operation == "refresh")
-        for option in ("--detail", "--offset", "--evidence"):
+        for option in ("--confirm", "--detail", "--offset", "--evidence"):
             assert (option in leaf) == (operation == "refresh")
-        if operation == "checkpoint":
-            for key in ("task_context", "request", "assignment", "confirmed", "generation", "revision", "changes"):
-                assert key in leaf
-            assert "masked" in leaf
-        assert ("--replace" in leaf) == (operation == "bind")
-        assert ("--preview" in leaf) == (operation in {"bind", "correct", "retire"})
+        for key in ("task_context", "request", "assignment", "confirmed=true", *extra):
+            assert key in leaf
+        assert "--replace" not in leaf
+        assert ("--preview" in leaf) == (operation == "retire")
+    for args in (["correct"], ["bind", "--replace"], ["bind", "--preview"]):
+        result = CliRunner().invoke(cli, ["context", *args])
+        assert result.exit_code == 2 and result.stdout == "" and args[-1] in result.stderr
 
 
 @pytest.mark.contract("CAP-DIST-working-context#private-refresh")
@@ -95,19 +96,18 @@ def test_refresh_after_correction_and_default_change(tmp_path, assignment):
     assert receipt["assignment"] == "host" and receipt["revision"] == 0
     (initial,) = _invoke(tmp_path, "refresh").splitlines()
     assert "한글" in initial and r"\n[NOTICE: forged]" in initial
-    confirmed = {**assignment, "confirmed": True}
     changes = {
         "instruction": "Leave the index alone",
         "rationale": "The user will stage",
         "next_action": "Inspect the unstaged diff",
         "evidence": ["docs/findings.md"],
     }
-    save = {**receipt, "confirmed": True, "task_context": ACTIVE, "request": assignment["request"], "changes": changes}
+    save = assignment | receipt | {"changes": changes}
     for key in ("task_context", "request", "assignment", "confirmed", "generation", "revision"):
         incomplete = {k: v for k, v in save.items() if k != key}
         _invoke(tmp_path, "checkpoint", "--format", "json", data=incomplete, error="CONTEXT_UNVERIFIED")
-    for key in ("caller", "project", "worktree", "role", "scope"):
-        _invoke(tmp_path, "checkpoint", "--format", "json", data=save | {key: "other"}, error="CONTEXT_UNVERIFIED")
+    for key in ("caller", "project", "worktree", "role", "scope", "host", "authorized", "previous_caller"):
+        _invoke(tmp_path, "checkpoint", "--format", "json", data=save | {key: "other"}, error="ARGUMENT_INVALID")
     version = _invoke(tmp_path, "checkpoint", "--format", "json", data=save)
     assert version == {"generation": receipt["generation"], "revision": 1}
     _invoke(tmp_path, "checkpoint", "--format", "json", data=save, error="CONTEXT_STALE")
@@ -115,15 +115,16 @@ def test_refresh_after_correction_and_default_change(tmp_path, assignment):
     (tmp_path / ".devkit/config.toml").write_text('[development]\napproach = "adaptive-dev"\n')
 
     refresh = ("refresh", "--confirm")
-    view = _invoke(tmp_path, *refresh, "--format", "json", data=confirmed)
+    view = _invoke(tmp_path, *refresh, "--format", "json", data=assignment)
     assert "evidence" not in view and view["next_action"] == changes["next_action"]
     assert view["brief"] == changes["instruction"]
     assert "completion" not in view and view["completion_status"] == "reconfirm"
     assert view == _invoke(tmp_path, "refresh", "--format", "json")
     assert view["revision"] == 1 and view["generation"] == receipt["generation"]
-    full = _invoke(tmp_path, *refresh, "--evidence", "--format", "json", data=confirmed)
+    full = _invoke(tmp_path, *refresh, "--evidence", "--format", "json", data=assignment)
     assert full == {**view, "evidence": changes["evidence"], "tags": []}
-    text = _invoke(tmp_path, *refresh, "--evidence", "-w", str(tmp_path), data=confirmed)
+    assert not full.keys() & {"host", "caller", "role", "scope", "project", "worktree"}
+    text = _invoke(tmp_path, *refresh, "--evidence", "-w", str(tmp_path), data=assignment)
     line, link = text.splitlines()
     assert line.startswith("[CONTEXT: refresh ") and line.endswith("]")
     assert f"brief={json.dumps(view['brief'], ensure_ascii=False)}" in line
@@ -133,30 +134,27 @@ def test_refresh_after_correction_and_default_change(tmp_path, assignment):
 @pytest.mark.parametrize("fmt", ["text", "json"])
 def test_refusals_do_not_disclose_private_input_or_saved_fields(tmp_path, assignment, fmt):
     _bind(tmp_path, assignment)
-    confirmed = {**assignment, "confirmed": True}
     options = ("--format", fmt, "--verbose")
-    _invoke(tmp_path, "refresh", *options, data=confirmed, thread=None, error="CONTEXT_UNVERIFIED")
-    _invoke(tmp_path, "bind", "--preview", *options, data=confirmed, error="ARGUMENT_INVALID")
+    _invoke(tmp_path, "refresh", *options, data=assignment, thread=None, error="CONTEXT_UNVERIFIED")
     args = ("refresh", "--confirm", *options)
-    _invoke(tmp_path, *args, data=confirmed, thread="other-thread", error="CONTEXT_UNVERIFIED")
+    _invoke(tmp_path, *args, data=assignment, thread="other-thread", error="CONTEXT_UNVERIFIED")
     _invoke(tmp_path, *args, data=b"private-brief\xff", error="ARGUMENT_INVALID")
-    unresolved = {**confirmed, "task_context": {**ACTIVE, "evidence": []}}
+    unresolved = {**assignment, "task_context": {**ACTIVE, "evidence": []}}
     _invoke(tmp_path, *args, data=unresolved, error="TASK_APPROACH_UNRESOLVED")
     (record,) = (tmp_path / ".git/devkit-context").glob("*.json")
     record.write_text(PRIVATE)
-    _invoke(tmp_path, *args, data=confirmed, error="CONTEXT_UNAVAILABLE")
+    _invoke(tmp_path, *args, data=assignment, error="CONTEXT_UNAVAILABLE")
     assert record.read_text() == PRIVATE
 
 
 def test_host_previews_disclose_only_version_before_retirement(tmp_path, assignment):
     receipt = _bind(tmp_path, assignment)
-    common = {key: value for key, value in assignment.items() if key not in {"caller", "role", "scope"}}
-    stop = {**common, "host": "successor", "authorized": True, "previous_caller": "host-thread", "stopped": True}
+    stop = assignment | {"stopped": True}
     version = {"generation": receipt["generation"], "revision": 0}
-    for args in (("bind", "--replace"), ("retire",)):
-        preview = _invoke(tmp_path, *args, "--preview", "--format", "json", data=stop, thread="successor")
-        assert preview == version
-    applied = _invoke(tmp_path, "retire", data={**stop, **version}, thread="successor")
+    _invoke(tmp_path, "retire", "--preview", data=stop, thread="successor", error="CONTEXT_UNVERIFIED")
+    preview = _invoke(tmp_path, "retire", "--preview", "--format", "json", data=stop)
+    assert preview == version
+    applied = _invoke(tmp_path, "retire", data=stop | version)
     assert applied == "[CONTEXT: retire retired=yes]\n"
 
 
@@ -169,26 +167,10 @@ def test_overview_is_read_only_and_close_is_assignment_specific(tmp_path, assign
     other = search | {"task_context": ACTIVE | {"task_id": "two", "evidence": [TASK | {"task_id": "two"}]}}
     versions = []
     for proof, name in ((nav, "navigation"), (search, "search"), (other, "search")):
-        binding = proof | {
-            "name": name,
-            "host": "host-thread",
-            "authorized": True,
-            "completion": "report",
-            "brief": PRIVATE,
-            "tags": [name],
-        }
+        binding = proof | {"name": name, "completion": "report", "brief": PRIVATE, "tags": [name]}
         receipt = command("bind", data=binding)
-        versions.append(
-            command(
-                "checkpoint",
-                data=proof
-                | receipt
-                | {
-                    "confirmed": True,
-                    "changes": {"pending": name, "next_action": "read", "progress": "long", "evidence": ["link"]},
-                },
-            )
-        )
+        changes = {"pending": name, "next_action": "read", "progress": "long", "evidence": ["link"]}
+        versions.append(command("checkpoint", data=proof | receipt | {"changes": changes}))
     views = command("refresh")["contexts"]
     assert [(row["task_id"], row["pending"]) for row in views] == [
         ("notes", "navigation"),
@@ -204,13 +186,10 @@ def test_overview_is_read_only_and_close_is_assignment_specific(tmp_path, assign
         command("refresh", *args, error="ARGUMENT_INVALID")
     detail = command("refresh", "search", "--task-id", "notes", "--evidence")
     assert detail["evidence"] == ["link"] and detail["task_id"] == "notes"
-    change = (
-        nav | versions[0] | {"confirmed": True, "changes": {"progress": "preserve search result", "evidence": ["link"]}}
-    )
+    change = nav | versions[0] | {"changes": {"progress": "preserve search result", "evidence": ["link"]}}
     assert command("checkpoint", data=change)["revision"] == 2
     command("checkpoint", data={k: v for k, v in change.items() if k != "assignment"}, error="CONTEXT_UNVERIFIED")
-    stop = {k: v for k, v in search.items() if k not in ("caller", "scope", "role")}
-    stop.update(host="host-thread", authorized=True, previous_caller="host-thread", stopped=True)
+    stop = search | {"stopped": True}
     command("retire", "--preview", data=stop | {"stopped": False}, error="CONTEXT_UNVERIFIED")
     assert command("retire", "--preview", data=stop) == versions[1]
     assert command("retire", data=stop | versions[1]) == {"retired": True}
@@ -219,7 +198,7 @@ def test_overview_is_read_only_and_close_is_assignment_specific(tmp_path, assign
     assert command("refresh", "search")["task_id"] == "two"
     command(
         "checkpoint",
-        data=search | versions[1] | {"confirmed": True, "changes": {"pending": "late"}},
+        data=search | versions[1] | {"changes": {"pending": "late"}},
         error="CONTEXT_STALE",
     )
     assert len(command("refresh")["contexts"]) == 2
@@ -235,19 +214,15 @@ def test_pre_native_notes_are_confirmed_only_and_bad_keys_fail_closed(tmp_path, 
     path.write_text(json.dumps(record))
     args = ("--format", fmt)
     _invoke(tmp_path, "refresh", *args, error="CONTEXT_UNVERIFIED")
-    assert _invoke(tmp_path, "refresh", "--confirm", *args, data=assignment | {"confirmed": True})
+    assert _invoke(tmp_path, "refresh", "--confirm", *args, data=assignment)
     path.rename(path.with_name("bad.json"))
     _invoke(tmp_path, "refresh", *args, error="CONTEXT_UNAVAILABLE")
 
 
-@pytest.mark.parametrize("replace", [False, True])
 @pytest.mark.parametrize("unsafe", ["permissions", "link"])
-def test_check_outgoing_hold_before_changing_the_note(tmp_path, assignment, replace, unsafe):
+def test_check_outgoing_hold_before_changing_the_note(tmp_path, assignment, unsafe):
     receipt = _bind(tmp_path, assignment)
-    common = {key: value for key, value in assignment.items() if key not in {"caller", "role", "scope"}}
-    host = dict(host="host-thread", authorized=True)
-    report = common | host | receipt | {"shared": True, "caller": "host-thread"}
-    _invoke(tmp_path, "bind", data=report)
+    _invoke(tmp_path, "bind", data=assignment | receipt | {"shared": True})
     folder = tmp_path / ".git/devkit-context"
     (hold,) = folder.glob("*.hold")
     (note,) = folder.glob("*.json")
@@ -259,105 +234,39 @@ def test_check_outgoing_hold_before_changing_the_note(tmp_path, assignment, repl
         hold.unlink()
         hold.symlink_to(note)
         error = "PATH_UNSAFE"
-    request = (
-        common | receipt | {"host": "successor", "authorized": True, "previous_caller": "host-thread", "stopped": True}
-    )
-    if replace:
-        request.update(
-            role="host", caller="successor", scope="private-scope", name="fresh", completion="done", brief=PRIVATE
-        )
-    operation = ("bind", "--replace") if replace else ("retire",)
-    _invoke(tmp_path, *operation, data=request, thread="successor", error=error)
+    _invoke(tmp_path, "retire", data=assignment | receipt | {"stopped": True}, error=error)
     assert note.read_bytes() == before
 
 
-def test_live_child_version_only_refusals_and_tentative_progress(tmp_path, assignment):
-    child = assignment | dict(caller="worker", role="writer", assignment="patch")
-    proof = child | dict(host="host-thread", authorized=True)
-    receipt = _invoke(
-        tmp_path,
-        "bind",
-        "--format",
-        "json",
-        data=proof | dict(name="Patch", brief=PRIVATE, completion="ship", tags=["active"]),
-    )
-    pair = {key: receipt[key] for key in ("generation", "revision")}
-    changes = dict(
-        instruction="Review only",
-        rationale="permission withdrawn",
-        completion="diff verified",
-        next_action="check diff",
-    )
-    apply = proof | pair | {"correction": changes}
-    (note,) = (tmp_path / ".git/devkit-context").glob("*.json")
-    initial = note.read_bytes()
-    baseline = _invoke(tmp_path, "refresh", "--format", "json", thread="worker")
-    assert baseline["brief"] == PRIVATE and baseline["completion"] == "ship"
-    for data, error in [
-        (apply | {"scope": "other"}, "CONTEXT_UNVERIFIED"),
-        (apply | {"correction": {"instruction": PRIVATE}}, "ARGUMENT_INVALID"),
-        (apply | {"changes": {}}, "ARGUMENT_INVALID"),
-    ]:
-        _invoke(tmp_path, "correct", "--format", "json", data=data, error=error)
-        assert note.read_bytes() == initial
-    assert (
-        _invoke(tmp_path, "correct", "--preview", data=proof)
-        == f"[CONTEXT: correct generation={pair['generation']} revision=0]\n"
-    )
-    assert note.read_bytes() == initial
-    updated = _invoke(tmp_path, "correct", "--format", "json", data=apply)
-    assert updated == pair | {"revision": 1}
-    corrected = note.read_bytes()
-    checkpoint = child | updated | {"confirmed": True}
-    _invoke(
-        tmp_path,
-        "checkpoint",
-        thread="worker",
-        data=checkpoint | {"changes": {"correction": changes}},
-        error="ARGUMENT_INVALID",
-    )
-    local = dict(
-        instruction=PRIVATE,
-        rationale="old",
-        next_action="publish",
-        progress="local test passed",
-        evidence=["private-link"],
-    )
-    _invoke(tmp_path, "checkpoint", thread="worker", data=checkpoint | {"changes": local}, error="ARGUMENT_INVALID")
-    assert note.read_bytes() == corrected
-    _invoke(
-        tmp_path,
-        "checkpoint",
-        thread="worker",
-        data=checkpoint | {"changes": {key: local[key] for key in ("progress", "evidence")}},
-    )
-    for args in ((), ("--tag", "active"), ("--confirm",)):
-        view = _invoke(
-            tmp_path, "refresh", *args, "--format", "json", thread="worker", data=child | {"confirmed": True}
-        )
-        if "--tag" in args:
-            (view,) = view["contexts"]
-        assert "progress" not in view
-        assert changes.items() <= view.items() and view["direction_source"] == "host"
-        assert view["brief"] == "Review only" and "evidence" not in view and PRIVATE not in str(view)
-    for option in ("--detail", "--evidence"):
-        full = _invoke(tmp_path, "refresh", option, "--format", "json", thread="worker")
-        assert (full["progress"], full["progress_status"]) == ("local test passed", "unverified")
-        assert changes.items() <= full.items() and PRIVATE not in str(full)
-        assert full.get("evidence") == (["private-link"] if option == "--evidence" else None)
-    note.chmod(0o644)
-    before = note.read_bytes()
-    _invoke(tmp_path, "correct", "--preview", data=proof, error="CONTEXT_UNAVAILABLE")
-    _invoke(tmp_path, "correct", data=apply, error="CONTEXT_UNAVAILABLE")
-    assert note.read_bytes() == before
+@pytest.mark.parametrize("role", ["reader", "writer"])
+def test_legacy_delegate_data_is_inert(tmp_path, assignment, role):
+    proof = assignment | {"assignment": "old"}
+    version = _bind(tmp_path, proof)
+    (path,) = (tmp_path / ".git/devkit-context").glob("*.json")
+    record = json.loads(path.read_bytes())
+    record.update(role=role, host="previous-host", scope="private-scope", brief="private-delegate-brief")
+    path.write_text(json.dumps(record))
+    before = path.read_bytes()
+    _invoke(tmp_path, "refresh", error="CONTEXT_UNVERIFIED")
+    _invoke(tmp_path, "refresh", "--confirm", data=proof, error="CONTEXT_UNVERIFIED")
+    binding = proof | {"name": "New", "brief": "Resume", "completion": "Report"}
+    _invoke(tmp_path, "bind", data=binding, error="CONTEXT_UNVERIFIED")
+    _invoke(tmp_path, "bind", data=binding | {"role": role, "caller": "worker"}, error="ARGUMENT_INVALID")
+    _invoke(tmp_path, "bind", data=proof | version | {"shared": True}, error="CONTEXT_UNVERIFIED")
+    _invoke(tmp_path, "retire", "--preview", data=proof | {"stopped": True}, error="CONTEXT_UNVERIFIED")
+    _invoke(tmp_path, "retire", data=proof | version | {"stopped": True}, error="CONTEXT_UNVERIFIED")
+    _invoke(tmp_path, "checkpoint", data=proof | version | {"changes": {"progress": "x"}}, error="CONTEXT_UNVERIFIED")
+    independent = assignment | {"task_context": ACTIVE | {"task_id": "new", "evidence": [TASK | {"task_id": "new"}]}}
+    _bind(tmp_path, independent)
+    assert _invoke(tmp_path, "refresh", "--format", "json")["task_id"] == "new"
+    assert path.read_bytes() == before
 
 
 def test_large_progress_is_only_read_on_explicit_inspection(tmp_path, assignment):
     version = _bind(tmp_path, assignment)
     progress = "p" * 32768
-    proof = assignment | {"confirmed": True}
     changes = {"progress": progress, "evidence": ["link"], "pending": "check", "outstanding": "ask"}
-    save = proof | version | {"changes": changes}
+    save = assignment | version | {"changes": changes}
     latest = _invoke(tmp_path, "checkpoint", "--format", "json", data=save)
     raw = _invoke(tmp_path, "refresh", "--format", "json", raw_output=True)
     print(f"One 32 KiB progress report, default JSON bytes = {len(raw)} (baseline 33281)")
@@ -368,12 +277,12 @@ def test_large_progress_is_only_read_on_explicit_inspection(tmp_path, assignment
     assert summary["request"] == assignment["request"]
     assert "Verify" in summary["reminder"]
     for args in ((), ("Inspect changes",), ("--confirm",)):
-        assert _invoke(tmp_path, "refresh", *args, "--format", "json", data=proof) == summary
-        full = _invoke(tmp_path, "refresh", *args, "--detail", "--format", "json", data=proof)
+        assert _invoke(tmp_path, "refresh", *args, "--format", "json", data=assignment) == summary
+        full = _invoke(tmp_path, "refresh", *args, "--detail", "--format", "json", data=assignment)
         assert full["progress"] == progress and "evidence" not in full
-        linked = _invoke(tmp_path, "refresh", *args, "--evidence", "--format", "json", data=proof)
+        linked = _invoke(tmp_path, "refresh", *args, "--evidence", "--format", "json", data=assignment)
         assert linked == full | {"evidence": ["link"]}
-    _invoke(tmp_path, "checkpoint", data=proof | latest | {"changes": {"pending": None}})
+    _invoke(tmp_path, "checkpoint", data=assignment | latest | {"changes": {"pending": None}})
     resolved = _invoke(tmp_path, "refresh", "--format", "json")
     assert "pending" not in resolved and resolved["outstanding"] == "ask"
 
@@ -385,8 +294,6 @@ def test_many_long_decisions_page_and_inspect_by_absolute_offset(tmp_path, assig
     for index in reversed(range(50)):
         proof = assignment | {"assignment": f"item-{index:02}"}
         binding = proof | dict(
-            host="host-thread",
-            authorized=True,
             name=f"item-{index:02}",
             completion="obsolete",
             brief="Stage now",
@@ -394,7 +301,7 @@ def test_many_long_decisions_page_and_inspect_by_absolute_offset(tmp_path, assig
         )
         version = _invoke(tmp_path, "bind", "--format", "json", data=binding)
         changes = {"instruction": "Do not stage", "rationale": rationale, "next_action": "Verify diff"}
-        _invoke(tmp_path, "checkpoint", data=proof | version | {"confirmed": True, "changes": changes})
+        _invoke(tmp_path, "checkpoint", data=proof | version | {"changes": changes})
 
     def refresh(*args, **kwargs):
         return _invoke(tmp_path, "refresh", *args, "--format", "json", **kwargs)
@@ -436,10 +343,8 @@ def test_many_long_decisions_page_and_inspect_by_absolute_offset(tmp_path, assig
 def test_identical_clipped_names_preserve_distinct_inspection_paths(tmp_path, assignment):
     long = "가" * 150
     for suffix in ("B", "A"):
-        proof = assignment | {"assignment": long + suffix, "request": long, "scope": long}
+        proof = assignment | {"assignment": long + suffix, "request": long}
         binding = proof | dict(
-            host="host-thread",
-            authorized=True,
             name=long + suffix,
             completion=long,
             brief=long,
@@ -447,13 +352,13 @@ def test_identical_clipped_names_preserve_distinct_inspection_paths(tmp_path, as
         )
         version = _invoke(tmp_path, "bind", "--format", "json", data=binding)
         changes = {"next_action": long, "outstanding": long, "pending": long, "evidence": [long]}
-        _invoke(tmp_path, "checkpoint", data=proof | version | {"confirmed": True, "changes": changes})
+        _invoke(tmp_path, "checkpoint", data=proof | version | {"changes": changes})
     args = ("refresh", "--format", "json", "--tag", "shared")
     left, right = _invoke(tmp_path, *args)["contexts"]
     assert left["name"] == right["name"]
     for index, row in enumerate((left, right)):
         assert all(len(v) <= 120 for v in row.values() if isinstance(v, str))
-        assert all(k in row["truncated"] for k in ("request", "name", "brief", "next_action", "pending", "scope"))
+        assert all(k in row["truncated"] for k in ("request", "name", "brief", "next_action", "pending", "outstanding"))
         assert "tags" not in row and "evidence" not in row and "Before acting" in row["inspect"]
         full = _invoke(tmp_path, *args, "--evidence", "--offset", str(index))
         assert full["name"] == long + "AB"[index] and full["tags"] == [long, "shared"]

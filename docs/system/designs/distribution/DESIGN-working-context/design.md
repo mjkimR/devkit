@@ -1,6 +1,6 @@
 ---
 id: DESIGN-working-context
-title: "Assignment notes across Git worktrees"
+title: "Host notes across Git worktrees"
 status: active
 summary: "The project feature identifies one private file per assignment and serializes its updates across linked checkouts."
 area: distribution
@@ -12,7 +12,7 @@ entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/project/services/working_context.py
 ---
 
-# [DESIGN-working-context] Assignment notes across Git worktrees
+# [DESIGN-working-context] Host notes across Git worktrees
 
 A linked checkout can share storage with its parent while serving a different caller. The file key finds
 a candidate. Only a validated binding can supply that caller's next action.
@@ -22,9 +22,7 @@ a candidate. Only a validated binding can supply that caller's next action.
 `WorkingContext.execute` checks the operation, exact request fields, observed `CODEX_THREAD_ID` and
 resolved workspace root. `ResolveTaskApproach` verifies the supplied active continuation.
 `ContextStore` queries Git for the top level and absolute common directory without inherited Git overrides.
-When supplied, both paths must match the canonical checkout and project. Checkpoint fills omitted
-paths and the caller from those independent observations. Inside the slot lock it checks the exact
-version and caller before applying permissions from the bound role and scope.
+Explicit operations derive the paths and caller. Requests cannot override them.
 With no explicit workspace root, an independent Git lookup from the current directory checks the
 resolved root before access. A redirected lookup cannot select a different checkout.
 The store checks ancestors up to Git's excluded `.git` directory or the filesystem root.
@@ -39,12 +37,10 @@ to the effective user. Links, multiple file links and unexpected modes or types 
 
 ## Discovery and shared callers
 
-Bare refresh checks every private record against its filename, project, task schema and binding before
-rendering. Only version 2 records with this checkout root and observed thread qualify. A child holds one
-assignment per checkout. Host names are unique within a task. Bind rejects conflicting request or task
-evidence for the same task ID. A single pass indexes task evidence and request by task ID, Host names by task and
-caller roles by checkout and caller. Discovery rejects conflicts before filtering. For malformed JSON, schema
-or slot keys the diagnostic identifies the candidate by the first 16 lowercase hexadecimal digits of
+Bare refresh checks private file keys and validates the task schema and binding of every Host note. Only version 2 records with this checkout root and observed thread qualify. Host names are unique
+within a task. Bind rejects conflicting request or task evidence for the same task ID.
+Earlier delegate files occupy their original slots but cannot supply Host reminders.
+For malformed JSON, Host schema or slot keys the diagnostic identifies the candidate by the first 16 lowercase hexadecimal digits of
 SHA-256 over Python's `os.fsencode(path.name)`, including the .json suffix. Match privately against
 filenames in the verified store. No absolute paths or record text enter the diagnostic.
 
@@ -52,10 +48,10 @@ The overview sorts by full task ID then name using Python string order. Zero-bas
 the filtered list before clipping. Each summary string over 120 characters becomes its first 119
 characters and an ellipsis. Full inspection uses the original row.
 
-A confirmed collision creates an empty private `<digest>.hold` file (0600) in the same directory.
+A reported collision creates an empty private `<digest>.hold` file (0600) in the same directory.
 Derive the digest as above from `[worktree, caller]`, for example `["/work/parser","thread-b"]`.
-Its presence blocks both reads for the caller there before filtering. Replacing or retiring the last
-binding for that checkout and caller removes the hold. If cleanup fails after the change, the old ID stays blocked. There is no selection file or history.
+Its presence blocks reads, checkpoints and new bindings in that checkout for the thread.
+Retirement of the last Host note for the same checkout and caller releases the hold. If cleanup fails after the change, the old ID stays blocked. There is no selection file or history.
 
 ## Assignment record
 
@@ -66,63 +62,28 @@ unknown fields or versions and invalid types fail validation. Text is nonblank.
 | --- | --- |
 | `version`, `task` | Integer 1 or 2 and the original object with `task_id`, `approach` and `origin`. |
 | `project`, `worktree`, `request`, `assignment` | Absolute common directory, absolute checkout root, stable request reference and assignment key. |
-| `host`, `caller`, `role`, `scope` | Binding Host and assigned thread IDs, role and exact scope. Host roles have equal thread IDs and reserve the main key `host`. |
+| `host`, `caller`, `role`, `scope` | New notes use the observed thread twice and `host` for role and scope. Existing Host scopes remain on disk. |
 | `name`, `completion`, `brief` | Display name, completion condition and current authorized brief. |
 | `tags` | Version 2 only. Ordered array of distinct nonblank strings, empty by default. |
 | `generation`, `revision` | Canonical version 4 UUID string and nonnegative integer starting at zero. |
-| `fields` | Object with optional `progress`, `pending`, `next_action`, `instruction`, `rationale`, ordered `evidence` string array and Host-only `outstanding`. Readers have an empty object. |
-| `correction` | Optional for a reader or writer in either version. Exactly four nonblank strings. `instruction` matches `brief`, `completion` matches the binding, and `rationale` and `next_action` give the reason and required check. |
+| `fields` | Object with optional `progress`, `pending`, `next_action`, `instruction`, `rationale`, ordered `evidence` string array and Host-only `outstanding`. |
 
-For example, the linked parser checkout after one checkpoint has this record (formatted for reading).
+For example, a Host on thread A creates a search note within task build-7. Its revision starts
+at zero. A checkpoint against that generation and revision saves a decision and advances
+the revision to one. A delayed write with revision zero fails. Retirement removes the note.
+Reusing its key creates a new generation, so a delayed write cannot match even at revision zero.
 
-```json
-{
-  "version": 2, "tags":["research"], "task": {"task_id":"build-7","approach":"sdd","origin":"default"},
-  "project":"/work/app/.git", "worktree":"/work/parser", "request":"build-7-request",
-  "assignment":"parser", "host":"thread-a", "caller":"thread-b", "role":"writer",
-  "scope":"src/parser/", "name":"Parser", "completion":"Parser tests pass",
-  "brief":"Check empty input", "generation":"0699d33a-8d6c-44bc-b8f2-42b2939e80ca",
-  "revision":1, "fields":{"progress":"Reproduced","next_action":"Run parser tests"}
-}
-```
+## Concurrency and corrections
 
-## Compare and replace
+Only a fresh bind initializes storage. Refresh and checkpoint lock the existing directory
+in shared mode. Checkpoint also locks the slot exclusively. Bind, a sharing report and
+retirement take the directory lock exclusively before locking the slot. Preview reads an
+atomic record. Every mutation verifies its target under lock. Retirement leaves the slot lock file.
 
-The same example at version 1 omits `tags` and allows only confirmed reads.
-A checkpoint preserves the format. Verified replacement emits version 2.
-
-Only a fresh bind initializes storage. Both refresh paths take a shared lock on the existing directory.
-If absent at entry they refuse immediately. Neither can scan a newly created directory without a lock.
-Bind, collision report, replacement and retirement take an exclusive directory lock first, then
-the target slot lock. Checkpoint and correction take only the slot lock. Each lock waits up to ten seconds.
-Preview reads one complete record without locking. Before mutation the command
-rereads the file, validates schema, task, location and caller evidence and compares any required version.
-Checkpoint merges local fields and increments the revision. Null removes a pending or outstanding
-field. A local instruction replaces pending unless restated, and requires a choice for existing outstanding
-work. The view uses the instruction as brief and returns `completion_status=reconfirm` in place of the
-prior completion. This leaves the original binding intact.
-
-A Host correction updates brief, completion and correction together. It retains only private progress and
-evidence from the previous local fields. Both operations use atomic replacement. A later writer can
-save progress and fresh questions. A local action under a Host correction fails before saving. Older
-corrected records with a local action show only progress and evidence from the local fields on detail.
-A pending question alone has no provenance in older records. Verify its applicability independently.
-
-Replacement gives a fresh generation at revision zero. Changed access drops local fields and correction.
-With unchanged role and scope, a new writer or a changed brief, completion or correction retains
-only progress and evidence from local fields. Compare both the original brief and the effective local
-instruction to the replacement brief. To change a corrected brief or completion supply a complete matching correction.
-
-If a checkpoint advances the example to revision 2 after a Host preview of revision 1, correction returns
-`CONTEXT_STALE`. With a fresh review of revision 2 the Host can apply this change at revision 3.
-
-```json
-{"instruction":"Review empty input only","rationale":"The user paused edits","completion":"Report one finding","next_action":"Inspect the empty input test"}
-```
-
-If the correction wins at revision 1 instead, the writer’s save against revision 1 is stale.
-Retirement unlinks only the matching note. Keeping the lock file lets a future bind
-serialize with outstanding writers. A read racing retirement can find no record.
+A new instruction supplies a rationale and next check. It clears the previous question unless
+restated. Outstanding work requires explicit review. The view replaces the brief with the instruction
+and reports `completion_status=reconfirm` instead of the old completion. Version 1 lacks tags and
+remains confirmed-only. A checkpoint preserves its format. Delegate files with role `reader` or `writer` are excluded from Host validation after file and key checks.
 
 ## Authority boundary
 

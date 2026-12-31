@@ -62,17 +62,11 @@ Each agent loads `uv run devkit get-context development` and only the selected a
 ## Recovering an assignment
 
 When instructions change, notify affected delegates or hold their work. Check the assumptions and
-source of late results before reuse. The binding Host can also update a live reader or writer with
-`uv run devkit context correct`. Saving a correction does not deliver a message.
-
-After context loss, reload `uv run devkit get-context development` first.
-With optional notes, run `uv run devkit context refresh` in the bound checkout before reconstructing the task.
-Reload the original approach and role guidance before acting.
-Obtain the current brief and verify the latest instruction against the request and live work before acting.
-The [recovery guide](src/devkit_spec/bundles/development/bundle/context/working-context.md) covers interrupted
-actions, handoff and optional local notes from the distribution command `uv run devkit context`.
-A new binding lets a distinct Codex thread read its reminders. For older bindings,
-`refresh --confirm` can recover one assignment even if you lost its receipt.
+source of late results before reuse.
+After context loss, reload `uv run devkit get-context development`. Delegates recover from a current
+brief. A Host with a distinct bound thread can run `uv run devkit context refresh` without input.
+Verify original evidence and the live request before acting. See the
+[Host guide](src/devkit_spec/bundles/development/bundle/context/working-context.md).
 
 Keep enough evidence to resume from the existing SDD handoff or Adaptive current context in another checkout.
 Adaptive batch sequence notes stay in the Host's ignored scratchpad.

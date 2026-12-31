@@ -133,7 +133,7 @@ dependencies to their selected actual versions (`ADR-selective-package-versions`
 - **Distribution Wheel**: `devkit_dist-<version>-py3-none-any.whl`
 - **CLI**: `devkit`, the sole console script: the distribution commands and `devkit host`, plus whatever installed
   packages mount through `devkit.commands` (`ARCH-05-3-command-plugins`).
-- **Contents**: Project configuration, receipts and optional assignment notes (`devkit_dist.features.project`), shared CLI boundary (`devkit_dist.adapters.cli`, `devkit-cli` bound to devkit), document search (`devkit_dist.features.search`), host hooks
+- **Contents**: Project configuration, receipts and optional Host notes (`devkit_dist.features.project`), shared CLI boundary (`devkit_dist.adapters.cli`, `devkit-cli` bound to devkit), document search (`devkit_dist.features.search`), host hooks
   (`devkit_dist.features.host`), asset distribution (`devkit_dist.features.distribution`) with the `.devkit/config.toml` schema and the receipt,
   the root command line (`devkit_dist.cli`, `devkit_dist.__main__`) and the built-in bundles `devkit`, `advisory`,
   `context-reminder` and `git-commits` (`ADR-package-ownership-and-release-version`).

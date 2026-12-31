@@ -1,4 +1,4 @@
-"""Private assignment files shared by all checkouts of a Git repository."""
+"""Private Host notes shared by all checkouts of a Git repository."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ class ContextUnavailableError(DevkitCoreError):
     code = "CONTEXT_UNAVAILABLE"
     actor = Actor.DEVELOPER
     retry = Retry.AFTER_FIX
-    fix = "Recover the current brief from the Host and verify the private store before using notes again."
+    fix = "Recover the current brief independently and verify the private store before using notes again."
 
 
 def checkout_root(start: Path) -> Path:
@@ -37,11 +37,11 @@ def checkout_root(start: Path) -> Path:
         raise ContextUnverifiedError("Cannot verify the Git checkout.") from None
 
 
-def _common_directory(root: Path, project: str | None) -> Path:
+def _common_directory(root: Path) -> Path:
     try:
         top = checkout_root(root)
         common = run_git_text(root, "rev-parse", "--path-format=absolute", "--git-common-dir", isolated_env=True)
-        if root == top and project in (None, common) and common == str(Path(common).resolve(strict=True)):
+        if root == top and common == str(Path(common).resolve(strict=True)):
             directory = Path(common)
             # A .git pointer can put Git metadata in a trackable directory. A linked
             # checkout still shares that directory with the original worktree.
@@ -84,8 +84,8 @@ def _digest(*parts: str) -> str:
 class ContextStore:
     """A single slot. The use case checks binding and version inside locked() before any mutation."""
 
-    def __init__(self, root: Path, project: str | None = None, task_id: str = "", assignment: str = "") -> None:
-        self._directory = _common_directory(root, project) / "devkit-context"
+    def __init__(self, root: Path, task_id: str = "", assignment: str = "") -> None:
+        self._directory = _common_directory(root) / "devkit-context"
         self.project = str(self._directory.parent)
         self._worktree = str(root)
         digest = _digest(self.project, task_id, assignment)

@@ -1,4 +1,4 @@
-"""Project authorized assignment rows into reminders or a single explicit inspection."""
+"""Project personal Host notes into reminders or a single explicit inspection."""
 
 from sys import maxsize
 from typing import Any
@@ -15,9 +15,6 @@ _SUMMARY = (
     "request",
     "assignment",
     "name",
-    "role",
-    "scope",
-    "direction_source",
     "brief",
     "instruction",
     "rationale",

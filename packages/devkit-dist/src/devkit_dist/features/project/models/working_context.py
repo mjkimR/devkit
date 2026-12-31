@@ -10,8 +10,8 @@ class ContextUnverifiedError(DevkitCoreError):
     retry = Retry.AFTER_FIX
     input_error = True
     fix = (
-        "Recover the current brief from the Host or independent handoff. "
-        "Verify the original task, checkout, assignment and caller before using context refresh --confirm."
+        "Recover the current brief independently. Verify the original task, checkout, assignment and "
+        "distinct Host thread before using context refresh --confirm."
     )
 
 
@@ -21,6 +21,6 @@ class ContextStaleError(DevkitCoreError):
     retry = Retry.AFTER_FIX
     input_error = True
     fix = (
-        "Confirm the current assignment again. Refresh before checkpointing or repeat the Host preview "
-        "before correction, replacement or retirement. Review any changes before retrying."
+        "Confirm the current assignment again. Refresh the note or repeat the retirement preview. "
+        "Review any changes before retrying."
     )

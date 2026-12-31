@@ -143,7 +143,7 @@ uses the `context-reminder` handler entry point. See the [host reference](../../
 for delivery limits and the manual path.
 
 1. **Compact cue**: WHEN the handler receives Codex `SessionStart` with source `compact`, it MUST return
-   fixed advisory context directing the recipient to reload guidance, try `uv run devkit context refresh`
+   fixed advisory context directing the Host to reload guidance, try `uv run devkit context refresh`
    within its permissions even if it forgot the assignment, and verify current work independently before acting.
    `packages/devkit-dist/tests/integration/features/host/test_reminder.py`
 2. **Other sources**: IF host, event or exact source differs or the source is missing, THEN the handler MUST

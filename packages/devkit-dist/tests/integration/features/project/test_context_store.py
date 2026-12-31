@@ -21,7 +21,7 @@ from devkit_dist.features.project.usecases.working_context import WorkingContext
 
 
 def _slot(repo: Path, assignment: str = "writer") -> ContextStore:
-    return ContextStore(repo, str(repo / ".git"), "task", assignment)
+    return ContextStore(repo, "task", assignment)
 
 
 @pytest.fixture
@@ -45,12 +45,11 @@ def test_reads_and_stale_updates_never_create_storage(repo: Path) -> None:
     assert not (repo / ".git" / "devkit-context").exists()
 
 
-def _assignment(repo: Path) -> dict[str, object]:
+def _assignment() -> dict[str, object]:
     task = {"task_id": "build", "origin": "default", "approach": "sdd"}
     return dict(
         task_context={"mode": "continue", "task_id": "build", "state": "active", "evidence": [task]},
-        project=str(repo / ".git"),
-        worktree=str(repo),
+        confirmed=True,
         request="request",
         assignment="writer",
     )
@@ -71,37 +70,30 @@ def test_existing_membership_read_excludes_binding_changes(saved: tuple[ContextS
 def test_first_refresh_cannot_miss_a_sharing_hold(repo: Path, monkeypatch: pytest.MonkeyPatch, confirm: bool) -> None:
     context = WorkingContext()
     directory = repo / ".git" / "devkit-context"
-    proof = _assignment(repo)
-    delegate = dict(caller="child", role="writer", scope="test")
-    raw = json.dumps(dict(proof, **delegate, confirmed=True)).encode() if confirm else b""
-    monkeypatch.setenv("CODEX_THREAD_ID", "child")
+    proof = _assignment()
+    raw = json.dumps(proof).encode() if confirm else b""
+    monkeypatch.setenv("CODEX_THREAD_ID", "lead")
 
-    def bind_share_correct() -> None:
-        with monkeypatch.context() as host:
-            host.setenv("CODEX_THREAD_ID", "lead")
-            auth = dict(proof, host="lead", authorized=True)
-            binding = dict(auth, **delegate, name="search", completion="done", brief="initial")
-            receipt = context.execute(repo, "bind", json.dumps(binding).encode())
-            report = dict(auth, **receipt, caller="child", shared=True)
-            assert context.execute(repo, "bind", json.dumps(report).encode()) == {"shared": True}
-            correction = dict(instruction="private", rationale="changed", completion="stop", next_action="review")
-            update = dict(auth, **receipt, **delegate, correction=correction)
-            assert context.execute(repo, "correct", json.dumps(update).encode())["revision"] == 1
+    def bind_and_hold() -> None:
+        binding = dict(proof, name="search", completion="done", brief="private")
+        receipt = context.execute(repo, "bind", json.dumps(binding).encode())
+        report = dict(proof, **receipt, shared=True)
+        assert context.execute(repo, "bind", json.dumps(report).encode()) == {"shared": True}
 
     held = ContextStore.held
 
     def interleave(store: ContextStore, caller: str) -> bool:
         blocked = held(store, caller)
-        # An unlocked reader could observe no hold, then return the new corrected note.
+        # An unlocked reader could observe no hold, then return the new private note.
         if not directory.exists():
-            bind_share_correct()
+            bind_and_hold()
         return blocked
 
     monkeypatch.setattr(ContextStore, "held", interleave)
     with pytest.raises(ContextUnverifiedError):
         context.execute(repo, "refresh", raw, confirm=confirm)
     assert not directory.exists()
-    bind_share_correct()
+    bind_and_hold()
     with pytest.raises(ContextUnverifiedError):
         context.execute(repo, "refresh", raw, confirm=confirm)
 
@@ -112,14 +104,14 @@ def test_unrelated_corruption_reports_only_an_opaque_identifier(
 ) -> None:
     monkeypatch.setenv("CODEX_THREAD_ID", "lead")
     context = WorkingContext()
-    auth = dict(_assignment(repo), host="lead", authorized=True, role="writer", scope="test")
-    binding = dict(auth, name="search", completion="done", brief="confidential", caller="child")
+    binding = dict(_assignment(), name="search", completion="done", brief="confidential")
     context.execute(repo, "bind", json.dumps(binding).encode())
     directory = repo / ".git" / "devkit-context"
     (first,) = directory.glob("*.json")
-    sibling = dict(binding, assignment="other", caller="sibling")
+    monkeypatch.setenv("CODEX_THREAD_ID", "sibling")
+    sibling = dict(binding, assignment="other", name="other")
     receipt = context.execute(repo, "bind", json.dumps(sibling).encode())
-    report = dict(_assignment(repo), **receipt, host="lead", authorized=True, caller="sibling", shared=True)
+    report = dict(_assignment(), **receipt, shared=True)
     context.execute(repo, "bind", json.dumps(report).encode())
     (bad,) = set(directory.glob("*.json")) - {first}
     if damage == "schema":
@@ -130,7 +122,7 @@ def test_unrelated_corruption_reports_only_an_opaque_identifier(
             bad.write_text('{"confidential":')
     before = {path: path.read_bytes() for path in directory.iterdir()}
     token = hashlib.sha256(os.fsencode(bad.name)).hexdigest()[:16]
-    monkeypatch.setenv("CODEX_THREAD_ID", "child")
+    monkeypatch.setenv("CODEX_THREAD_ID", "lead")
     with pytest.raises(ContextUnavailableError) as error:
         context.execute(repo, "refresh", b"")
     message = str(error.value)
@@ -174,7 +166,7 @@ def test_separate_git_directory_inside_checkout_cannot_hold_notes(tmp_path: Path
     git(root, "worktree", "add", "--detach", str(linked))
     for checkout in (root, linked):
         with pytest.raises(UnsafePathError):
-            ContextStore(checkout, str(common), "task", "writer")
+            _slot(checkout)
     assert not (common / "devkit-context").exists()
 
 
@@ -184,12 +176,11 @@ def test_git_identity_uses_the_checkout_not_inherited_overrides(repo: Path, monk
     git(other, "init", "-q")
     monkeypatch.setenv("GIT_DIR", str(other / ".git"))
     monkeypatch.setenv("GIT_WORK_TREE", str(repo))
-    with pytest.raises(ContextUnverifiedError):
-        ContextStore(repo, str(other / ".git"), "task", "writer")
+    assert _slot(repo).project == str(repo / ".git")
     child = repo / "child"
     child.mkdir()
     with pytest.raises(ContextUnverifiedError):
-        ContextStore(child, str(repo / ".git"), "task", "writer")
+        _slot(child)
     assert _slot(repo).read() is None
     assert not (other / ".git" / "devkit-context").exists()
 
@@ -285,8 +276,8 @@ def test_racing_checkouts_serialize_only_the_same_slot(repo: Path, saved: tuple[
     git(repo, "commit", "-q", "--allow-empty", "-m", "initial")
     linked = repo.parent / "linked"
     git(repo, "worktree", "add", "-q", "--detach", str(linked))
-    second = ContextStore(linked, str(repo / ".git"), "task", "writer")
-    other = ContextStore(linked, str(repo / ".git"), "task", "review")
+    second = ContextStore(linked, "task", "writer")
+    other = ContextStore(linked, "task", "review")
     with first.locked(), other.locked(create=True):
         other.write({"revision": 3})
         with pytest.raises(LockHeldError), file_lock(note.with_suffix(".lock"), timeout=0):
@@ -315,20 +306,14 @@ def test_racing_checkouts_serialize_only_the_same_slot(repo: Path, saved: tuple[
     assert _slot(repo, "review").read() == {"revision": 3}
 
 
-@pytest.mark.parametrize("role", ["host", "writer"])
-def test_competing_bindings_share_one_membership_check(repo: Path, monkeypatch, role):
+def test_competing_bindings_share_one_membership_check(repo: Path, monkeypatch):
     monkeypatch.setenv("CODEX_THREAD_ID", "lead")
     barrier = Barrier(2)
 
     def bind(key):
         payload = dict(
-            _assignment(repo),
+            _assignment(),
             assignment=key,
-            role=role,
-            scope="test",
-            host="lead",
-            authorized=True,
-            caller="lead" if role == "host" else "child",
             name="search",
             completion="done",
             brief="read",
@@ -343,3 +328,57 @@ def test_competing_bindings_share_one_membership_check(repo: Path, monkeypatch, 
     with ThreadPoolExecutor(max_workers=2) as pool:
         assert sorted(pool.map(bind, ["one", "two"])) == [False, True]
     assert len(list((repo / ".git/devkit-context").glob("*.json"))) == 1
+
+
+@pytest.mark.parametrize("role", ["writer", "reader"])
+def test_old_delegate_file_stays_private_and_occupied(repo: Path, monkeypatch: pytest.MonkeyPatch, role: str) -> None:
+    context = WorkingContext()
+    monkeypatch.setenv("CODEX_THREAD_ID", "lead")
+    proof = _assignment()
+    binding = dict(proof, name="search", completion="done", brief="private")
+    receipt = context.execute(repo, "bind", json.dumps(binding).encode())
+    (note,) = (repo / ".git/devkit-context").glob("*.json")
+    old = dict(json.loads(note.read_text()), role=role, host="original", scope="src/")
+    old["correction"] = dict(instruction="private", rationale="why", completion="done", next_action="inspect")
+    note.write_text(json.dumps(old))
+    before = note.read_bytes()
+    current = dict(proof, **receipt)
+    for operation, payload, options in [
+        ("refresh", {}, {}),
+        ("refresh", proof, {"confirm": True}),
+        ("bind", binding, {}),
+        ("bind", dict(current, shared=True), {}),
+        ("retire", dict(proof, stopped=True), {"preview": True}),
+        ("retire", dict(current, stopped=True), {}),
+        ("checkpoint", dict(current, changes={"progress": "new"}), {}),
+    ]:
+        with pytest.raises(ContextUnverifiedError) as error:
+            context.execute(repo, operation, json.dumps(payload).encode(), **options)
+        assert "private" not in str(error.value)
+    independent = dict(binding, assignment="next", request="new", brief="new")
+    context.execute(repo, "bind", json.dumps(independent).encode())
+    assert context.execute(repo, "refresh", b"")["brief"] == "new"
+    assert note.read_bytes() == before
+
+
+def test_hold_blocks_updates_until_last_owned_note_retires(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CODEX_THREAD_ID", "lead")
+    context = WorkingContext()
+    proof = _assignment()
+    binding = dict(proof, name="search", completion="done", brief="private")
+    first = context.execute(repo, "bind", json.dumps(binding).encode())
+    second = context.execute(repo, "bind", json.dumps(dict(binding, assignment="b", name="b")).encode())
+    report = dict(proof, **first, shared=True)
+    assert context.execute(repo, "bind", json.dumps(report).encode()) == {"shared": True}
+    third = dict(binding, assignment="c", name="c")
+    for receipt in (first, second):
+        with pytest.raises(ContextUnverifiedError):
+            context.execute(repo, "bind", json.dumps(third).encode())
+        checkpoint = dict(proof, **receipt, changes={"progress": "new"})
+        with pytest.raises(ContextUnverifiedError):
+            context.execute(repo, "checkpoint", json.dumps(checkpoint).encode())
+        stop = dict(proof, assignment=receipt["assignment"], stopped=True)
+        version = context.execute(repo, "retire", json.dumps(stop).encode(), preview=True)
+        assert version["revision"] == 0
+        assert context.execute(repo, "retire", json.dumps(dict(stop, **version)).encode()) == {"retired": True}
+    assert context.execute(repo, "bind", json.dumps(third).encode())["revision"] == 0

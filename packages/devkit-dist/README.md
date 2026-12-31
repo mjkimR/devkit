@@ -38,20 +38,13 @@ uv run devkit add <bundle>    # selects any other bundle
 
 ## Recover an assignment
 
-`devkit get-context` loads bundle guidance. `uv run devkit context refresh` is for optional local
-notes. From the bound checkout, a distinct Codex thread can run it without input to recover
-the latest check even after losing the task ID. Use `refresh NAME` for one detail.
-Check the original task, current brief, worktree, caller and scope independently before acting.
-The binding Host can run `uv run devkit context correct --preview` and then `correct` to update
-one live reader or writer. Notify that delegate separately and verify any intervening work.
-Use `refresh --confirm` for older bindings. Without a distinct thread, use the reissued brief. See the
-[working context guide](../devkit-development/src/devkit_spec/bundles/development/bundle/context/working-context.md)
-for interruption recovery. The [command reference](../../docs/reference/development/reference/distribution.md#assignment-notes)
-shows the inputs, example and refusal codes for `CAP-DIST-working-context`.
+`devkit get-context` loads bundle guidance. A Host can use `uv run devkit context refresh`
+in its bound checkout to recover personal reminders without IDs. Verify the live request and
+original evidence before acting. See [working context commands](../../docs/reference/development/reference/working-context.md).
 
 ## Structure and Verification
 
-- `src/devkit_dist/features/`: `project` (configuration, receipt, workspace queries, assignment notes), `distribution` (bundles,
+- `src/devkit_dist/features/`: `project` (configuration, receipt, workspace queries, Host notes), `distribution` (bundles,
   sync, context, playbooks, overrides; CLI modules composed in `cli/app.py`), `host` (hooks, host adapters,
   `devkit status`) and `search`. Edges: distribution uses project, search and host; host uses project
   (`.devkit/architecture.toml`).

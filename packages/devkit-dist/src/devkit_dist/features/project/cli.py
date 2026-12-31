@@ -1,4 +1,4 @@
-"""Optional working notes for one independently verified assignment."""
+"""Optional local working notes for the Host."""
 
 from __future__ import annotations
 
@@ -8,19 +8,27 @@ from typing import Any
 
 import click
 
+_PROOF = "one UTF-8 JSON object on stdin with task_context (active continuation), request, assignment, confirmed=true"
 _OPERATIONS = {
-    "bind": "Bind a caller to an assignment as the authorized Host.",
+    "bind": (
+        f"Start a Host note. Supply {_PROOF}, name, brief, completion and optional tags. "
+        "To report a shared thread on an existing note, use shared=true, generation and revision "
+        "in place of name, brief, completion and tags."
+    ),
     "checkpoint": (
-        "Save one verified assignment. Supply task_context, request, assignment, confirmed=true, generation, "
-        "revision and changes in one JSON object on stdin. Git and the bound thread identify this checkout and caller. "
-        "A writer cannot save actions masked by a Host correction."
+        f"Update one Host note. Supply {_PROOF}, generation, revision and changes. "
+        "In changes, set progress, evidence, pending, outstanding or next_action. "
+        "For a correction include instruction, rationale and next_action together. "
+        "Reaffirm existing outstanding work or clear it with null."
     ),
-    "correct": "Update one live child brief as its binding Host against the observed version.",
     "refresh": (
-        "Recover up to five reminders without input. Check other pages for omitted decisions. "
-        "Inspect clipped fields with --detail and verify the original task and assignment independently before acting."
+        "Recover up to five Host reminders without input. Check other pages and inspect clipped fields with --detail. "
+        f"Verify the original evidence before acting. With --confirm only, supply {_PROOF}."
     ),
-    "retire": "Close a named investigation by assignment key and version after transfer and stop.",
+    "retire": (
+        f"Close one Host note. Supply {_PROOF}, stopped=true, generation and revision. "
+        "Omit generation and revision with --preview."
+    ),
 }
 
 
@@ -32,7 +40,8 @@ class _ContextGroup(click.Group):
 
     def format_commands(self, ctx: click.Context, formatter: click.HelpFormatter) -> None:
         with formatter.section("Commands"):
-            formatter.write_dl(list(_OPERATIONS.items()))
+            summaries = [(name, help_text.partition(". ")[0] + ".") for name, help_text in _OPERATIONS.items()]
+            formatter.write_dl(summaries)
 
     def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None:
         return _command(cmd_name) if cmd_name in _OPERATIONS else None
@@ -40,9 +49,9 @@ class _ContextGroup(click.Group):
 
 @click.group(cls=_ContextGroup)
 def context() -> None:
-    """Keep optional local assignment notes. Supply one UTF-8 JSON object on stdin.
+    """Keep optional Host notes in this Git checkout for your CODEX_THREAD_ID.
 
-    Bare refresh uses only this checkout and bound Codex thread. Verify reminders before acting.
+    Run refresh without input after context loss. Verify original evidence before acting.
     """
 
 
@@ -113,16 +122,14 @@ def _command(operation: str) -> click.Command:
     if operation == "refresh":
         click.argument("name", required=False)(run)
         click.option("--task-id", help="Disambiguate NAME by original task ID.")(run)
-        click.option("--tag", help="List your assignments with this tag.")(run)
+        click.option("--tag", help="List your notes with this tag.")(run)
         click.option("--confirm", is_flag=True, help="Read independently confirmed assignment evidence from stdin.")(
             run
         )
         click.option("--offset", metavar="N", help="Start the page or inspect a single row at zero-based index N.")(run)
         click.option("--detail", is_flag=True, help="Show full fields and progress for one match.")(run)
         click.option("--evidence", is_flag=True, help="Include saved evidence links and imply --detail.")(run)
-    if operation == "bind":
-        click.option("--replace", is_flag=True, help="Replace a stopped binding with a fresh generation.")(run)
-    if operation in {"bind", "correct", "retire"}:
+    if operation == "retire":
         click.option("--preview", is_flag=True, help="Show only the current version without changing the assignment.")(
             run
         )

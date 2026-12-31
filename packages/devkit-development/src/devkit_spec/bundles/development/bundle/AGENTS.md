@@ -7,12 +7,12 @@
 - Before work, including direct skill and playbook execution and delegated roles, read the document for `task.approach` once per agent context and again after context loss.
   - `sdd` → `.devkit/managed/development/context/sdd.md`. For each new task intake, follow the `spec` skill's intake step first.
   - `adaptive-dev` → `.devkit/managed/development/context/adaptive-dev.md`. Use the `adaptive-dev` skill with independent checks and without implicit SDD records.
-- When the user changes delegated work or before relying on a result, follow “Recheck affected work” in `.devkit/managed/development/context/working-context.md`, even without notes.
-- For a long task or first delegation, see “Start or update optional notes” in `.devkit/managed/development/context/working-context.md` if a local reminder would help.
-- After context loss, even without a hook or remembered assignment, try `uv run devkit context refresh` in the bound checkout
-  before reconstructing the task if your thread is distinct and your read scope allows optional notes.
-  Follow `.devkit/managed/development/context/working-context.md` for confirmation and handoff.
-  Before acting, recover the current brief and verify the original evidence independently, with or without a reminder.
+- As Host, for optional long-task notes or interrupted work, see `.devkit/managed/development/context/working-context.md`.
+  After context loss on a distinct thread with read access, try `uv run devkit context refresh` without input even without a hook or remembered task ID. Verify original evidence before acting.
+- On change, notify affected delegates or hold affected work. Check any result, even late returns, against current instructions, scope, assumptions and evidence.
+- As a delegate, after context loss have the Host confirm or reissue the brief before acting.
+  On change reconcile the current brief, edits and external effects before the next affected action.
+- Preserve decisions, sources and open checks in the ordinary handoff.
 - When setting direction, follow “Read project Steering” in `.devkit/managed/development/context/project-steering.md` at the triggers in your approach context. This timing binds in both approaches.
 - An experiment resolves uncertainty to choose a method. A test verifies expected behavior.
 - In SDD and Adaptive, if the method is uncertain, read `.devkit/managed/development/context/reference-first.md` as Host or delegate, even during implementation. Do this before starting or delegating an optional experiment.
