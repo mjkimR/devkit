@@ -118,8 +118,11 @@ sequenceDiagram
   a checkout other than the base): the system refuses with `SPEC_PROPOSAL_NOT_ELIGIBLE`,
   listing every failed condition, and writes nothing (`CAP-DLV-proposal-planning`); resumes at step 2 or the use
   case ends.
-- **2c.** At pickup the user decides that a queued draft without PADRs is `session` work: the agent deletes the
-  draft in one base commit that preserves its open feedback, and does the work as a session under a new slug
+- **2c.** At pickup the user decides that a queued draft without PADRs is `session` work.
+  For optional Planning notes, the Host preserves applicable findings and open checks, rereads the destination
+  and retires stopped bindings while evidence is active (`CAP-HARN-agent-guidance#retire-before-removal`).
+  Missing proof holds deletion. The agent deletes the draft in one base commit that preserves
+  its open feedback and does the work as a session under a new slug
   (`INV-request-ownership#session-reclassification`). If reclassification discards Planning work, the user's confirmation covers
   that branch too. The agent keeps lasting answers from the branch in Intent before discarding it.
   If the session ends without integration and the user chooses recovery, the agent restores the draft
@@ -129,11 +132,14 @@ sequenceDiagram
   open questions; the agent integrates the return, removes the Planning branch, and Backlog creates the
   child drafts once the proposal check passes on the base (`CAP-DLV-proposal-planning`). A leftover branch
   has no effect on eligibility. The use case ends.
-- **5a.** The user rejects the direction: from the base checkout the agent writes one base commit that carries the
+- **5a.** The user rejects the direction. For optional Planning notes, the Host preserves applicable findings
+  and open checks, rereads the destination and retires stopped bindings while evidence is active
+  (`CAP-HARN-agent-guidance#retire-before-removal`). Missing proof holds deletion.
+  From the base checkout the agent writes one base commit that carries the
   rejection ADR when the rejection is lasting, the Intent record of each answer for later cases and any supporting ADR
   (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`), the research still useful, the open feedback and the prerequisite
   disposition, deletes the draft, and states the user's decision and reason as a decision sentence, never a quote,
-  in its message; after the same optional note retirement it discards the Planning branch unmerged with `devkit worktree finish plan-<slug> --discard`
+  in its message. The agent discards the Planning branch unmerged with `devkit worktree finish plan-<slug> --discard`
   (`CAP-DLV-proposal-planning`); the use case ends.
 - **5b.** The workflow does not open `plan-accept` (a missing feedback sweep, an envelope hold): the system refuses
   with `SPEC_PROPOSAL_APPROVAL_NOT_READY`, lists the unmet checks and holds, and writes nothing

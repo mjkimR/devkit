@@ -12,6 +12,8 @@ targets:
     resolution: modified
   - file: docs/reference/development/reference/distribution.md
     resolution: modified
+  - file: docs/reference/development/reference/host.md
+    resolution: modified
   - file: docs/reference/development/reference/working-context.md
     resolution: modified
   - file: docs/behavior/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
