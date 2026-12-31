@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-working-context-host-only
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-working-context.md
     resolution: modified

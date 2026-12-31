@@ -2,7 +2,7 @@
 id: SPEC-working-context-host-only
 title: Keep long-task notes with the Host
 summary: Let the Host recover decisions and open work after compaction without asking delegates to manage notes.
-status: in-progress
+status: completed
 created: 2026-12-31
 related_capabilities: [CAP-DIST-working-context, CAP-HARN-agent-guidance, CAP-HOST-lifecycle-observation]
 related_usecases: [UC-route-development-intent]
