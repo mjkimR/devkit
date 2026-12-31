@@ -6,7 +6,7 @@ import hashlib
 import json
 import os
 import stat
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 
@@ -18,6 +18,8 @@ from devkit_core.core.locks import file_lock, flock_fd
 
 from devkit_dist.features.project.models.strict_json import strict_json_loads
 from devkit_dist.features.project.models.working_context import ContextStaleError, ContextUnverifiedError
+
+_Validator = Callable[[dict[str, object]], None]
 
 
 class ContextUnavailableError(DevkitCoreError):
@@ -96,9 +98,11 @@ class ContextStore:
         """Stabilize membership and holds before taking a slot lock. A read creates nothing."""
         try:
             if not _private(self._directory, directory=True):
+                if shared:
+                    # A first bind and hold could otherwise land between held() and the record read.
+                    raise ContextUnverifiedError("No working context bindings are available.")
                 if not create:
-                    yield
-                    return
+                    raise ContextStaleError("The working context no longer exists.")
                 self._directory.mkdir(mode=0o700, exist_ok=True)
                 _private(self._directory, directory=True)
             fd = os.open(self._directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -127,52 +131,57 @@ class ContextStore:
         with suppress(OSError):
             self._hold(caller).unlink()
 
-    def records(self) -> Iterator[dict[str, object]]:
+    def records(self, *, validate: _Validator | None = None) -> Iterator[dict[str, object]]:
         """Check the file key before allowing a record to participate in lookup."""
         if not _private(self._directory, directory=True):
             return
         for path in self._directory.iterdir():
             if path.suffix != ".json":
                 continue
-            record = self._read(path)
-            if record is None:
-                continue
-            task = record.get("task")
-            assignment = record.get("assignment")
-            task_id = task.get("task_id") if isinstance(task, dict) else None
-            if (
-                record.get("project") != self.project
-                or not isinstance(task_id, str)
-                or not isinstance(assignment, str)
-                or path.stem != _digest(self.project, task_id, assignment)
-                or not _private(path.with_suffix(".lock"))
-            ):
-                raise ContextUnavailableError("Invalid working context storage key or lock.")
-            yield record
+            record = self._read(path, validate, discovery=True)
+            if record is not None:
+                yield record
 
-    def read(self) -> dict[str, object] | None:
+    def read(self, *, validate: _Validator | None = None) -> dict[str, object] | None:
         """Read one complete old or new file without creating a directory or lock."""
-        return self._read(self._note)
+        return self._read(self._note, validate, discovery=False)
 
-    def _read(self, path: Path) -> dict[str, object] | None:
+    def _read(self, path: Path, validate: _Validator | None, *, discovery: bool) -> dict[str, object] | None:
         try:
             if not _private(self._directory, directory=True):
                 return None
-            _private(path.with_suffix(".lock"))
+            has_lock = _private(path.with_suffix(".lock"))
             if not _private(path):
                 return None
             try:
-                raw = path.read_text(encoding="utf-8")
+                raw = path.read_bytes()
             except FileNotFoundError:  # Concurrent retirement.
                 return None
-            record = strict_json_loads(raw, reject_constants=True)
         except OSError:
             raise ContextUnavailableError("Cannot read the working context.") from None
-        except (ValueError, RecursionError):
-            raise ContextUnavailableError("Invalid working context JSON.") from None
-        if not isinstance(record, dict):
-            raise ContextUnavailableError("Expected a working context object.")
-        return record
+        try:
+            record = strict_json_loads(raw.decode("utf-8"), reject_constants=True)
+            if not isinstance(record, dict):
+                raise ValueError
+            if discovery:
+                task = record.get("task")
+                assignment = record.get("assignment")
+                task_id = task.get("task_id") if isinstance(task, dict) else None
+                if (
+                    record.get("project") != self.project
+                    or not isinstance(task_id, str)
+                    or not isinstance(assignment, str)
+                    or path.stem != _digest(self.project, task_id, assignment)
+                    or not has_lock
+                ):
+                    raise ValueError
+            if validate is not None:
+                validate(record)
+            return record
+        except (ValueError, RecursionError, ContextUnavailableError):
+            # An authorized operator can match this offline without printing arbitrary directory entries.
+            token = hashlib.sha256(os.fsencode(path.name)).hexdigest()[:16]
+            raise ContextUnavailableError(f"Invalid working context record or lock (record id {token}).") from None
 
     @contextmanager
     def locked(self, *, create: bool = False) -> Iterator[None]:

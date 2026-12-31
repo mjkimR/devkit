@@ -20,10 +20,13 @@ HOST = {"host": "lead", "authorized": True}
 CALLER = {"caller": "agent", "role": "writer", "scope": "src/"}
 BRIEF = {"name": "Code", "completion": "Tests pass", "brief": "private-brief"}
 CORRECTION = {"instruction": "Leave the index alone", "rationale": "Shared index", "next_action": "Inspect the diff"}
+DERIVED = ("project", "worktree", "caller", "role", "scope")
 
 
 class Slot:
     """One slot with detached reads and explicit writer exclusion."""
+
+    project = "/project/.git"
 
     def __init__(self):
         self.record = None
@@ -49,10 +52,12 @@ class Slot:
     def release(self, caller):
         assert self.writing
 
-    def records(self):
-        return [self.read()] if self.record else []
+    def records(self, *, validate):
+        return [self.read(validate=validate)] if self.record else []
 
-    def read(self):
+    def read(self, *, validate=None):
+        if self.record and validate:
+            validate(self.record)
         return deepcopy(self.record)
 
     def write(self, record):
@@ -84,8 +89,9 @@ def invoke(monkeypatch, slot, defaults):
     tmp_path = Path("/project")
     common = {"project": str(tmp_path / ".git"), "worktree": str(tmp_path.resolve()), "request": "R", "assignment": "a"}
 
-    def run(operation, actor="lead", **changes):
-        options = {key: changes.pop(key) for key in ("confirm", "preview", "evidence", "replace") if key in changes}
+    def run(operation, actor="lead", *, omit=(), **changes):
+        flags = ("confirm", "preview", "detail", "evidence", "replace", "offset")
+        options = {key: changes.pop(key) for key in flags if key in changes}
         data = {**common, "task_context": ACTIVE}
         if operation == "correct":
             data.update(**HOST, **CALLER)
@@ -98,6 +104,8 @@ def invoke(monkeypatch, slot, defaults):
         else:
             data.update(**CALLER, confirmed=True)
         data.update(changes)
+        for key in omit:
+            data.pop(key)
         if actor is None:
             monkeypatch.delenv("CODEX_THREAD_ID", raising=False)
         else:
@@ -124,7 +132,8 @@ def test_original_evidence_survives_a_new_default(defaults, invoke, slot, task):
     before = slot.read()
     for _ in range(2):
         view = invoke("refresh", "agent", confirm=True, task_context=context)
-        assert view == {**receipt, **BRIEF, "role": "writer", "scope": "src/"}
+        assert {**receipt, **task, **BRIEF, "role": "writer", "scope": "src/", "request": "R"}.items() <= view.items()
+        assert not view.keys() & {"project", "worktree", "host", "caller"}
     assert slot.record == before and slot.locks == 1
 
 
@@ -220,17 +229,41 @@ def test_corrections_replace_the_obsolete_action_and_links_are_opt_in(invoke, sl
     second = invoke("checkpoint", "agent", **first, changes=CORRECTION)
     assert second == {**version, "revision": 2}
     view = invoke("refresh", "agent", confirm=True)
-    assert view == {
-        **BRIEF,
-        **second,
-        **CORRECTION,
-        "assignment": "a",
-        "role": "writer",
-        "scope": "src/",
-        "pending": "Who commits?",
-    }
-    assert invoke("refresh", "agent", confirm=True, evidence=True) == {**view, "evidence": ["src/file.py"]}
+    assert {**second, **CORRECTION}.items() <= view.items()
+    assert view["brief"] == CORRECTION["instruction"] and view["completion_status"] == "reconfirm"
+    assert not view.keys() & {"pending", "evidence", "completion"}
+    assert slot.record["brief"] == BRIEF["brief"]
+    assert invoke("refresh", "agent", confirm=True, evidence=True)["evidence"] == ["src/file.py"]
     assert slot.locks == 3
+
+
+def test_host_checkpoint_supersedes_brief_completion_and_pending(invoke):
+    host = {"assignment": "host", "caller": "lead", "role": "host"}
+    version = _version(invoke("bind", **host, brief="Stage changes", completion="Index ready"))
+    decisions = {"pending": "Which files to stage?", "outstanding": "Wait for staging"}
+    current = invoke("checkpoint", **host, **version, changes=decisions)
+    with pytest.raises(ArgumentError) as error:
+        invoke("checkpoint", **host, **current, changes=CORRECTION)
+    assert error.value.fix and "outstanding" in error.value.fix and "null" in error.value.fix
+    invoke("checkpoint", **host, **current, changes={**CORRECTION, "outstanding": None})
+    for options in ({}, {"confirm": True}, {"detail": True}, {"evidence": True}):
+        view = invoke("refresh", **options, **host)
+        assert view["brief"] == CORRECTION["instruction"]
+        assert view["completion_status"] == "reconfirm"
+        assert not view.keys() & {"completion", "pending", "outstanding"}
+
+
+@pytest.mark.parametrize("change", [{"brief": "Review only"}, {"completion": "Report findings"}])
+def test_replacement_drops_old_direction_but_keeps_progress(invoke, change):
+    version = _version(invoke("bind", brief="Edit README"))
+    private = {"progress": "Inspected", "evidence": ["README.md"]}
+    changes = {**private, **CORRECTION, "pending": "Which edits?"}
+    current = invoke("checkpoint", "agent", **version, changes=changes)
+    invoke("bind", replace=True, **current, caller="new", **change)
+    view = invoke("refresh", "new", caller="new", confirm=True, evidence=True)
+    assert not view.keys() & (CORRECTION.keys() | {"pending"})
+    assert change.items() <= view.items()
+    assert private.items() <= view.items()
 
 
 @pytest.mark.parametrize(
@@ -246,6 +279,9 @@ def test_corrections_replace_the_obsolete_action_and_links_are_opt_in(invoke, sl
         {"progress": "\ud800"},
         {"next_action": " "},
         {"pending": []},
+        {"progress": None},
+        {"evidence": None},
+        {"next_action": None},
     ],
 )
 def test_no_partial_correction_or_rebinding(invoke, slot, changes):
@@ -263,6 +299,82 @@ def test_only_the_host_can_record_outstanding_assignments(invoke):
     assert invoke("refresh", confirm=True, **host)["outstanding"] == "Waiting on code review"
     with pytest.raises(ContextUnverifiedError):
         invoke("checkpoint", "agent", **version, changes={"outstanding": "No more work"})
+
+
+@pytest.mark.parametrize("resolved", ["pending", "outstanding"])
+def test_host_can_resolve_one_decision_without_changing_the_other(invoke, resolved):
+    host = {"assignment": "host", "caller": "lead", "role": "host"}
+    version = _version(invoke("bind", **host))
+    decisions = {"pending": "Review scope?", "outstanding": "Waiting on review"}
+    first = invoke("checkpoint", **host, **version, changes=decisions)
+    second = invoke("checkpoint", **host, **first, omit=DERIVED, changes={**CORRECTION, **decisions})
+    invoke("checkpoint", **host, **second, omit=DERIVED, changes={resolved: None})
+    view = invoke("refresh", confirm=True, **host)
+    assert resolved not in view
+    del decisions[resolved]
+    assert {**CORRECTION, **decisions}.items() <= view.items()
+
+
+def test_minimal_checkpoint_requires_independent_proof_and_current_version(invoke, slot):
+    receipt = invoke("bind")
+    changes = {"progress": "validated"}
+    version = _version(receipt)
+    for key in ("task_context", "request", "assignment", "confirmed", "generation", "revision", "changes"):
+        with pytest.raises(ContextUnverifiedError) as error:
+            invoke("checkpoint", "agent", **version, omit=(*DERIVED, key), changes=changes)
+        assert key in str(error.value)
+    for invalid in ({"state": "finished"}, {"evidence": []}, {"task_id": "other"}):
+        with pytest.raises(TaskApproachUnresolvedError):
+            invoke("checkpoint", "agent", **version, omit=DERIVED, task_context=ACTIVE | invalid, changes=changes)
+    with pytest.raises(ArgumentError):
+        invoke("checkpoint", "agent", **version, omit=(*DERIVED, "assignment"), name="Code", changes=changes)
+    assert slot.locks == 1
+    current = invoke("checkpoint", "agent", **version, omit=DERIVED, changes=changes)
+    assert current == {**version, "revision": 1}
+    with pytest.raises(ContextStaleError):
+        invoke("checkpoint", "agent", **version, omit=DERIVED, changes={"progress": "late"})
+    assert slot.record["fields"] == changes
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"actor": None},
+        {"actor": "other"},
+        {"caller": "other"},
+        {"project": "other"},
+        {"worktree": "other"},
+        {"role": "host"},
+        {"scope": "other"},
+        {"request": "other"},
+        {"assignment": "other"},
+        {"confirmed": False},
+        {"task_context": {**ACTIVE, "evidence": [{**TASK, "origin": "/spec"}]}},
+    ],
+)
+def test_checkpoint_rejects_conflicts_even_if_other_fields_are_omitted(invoke, slot, change):
+    version = _version(invoke("bind"))
+    before = slot.read()
+    omit = set(DERIVED) - change.keys()
+    with pytest.raises(ContextUnverifiedError):
+        invoke("checkpoint", **{"actor": "agent", **change}, **version, omit=omit, changes=CORRECTION)
+    assert slot.record == before
+
+
+@pytest.mark.parametrize("role", ["reader", "writer"])
+def test_omitting_permissions_never_grants_extra_access(invoke, slot, role):
+    version = _version(invoke("bind", role=role))
+    changes = [{"outstanding": "review"}, {"outstanding": None}]
+    if role == "reader":
+        changes.extend([CORRECTION, {"progress": "read"}, {"pending": None}])
+    for change in changes:
+        with pytest.raises(ContextUnverifiedError):
+            invoke("checkpoint", "agent", **version, omit=DERIVED, changes=change)
+    for operation, options in (("refresh", {"confirm": True, "actor": "agent"}), ("correct", {"preview": True})):
+        for key in DERIVED:
+            with pytest.raises(ContextUnverifiedError):
+                invoke(operation, **options, role=role, omit=[key])
+    assert slot.record["revision"] == 0
 
 
 def test_reader_gets_a_brief_but_cannot_write(invoke, slot):
@@ -309,7 +421,7 @@ def test_preview_and_conditional_apply(invoke, slot, operation):
     if replacement:
         receipt = invoke(operation, **args, **current, caller="new-agent", brief="New brief")
         view = invoke("refresh", "new-agent", caller="new-agent", confirm=True)
-        assert view["brief"] == "New brief" and view["instruction"] == CORRECTION["instruction"]
+        assert view["brief"] == "New brief" and not view.keys() & CORRECTION.keys()
     else:
         assert invoke(operation, **args, **current) == {"retired": True}
         with pytest.raises(ContextUnverifiedError):
@@ -346,6 +458,7 @@ def test_new_access_discards_all_private_progress(invoke, change):
         {"brief": " "},
         {"task": {**TASK, "origin": "invented"}},
         {"fields": {"outstanding": "private"}},
+        {"fields": {"pending": None}},
         {"fields": {"instruction": "Stop"}},
         {"fields": {"evidence": [False]}},
     ],
@@ -373,7 +486,7 @@ def test_multiple_host_names_and_tasks_are_independent(invoke, slot, monkeypatch
     invoke("bind", **previous)
     first = slot.read()
     slot.record = None
-    monkeypatch.setattr(slot, "records", lambda: [first])
+    monkeypatch.setattr(slot, "records", lambda *, validate: [first])
     current = dict(previous, assignment="second")
     with pytest.raises(ContextUnverifiedError):
         invoke("bind", **current)
@@ -384,7 +497,55 @@ def test_multiple_host_names_and_tasks_are_independent(invoke, slot, monkeypatch
     assert invoke("bind", **current, name="search", tags=["research"])["revision"] == 0
 
 
+@pytest.mark.parametrize(
+    "conflict",
+    [
+        {"role": "writer", "host": "other", "name": "other"},
+        {"name": "other", "request": "different"},
+        {"name": "other", "task": {**TASK, "origin": "/spec"}},
+        {"worktree": "/other"},
+    ],
+)
+def test_native_discovery_checks_membership_before_filtering(monkeypatch, invoke, slot, conflict):
+    invoke("bind", caller="lead", role="host")
+    original = slot.read()
+    other = original | {"assignment": "b", **conflict}
+    monkeypatch.setattr(slot, "records", lambda *, validate: [original, other])
+    with pytest.raises(ContextUnverifiedError):
+        working_context.WorkingContext().execute(Path("/project"), "refresh", b"", name="Code")
+
+
 DIRECTIVE = {**CORRECTION, "completion": "Report only unstaged changes"}
+
+
+def test_host_correction_controls_all_views_and_rejects_masked_actions(invoke, slot):
+    version = _version(invoke("bind"))
+    private = {"progress": "inspected", "evidence": ["src/a"]}
+    initial = {**private, "pending": "Which files?", "next_action": "Stage changes"}
+    first = invoke("checkpoint", "agent", **version, omit=DERIVED, changes=initial)
+    current = invoke("correct", **first, correction=DIRECTIVE)
+    assert slot.record["fields"] == private
+    before = slot.read()
+    with pytest.raises(ContextStaleError):
+        invoke("checkpoint", "agent", **first, omit=DERIVED, changes=initial)
+    for local in ({"next_action": "Stage"}, {"instruction": "Stage"}, {"rationale": "Why"}, CORRECTION | private):
+        with pytest.raises(ArgumentError) as error:
+            invoke("checkpoint", "agent", **current, omit=DERIVED, changes=local)
+        assert error.value.fix and "Host" in error.value.fix
+    assert slot.record == before
+    # Older notes might still carry the displaced action and question on disk.
+    slot.record["fields"] = initial
+    for confirm in (False, True):
+        for options in ({}, {"detail": True}, {"evidence": True}):
+            view = invoke("refresh", "agent", confirm=confirm, **options)
+            assert DIRECTIVE.items() <= view.items()
+            assert view["direction_source"] == "host" and "pending" not in view
+            assert ("progress" in view) == bool(options)
+            assert ("evidence" in view) == ("evidence" in options)
+    renewed = invoke("checkpoint", "agent", **current, omit=DERIVED, changes={"pending": "Which diff?"})
+    assert invoke("refresh", "agent")["pending"] == "Which diff?"
+    invoke("checkpoint", "agent", **renewed, omit=DERIVED, changes={"pending": None})
+    assert slot.record["fields"] == private and slot.record["correction"] == DIRECTIVE
 
 
 @pytest.mark.parametrize(
@@ -439,7 +600,7 @@ def test_replacement_cannot_silently_supersede_current_direction(invoke, slot):
         assert slot.record["correction"] == DIRECTIVE
     receipt = invoke("bind", replace=True, **version, **updated)
     assert receipt["generation"] != version["generation"]
-    view = invoke("refresh", "new", caller="new", confirm=True)
+    view = invoke("refresh", "new", caller="new", confirm=True, detail=True)
     assert view["progress"] == "dirty edit" and DIRECTIVE.items() <= view.items()
     with pytest.raises(ContextStaleError):
         invoke("checkpoint", "agent", **version, changes={"progress": "late"})

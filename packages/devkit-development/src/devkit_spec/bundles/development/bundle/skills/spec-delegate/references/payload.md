@@ -2,9 +2,11 @@
 
 On change or reuse see "Recheck affected work" in
 `.devkit/managed/development/context/working-context.md` even without notes.
-If read scope allows optional notes:
-"After loss reload guidance. Even without a hook or remembered assignment, run `uv run devkit context refresh` without input. Before acting have the Host confirm or reissue the brief.
-`context refresh --confirm` requires independent evidence."
+If read scope allows optional notes, pass this reminder.
+"After loss reload guidance. On a distinct thread even without a hook or remembered assignment,
+run `uv run devkit context refresh` without input. Use `request` to find the handoff.
+Before acting have the Host confirm or reissue the brief.
+`context refresh --confirm` needs independent proof."
 `moonshot-designer`: brief only, without a reminder, note or receipt.
 
 | Field | Content |
@@ -87,12 +89,12 @@ Read this when one pass runs as concurrent lens leaves (the `spec` skill's `refe
 
 ## Workers
 
-For each Planning or Development dispatch, including retries and handoffs:
+For each Planning or Development dispatch, retry or handoff:
 
 1. Verify `devkit spec policy --task-context JSON` before dispatch.
 2. Pass the original `task` and the `task_context` continuation with all attributable evidence.
    Include the project, original request, live work identity, Unit and worktree.
-3. Require the worker to verify the same active SDD task in its assigned checkout before acting.
+3. Have the worker verify the same active SDD task in its checkout before acting.
 
 - Pass the worker the required native check commands and coverage; it runs them synchronously in its assigned
   worktree, including necessary selective E2E, and returns source-specific evidence. Keep Host exec launch, wait,
@@ -100,7 +102,9 @@ For each Planning or Development dispatch, including retries and handoffs:
   after landing; sharing a worktree or inherited instructions does not transfer that responsibility.
 - Name initial declared paths and explicit denied paths separately for Development.
 - Set the `diff_scope` base to the unit's last accepted head.
-- Name absolute paths for nested-role reads (the worktree's own startup skills and instructions and the effective role contract): a host skill catalog can list another checkout's copies. A generic native call also gets the absolute effective contract path and the emulation assumption.
+- Name absolute paths for nested-role reads (worktree startup skills, instructions and effective role contract).
+  Catalog paths can point elsewhere.
+  A generic native call also gets the absolute effective contract path and the emulation assumption.
 - If a `_Boundary:` includes a bundle source the project selects, the write scope admits, as a class, every tracked path `devkit sync` writes in the worktree after the change (seeded files, projected files, `.devkit/installation.json` and the managed `AGENTS.md` block), not only what `devkit sync --check` lists before the change: the worker runs the sync the change implies and records each output. `.devkit/managed/` is ignored and never a write path.
 - A payload that delegates a cross-feature design choice either names in the write scope the architecture declaration the project's dependency check reads, limited to its feature edge entries, or states that a new feature edge is out of scope: any option may need a new edge, and the check refuses an undeclared one at commit.
 - Never ask a worker to delete a scratch file or fixture it created: authored scratch files stay in the ignored path inside the worktree, and removing the worktree (`devkit worktree finish` or integration cleanup) cleans them.

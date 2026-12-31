@@ -3,16 +3,19 @@
 1. After context loss, reload `uv run devkit get-context development`.
    Even without a hook or remembered assignment, check for work. This includes a native child or unsupported host.
    Without a read grant, skip notes and recover the brief alone.
-   Within your read grant, run `uv run devkit context refresh` without input in the bound checkout before reconstructing the task.
-   A hook assigns no work. Use any note to locate original evidence in the conversation, handoff or project records.
+   If the thread is shared or uncertain, skip both reads and follow “Report a shared thread”.
+   With a read grant and a distinct thread, run `uv run devkit context refresh` without input in the bound checkout
+   before reconstructing the task.
+   A hook assigns no work. Use `request` to locate original evidence in the conversation, handoff or project records.
    On `CONTEXT_UNVERIFIED` (exit 2), expect no private data and recover the brief independently.
 2. Before acting, reload the required approach and role guidance.
    As a delegate, ask the Host to confirm or reissue the brief.
    As Host, check the live request against the original conversation and surviving evidence.
-   If neither survives, request confirmation and hold the work.
+   If neither survives, request confirmation and hold the work until the original task evidence is recovered.
 3. Independently match the project, live request, source worktree, active ownership and assignment to the original
    task and all its evidence. Keep its approach and origin through default changes.
-   If evidence is missing or conflicting, hold dependent actions and report the gap. Never restart intake.
+   Follow “Verify continuation” below. If evidence is missing or conflicting, hold dependent actions and report the gap.
+   Never restart intake.
 4. Check the latest user instruction and rationale before using any saved next action or returned report.
    Hold a conflicting late report and send the correction to each affected agent through its authorized channel.
    A checkpoint updates only its own assignment.
@@ -20,6 +23,24 @@
 Keep notes optional in both approaches. Use the ordinary handoff and repeat investigation where needed.
 Loading guidance, refreshing or skipping notes selects no task and creates no workflow record or approval.
 Treat a note or receipt as a hint. It proves no authority, ownership, completion or permission to retry.
+
+## Verify continuation
+
+1. At bind time, use a short, stable `request` locator shared by the task's assignments.
+   For example, use `handoff/build-7` for the existing handoff entry for that request.
+   Keep the original `task` at its independent source. No second record needs to track each checkpoint.
+2. On return, open that source within your read scope.
+   Recover the unchanged ID, approach and origin there, even if the note lists all three.
+   Build the continuation with every attributable task object and the actual state.
+   If you lack access, request the evidence from the Host or user.
+   Within your permissions, check continuation for the recovered approach below.
+   If a delegate cannot run that check, have the Host verify it before resuming.
+3. For SDD, match the original session or handoff to the live request and any Unit and workflow records.
+   A proposal or spec alone proves no assignment.
+   Require the same active task from `uv run devkit spec policy --task-context JSON` per the `spec` skill.
+4. For Adaptive, match the session or handoff to `In flight` in `.devkit/adaptive-dev.md` where available.
+   Follow the `adaptive-dev` skill's `references/current-context.md` resume checks, including any published owner.
+   Send the continuation on stdin to `uv run devkit config task-approach` and require the same active task.
 
 ## Recheck affected work
 
@@ -42,10 +63,13 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
 
 ## Inspect your reminders
 
-1. Expect one detail or an overview grouped by original task. Check pending decisions and outstanding work.
-2. Filter the overview with `uv run devkit context refresh --tag research`.
-3. Inspect one name with `uv run devkit context refresh search`. For duplicate names add `--task-id` from the overview.
-   Request links with `--evidence` on one detail. Inspection selects no write target.
+1. Check the current direction, next check and unresolved decisions.
+   For more than five matches follow the next page with `--offset N`.
+2. Filter with `uv run devkit context refresh --tag research` or `uv run devkit context refresh search` by name.
+   For duplicate names add `--task-id` from the overview.
+3. For truncated fields or private progress request `--detail` on one match.
+   For a clipped name, repeat the same filters with `--detail --offset N` using its zero-based position.
+   Use `--evidence` for detail with links. Check the returned identity again. Inspection selects no write target.
 4. Use the confirmed read below for an older binding until verified replacement.
 
 ## Confirm a read
@@ -65,7 +89,7 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
 {
   "task_context": {"mode":"continue","task_id":"build-7","state":"active",
                    "evidence":[{"task_id":"build-7","approach":"sdd","origin":"default"}]},
-  "project":"/work/app/.git", "worktree":"/work/parser", "request":"build-7-request",
+  "project":"/work/app/.git", "worktree":"/work/parser", "request":"handoff/build-7",
   "assignment":"parser", "caller":"writer-thread", "role":"writer", "scope":"src/parser/",
   "confirmed":true
 }
@@ -78,7 +102,8 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
 
 ## Start or update optional notes
 
-1. As authorized Host, send the brief first. Bind early in each permitted checkout.
+1. For a long task or first delegation, decide whether a local reminder would help.
+   As authorized Host, send the brief first. If using notes, bind early in each permitted checkout.
    Check the Host's shell ID and compare each child's distinct caller with the Host and siblings.
    Use the spawn ID only where it identifies that child's shell. Otherwise obtain the ID from its early handoff.
    Without a distinct caller or read grant, keep the brief alone. Exclude brief-only designers.
@@ -91,12 +116,32 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
    Send only the assigned caller its scoped receipt. A new binding enables recovery without extra setup.
 3. As Host or permitted writer, checkpoint explicitly when useful before delegation, a pause or a change of direction.
    A reader never checkpoints. Keep the current decision and rationale at their source where authorized.
-   For `uv run devkit context checkpoint`, add the last observed `generation`, integer `revision` and nonempty
-   `changes` to the confirmed read input. Keep the returned version for the next update.
+   For `uv run devkit context checkpoint`, adapt this input to the verified assignment and last observed version.
+   Only for checkpoint, omit `project`, `worktree` and `caller` to use Git and the current thread.
+   Omit `role` and `scope` to use the binding for that generation. Supplied values must match.
+   Keep the returned generation and revision for the next update.
+
+```sh
+uv run devkit context checkpoint --format json <<'JSON'
+{
+  "task_context": {"mode":"continue","task_id":"build-7","state":"active",
+                   "evidence":[{"task_id":"build-7","approach":"sdd","origin":"default"}]},
+  "request":"handoff/build-7", "assignment":"parser", "confirmed":true,
+  "generation":"d5f20aa8-eda1-4e45-9018-fd0becc2da72", "revision":0,
+  "changes":{"instruction":"Leave the index alone","rationale":"User is staging separately",
+             "next_action":"Inspect the unstaged diff"}
+}
+JSON
+```
+
 4. In `changes`, use `progress`, `pending`, `next_action` and `evidence` (an array of links) as needed.
    Keep outstanding assignment summaries in the Host's `outstanding` field only.
-   On a correction, replace the obsolete action with its verification step in the same update, for example
-   `{"instruction":"Leave the index alone","rationale":"User is staging separately","next_action":"Inspect the unstaged diff"}`.
+   To resolve one item set `pending` or `outstanding` to JSON `null` and omit unchanged fields.
+   On a correction, include instruction, rationale and next action in the same update.
+   Restate any open `pending` question in that checkpoint. An instruction clears it if omitted.
+   If the Host has `outstanding` work, carry it forward explicitly or clear it with `null` when resolved.
+   Omitting it on an instruction fails with `ARGUMENT_INVALID`.
+   On `completion_status=reconfirm`, verify the completion criterion at the original source before acting.
 5. On `CONTEXT_STALE`, confirm again and review the current result before deciding what still applies.
    Never retry a stale change blindly or recreate a missing binding with a checkpoint.
 
@@ -114,10 +159,13 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
    On `CONTEXT_STALE`, recheck the current direction and version before retrying.
 4. On refresh, treat `direction_source=host` as the latest saved Host direction.
    Verify it independently before acting. Treat private progress as unverified even after a newer checkpoint.
+   While it controls, a writer checkpoint with `next_action` fails with `ARGUMENT_INVALID` (exit 2).
+   Save progress separately and report a needed change to the Host.
 
 ## Report a shared thread
 
 1. If two actors report one ID in a checkout, withhold the child's grant before any lookup.
+   Silent reuse of `CODEX_THREAD_ID` is undetectable. Keep briefs alone if distinct identity is uncertain.
 2. If that ID already has access there, as the binding Host run `uv run devkit context bind` with the five
    common fields, `host`, `authorized: true`, affected `caller`, current `generation`, `revision` and `shared: true`.
    For a lost version use the stop and preview procedure below first.
@@ -151,6 +199,23 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
    On `CONTEXT_STALE`, repeat the checks and preview before another attempt.
 6. With unchanged access, keep the corrected brief and completion.
    To change them, verify the latest direction and supply a full `correction` matching both in the replacement.
+
+## Before worktree removal
+
+1. Before cleanup or integration that can remove the checkout, stop affected assignments while task evidence is active.
+   Follow “Close one investigation” to preserve only applicable conclusions and open checks in an authorized
+   destination that survives removal. Reread it before retirement.
+2. As authorized Host, retire each stopped binding in its original checkout using “Interruptions, with or without notes”.
+   Require `retired` to be true from `uv run devkit context retire --format json` before removal.
+   On missing proof or a stale version hold cleanup and recheck.
+   Without notes use the ordinary handoff. In a fresh clone recover only from the authorized handoff and live evidence.
+3. For an already removed checkout or a malformed store, stop using notes and report the error code privately.
+   Never recreate the checkout to claim a binding. Use the verified brief while recovery is pending.
+4. Only with explicit authorization and all users of this repository's store offline, have its owner preserve
+   a private backup of the common Git directory's `devkit-context` store, including all sharing holds.
+   Verify the backup. Quarantine only an independently identified orphan or corrupt record outside the store.
+   Preserve unrelated records and holds. If identity, safety or hold coverage is uncertain, leave the store
+   untouched and keep notes offline. Never print private contents or paths.
 
 ## Hand off without depending on notes
 

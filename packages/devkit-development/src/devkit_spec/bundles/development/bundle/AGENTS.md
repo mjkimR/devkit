@@ -8,8 +8,9 @@
   - `sdd` → `.devkit/managed/development/context/sdd.md`. For each new task intake, follow the `spec` skill's intake step first.
   - `adaptive-dev` → `.devkit/managed/development/context/adaptive-dev.md`. Use the `adaptive-dev` skill with independent checks and without implicit SDD records.
 - When the user changes delegated work or before relying on a result, follow “Recheck affected work” in `.devkit/managed/development/context/working-context.md`, even without notes.
+- For a long task or first delegation, see “Start or update optional notes” in `.devkit/managed/development/context/working-context.md` if a local reminder would help.
 - After context loss, even without a hook or remembered assignment, try `uv run devkit context refresh` in the bound checkout
-  before reconstructing the task if your read scope allows optional notes.
+  before reconstructing the task if your thread is distinct and your read scope allows optional notes.
   Follow `.devkit/managed/development/context/working-context.md` for confirmation and handoff.
   Before acting, recover the current brief and verify the original evidence independently, with or without a reminder.
 - When setting direction, follow “Read project Steering” in `.devkit/managed/development/context/project-steering.md` at the triggers in your approach context. This timing binds in both approaches.

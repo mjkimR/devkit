@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -13,7 +14,7 @@ from threading import Barrier
 import pytest
 from coresupport.git import git
 from devkit_core.base.errors import LockHeldError, UnsafePathError
-from devkit_core.core.locks import file_lock
+from devkit_core.core.locks import file_lock, flock_fd
 from devkit_dist.features.project.models.working_context import ContextStaleError, ContextUnverifiedError
 from devkit_dist.features.project.repositories.working_context import ContextStore, ContextUnavailableError
 from devkit_dist.features.project.usecases.working_context import WorkingContext
@@ -35,11 +36,107 @@ def saved(repo: Path) -> tuple[ContextStore, Path]:
 def test_reads_and_stale_updates_never_create_storage(repo: Path) -> None:
     slot = _slot(repo)
     assert slot.read() is None
+    with pytest.raises(ContextUnverifiedError), slot.membership(shared=True):
+        pytest.fail("entered discovery without a membership lock")
     with pytest.raises(ContextStaleError), slot.locked():
         pytest.fail("locked an absent note")
     with pytest.raises(ContextUnavailableError):
         slot.write({})
     assert not (repo / ".git" / "devkit-context").exists()
+
+
+def _assignment(repo: Path) -> dict[str, object]:
+    task = {"task_id": "build", "origin": "default", "approach": "sdd"}
+    return dict(
+        task_context={"mode": "continue", "task_id": "build", "state": "active", "evidence": [task]},
+        project=str(repo / ".git"),
+        worktree=str(repo),
+        request="request",
+        assignment="writer",
+    )
+
+
+def test_existing_membership_read_excludes_binding_changes(saved: tuple[ContextStore, Path]) -> None:
+    slot, note = saved
+    fd = os.open(note.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        with slot.membership(shared=True), pytest.raises(LockHeldError):
+            flock_fd(fd, target=note.parent, timeout=0)
+        flock_fd(fd, target=note.parent, timeout=0)
+    finally:
+        os.close(fd)
+
+
+@pytest.mark.parametrize("confirm", [False, True])
+def test_first_refresh_cannot_miss_a_sharing_hold(repo: Path, monkeypatch: pytest.MonkeyPatch, confirm: bool) -> None:
+    context = WorkingContext()
+    directory = repo / ".git" / "devkit-context"
+    proof = _assignment(repo)
+    delegate = dict(caller="child", role="writer", scope="test")
+    raw = json.dumps(dict(proof, **delegate, confirmed=True)).encode() if confirm else b""
+    monkeypatch.setenv("CODEX_THREAD_ID", "child")
+
+    def bind_share_correct() -> None:
+        with monkeypatch.context() as host:
+            host.setenv("CODEX_THREAD_ID", "lead")
+            auth = dict(proof, host="lead", authorized=True)
+            binding = dict(auth, **delegate, name="search", completion="done", brief="initial")
+            receipt = context.execute(repo, "bind", json.dumps(binding).encode())
+            report = dict(auth, **receipt, caller="child", shared=True)
+            assert context.execute(repo, "bind", json.dumps(report).encode()) == {"shared": True}
+            correction = dict(instruction="private", rationale="changed", completion="stop", next_action="review")
+            update = dict(auth, **receipt, **delegate, correction=correction)
+            assert context.execute(repo, "correct", json.dumps(update).encode())["revision"] == 1
+
+    held = ContextStore.held
+
+    def interleave(store: ContextStore, caller: str) -> bool:
+        blocked = held(store, caller)
+        # An unlocked reader could observe no hold, then return the new corrected note.
+        if not directory.exists():
+            bind_share_correct()
+        return blocked
+
+    monkeypatch.setattr(ContextStore, "held", interleave)
+    with pytest.raises(ContextUnverifiedError):
+        context.execute(repo, "refresh", raw, confirm=confirm)
+    assert not directory.exists()
+    bind_share_correct()
+    with pytest.raises(ContextUnverifiedError):
+        context.execute(repo, "refresh", raw, confirm=confirm)
+
+
+@pytest.mark.parametrize("damage", ["json", "key", "schema"])
+def test_unrelated_corruption_reports_only_an_opaque_identifier(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, damage: str
+) -> None:
+    monkeypatch.setenv("CODEX_THREAD_ID", "lead")
+    context = WorkingContext()
+    auth = dict(_assignment(repo), host="lead", authorized=True, role="writer", scope="test")
+    binding = dict(auth, name="search", completion="done", brief="confidential", caller="child")
+    context.execute(repo, "bind", json.dumps(binding).encode())
+    directory = repo / ".git" / "devkit-context"
+    (first,) = directory.glob("*.json")
+    sibling = dict(binding, assignment="other", caller="sibling")
+    receipt = context.execute(repo, "bind", json.dumps(sibling).encode())
+    report = dict(_assignment(repo), **receipt, host="lead", authorized=True, caller="sibling", shared=True)
+    context.execute(repo, "bind", json.dumps(report).encode())
+    (bad,) = set(directory.glob("*.json")) - {first}
+    if damage == "schema":
+        bad.write_text(json.dumps(dict(json.loads(bad.read_text()), version=77)))
+    else:
+        bad = bad.rename(directory / "untrusted\nname.json")
+        if damage == "json":
+            bad.write_text('{"confidential":')
+    before = {path: path.read_bytes() for path in directory.iterdir()}
+    token = hashlib.sha256(os.fsencode(bad.name)).hexdigest()[:16]
+    monkeypatch.setenv("CODEX_THREAD_ID", "child")
+    with pytest.raises(ContextUnavailableError) as error:
+        context.execute(repo, "refresh", b"")
+    message = str(error.value)
+    assert f"record id {token}" in message
+    assert "confidential" not in message and "untrusted" not in message and "sibling" not in message
+    assert {path: path.read_bytes() for path in directory.iterdir()} == before
 
 
 def test_private_paths_and_lock_free_refresh(repo: Path) -> None:
@@ -147,6 +244,19 @@ def test_corruption_is_not_absence_or_disclosed(saved: tuple[ContextStore, Path]
     assert note.read_bytes() == raw
 
 
+def test_read_sanitizes_validator_failure(saved: tuple[ContextStore, Path]) -> None:
+    slot, note = saved
+
+    def reject(record: dict[str, object]) -> None:
+        raise ContextUnavailableError(f"Unexpected entry: {record}")
+
+    with pytest.raises(ContextUnavailableError) as error:
+        slot.read(validate=reject)
+    token = hashlib.sha256(os.fsencode(note.name)).hexdigest()[:16]
+    assert f"record id {token}" in str(error.value)
+    assert "revision" not in str(error.value)
+
+
 def test_interrupted_replace_keeps_complete_old_record_and_releases_lock(
     saved: tuple[ContextStore, Path], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -208,15 +318,11 @@ def test_racing_checkouts_serialize_only_the_same_slot(repo: Path, saved: tuple[
 @pytest.mark.parametrize("role", ["host", "writer"])
 def test_competing_bindings_share_one_membership_check(repo: Path, monkeypatch, role):
     monkeypatch.setenv("CODEX_THREAD_ID", "lead")
-    task = {"task_id": "build", "origin": "default", "approach": "sdd"}
     barrier = Barrier(2)
 
     def bind(key):
         payload = dict(
-            task_context={"mode": "continue", "task_id": "build", "state": "active", "evidence": [task]},
-            project=str(repo / ".git"),
-            worktree=str(repo),
-            request="request",
+            _assignment(repo),
             assignment=key,
             role=role,
             scope="test",
