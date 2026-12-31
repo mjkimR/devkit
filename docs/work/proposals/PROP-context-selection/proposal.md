@@ -2,7 +2,7 @@
 id: PROP-context-selection
 title: Manage multiple working contexts in one Host thread
 summary: Let a Host group, inspect and close independent work without redirecting writes or losing decisions in SDD or Adaptive development.
-status: reviewing
+status: accepted
 created_at: 2026-12-31
 target_area: distribution/
 priority: high
