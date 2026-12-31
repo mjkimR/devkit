@@ -31,11 +31,14 @@ Before applying the selection or running sync, review the preview and back up ex
 
 - If the preview reports a previous layout, move the affected files to the indicated grouped paths
   without overwriting. Resolve destination conflicts with the user.
-- Both docs presets manage the READMEs under `docs/behavior/{capabilities,usecases,ux}/`,
+- `docs:core` manages the READMEs under `docs/behavior/{capabilities,usecases,ux}/`,
   `docs/direction/decisions/`, `docs/reference/materials/` and `docs/system/architecture/`.
   For a conflicting README, preserve project text in existing documents or merge it into a sibling
   `LOCAL.md` without replacing existing notes. Update links and move the original aside after checking the backup.
   Inspect unsafe paths separately.
+- Compare proposed project starters with existing documents by topic. Sync skips renamed project architecture
+  chapters with a matching number or ID. Review equivalents without either identifier manually before applying.
+- Resolve overlaps with the owner before creating a duplicate.
 - Repeat the preview until it succeeds and the proposed writes fit the agreed scope.
 
 ```bash
@@ -84,10 +87,10 @@ test -f "$src" && test ! -e "$dst" && test ! -L "$dst" &&
   exclude = ["docs/direction/decisions/0*.md"]
   ```
 
-## Step 3: Docs skeleton, policy and commit gate
+## Step 3: Project starters, policy and commit gate
 
-- For optional project starters, preview `uv run devkit add --dry-run docs:docs-skeleton` and apply
-  `uv run devkit add docs:docs-skeleton` if the additions fit. Link to any needed legacy content from the current index.
+- Link to needed legacy content from `docs/README.md`.
+- For approved drafts, verify project details against the implementation, tests and setup commands.
 - Policy: show `uv run devkit spec policy` and record the user's decisions in `.devkit/config.toml`.
 - Commit gate: the `rules-check` gate refuses a commit touching a file with an error finding. The user chooses to
   fix, park or lower the rule, or set `enabled = false` in `[gates.settings.rules-check]`.

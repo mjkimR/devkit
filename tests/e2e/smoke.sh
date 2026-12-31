@@ -15,7 +15,7 @@
 # deployed and built-in rule tests, and make real commits through the installed
 # gate hooks in a fresh Git repository;
 # add the released model wheel and run a dense search;
-# select the development bundle and verify its command mount, opt-in docs seed and document index;
+# select the development bundle and verify its command mount, default docs seed and document index;
 # install the viewer wheel, serve the consumer project and fetch its bundled page;
 # then install the devkit-advisory wheel alone, as a runtime dependency, and
 # verify it brings devkit.advisory and nothing else of devkit.
@@ -496,16 +496,16 @@ assert load_embedder().dimensions == 256
 index = SearchIndex([SearchDocument('secrets', 'Secrets must not enter the repository'), SearchDocument('length', 'File length warning')])
 assert index.search('leaked credentials', mode=SearchMode.HYBRID)[0].id == 'secrets'
 "
-    echo "--- Paired development: mount both commands and opt into valid docs"
+    echo "--- Paired development: mount both commands and verify default docs"
     uv run devkit add development >/dev/null
     uv run devkit spec --version
     uv run devkit docs --version
     uv run devkit sync >/dev/null
-    test ! -e docs
+    test -f docs/README.md
     test -f .devkit/managed/development/bundle.toml
     test -f .devkit/managed/development/skills/spec/SKILL.md
     test -f .devkit/managed/development/skills/adaptive-dev/SKILL.md
-    uv run devkit add docs:docs-skeleton >/dev/null
+    test -f docs/system/architecture/README.md
     uv run python -c '
 from pathlib import Path
 from devkit_docs.features.documents import DocumentIndex

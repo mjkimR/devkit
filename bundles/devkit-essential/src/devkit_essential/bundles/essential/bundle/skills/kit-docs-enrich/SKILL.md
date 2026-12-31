@@ -13,7 +13,7 @@ Follow project instructions, permissions, document ownership and approvals.
 Use only permitted sources.
 Without tools, docs or other agents, work from available files or supplied evidence.
 Exclude private transcripts, secrets and personal data.
-Keep findings in the conversation. Skip installation, scaffolding, generated inventories and unsolicited backlog items.
+Keep findings in the conversation. Skip installing tools, creating scaffolds, generated inventories and unsolicited backlog items.
 
 ## 1. Trace the reader's question
 
@@ -37,6 +37,10 @@ Keep findings in the conversation. Skip installation, scaffolding, generated inv
 4. Try the reader's lookup before going to a known answer.
    Follow entry instructions, indexes, links and current owners across relevant packages.
    Across kinds, follow only evidence needed for the chosen focus within the permitted read scope.
+   On that path, flag an untouched starter only when a placeholder leaves the reader's question unanswered.
+   For example, check whether “describe dependencies here” hides which service must start first.
+   Skip intentional empty examples, optional sections and prompts that already serve their purpose.
+   Fill a gap only with verified project evidence and authorization for that edit under section 5.
    For Intent, trace the decision in force to its original basis.
    For Knowledge, compare matching senses and supporting material.
    For drift, compare the affected contract, behavior and tests.

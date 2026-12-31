@@ -196,6 +196,9 @@ def test_docs_enrich_resolves_focus_before_discovery() -> None:
     assert_rule(text, "only if focus is unclear", "ask once in one line", "recommendation", "wait", "before deeper")
     assert_rule(text, "quick permitted status", "without a signal", "public reader path", "without asking again")
     assert_rule(text, "only evidence needed", "original basis", "matching senses", "contract, behavior and tests")
+    assert_rule(text, "on that path", "untouched starter only when", "reader's question unanswered")
+    assert_rule(text, "skip intentional empty examples", "optional sections")
+    assert_rule(text, "fill a gap only with verified project evidence", "authorization for that edit")
     assert_rule(text, "lookup only", "general edit permission", "no curation candidates", "no Knowledge edits")
 
 

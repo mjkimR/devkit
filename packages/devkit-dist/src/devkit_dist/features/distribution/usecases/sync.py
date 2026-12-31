@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import re
 import tomllib
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
@@ -12,8 +13,9 @@ from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 
 from devkit.advisory import AdvisoryError, ExitCode
-from devkit_core.base.errors import ArgumentError
+from devkit_core.base.errors import ArgumentError, FrontmatterError
 from devkit_core.base.usecase import BaseUseCase
+from devkit_core.core import frontmatter
 from devkit_core.core.git import repository_facts, tracked_paths
 
 from devkit_dist.base.docs_layout import GUIDE_PATHS, check_docs_root, is_managed_guide, render_guide
@@ -563,6 +565,28 @@ def _plan_guidance_block(
     return guidance_block.digest(desired), []
 
 
+_ARCHITECTURE = PurePosixPath("docs/system/architecture")
+_CHAPTER = re.compile(r"ARCH-[0-9]+(?:-[0-9]+)*(?=-|$)")
+
+
+def _project_chapters(root: Path) -> set[str]:
+    """Recognize direct project chapters after docs layout preflight has checked the directory."""
+    chapters: set[str] = set()
+    for path in (root / _ARCHITECTURE).glob("*.md"):
+        if path.is_symlink() or not path.is_file():
+            continue
+        if match := _CHAPTER.match(path.stem):
+            chapters.add(match.group())
+        try:
+            header = frontmatter.parse(path.read_text(encoding="utf-8")).data
+        except (FrontmatterError, UnicodeError, OSError):
+            continue
+        identifier = header.get("id") if header else None
+        if isinstance(identifier, str) and (match := _CHAPTER.match(identifier)):
+            chapters.add(match.group())
+    return chapters
+
+
 def _plan_seeds(
     root: Path,
     seeds: dict[str, Seed],
@@ -579,20 +603,35 @@ def _plan_seeds(
     record tracks only its origin and path. A path the
     previous receipt records as seeded (``recorded``) is only tested for
     presence, so whatever the project put there (a symlink, a directory) is
-    left alone; one the project deleted is seeded again, except under
+    left alone; one the project deleted is seeded again unless an equivalent
+    project architecture chapter exists. This also excludes writes under
     ``locked``, which never writes a seeded file and leaves a missing one
     missing, and below a directory the project replaced by a symlink, where it
     stays missing. A path seeded for the first time must be absent or a regular file.
     """
     if any(seed.bundle == "docs" and seed.asset == "docs-skeleton" for seed in seeds.values()):
         _require_docs_layout(root)
+    chapters: set[str] | None = None
     records = []
     for dest, seed in sorted(seeds.items()):
         protected = dest in recorded and (locked or occupied(root, dest) or _linked_parent(root, dest))
-        if not protected and not project_path(root, dest).exists():
-            changes[dest] = seed.content
-            actions.append(Action(dest, "seed"))
         records.append(SeededRecord(seed.bundle, seed.asset, dest))
+        if protected or project_path(root, dest).exists():
+            continue
+        path = PurePosixPath(dest)
+        if (
+            seed.bundle == "docs"
+            and seed.asset == "docs-skeleton"
+            and path.parent == _ARCHITECTURE
+            and path.suffix == ".md"
+            and (chapter := _CHAPTER.match(path.stem))
+        ):
+            if chapters is None:
+                chapters = _project_chapters(root)
+            if chapter.group() in chapters:
+                continue
+        changes[dest] = seed.content
+        actions.append(Action(dest, "seed"))
     return tuple(records)
 
 

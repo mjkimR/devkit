@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T02:04:28.698428Z'
+status: completed
+summary: Closes reconcile-check-01. Implementer rechecked all ten targets after limiting updates to six managed guides and separating missing starter creation. Ownership, chapter identity, adoption, enrichment and ADR clauses agree with the tested source.
+findings: []
+assumptions:
+- Medium effort self-verification of a document-only wording fix after independent review. Existing entrypoints cover sync, manifest and skill. Excluded broad directories, tests and unrelated candidates.
+checks:
+  rules: PASS 29 rules on draft and Unit
+diff_scope:
+  base: 7251fe189e10b28658d562a098bbc5c2c7370b99
+  head: 88960017da6b418e5d59e9b59716f0bb5eb0e557

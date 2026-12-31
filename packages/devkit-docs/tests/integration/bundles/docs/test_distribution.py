@@ -57,13 +57,12 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
     assert bundle.auto_select and bundle.name == "docs" and bundle.default_preset == "core"
     assert {a.id for a in bundle.assets if a.kind == "rule"} == RULES
     assert len([a for a in bundle.assets if a.kind == "instruction"]) == 16
-    for preset in ("core", "docs-skeleton"):
-        assert {"area-guides", "docs-entrypoint"} <= set(bundle.select([preset]))
+    assert "docs-skeleton" not in bundle.presets
+    assert {"area-guides", "docs-entrypoint", "docs-skeleton"} <= set(bundle.select(["core"]))
     assert {f"docs/{path.relative_to(BUNDLE / 'guides')}" for path in (BUNDLE / "guides").rglob("*.md")} == set(
         GUIDE_PATHS
     )
     assert all(not (BUNDLE / "seed" / name).exists() for name in GUIDE_PATHS)
-    assert not {"docs-skeleton"} & set(bundle.select(["core"]))
     assert {p.stem for p in (BUNDLE / "templates").glob("*.md")} == {
         "adaptive-spec",
         "queued-proposal",
@@ -102,9 +101,13 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
 def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     invoke(tmp_path, "sync")
-    assert {p.relative_to(tmp_path).as_posix() for p in (tmp_path / "docs").rglob("*") if p.is_file()} == set(
-        GUIDE_PATHS
-    )
+    source = BUNDLE / "seed"
+    starters = {p.relative_to(source).as_posix() for p in source.rglob("*") if p.is_file()}
+    assert len(starters) == 13 and len(GUIDE_PATHS) == 6
+    installed = {p.relative_to(tmp_path).as_posix() for p in (tmp_path / "docs").rglob("*") if p.is_file()}
+    assert installed == starters | set(GUIDE_PATHS)
+    for name in starters:
+        assert (tmp_path / name).read_bytes() == (source / name).read_bytes()
     for name in GUIDE_PATHS:
         body = (BUNDLE / "guides" / name.removeprefix("docs/")).read_bytes()
         assert (tmp_path / name).read_bytes() == render_guide(name, body)
@@ -114,7 +117,6 @@ def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> No
     assert design.read_text().startswith("---\n")
     reference = (tmp_path / ".devkit/managed/docs/templates/reference.md").read_text()
     assert not reference.startswith("---") and "| Code | Level | Condition | Fix |" in reference
-    invoke(tmp_path, "add", "docs:docs-skeleton")
     seed = tmp_path / "docs/README.md"
     guide = seed.read_text()
     assert "devkit docs list" in guide and "devkit docs refs <ID> --direction in" in guide
@@ -145,8 +147,8 @@ def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> No
     guidance = (tmp_path / "AGENTS.md").read_text()
     assert "get-context docs" in guidance and "Start work with `/spec" not in guidance
     invoke(tmp_path, "remove", "docs")
+    assert seed.read_bytes() == expected
     invoke(tmp_path, "add", "docs")
-    invoke(tmp_path, "add", "docs:docs-skeleton")
     invoke(tmp_path, "add", "development")
     assert (tmp_path / ".agents/skills/adaptive-dev/SKILL.md").exists()
     assert seed.read_bytes() == expected
@@ -473,3 +475,21 @@ when: [Describe animation]
     assert _docs(atlas, "resolve", old, code=2)["errors"][0]["code"] == "DOCS_ENTRY_UNRESOLVED"
     assert explanation in invoke(atlas, "docs", "show", "KN-origin").stdout
     assert old in _git(atlas, "show", "HEAD:" + page.relative_to(atlas).as_posix())
+
+
+def test_default_starters_respect_renamed_project_chapters(tmp_path: Path) -> None:
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    architecture = tmp_path / "docs/system/architecture"
+    architecture.mkdir(parents=True)
+    original = "ARCH-01-introduction-and-goals"
+    local = "ARCH-01-game-goals"
+    source = BUNDLE / f"seed/docs/system/architecture/{original}.md"
+    chapter = source.read_text().replace(original, local)
+    (architecture / f"{local}.md").write_text(chapter)
+    invoke(tmp_path, "sync")
+    assert not (architecture / f"{original}.md").exists()
+    assert (architecture / f"{local}.md").read_text() == chapter
+    assert (architecture / "ARCH-03-context.md").is_file()
+    for path in (tmp_path / "docs").rglob("*.md"):
+        assert original not in path.read_text(), path
+    invoke(tmp_path, "sync", "--check")

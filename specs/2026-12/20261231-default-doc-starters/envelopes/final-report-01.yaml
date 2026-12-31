@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T02:05:27.107555Z'
+status: completed
+summary: Core now supplies 13 project starters and maintains six guides. Sync respects project chapter identifiers. Remove retired preset selections before upgrade and preview unidentifiable equivalents. Only kit-docs-enrich reviews meaningful starter gaps. Independent code review passed and the ownership wording finding is closed.
+findings: []
+checks:
+  tests: PASS just test-affected --base 7251fe189e10b28658d562a098bbc5c2c7370b99 full fallback 11400 passed 4 skipped. 133 focused including changed E2E and six additional Adaptive wheel tests passed.
+  build: PASS just smoke including installed wheels
+  lint: PASS just lint-check, just check, rules check --ci and sync --check
+diff_scope:
+  base: 7251fe189e10b28658d562a098bbc5c2c7370b99
+  head: 1218a086ae009dd8ed9793ce67ed21b056dac35e

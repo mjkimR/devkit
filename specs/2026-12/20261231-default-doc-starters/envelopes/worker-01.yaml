@@ -1,0 +1,18 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T02:05:53.516719Z'
+status: completed
+summary: Core selects 13 project starters (previous core manifest selected zero) and six managed guides. Preview respects renamed chapters. Migration and kit-docs-enrich updated, code sweep untouched. Orchestrator changed .devkit/config.toml and .devkit/installation.json (sync output). Emulated isolation checked via scoped paths, writer union and reviewer snapshots. Review passed, reconciliation wording corrected. Ready for Host integration.
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 7251fe189e10b28658d562a098bbc5c2c7370b99 full fallback 11400 passed 4 skipped at 96b67fb88fd8f156164769322ad2110b6c8e84b0, 133 focused and six Adaptive wheel tests passed
+  lint: PASS just lint-check, just check, rules check --ci --base 7251fe189e10b28658d562a098bbc5c2c7370b99
+  build: PASS just smoke
+  sync: PASS sync --check
+diff_scope:
+  base: ''
+  head: 7f2bab819bda065bb5786406410e43a9ad08ca2b
+activity_effort: medium

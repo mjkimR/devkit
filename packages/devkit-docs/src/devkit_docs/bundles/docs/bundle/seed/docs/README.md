@@ -34,8 +34,8 @@ under `reference/materials/`. Follow the guidance in `reference/materials/README
 ## Where to write
 
 Paths are relative to `docs/`. The project owns this page and the other starting files created
-by `docs:docs-skeleton`. Sync preserves edits to these files.
-Both docs presets install six shared area READMEs. Sync updates them with the installed bundle.
+by `docs:core`. Sync preserves edits to these files.
+Sync maintains six shared area READMEs from the installed bundle.
 Use existing project documents first. Reserve an optional sibling `LOCAL.md` for guidance unique to that area.
 
 ### Direction

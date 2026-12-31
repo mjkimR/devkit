@@ -146,7 +146,7 @@ uv run devkit sync --dry-run --agent codex
 ## 5. First rules check
 
 Select the approved [bundles](bundle-recommendations.md) before checking their rules.
-If approved and still pending, [create the initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents).
+With docs, [verify the initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents).
 With distribution alone, skip rules and gates. With the harness, run the following command.
 
 ```bash
@@ -204,12 +204,11 @@ Use this procedure only when the user explicitly asks to reorganize existing doc
 
 ### Check saved seeds
 
-For either docs preset, [review existing area READMEs](../MIGRATION.md#shared-documentation-guides)
-before syncing, even when the project relies on automatic core selection.
-Check `[presets]` in `.devkit/config.toml` before any bootstrap step that runs plain devkit sync.
-If `docs` includes `docs-skeleton` or `all`, separate dependency preparation from sync.
+With docs, separate dependency preparation from sync, including automatic core selection.
+[Migrate retired selections and review existing area READMEs](../MIGRATION.md#shared-documentation-guides) before syncing.
 Once the runtime is ready, compare the [installed seed tree](../INSTALL_GUIDE.md#create-the-initial-project-documents)
 and `uv run devkit sync --dry-run --format json` actions with the plan.
+Review equivalents without a recognizable project chapter number or ID manually before applying.
 
 If a seed would occupy an approved move destination, complete just those
 [approved moves](#align-existing-documents) before applying sync. Repeat the preview.

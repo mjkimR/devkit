@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T02:04:12.646673Z'
+status: completed
+summary: All ten targets covered in draft 3d0a181fc24100bc8dbf664ba72bab118b91c50b. Guide update wording conflicts with starter ownership.
+findings:
+- issue: The shared area guides rule extends updates to project-owned starters.
+  evidence: CAP-DOCS-docs-bundle lines 86–87 conflict with CAP-DIST-workspace-ownership lines 138–144 and sync.py lines 617–621.
+  failure_condition: A project customizes a starter such as docs/README.md and the rule incorrectly requires sync to update it.
+  suggested_action: Separate guide updates from missing starter creation and cite chapter recognition.
+  resolution: open
+  severity: P1
+assumptions:
+- Independent reviewer with emulated isolation and matching snapshots.
+checks:
+  tests: SKIP document inspection only
+diff_scope:
+  base: 7251fe189e10b28658d562a098bbc5c2c7370b99
+  head: 88960017da6b418e5d59e9b59716f0bb5eb0e557

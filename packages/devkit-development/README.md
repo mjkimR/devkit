@@ -9,9 +9,12 @@ For just the document system, install `devkit-docs`.
 For a fresh Git installation, use the same tag or commit across all devkit dependencies.
 For a project with either standalone distribution, [rehearse the upgrade](../../guides/install/paired-development.md)
 before changing dependencies.
+For existing documentation, [review the preview](../../guides/install/existing-repository.md#check-saved-seeds)
+before applying sync. The default `docs:core` selection creates missing project-owned starters.
 
 ```bash
 uv add --no-build-package pyyaml --dev "devkit-development @ git+https://github.com/mjkimR/devkit.git@<tag>#subdirectory=packages/devkit-development"
+uv run devkit sync --dry-run
 uv run devkit sync
 uv run devkit add development
 uv run devkit status --bundles
@@ -21,8 +24,7 @@ uv run devkit sync --check
 ```
 
 For release wheels, name every dependency from the [release inventory](../../guides/INSTALL_GUIDE.md#choose-the-runtime).
-Use `devkit-development[search]` for dense and hybrid search. To seed missing project-owned documents,
-run `uv run devkit add docs:docs-skeleton`.
+Use `devkit-development[search]` for dense and hybrid search.
 
 Try `/adaptive-dev Cut test time in half without losing coverage` on an SDD project, or
 `/spec Fix the checkout race` on an Adaptive project. The Host resolves a new request with

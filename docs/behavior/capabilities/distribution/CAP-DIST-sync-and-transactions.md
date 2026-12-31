@@ -407,7 +407,12 @@ Every mutating command follows these steps:
    (`CAP-DIST-workspace-ownership`). If shared area guides or the docs skeleton target a project with previous document
    files, pre-flight MUST refuse with `SYNC_CONFLICT` before writing, including for checks and dry runs.
    Name the old path and direct the owner to move files manually without overwriting.
-   Removing the skeleton alone leaves the core guide check in effect.
+   For the docs skeleton, pre-flight MUST omit a missing architecture seed from preview, check
+   and apply when a regular Markdown file directly under the project’s `docs/system/architecture/`
+   has the same chapter number in its filename or frontmatter ID. Match the full leading
+   ARCH number sequence, distinguishing chapter 05 from 05-1 and 05-2. Ignore symlinks
+   and package chapters for identity. Keep target safety checks and the configured receipt path.
+   For equivalents without a recognizable identity, owners review the preview by topic.
    Prior receipt entries alone do not trigger refusal. The result
    lists every planned write under `actions` (`create`, `update` or `remove` per path, `seed` for a seeded file,
    `AGENTS.md` included, and `.devkit/config.toml` when a selection command creates or changes it; a dry run renders
@@ -534,7 +539,7 @@ last sync left it (`.devkit/transient/deployed.json`), or a `remove` of such an 
 records. The last two are a clone whose committed receipt moved under it (a pull of another clone's sync). Since the
 receipt is unchanged, each written file carries its canonical or validated personal SHA-256 and the recorded mode; a hand-edited copy is a
 `SYNC_CONFLICT` as in a plain sync. A seeded file the receipt records but the project deleted is left missing (a plain
-sync seeds it again). Any other plan (a seed, the guidance block, `.devkit/.gitignore`, a new or changed
+sync seeds it again unless an equivalent project chapter exists). Any other plan (a seed, the guidance block, `.devkit/.gitignore`, a new or changed
 receipt) writes nothing and raises `ReceiptStaleError` (`RECEIPT_STALE`): an `INTERACTION` error with exit code `1`,
 since updating committed files is the user's decision and an agent must not retry it away with a plain sync. Its
 `[TARGET]` names the committed paths that would change, its `[DETAIL]` lines the planned writes, its `[FIX]` is

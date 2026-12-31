@@ -436,6 +436,8 @@ The repository provider owns the generated skill. The conditional setup rule als
    Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
 88. **Reader evidence**: The skill MUST distinguish missing answers, discovery problems, stale guidance and
     unresolved evidence by checking the reader's entry, mode, filters and applicable sources.
+    On the selected path it MUST flag untouched starter prompts only where the reader still lacks an answer.
+    Intentional empty examples and optional sections alone warrant no finding. Rules 93 and 94 govern filling a gap.
 89. **Human choices**: The skill MUST propose Intent only for an attributable human choice covering later cases
     after checking the original terms, replacements and whether a rule already answers the choice and cost.
 90. **Reusable findings**: The skill MUST keep verified findings with their matching sense, evidence and limits,

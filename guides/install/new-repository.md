@@ -15,7 +15,7 @@ Ask these in one message, with the defaults stated so the user can answer "defau
 3. **Workflow and documents** — Offer the harness by default. Ask whether they need document
    navigation, Cypher queries, or the paired Adaptive and SDD workflows. Include the selected
    runtime, extras and [bundle recommendations](bundle-recommendations.md) in one plan.
-   If the runtime includes `devkit-docs`, offer the [initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents).
+   If the runtime includes `devkit-docs`, include the [initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents).
    If the user wants a draft, ask who needs to do what and how they will know it worked.
    Ask about Conventional Commits, skill authoring and optional checks only where relevant.
 
@@ -78,8 +78,8 @@ leave native skills and subagents visible to Git. Keep the project-owned files b
 ## 5. Continue
 
 1. Select bundles with [Bundle Recommendations](bundle-recommendations.md), using the approved plan.
-   If approved, [create the initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents)
-   and [draft the first documents](#draft-the-first-documents) to the agreed extent.
+   With docs, [verify the initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents)
+   and, if approved, [draft the first documents](#draft-the-first-documents) to the agreed extent.
 2. With the harness, the `rules-check` commit gate (on by default) already runs `devkit-agt`'s built-in rules on every
    commit (Markdown links, secrets, committed binaries and logs, `devkit` command citations); rules from selected bundles
    join it. When the project has fast verification commands, offer to run them before every commit too:
@@ -99,7 +99,7 @@ leave native skills and subagents visible to Git. Keep the project-owned files b
 1. Start with the user's answers. In `ARCH-01-introduction-and-goals`, record the problem, intended
    outcome, success criteria and explicit non-goals. If the user names a lasting project goal, capture
    it in a short file under `docs/direction/steering/`. For example, create `access.md` with “Keep
-   checkout usable with a keyboard.” The skeleton leaves these files to the project.
+   checkout usable with a keyboard.” Sync leaves Steering to the project.
 2. Sketch the actors and external systems in `ARCH-03-context`. Define project terms in
    `docs/reference/background/glossary.md` as they come up.
 3. Draft one use case and its capability from the [templates](../INSTALL_GUIDE.md#create-the-initial-project-documents).

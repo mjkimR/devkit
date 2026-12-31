@@ -233,48 +233,32 @@ or registered research subagents. Declining it does not block installation.
 
 ### Create the initial project documents
 
-With `devkit-docs` or `devkit-development`, `docs:core` supplies writing instructions and templates.
-Both docs presets install [six shared guides](#maintain-shared-guides) on sync.
-Include the requested scope in the plan. Offer `docs:docs-skeleton` for starter files under `docs/`.
-Distinguish generation alone from drafting project content. Leave existing documents in place by default.
+With `devkit-docs` or `devkit-development`, the default `docs:core` supplies writing instructions,
+templates and [six shared guides](#maintain-shared-guides). Sync creates up to 13 project-owned
+starters. Include them in the installation plan.
 
-After sync, confirm `docs:core` with `uv run devkit status --bundles`. Run `uv run devkit get-context docs`
-and read the applicable writing instructions. Use the installed revision's paths and templates.
-Inventory files alongside `uv run devkit docs list` because ordinary guides can lack IDs.
-
-If the user explicitly requested alignment, complete the
-[approved moves](install/existing-repository.md#align-existing-documents) before seeding so their
-destinations stay available.
-
-For approved preset selection, preview the changes first.
-
-```bash
-uv run devkit add --dry-run docs:docs-skeleton --format json
-```
-
-Compare the planned actions with existing topics. The preset checks paths only.
-
-- If the preview succeeds and every addition fits the plan, run `uv run devkit add docs:docs-skeleton`.
-- If only some files fit or the preview requires writable settings, leave the configuration alone.
-  Locate the installed seed tree read-only with the command below. Compare its relative paths and
-  topics with `docs/`. Copy only approved missing files to the same relative paths under `docs/`.
-  If the layout differs, inspect the installed bundle's `docs-skeleton` source before copying.
+Before applying sync, compare `uv run devkit sync --dry-run --format json` with existing documents.
+Sync skips a renamed project architecture chapter with a matching chapter number or ID.
+Package chapters do not count. Check other paths by topic, including guides without IDs.
+Resolve overlaps with the owner before applying. Complete any
+[approved moves](install/existing-repository.md#align-existing-documents) and repeat the preview
+until every addition fits the plan. Locate the installed starters with the following command.
 
 ```bash
 uv run --no-sync python -c "from importlib.resources import files; print(files('devkit_docs') / 'bundles/docs/bundle/seed/docs')"
 ```
 
-The project owns the starters seeded or copied from the seed tree. These include `docs/README.md`,
-architecture chapters, a glossary and development guides. Sync fills missing starters when the
-optional preset is selected and preserves existing copies. Check the root index against actual
-files and link to reused guides. For generation alone, leave project content for later and return
+Sync preserves existing starters and restores missing ones, including `docs/README.md`,
+architecture chapters, glossary files and development guides. After sync, confirm the selection
+with `uv run devkit status --bundles`. Run `uv run devkit get-context docs` and read the applicable
+writing instructions. Check the root index against actual paths. For installation alone, return
 to the installation route.
 
 For an approved draft, follow the
 [new repository](install/new-repository.md#draft-the-first-documents) or
 [existing repository](install/existing-repository.md#draft-from-existing-evidence) route.
 
-Both presets supply shared guides for use cases and capabilities. To draft the project documents,
+For missing use cases and capabilities,
 copy missing files from `.devkit/managed/docs/templates/` using the following paths.
 Leave the managed originals untouched.
 
@@ -288,7 +272,7 @@ in the capability's `usecases`. Replace placeholders and remove authoring commen
 
 ### Maintain shared guides
 
-Sync maintains the README in each of these directories under `docs/` for both presets.
+Sync maintains the README in each of these directories under `docs/` with `docs:core`.
 
 - `behavior/capabilities/`, `behavior/usecases/` and `behavior/ux/`
 - `direction/decisions/`, `reference/materials/` and `system/architecture/`
@@ -301,7 +285,7 @@ Read the notes alongside the guide.
 On an existing project, [migrate local additions](MIGRATION.md#shared-documentation-guides)
 before the first sync. After upgrades, review `uv run devkit sync --dry-run` and run
 `uv run devkit sync` to restore missing guides and update unchanged copies. Verify with
-`uv run devkit sync --check` and `uv run devkit rules check`. The optional starter documents,
+`uv run devkit sync --check` and `uv run devkit rules check`. The starter documents,
 root index, Steering and local notes remain under project control.
 
 ## Step 5: Verify and report
@@ -345,7 +329,7 @@ uv run devkit docs graph query 'MATCH (d:Document) RETURN d.id AS id LIMIT 1'
 - Explain each warning and its impact.
 - Identify the changed project files to commit. Check `pyproject.toml`, `uv.lock`, `.devkit/config.toml`,
   `.devkit/installation.json`, `.devkit/.gitignore`, `AGENTS.md` and `.gitignore`.
-  With either docs preset, include the [six shared guides](#maintain-shared-guides) as generated,
+  With `docs:core`, include the [six shared guides](#maintain-shared-guides) as generated,
   any project starters and any local notes in the commit list.
 - Give the tested [restore commands](install/existing-repository.md#already-installed), including local
   prerequisites, the dependency group and whether the project tracks its receipt.
@@ -355,7 +339,7 @@ Stop with the reviewed file list. Leave staging, commits and pushes to the user.
 ## Upgrade an existing installation
 
 Before changing dependencies, check the [migration guide](MIGRATION.md) at the target revision.
-Preserve extras, package groups, agent targets, selected presets and local overrides. For either
+Preserve extras, package groups, agent targets, supported presets and local overrides. For either
 route, [inventory document paths](MIGRATION.md#grouped-document-paths) before sync if the layout changes.
 
 If the installation contains `devkit-spec`, `devkit-adaptive` or their selections, overrides or receipt
@@ -373,11 +357,13 @@ upgrade below. Projects using neither can keep development absent.
   ```
 - For pinned Git sources, update each direct requirement to the chosen ref before relocking.
   For wheels, replace the inventory-selected requirements together.
-- After the approved dependency update, run `uv sync --locked` and [verify the runtime](#verify-the-runtime).
+- After the approved dependency update, run `uv sync --locked`. Before invoking the upgraded CLI,
+  [migrate retired docs selections](MIGRATION.md#shared-documentation-guides) and [verify the runtime](#verify-the-runtime).
   Preview new configuration keys with `uv run devkit config template --print`. If the user wants the
   commented defaults added to the shared file, run `uv run devkit config template`. It preserves existing
   lines. Review the effective settings with `uv run devkit config show`.
-- Preview `uv run devkit sync --dry-run`. If a shared guide conflicts, [preserve project additions](MIGRATION.md#shared-documentation-guides)
+- Preview `uv run devkit sync --dry-run`. With docs, [review proposed starters](#create-the-initial-project-documents).
+  If a shared guide conflicts, [preserve project additions](MIGRATION.md#shared-documentation-guides)
   and repeat the preview. Run `uv run devkit sync` and review the receipt, managed block,
   [shared guides](#maintain-shared-guides), starters and [native projections](install/new-repository.md#4-ignore-the-native-projections).
   Finish with [step 5](#step-5-verify-and-report). A fresh clone uses the locked restore instead.
