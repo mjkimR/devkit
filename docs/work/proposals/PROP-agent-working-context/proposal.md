@@ -2,7 +2,7 @@
 id: PROP-agent-working-context
 title: Recover each agent’s task notes after compaction
 summary: Let each agent recover its own decisions, evidence and next action without remembering a task ID.
-status: draft
+status: reviewing
 created_at: 2026-12-31
 target_area: distribution/
 priority: high
