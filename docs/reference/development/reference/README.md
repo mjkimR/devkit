@@ -18,6 +18,7 @@ distribution that ships the module. A package without a module reference links i
 | Module | Wheel | Reference | Contract or structure |
 | --- | --- | --- | --- |
 | `devkit_dist.features.distribution` | `devkit-dist` | [Distribution](distribution.md) | `CAP-DIST-manifest-spec`, `ARCH-05-4-distribution-components` |
+| `devkit_dist.features.project` | `devkit-dist` | [Working context](working-context.md) | `CAP-DIST-working-context` |
 | `devkit_dist.features.host` | `devkit-dist` | [Host](host.md) | `CAP-HOST-lifecycle-observation` |
 | `devkit_dist.features.search` | `devkit-dist` | [Search](search.md) | `CAP-SRCH-document-search` |
 | `devkit_agt.features.rules` | `devkit-agt` | [Rules](rules.md) | `CAP-GOV-rules-engine`, `CAP-GOV-rule-authoring` |
