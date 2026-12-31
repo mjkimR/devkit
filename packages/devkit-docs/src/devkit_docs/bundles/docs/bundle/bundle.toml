@@ -143,6 +143,12 @@ source = "rules/code_entrypoints"
 
 
 [[assets]]
+id = "docs-entrypoint"
+kind = "rule"
+source = "rules/docs_entrypoint"
+
+
+[[assets]]
 id = "document-summary"
 kind = "rule"
 source = "rules/document_summary"
@@ -224,6 +230,7 @@ assets = [
     "id-convention",
     "spec-format",
     "traceability-link",
+    "docs-entrypoint",
     "document-summary",
     "steering-documents",
     "ux-links",
@@ -235,4 +242,4 @@ assets = [
 ]
 
 [presets.docs-skeleton]
-assets = ["docs-skeleton"]
+assets = ["docs-skeleton", "docs-entrypoint"]

@@ -29,11 +29,12 @@ document and history in Git. Avoid duplicating those results in README tables.
 Keep current behavior and structure in the Living Spec. In Adaptive projects, update
 `.devkit/adaptive-dev.md` in place with unfinished work, recovery details and the next action.
 Keep detailed execution logs in local artifacts. Save raw sources, significant observations and their limits
-in [Materials](reference/materials/README.md).
+in `reference/materials/README.md`.
 
 ## Where to write
 
-Paths below are relative to the docs root. Create a missing directory when its first document is needed.
+Paths are relative to `docs/` and include optional guides. Run `uv run devkit docs skeleton`
+to see which files this project uses.
 The skeleton creates starting files only where absent. Later syncs preserve project edits.
 
 ### Direction
@@ -42,22 +43,22 @@ The skeleton creates starting files only where absent. Later syncs preserve proj
 | --- | --- | --- |
 | `direction/steering/<topic>.md` | State an agreed project goal in plain prose, such as “Keep checkout usable with a keyboard.” No ID or header is required. Put scoped values under `direction/steering/<area>/`. | Steering documents in `living-spec-writing` |
 | `direction/intents/<area>/<key>.md` | Record a recurring human trade-off, its scope, cost and basis. Check `uv run devkit docs choices --owner <ID>` before asking again. | `intent.md` |
-| `direction/decisions/` | Preserve an adopted technical choice and rejected alternatives when the rationale would otherwise be lost. | [Decision guide](direction/decisions/README.md) and `decision.md` |
+| `direction/decisions/` | Preserve an adopted technical choice and rejected alternatives when the rationale would otherwise be lost. | `direction/decisions/README.md` and `decision.md` |
 | `direction/invariants/<area>/INV-<slug>.md` | Collect all rules deciding one shared state or result. For example, when several features enforce the same order eligibility policy, give it one owner. | `invariant.md` and `invariant-writing` |
 
 ### Behavior
 
 | Directory | Subject | Starting point |
 | --- | --- | --- |
-| **`behavior/usecases/`** | An actor's goal, success scenario, exceptions and acceptance examples | [Use cases](behavior/usecases/README.md) and `usecase.md` |
-| **`behavior/capabilities/`** | Feature scope, interface promises and rules for subjects without an invariant document | [Capabilities](behavior/capabilities/README.md) and `capability.md` |
-| **`behavior/ux/`** | UX Documents | [UX guide](behavior/ux/README.md) and `ux.md` for one screen, modal or panel and its interactions |
+| **`behavior/usecases/`** | An actor's goal, success scenario, exceptions and acceptance examples | `behavior/usecases/README.md` and `usecase.md` |
+| **`behavior/capabilities/`** | Feature scope, interface promises and rules for subjects without an invariant document | `behavior/capabilities/README.md` and `capability.md` |
+| **`behavior/ux/`** | UX Documents | `behavior/ux/README.md` and `ux.md` for one screen, modal or panel and its interactions |
 
 ### System
 
 | Path | When to write | Starting point |
 | --- | --- | --- |
-| `system/architecture/` | Describe system boundaries, components, runtime interactions and deployment. Start with goals and context. | [Architecture chapters](system/architecture/README.md) and `architecture-writing` |
+| `system/architecture/` | Describe system boundaries, components, runtime interactions and deployment. Start with goals and context. | `system/architecture/README.md` and `architecture-writing` |
 | `system/designs/<area>/DESIGN-<slug>/design.md` | Explain a mechanism with a worked example. For data read back later, include a datasheet with location, encoding, fields and ordering. | `design.md` |
 | `system/domain/<area>/DOMAIN-<slug>.md` | Distinguish concepts, identities, relationships and lifecycle states. Cite the rule owner for allowed transitions. | `domain.md` |
 
@@ -65,10 +66,10 @@ The skeleton creates starting files only where absent. Later syncs preserve proj
 
 | Path | What belongs here | Starting point |
 | --- | --- | --- |
-| **`reference/background/`** | Project topics with only `title` and English `summary` frontmatter. Keep project terms in `glossary.md` and search synonyms in `glossary.yaml`. | [Glossary](reference/background/glossary.md) |
-| `reference/development/` | Contributor commands, collaboration and automation. Put exact CLI or API syntax under `reference/development/reference/`. | [Setup](reference/development/setup.md), [workflow](reference/development/workflow.md), [CI](reference/development/ci-cd.md) and `reference.md` |
+| **`reference/background/`** | Project topics with only `title` and English `summary` frontmatter. Keep project terms in `glossary.md` and search synonyms in `glossary.yaml`. | `reference/background/glossary.md` |
+| `reference/development/` | Contributor commands, collaboration and automation. Put exact CLI or API syntax under `reference/development/reference/`. | `reference/development/setup.md`, `reference/development/workflow.md`, `reference/development/ci-cd.md` and `reference.md` |
 | `reference/operations/OPS-<slug>.md` | Route symptoms and evidence to the existing recovery instructions. Describe how to recognize normal operation. | `operations.md` |
-| `reference/materials/` | Raw observations, reports and experiments | [Materials](reference/materials/README.md) |
+| `reference/materials/` | Raw observations, reports and experiments | `reference/materials/README.md` |
 | `reference/knowledge/<topic>/` | Verified reusable findings, sources and limits. Curate only on request or in a workflow that enables it. | `knowledge.md` or `knowledge-glossary.md` |
 
 ### Work and history

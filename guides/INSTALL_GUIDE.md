@@ -283,6 +283,20 @@ using the following paths. Leave the managed originals untouched.
 Fill in the frontmatter. List the capability ID in the use case's `capabilities` and the use case ID
 in the capability's `usecases`. Replace placeholders and remove authoring comments in completed drafts.
 
+### Repair missing guides and review template changes
+
+Run `uv run devkit docs skeleton` after installation or an upgrade. It reads starters from the installed
+`devkit-docs` package offline. On older pins, check `uv run devkit docs --help` and use the installed
+seed directory above if the command is unavailable.
+
+- With `docs:core`, review missing READMEs in populated areas. Run `uv run devkit docs skeleton --fix`
+  to create them. Keep `.devkit/docs-skeleton.json` with the new guides so teammates share their original hashes.
+- With `docs:docs-skeleton`, preview `uv run devkit sync --dry-run` and run `uv run devkit sync` to restore
+  missing files and add new defaults. Check the other planned sync changes first.
+- Use `uv run devkit docs skeleton --diff` locally. Copy useful additions into the project's own language
+  and preserve local examples and links. Treat unknown origins as project work. Keep Steering instructions
+  under project control.
+
 ## Step 5: Verify and report
 
 ```bash
@@ -357,6 +371,8 @@ upgrade below. Projects using neither can keep development absent.
 - Preview `uv run devkit sync --dry-run`, then run `uv run devkit sync`. Review the receipt, managed
   block, seeds and [native projections](install/new-repository.md#4-ignore-the-native-projections).
   Finish with [step 5](#step-5-verify-and-report). A fresh clone uses the locked restore instead.
+
+Review project-owned starters using [the comparison steps](#repair-missing-guides-and-review-template-changes).
 
 ## Personal checkout preferences
 

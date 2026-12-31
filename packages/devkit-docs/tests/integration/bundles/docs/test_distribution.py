@@ -29,6 +29,7 @@ RULES = {
     "id-convention",
     "spec-format",
     "traceability-link",
+    "docs-entrypoint",
     "document-summary",
     "steering-documents",
     "ux-links",
@@ -55,6 +56,8 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
     assert bundle.auto_select and bundle.name == "docs" and bundle.default_preset == "core"
     assert {a.id for a in bundle.assets if a.kind == "rule"} == RULES
     assert len([a for a in bundle.assets if a.kind == "instruction"]) == 16
+    assert "docs-entrypoint" in bundle.select(["core"])
+    assert "docs-entrypoint" in bundle.select(["docs-skeleton"])
     assert not {"docs-skeleton"} & set(bundle.select(["core"]))
     assert {p.stem for p in (BUNDLE / "templates").glob("*.md")} == {
         "adaptive-spec",
@@ -108,7 +111,9 @@ def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> No
     materials = (seed.parent / "reference/materials/README.md").read_text()
     assert "git ls-files -- docs/reference/materials/" in materials
     assert "An unchanged pass needs no new entry" in materials
-    for link in re.findall(r"\]\(([^)]+)\)", guide):
+    guides = re.findall(r"`([^` ]+/README\.md)`", guide)
+    assert guides
+    for link in guides + re.findall(r"\]\(([^)]+)\)", guide):
         assert (seed.parent / link).is_file(), link
     templates = tmp_path / ".devkit/managed/docs/templates"
     for kind in ("capability", "usecase", "ux", "decision", "intent", "invariant", "design", "domain", "operations"):

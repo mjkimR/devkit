@@ -57,7 +57,13 @@ def tool_json(tool: ToolRecord) -> dict[str, str]:
 
 
 def seeded_json(seeded: tuple[SeededRecord, ...]) -> list[dict[str, str]]:
-    return [{"bundle": item.bundle, "id": item.id, "path": item.path} for item in seeded]
+    records = []
+    for item in seeded:
+        record = {"bundle": item.bundle, "id": item.id, "path": item.path}
+        if item.baseline_sha256 is not None:
+            record["baseline_sha256"] = item.baseline_sha256
+        records.append(record)
+    return records
 
 
 def overrides_json(overrides: Mapping[str, Mapping[str, OverrideRecord]]) -> dict[str, dict[str, dict[str, str]]]:
