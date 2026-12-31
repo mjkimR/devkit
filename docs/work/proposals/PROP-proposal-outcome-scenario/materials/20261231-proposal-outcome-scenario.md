@@ -129,8 +129,8 @@ leaving missing inputs unresolved. These are design dependencies to check, not o
 ## Planning replay at `de25e7293`
 
 I followed the checks at `c2feda1cf` on paper. The code and test above supply the conditions.
-I did not run a host or the historical test suite. The separate Development branch carries
-`SPEC-agent-working-context` at `fab511797`. This replay makes no finding about that later design.
+I did not run a host or the historical test suite. The later Development revision
+`fab511797` contains `SPEC-agent-working-context`. It was outside the historical replay.
 
 **Withhold the prepared proof.** A Host with only its checkout, stable thread and general guidance
 can identify its Git paths and thread. Even knowing that its slot is `host`, it lacks the original
@@ -187,3 +187,13 @@ acceptance section using `packages/devkit-development/src/devkit_spec/features/p
 at `de25e7293`. The three IDs and trimmed scenario text matched exactly. The purpose went to the
 problem statement. No handoff command ran. A mixed non-goals and acceptance heading would place
 the example in the carried contract instead. Keep the decisive condition under Acceptance Criteria.
+
+### Later documentation check
+
+At `2b09484d1`, `SPEC-agent-working-context` recorded the P3 as resolved in
+`envelopes/reverify-01.yaml:22–26`. The distribution reference at
+`docs/reference/development/reference/distribution.md:143–159` separates Git and shell values
+from evidence a handoff must supply. It explicitly tells a Host that the note cannot supply its
+forgotten task ID. This closes the documentation gap. The confirmed read still relies on that
+external source. The same revision of the selection and reminder drafts changed the dependency
+references only. An overview needs a verified route and a reminder supplies no assignment evidence.
