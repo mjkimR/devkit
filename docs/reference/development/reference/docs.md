@@ -61,21 +61,26 @@ raw benchmark in Materials. Explain the verified result in Knowledge with the ex
 revision and limits. Check a published result against its own conditions before combining them.
 
 ```bash
-uv run devkit docs list knowledge --topic animation
+uv run devkit docs search "character feet shift after trimming transparent sprite margins" \
+  --query "how to keep animation frames aligned when cropping sprites" \
+  --kind knowledge --limit 5 --explain
+uv run devkit docs terms pivot
+uv run devkit docs show 'KN-animation-glossary#pivot'
+uv run devkit docs resolve 'KN-animation-glossary#pivot' MAT-trim-trial --format json
+uv run devkit docs refs 'KN-animation-glossary#pivot' --direction in
 uv run devkit docs knowledge
+uv run devkit docs list knowledge --topic animation
 uv run devkit docs terms pivot --topic animation
-uv run devkit docs search "여백을 자르면 발이 흔들림" --kind knowledge --topic animation \
-  --query "feet shift after trimming transparent sprite margins" --limit 5 --explain
-uv run devkit docs resolve KN-animation-glossary#pivot --format json
-uv run devkit docs show KN-animation-glossary#pivot
-uv run devkit docs refs KN-animation-glossary#pivot --direction in
 ```
 
 Use the project or registered package docs root. Copy `.devkit/managed/docs/templates/knowledge.md`
 for a page or `.devkit/managed/docs/templates/knowledge-glossary.md` for a topic's short definitions.
 Save under `reference/knowledge/<topic>/` as `KN-<slug>.md` or `glossary.md`. Choose a lowercase,
 hyphen-separated topic other than `materials`. The list filter takes knowledge alone.
-Explicit knowledge reads can reuse an exact memo without writing one.
+To trace a citation, resolve the exact Knowledge address with the Material IDs from the evidence row.
+This keeps the entire call read-only even on error. Check the actual row and cited passage at the stated
+revision. Resolving both paths alone cannot establish a citation. A standalone Material lookup can create
+or refresh the ordinary transient parse memo (`CAP-DOCS-document-model#memo-writes`).
 
 Use `knowledge` for `[TOPIC]` counts and `terms` for `[TERM]` rows, or request JSON `topics`
 and `terms`. Both follow list namespace selection and accept `--limit` (20 by default,
@@ -90,7 +95,11 @@ The `id` identifies the parent file. Check `section`, `line` and `reason` to see
 match came from. A dense result points to metadata for the whole sense. With `--explain`,
 `[ADDITION]` lines or JSON query `additions` show each added term and its origin.
 Project spellings take priority. A spelling shared across senses adds no Knowledge alternatives
-until you narrow the selection. Supply a rewrite when the source uses a different language.
+until you narrow the selection. Before broad file searches, start with a neutral English rewrite.
+Use `--query` for a distinct English formulation of the same question, even for English input.
+Only when permitted and useful for an exact match, add the relevant original fragment with another
+`--query`, for example a registered local term or error message.
+For known addresses, go directly to the source.
 Use the declared choice route below for governing decisions.
 
 Fill in English `id`, `type`, `title`, `summary`, `when` and optional `terms`, `related` and `aliases`.

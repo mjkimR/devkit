@@ -1,0 +1,25 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T13:15:20.255795Z'
+status: completed
+summary: The five listed targets match guidance and tests. One P1 remains because the generic Scout discovery obligation has no target in its owning capability.
+findings:
+- issue: The generic Scout's Knowledge discovery behavior has no target in its owning capability.
+  evidence: bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/scout.md:35-43 and bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py:124-140 require first search. docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md:52-61 assigns this to CAP-DIST-agent-projections, whose generic clauses at lines 121-166 omit it. reconcile.md:4-14,35-39 covers only other owners.
+  failure_condition: A generic Scout with no separate role or development context can omit Knowledge lookup on a permitted terminology or pattern question and still satisfy every recorded target.
+  suggested_action: Add a generic Scout rule to CAP-DIST-agent-projections referencing CAP-DOCS-docs-bundle#knowledge-lookup-guidance, the projection test and role, permission, early return, metadata and portability limits. Add that target to reconcile.md.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh independent reviewer under emulated Codex boundaries, fixed cwd and Git paths, caller snapshots unchanged. No outside project reads, probes, edits or Git writes.
+unverified_areas:
+- Reviewer did not rerun checks or observe live readers. Consumer references were inspected directly.
+checks:
+  scope: PASS Confirmed 25 changed paths, five targets, owners, guidance, tests and HEAD
+  tests: SKIP Caller reports 11863 passed, 24 skipped, 185 focused tests and 85 model cases at f636b85b2c0b713763bfab8672532417f8896203 in envelopes/reverify-01.yaml
+  lint: SKIP Caller reported lint, type, sync and rules clean at f636b85b2c0b713763bfab8672532417f8896203 in envelopes/reverify-01.yaml
+diff_scope:
+  base: 405290fa624937e888a041b0e2802b9a8069d840
+  head: 62f4e438190d8eae728f1cdf01558454d47c3101

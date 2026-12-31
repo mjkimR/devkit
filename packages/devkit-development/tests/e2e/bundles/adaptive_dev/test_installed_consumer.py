@@ -343,6 +343,21 @@ def test_installed_adaptive_dev_with_spec(tmp_path: Path, installation: Installa
             "docs": json.loads(consumer.cli("get-context", "docs"))["constitution"],
         },
     )
+    first_query = (
+        'uv run devkit docs search "<neutral English rewrite>" --query "<distinct English alternative>" '
+        "--kind knowledge --limit 5 --explain"
+    )
+    for key in ("docs/AGENTS.md", "development/AGENTS.md"):
+        assert first_query in rendered[key] and "knowledge-usage" in rendered[key], key
+        assert "prior observations or experiments in this repository alone" in rendered[key]
+    # Global Scout installations have no workspace command. The project supplies it when available.
+    scout = rendered["essential/subagents/scout.md"]
+    assert "knowledge-usage" in scout and first_query.removeprefix("uv run devkit docs search ") in scout
+    assert "repository-only assignment" in scout and "uv run devkit" not in scout
+    usage = rendered["docs/instructions/knowledge-usage.md"]
+    assert "uv run devkit docs resolve '<address>' MAT-example" in usage
+    assert "Only when exact wording helps and disclosure is permitted" in usage
+    assert "original fragment as another `--query`" in usage
     assert "knowledge-usage" in context["constitution"]
     assert "knowledge-writing" in context["constitution"]
     assert "only on explicit user request" in context["constitution"]

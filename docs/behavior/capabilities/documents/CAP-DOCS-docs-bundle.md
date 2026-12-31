@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-docs-bundle
 title: Docs Bundle
-summary: "The docs:core bundle ships read-only Knowledge lookup and curation guidance for user requests and explicitly enabled workflows, plus writing instructions, rules, templates and the doc-writer role. The optional docs-skeleton preset seeds missing files."
+summary: "The docs:core bundle guides agents through Knowledge search with two English rewrites, source verification, assessment of benefits and harms for the task, and authorized curation. It ships writing instructions, rules, templates and the doc-writer role, with optional seeding through docs-skeleton."
 area: documents
 status: active
 created_at: 2026-12-09
@@ -35,6 +35,9 @@ Applies: global/intent/documents-in-development
 
 Scope: all
 Applies: global/intent/docs-knowledge
+
+Scope: all
+Applies: global/intent/english-search
 
 ## 2. Scope & Boundary
 
@@ -129,21 +132,31 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
    `CAP-DOCS-document-model#knowledge-header`.
 
 6. **Knowledge cue**: The docs context MUST direct readers with an open question about an internal or external finding
-   to read-only lookup and authors to `knowledge-writing` for curation only on user request or at a workflow step
+   to read-only Knowledge search before broad file scans and authors to `knowledge-writing` for curation only on user request or at a workflow step
    that explicitly enables automatic curation.
    Without either trigger, lookup and reuse produce neither Knowledge edits nor unsolicited curation candidates.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
-7. **Knowledge lookup guidance**: The `knowledge-usage` instruction MUST demonstrate a bounded
-   Knowledge-only lookup combining a reported symptom with a neutral English rewrite.
+7. **Knowledge lookup guidance**: For discovery within scope, the docs context and `knowledge-usage` MUST
+   show a Knowledge-only search with two agent-written English queries by default, explanations
+   and a limit of five hits. Even for English input, follow a neutral rewrite with a distinct
+   formulation of the same question using different terms or a different perspective.
+   Only when exact wording helps and disclosure is permitted, the agent may append the relevant
+   original fragment as another query (`ADR-knowledge-english-queries`).
+   Discovery includes prior observations and experiments within a repository-only assignment.
+   Settled questions, direct checks of current state and known addresses need no discovery search.
+   Project choices follow owner metadata and references even on retry.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 8. **Sense selection**: WHEN a spelling has several meanings, `knowledge-usage` MUST direct
    readers to compare accessible meanings before narrowing by topic and following the selected address.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 9. **Source applicability**: WHEN an agent applies an explanation, `knowledge-usage` MUST direct
    it to check the supporting passage, version, assumptions and exceptions against the task.
+   For Material citations, resolve the exact Knowledge address and cited IDs together under
+   `CAP-DOCS-document-lookup#knowledge-reads`. Check the evidence row to establish the citation.
    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 10. **Evidence gaps**: IF a Knowledge claim is missing, disputed or stale, THEN `knowledge-usage`
    MUST distinguish what the available sources support from what remains to investigate within scope.
+   If lookup is unavailable or results remain empty, report the gap and continue permitted independent work.
     Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 11. **Knowledge placement**: WHEN curation is requested or explicitly enabled, `knowledge-writing` MUST direct
     authors to search permitted namespaces and topics for a matching sense to update in place before
@@ -166,6 +179,19 @@ the SDD context in `.devkit/managed/development/context/sdd.md`, selected throug
 17. **Incomplete curation**: IF lookup, evidence or authority for the entire requested or enabled change is missing,
     THEN `knowledge-writing` MUST direct authors to return an unsaved candidate with the proposed change,
     destination, permitted source, limits and gap without partial edits.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+18. **Effectiveness claims**: WHEN an authorized writer describes a benefit, harm or comparative advantage,
+    `knowledge.md` and `knowledge-writing` MUST prompt the writer to explain beside the claim how strongly
+    the evidence supports it under the tested conditions.
+    The instruction covers the actual comparison or its absence, observed outcomes, known costs, contrary
+    results and unmeasured effects. Claims can share an explanation when support and limits coincide.
+    Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
+19. **Transfer to the task**: WHEN a reader considers a finding as grounds for recommending a method,
+    `knowledge-usage` MUST direct the reader to explain how far the evidence supports the intended outcome
+    given the available alternative and fixed constraints.
+    Separate observations from local predictions. Identify unchecked assumptions and the smallest comparison
+    that could resolve a gap affecting the recommendation. Adoption stays with the project owner under
+    `CAP-DOCS-documentation-ownership#adoption-boundary`.
     Test: `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`.
 
 ### 3.3 Installed layout

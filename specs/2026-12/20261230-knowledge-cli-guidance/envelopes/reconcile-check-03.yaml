@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T13:22:13.453369Z'
+status: completed
+summary: 'Closes reconcile-check-02 #1. The implementer rechecked all six targets. Both evidence gaps and generic Scout text now cover unavailable or empty lookup, reporting and independent work. The Scout owner added for reconcile-check-01 #1 remains in scope. Query, permissions and citation behavior agree with the shipped guidance.'
+findings: []
+assumptions:
+- Medium self-verification after the second independent review. Applied the requested fallback wording in both named targets, its reviewed digest and the reconciliation record only. No behavior or scope change.
+checks:
+  scope: PASS Six modified Living Spec paths exactly match the six targets. No delivered planned rule remains. No extra entrypoints apply.
+  tests: PASS 185 focused checks including installed consumer and 85/85 development context model runs
+  lint: PASS lint-check, check, sync --check and rules on the Unit and changed documents
+diff_scope:
+  base: 405290fa624937e888a041b0e2802b9a8069d840
+  head: ae58eb827da57a953170b0ebf1f785855fb31231

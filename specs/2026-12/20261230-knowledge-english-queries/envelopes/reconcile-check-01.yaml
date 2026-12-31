@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T14:16:12.624553Z'
+status: completed
+summary: Verified CAP-DOCS-docs-bundle, CAP-HARN-agent-guidance, UC-find-the-right-documents, ADR-knowledge-english-queries, global/intent/english-search and docs reference against guidance and tests. English pair, permitted exact fragment, Scout exceptions, read-only reuse and other search freedoms agree.
+findings: []
+assumptions:
+- User decision covers the Knowledge discovery default only.
+- Fresh Codex reviewer, emulated scope and read-only commands in assigned worktree. Matching pre/post snapshots. No outside project reads or edits reported.
+unverified_areas:
+- Example checks inputs and votes only. No retrieval quality measurement.
+checks:
+  scope: PASS HEAD verified. All 23 paths inside 18 declared files or Unit. Six docs exactly match reconcile.md.
+  reflection: PASS Docs bundle lines 126–152, harness 309–315, agent projections 177–182, delivery roles 101–104 and essential bundle 431–455 and 517–520 agree. No delivered planned marker or unsupported exclusion.
+  provenance: PASS Only review-01.yaml and reconcile.md changed after a2f4b09facd7994c4b89edb7b18dd18abaf87cd1.
+  tests: SKIP envelopes/review-01.yaml at a2f4b09facd7994c4b89edb7b18dd18abaf87cd1 reports 95 targeted and 85 model passes, one path-dependent full-suite failure and 38 passing tests on module rerun.
+  lint: SKIP envelopes/review-01.yaml at a2f4b09facd7994c4b89edb7b18dd18abaf87cd1 reports lint, check and CI rules passed.
+diff_scope:
+  base: 3fde03d148d398218960643cc02dc64efcf3d6cb
+  head: bc05d2bd9508be7f3898de57f39d2bc785c2a810

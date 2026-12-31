@@ -1,0 +1,9 @@
+request: return:build-verify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: build-verify
+note: Installed consumer and source coverage exposed three stale inventory spans.
+  The Host authorized those exact fixture changes.
+by: host
+at: '2026-12-30T14:58:51.348802Z'

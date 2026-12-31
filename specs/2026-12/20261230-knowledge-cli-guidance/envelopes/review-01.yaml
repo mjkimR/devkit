@@ -1,0 +1,26 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T13:01:48.530623Z'
+status: completed
+summary: REVISE. The generic Scout trigger misses standalone terminology and pattern questions in AC-01. AC-02 and AC-03 hold across the guidance, lookup implementation and tests. No existing checks were loosened.
+findings:
+- issue: The generic Scout's search-first condition omits unfamiliar terms and patterns covered by AC-01.
+  evidence: specs/2026-12/20261230-knowledge-cli-guidance/spec.md:35-43 includes authorized generic Scouts. bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/scout.md:32-38 scopes the instruction to prior observations, experiments, methods or symptoms. bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py:124-139 misses both triggers.
+  failure_condition: A Scout with permitted project docs but no separate role file or development context can start with file scans for the meaning of pivot in sprite placement because no listed trigger applies.
+  suggested_action: Include unfamiliar terms and patterns in the generic Scout trigger and projected prompt test. Preserve the project-supplied command, role limits and early return.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh emulated Codex reviewer. Absolute cwd and Git paths, unchanged caller tree, HEAD and index snapshots. No outside project reads, probes, edits or Git writes.
+- Compared the 22 committed paths with the initial plan at 8f2c83a25e344c079a011967ddcead9434eb9ea6. Portable Scout arguments and the current-state distinction preserve intent.
+unverified_areas:
+- The reviewer relied on caller checks and two reported live readers without observing a terminology-only Scout.
+checks:
+  tests: SKIP Caller reported 11863 passed, 24 skipped, 185 focused passes and 85/85 model checks at 91b3a485e416aa57723c604001b1d17c74eb5266
+  lint: SKIP Caller reported lint, type, sync and CI rules passed at 91b3a485e416aa57723c604001b1d17c74eb5266
+  scope: PASS Reviewed HEAD, committed diff, initial plan, task boundaries, decisions, rules and lookup implementation
+diff_scope:
+  base: 405290fa624937e888a041b0e2802b9a8069d840
+  head: 91b3a485e416aa57723c604001b1d17c74eb5266

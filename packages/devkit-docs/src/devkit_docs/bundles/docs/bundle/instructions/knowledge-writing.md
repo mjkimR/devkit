@@ -22,6 +22,13 @@ For a team benchmark, keep the raw run there even when no explanation follows.
    Check incoming citations with `uv run devkit docs refs '<address>' --direction in` through the last page.
 3. For internal or external findings, verify each claim against a passage or result accessible to readers.
    Record its revision, conditions and limits. Distinguish observations from inferences and demonstrated causes.
+   Cite a definition or requirement directly. A clause alone gives no evidence that compliance reduces defects.
+   Treat a successful run as evidence of feasibility under the tested conditions. Improvement needs a comparison.
+   For a benefit, harm or comparative advantage, explain beside the claim how strongly the evidence supports it and why.
+   Name the conditions, the alternative actually tested and the observed outcomes, including known costs and harms.
+   Say when a comparison is missing. Distinguish an unmeasured outcome from a measured one showing no difference.
+   For contrary results, give each trial's evidence and limits and identify the unresolved disagreement.
+   Even for one passage, group claims only when their support and limits match.
    For a local trial, cite the retained material by ID and passage, including the check and observed result.
    Conversation alone cannot support an evidence row.
    Keep project adoption decisions with their owners.

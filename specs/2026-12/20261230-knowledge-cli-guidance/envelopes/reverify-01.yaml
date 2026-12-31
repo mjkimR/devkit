@@ -1,0 +1,24 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T13:11:55.623837Z'
+status: completed
+review: review-01.yaml
+summary: PASS. The implementer verified the requested Scout trigger and projection test. All three hosts failed the added term and pattern assertion before the fix and passed after it. The role, early return, permissions, generic portability and project decision route remain intact.
+findings:
+- issue: The generic Scout's search-first condition omits unfamiliar terms and patterns covered by AC-01.
+  evidence: specs/2026-12/20261230-knowledge-cli-guidance/spec.md:35-43 includes authorized generic Scouts. bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/subagents/scout.md:32-38 scopes the instruction to prior observations, experiments, methods or symptoms. bundles/devkit-essential/tests/integration/bundles/essential/test_generic_subagents.py:124-139 misses both triggers.
+  failure_condition: A Scout with permitted project docs but no separate role file or development context can start with file scans for the meaning of pivot in sprite placement because no listed trigger applies.
+  suggested_action: Include unfamiliar terms and patterns in the generic Scout trigger and projected prompt test. Preserve the project-supplied command, role limits and early return.
+  resolution: resolved
+  severity: P1
+assumptions:
+- Medium self-verification of the exact review fix with only its reviewed source span and sync receipt alongside the named files. No scope expansion.
+checks:
+  tests: PASS 185 focused including wheel and host projections. Full affected selection 11863 passed, 24 skipped
+  lint: PASS just lint-check, just check, rules check --ci --base main, sync --check
+  model: PASS 85/85 with no unexpected outcomes
+diff_scope:
+  base: 0e4816b1ecb5aa2b268485979046cdcd38c944e1
+  head: f636b85b2c0b713763bfab8672532417f8896203

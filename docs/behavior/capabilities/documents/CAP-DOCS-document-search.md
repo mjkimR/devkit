@@ -28,6 +28,9 @@ Applies: global/intent/spec-history
 Scope: all
 Applies: global/intent/documents-in-development
 
+Scope: all
+Applies: global/intent/english-search
+
 ## 2. Scope & Boundary
 
 - **In-Scope**: candidate and topic selection, Knowledge address evidence, field policy, pinning, glossary expansion, mode selection, the command's
@@ -37,7 +40,7 @@ Applies: global/intent/documents-in-development
   - Embedding titles, areas or bodies for ordinary whole-document search. Scope Excluded: only the ID and the `summary` go to the dense ranking.
     Rationale: on benchmark documents (Korean titles and bodies, English paraphrase queries) hybrid MRR was 0.54 with
     ID, title and area embedded, 0.70 with the ID alone and 0.81 with ID and summary; embedding whole bodies ranked
-    below the ID alone. When to Reconsider: a multilingual embedding model in devkit's search extra.
+    below the ID alone.
   - A persistent search index. Scope Excluded: candidates are read from the document index on every call.
 
 ## 3. Business Rules & Policies

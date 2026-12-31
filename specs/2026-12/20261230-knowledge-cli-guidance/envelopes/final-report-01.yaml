@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T13:23:41.666142Z'
+status: completed
+summary: Verified search before broad scans, English rewrites, exact-address citation checks and the standalone Material memo distinction. All six documentation targets agree. Both Host probes used the Knowledge CLI and original Materials after the repository-only clarification.
+findings: []
+assumptions:
+- Generic Scout uses the project-supplied command to preserve global installation. Full commands in the two contexts rose from zero to two. Matching argument templates rose from zero to three.
+- Host observed two readers at 91b3a485e before the final terminology cue. This sample does not guarantee agent behavior. Later work preserved that route and added a regression for unfamiliar terms and patterns.
+checks:
+  tests: PASS just test-affected --base main --tier all -- -n 4 selected full at f636b85b2c0b713763bfab8672532417f8896203, 11863 passed and 24 skipped. After documentation and reviewed digest updates, 185 focused checks passed at ae58eb827da57a953170b0ebf1f785855fb31231.
+  build: PASS installed wheel consumer and development context model 85/85 at ae58eb827da57a953170b0ebf1f785855fb31231
+  lint: PASS just lint-check, just check, sync --check, rules check --ci --base main and wave check sequential
+diff_scope:
+  base: 405290fa624937e888a041b0e2802b9a8069d840
+  head: 0d61d305544d9d28a7a9b3b6be2d8d6aa78c9237

@@ -185,16 +185,19 @@ it leaves findings unsaved. Installing the skill never enables automatic curatio
 
 ## Find missing guidance
 
-Try `$kit-docs-enrich failed imports` in Codex or `/kit-docs-enrich failed imports`.
-With no focus, the skill follows one path a reader uses. It works even in a repository without devkit or docs.
+Try `$kit-docs-enrich Intent for failed imports` in Codex or `/kit-docs-enrich drift in the import guide`.
+A kind, area, path, question or deliberate broad pass starts immediately. A broad pass samples one reader path.
+With just `/kit-docs-enrich`, you get one recommendation and a choice of focus before the review starts.
+The skill works without devkit or a docs directory. A Knowledge focus alone requests lookup only.
 
-For example, an operator may already have recovery instructions but no way to tell when to use them.
-The skill can suggest one row linking the error to those instructions. It also checks for recurring human
-decisions and verified findings that would save another investigation.
+The review shows up to five ranked groups across numbered fixes and open decisions. For example, it can offer
+to link an error to existing recovery steps and ask whether a retry exception should cover manual imports.
+You see what each choice changes. Ask for “details for 2” to inspect the sources and exact draft for that item.
 
-By default you get up to five ranked suggestions with sources and proposed wording. Zero is a useful result.
-Invocation alone makes no edits. Select the changes you want, for example, “Apply only item 2.”
-The agent rechecks the sources, follows your project workflow and tests whether the answer is now findable.
+Invocation alone leaves files untouched. “Apply all” covers only the displayed fixes.
+Use “apply except 2” or “only 2” to narrow the batch. Answering a question selects no fixes.
+You can authorize a specific repair up front, such as fixing broken links in one guide.
+The agent rechecks the sources, follows your project workflow and tests whether readers can find the answer.
 
 ## Structure and Verification
 
