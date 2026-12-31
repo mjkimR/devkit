@@ -10,6 +10,7 @@
 - As Host, for optional long-task notes or interrupted work, see `.devkit/managed/development/context/working-context.md`.
   After context loss on a distinct thread with read access, try `uv run devkit context refresh` without input even without a hook or remembered task ID. Verify original evidence before acting.
 - On change, notify affected delegates or hold affected work. Check any result, even late returns, against current instructions, scope, assumptions and evidence.
+  If a premise changes, flag dependent conclusions from open or closed work as uncertain before reuse or handoff until rechecked. Keep independently valid evidence.
 - As a delegate, after context loss have the Host confirm or reissue the brief before acting.
   On change reconcile the current brief, edits and external effects before the next affected action.
 - Preserve decisions, sources and open checks in the ordinary handoff.

@@ -207,8 +207,12 @@ def test_reload_keeps_the_active_task_and_workflow(
     assert not list(directory.glob("*.json"))
 
 
-def test_correction_route_does_not_depend_on_notes_or_compaction() -> None:
-    guidance = raw("AGENTS.md")
+@pytest.mark.contract("CAP-HARN-agent-guidance#retained-conclusions")
+def test_correction_route_does_not_depend_on_notes_or_compaction(synced_template: Path) -> None:
+    guidance = GetContext().execute(synced_template, "development").constitution
+    assert guidance
+    assert_rule(guidance, "premise changes", "closed work", "uncertain", "before reuse or handoff", "rechecked")
+    assert_rule(guidance, "dependent conclusions", "independently valid evidence")
     assert_rule(guidance, "notify affected delegates", "any result", "late", "scope", "assumptions", "evidence")
     assert_rule(guidance, "delegate", "before the next affected action", "current brief", "edits and external effects")
     guide = raw(GUIDE)
