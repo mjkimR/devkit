@@ -26,9 +26,14 @@ def test_context_loss_routes_to_a_current_brief_before_work() -> None:
         assert_rule(
             raw(path), "optional notes", DEPLOYED, "confirm or reissue", "context refresh --confirm", "read scope"
         )
+        assert_rule(raw(path), "context refresh` without input", "before acting")
     assert_rule(raw(PAYLOAD), "moonshot-designer", "without a reminder, note or receipt")
     assert_rule(raw(DELEGATION), "brief alone", "reader without access")
     guide = raw(GUIDE)
+    assert_rule(guide, "context refresh", "before reconstructing the task", "original evidence")
+    assert_rule(guide, "live request", "hold the work")
+    assert_rule(guide, "shared: true", "generation", "revision", "binding Host")
+    assert_rule(guide, "source assignment and version", "parent checkpoint", "Reread the destination")
     assert_rule(guide, "original task", "approach and origin", "never restart intake")
     assert_rule(guide, "optional", "no task", "no workflow record or approval")
 
@@ -187,9 +192,14 @@ def test_reload_keeps_the_active_task_and_workflow(
     config.write_text(original + f'\n[development]\napproach = "{other}"\n')
     before[config.relative_to(repo)] = config.read_bytes()
     confirmed = json.dumps(dict(**proof, confirmed=True)).encode()
+    reminder = notes.execute(repo, "refresh", b"")
+    assert reminder["brief"] == "Check" and task.items() <= reminder.items()
     assert notes.execute(repo, "refresh", confirmed, confirm=True)["brief"] == "Check"
     check_reload()
     assert record.read_bytes() == saved
-    record.unlink()
+    stop = {key: proof[key] for key in ("task_context", "project", "worktree", "request", "assignment")}
+    stop.update(host="host-thread", authorized=True, previous_caller="host-thread", stopped=True)
+    pair = notes.execute(repo, "retire", json.dumps(stop).encode(), preview=True)
+    assert notes.execute(repo, "retire", json.dumps(stop | pair).encode()) == {"retired": True}
     check_reload()
     assert not list(directory.glob("*.json"))

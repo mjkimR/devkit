@@ -12,7 +12,7 @@ plan: PLAN-context-selection
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
   - **Verification**: `uv run pytest packages/devkit-dist/tests -k "working_context or context_store or test_context"`
 
-- [ ] **Task 2**: Ship and verify recovery and close guidance in both approaches.
+- [x] **Task 2**: Ship and verify recovery and close guidance in both approaches.
   - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/working-context.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/delegation.md`, `packages/devkit-development/tests/integration/bundles/test_working_context.py`, `packages/devkit-development/tests/support/spec_support/context_spans.tsv`, `packages/devkit-development/README.md`, `packages/devkit-dist/README.md`, `.devkit/installation.json (sync output)`
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
   - **Verification**: `uv run pytest packages/devkit-development/tests/integration/bundles/test_working_context.py`

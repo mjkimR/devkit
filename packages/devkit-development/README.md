@@ -61,11 +61,13 @@ Each agent loads `uv run devkit get-context development` and only the selected a
 
 ## Recovering an assignment
 
-After context loss, reload `uv run devkit get-context development` and the original approach guidance.
+After context loss, reload `uv run devkit get-context development` first.
+With optional notes, run `uv run devkit context refresh` in the bound checkout before reconstructing the task.
+Reload the original approach and role guidance before acting.
 Obtain the current brief and verify the latest instruction against the request and live work before acting.
 The [recovery guide](src/devkit_spec/bundles/development/bundle/context/working-context.md) covers interrupted
 actions, handoff and optional local notes from the distribution command `uv run devkit context`.
-Bare `refresh` withholds private data. With independent confirmation and a distinct thread,
+A new binding lets a distinct Codex thread read its reminders. For older bindings,
 `refresh --confirm` can recover one assignment even if you lost its receipt.
 
 Keep enough evidence to resume from the existing SDD handoff or Adaptive current context in another checkout.

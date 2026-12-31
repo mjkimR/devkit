@@ -1,9 +1,13 @@
 # Recover an assignment
 
-1. After context loss, reload `uv run devkit get-context development` and the required approach and role guidance.
-2. Before acting, recover the current brief from the handoff. As a delegate, ask the Host to confirm or reissue it.
-   If using notes and you forgot the assignment, try `uv run devkit context refresh` without input.
-   Expect `CONTEXT_UNVERIFIED` (exit 2) and no private data. Use the confirmation below or the brief alone.
+1. After context loss, reload `uv run devkit get-context development`.
+   Within your read grant, run `uv run devkit context refresh` without input in the bound checkout before reconstructing the task.
+   Use the reminder to locate original evidence in the conversation, handoff or project records.
+   On `CONTEXT_UNVERIFIED` (exit 2), expect no private data and recover the brief independently.
+2. Before acting, reload the required approach and role guidance.
+   As a delegate, ask the Host to confirm or reissue the brief.
+   As Host, check the live request against the original conversation and surviving evidence.
+   If neither survives, request confirmation and hold the work.
 3. Independently match the project, live request, source worktree, active ownership and assignment to the original
    task and all its evidence. Keep its approach and origin through default changes.
    If evidence is missing or conflicting, hold dependent actions and report the gap. Never restart intake.
@@ -14,6 +18,14 @@
 Keep notes optional in both approaches. Use the ordinary handoff and repeat investigation where needed.
 Loading guidance, refreshing or skipping notes selects no task and creates no workflow record or approval.
 Treat a note or receipt as a hint. It proves no authority, ownership, completion or permission to retry.
+
+## Inspect your reminders
+
+1. Expect one detail or an overview grouped by original task. Check pending decisions and outstanding work.
+2. Filter the overview with `uv run devkit context refresh --tag research`.
+3. Inspect one name with `uv run devkit context refresh search`. For duplicate names add `--task-id` from the overview.
+   Request links with `--evidence` on one detail. Inspection selects no write target.
+4. Use the confirmed read below for an older binding until verified replacement.
 
 ## Confirm a read
 
@@ -45,13 +57,17 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
 
 ## Start or update optional notes
 
-1. As authorized Host, send the brief first. Bind a child only after it reports its distinct caller through the
-   handoff. Without that exchange or a read grant, keep the brief alone. Exclude brief-only designers.
+1. As authorized Host, send the brief first. Bind early in each permitted checkout.
+   Check the Host's shell ID and compare each child's distinct caller with the Host and siblings.
+   Use the spawn ID only where it identifies that child's shell. Otherwise obtain the ID from its early handoff.
+   Without a distinct caller or read grant, keep the brief alone. Exclude brief-only designers.
    If the batch forbids writes, use briefs alone until all readers finish and the comparison passes.
 2. For `uv run devkit context bind`, use the example's five common fields (`task_context`, `project`, `worktree`,
    `request`, `assignment`) plus `host` (observed Host thread), `authorized: true`, `caller`, `role`, `scope`,
    `name`, `completion` and `brief`. Give each child a separate assignment with role `reader` or `writer`.
-   Reserve assignment and role `host` for the Host's own thread. Send only the assigned caller its scoped receipt.
+   Use assignment `host` for the main Host note and separate keys for other Host work, all with role `host`.
+   Give each Host note a unique name within the task. Add optional `tags` as distinct nonblank strings.
+   Send only the assigned caller its scoped receipt. A new binding enables recovery without extra setup.
 3. As Host or permitted writer, checkpoint explicitly when useful before delegation, a pause or a change of direction.
    A reader never checkpoints. Keep the current decision and rationale at their source where authorized.
    For `uv run devkit context checkpoint`, add the last observed `generation`, integer `revision` and nonempty
@@ -63,6 +79,24 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
 5. On `CONTEXT_STALE`, confirm again and review the current result before deciding what still applies.
    Never retry a stale change blindly or recreate a missing binding with a checkpoint.
 
+## Report a shared thread
+
+1. If two actors report one ID in a checkout, withhold the child's grant before any lookup.
+2. If that ID already has access there, as the binding Host run `uv run devkit context bind` with the five
+   common fields, `host`, `authorized: true`, affected `caller`, current `generation`, `revision` and `shared: true`.
+   For a lost version use the stop and preview procedure below first.
+3. Expect both reads for that ID to stop across that checkout until its last binding is withdrawn.
+   If verification or reporting fails, stop using that route. Reissue briefs until verified replacement on distinct threads.
+
+## Close one investigation
+
+1. As Host, stop activity on that assignment and check each delegate's stop and authorized report.
+2. Preserve applicable conclusions, scope, rationale, source assignment and version, open checks and evidence links
+   in a permitted parent checkpoint or ordinary handoff. Reread the destination.
+3. Keep the assignment open for missing evidence or running work. Retire stopped children individually,
+   then the investigation by its exact task and assignment. Continue other assignments separately.
+4. After interruption, compare retained sources with each remaining binding before continuing.
+
 ## Interruptions, with or without notes
 
 1. As Host, verify the original task, request, source, actor and published owner where applicable before reconnecting.
@@ -71,7 +105,8 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
 2. Reuse a verified result. Report missing edits and uncertain effects and hold unsafe retries until reconciled.
    For example, if an unmerged file is absent, locate and verify the source before rerunning its test.
 3. Before replacing or retiring an assignment, independently confirm the previous caller has stopped and
-   recheck ownership and authorization. If the actor is still running or its status is unknown, stop that change.
+   recheck ownership and authorization. For your own Host note, verify that activity on that assignment has stopped.
+   For a delegate still running or whose status is unknown, stop that change.
 4. As authorized Host, to recover a lost version run `uv run devkit context bind --replace --preview` or
    `uv run devkit context retire --preview` with the five common fields, `host`, `authorized: true`,
    `previous_caller` and `stopped: true`. Expect only generation and revision.
