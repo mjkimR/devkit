@@ -3,6 +3,12 @@
 Use ADRs for lasting technical rationale missing from current contracts and Intent.
 A recurring human answer can stand in Intent alone. The selected development approach defines how decisions are revised and retained.
 
+For a project goal, use a short ID-free file in `docs/direction/steering/`.
+For a recurring trade-off, check `devkit docs choices --owner <ID>` and read `intent-writing`.
+Use `.devkit/managed/docs/templates/intent.md` for `docs/direction/intents/<area>/<key>.md`.
+When an ADR records an attributable human decision in force, cite its ID and clause in `Basis`.
+If attribution is unclear, follow the accepted ADR, report the gap and leave the Intent record unwritten.
+
 Keep no ADR catalog table in this README; tools discover ADRs from their frontmatter.
 
 ## Directory Layout & Naming Conventions

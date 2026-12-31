@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -102,6 +103,14 @@ def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> No
     assert not reference.startswith("---") and "| Code | Level | Condition | Fix |" in reference
     invoke(tmp_path, "add", "docs:docs-skeleton")
     seed = tmp_path / "docs/README.md"
+    guide = seed.read_text()
+    for link in re.findall(r"\]\(([^)]+)\)", guide):
+        assert (seed.parent / link).is_file(), link
+    templates = tmp_path / ".devkit/managed/docs/templates"
+    for kind in ("capability", "usecase", "ux", "decision", "intent", "invariant", "design", "domain", "operations"):
+        assert f"`{kind}.md`" in guide
+        assert (templates / f"{kind}.md").is_file()
+    assert not (seed.parent / "direction/steering/README.md").exists()
     seed.write_text(seed.read_text() + "\nProject-owned bytes.\n")
     expected = seed.read_bytes()
     invoke(tmp_path, "add", "development")

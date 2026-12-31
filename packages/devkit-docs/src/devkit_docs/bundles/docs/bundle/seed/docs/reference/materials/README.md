@@ -2,7 +2,11 @@
 
 Save raw material without deciding whether you need it or will reuse it.
 Keep reports, clippings and trial outputs in their original form.
-When you verify a reusable finding, explain it in Knowledge and cite the supporting passage.
+Keep project terms in `reference/background/glossary.md`. When the user requests curation or a
+workflow explicitly enables it, read `knowledge-writing`. In `docs/reference/knowledge/<topic>/`,
+use `knowledge.md` for a verified finding or `knowledge-glossary.md` for short definitions.
+Copy the template from `.devkit/managed/docs/templates/`. Cite the supporting passage and state the
+limits of the finding.
 
 ---
 

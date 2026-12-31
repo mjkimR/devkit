@@ -2,6 +2,16 @@
 
 Organize the architecture by arc42 chapter and use C4 diagrams to show each level of detail.
 
+Start with goals and context. Read `architecture-writing` before expanding the chapters.
+For a detail with its own lifecycle, read the corresponding writing instruction and copy its template
+from `.devkit/managed/docs/templates/`. For example, a file import can involve three different questions.
+
+| Question | Owner under `docs/` | Template |
+| --- | --- | --- |
+| How does the parser resume from a checkpoint? | `system/designs/<area>/DESIGN-<slug>/design.md` | `design.md` |
+| How do an import job and an attempt differ? | `system/domain/<area>/DOMAIN-<slug>.md` | `domain.md` |
+| Which evidence identifies a stalled import, and how can an operator confirm recovery? | `reference/operations/OPS-<slug>.md` | `operations.md` |
+
 When placement clarifies boundaries, embed a local SVG from `assets/` with a relative path and descriptive alt text.
 For runtime interactions, use a Mermaid sequence diagram to show who calls whom and in what order.
 

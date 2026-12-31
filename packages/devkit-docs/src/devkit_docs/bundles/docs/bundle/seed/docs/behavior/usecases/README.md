@@ -1,7 +1,7 @@
 # Use Cases
 
-A directory managing how each actor reaches a goal through the system: the main success scenario, its extensions,
-postconditions and concrete acceptance criteria.
+Describe one goal an actor would pursue independently. Keep the steps together even if they cross
+several features.
 
 ---
 
@@ -20,14 +20,18 @@ usecases/
 
 - File name is `UC-<slug>.md` and frontmatter `id` matches the file stem without sequence numbers.
 - Frontmatter `area` must match the parent directory name. Only `README.md` resides directly under `behavior/usecases/`.
-- Create a new area once 3 or more use cases cluster around the same goal area; before that, place use cases in the closest existing area. Moving a use case between areas only requires moving the file and updating `area`; the `id` remains unchanged.
+- Reuse a matching goal area or create one for the first use case. When moving a use case,
+  update `area` and relative links. Keep the `id` unchanged.
 - Conventions are checked by `RULE-id-convention`, and `devkit rules fix` aligns `id`, `area`, and H1 heading token to the path.
 
 ## 2. Authoring Principles
 
 `.devkit/managed/docs/instructions/usecase-writing.md` sets how to write the goal, steps, extensions, sequence
 diagram and acceptance scenarios.
-Link each capability listed in `capabilities:` back through its `usecases:`.
+Number the success steps. Attach each exception to the step where the outcome changes.
+For example, if step 2 checks the selected orders, extension 2a covers an empty selection.
+Give a concrete Given/When/Then example for the result. Cite the relevant UX element at the step
+where the actor uses it. Link each capability listed in `capabilities:` back through its `usecases:`.
 
 ---
 

@@ -1,6 +1,7 @@
 # Capabilities
 
-A directory managing the durable system capabilities (WBS Functional Decomposition) provided by the system.
+Describe what a feature guarantees, its scope and the interface its callers use.
+Read `capability-writing` in `.devkit/managed/docs/instructions/` before writing rules.
 
 ---
 
@@ -27,6 +28,13 @@ capabilities/
   ```
 
 ## 2. Authoring Principles
-1. Express supported guarantees with RFC 2119 keywords (`MUST`, `SHOULD`, `MAY`). Omit incidental behavior.
-2. List each `UC-<slug>` that depends on this capability in `usecases:` and link back through `capabilities:`.
+1. Keep interface commitments here. If the subject has an invariant document, list its ID in `invariants:`
+   and edit its behavior rules only there. Otherwise keep those rules in the capability.
+   For shared state or results, read `invariant-writing` before creating
+   `docs/direction/invariants/<area>/INV-<slug>.md` from `invariant.md`.
+2. Write one observable response per rule using EARS and an RFC 2119 keyword.
+   For example, “WHEN the export completes, the exporter MUST report the number of rows written.”
+   Give the rule a short bold name and cite its enforcing rule or test when available.
+   Mark a future rule `[planned]` or use `status: planned` for a wholly proposed contract.
+3. List each `UC-<slug>` that depends on this capability in `usecases:` and link back through `capabilities:`.
    If none depends on it, keep `usecases: []`.

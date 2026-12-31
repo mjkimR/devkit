@@ -1,42 +1,69 @@
-# Documentation Guide
+# Documentation guide
 
-Use the document formats to describe the implementation and choices the project retains.
+Start with one outcome a person can observe. For example, a merchant selects three orders and downloads a
+CSV. The use case covers selection and download. The capability promises which rows appear. A design explains
+how the exporter streams rows. Record each fact once and cite its owner elsewhere.
 
-## Where to file a delivery choice
+## First document
 
-Put shared project values in `direction/steering/` and area values in `direction/steering/<area>/`.
-Keep a feature's intent under `direction/intents/<area>/`. File an adopted rationale under
-`direction/decisions/` and an open proposal under `work/proposals/`.
+1. Run `uv run devkit get-context docs`. Use background summaries to choose which bodies to read before
+   a decision. Before framing design options, read every active Markdown file directly in
+   `docs/direction/steering/` in full, including `README.md` and free prose.
+2. Check `uv run devkit docs list` and the directory for guides without IDs. To find decisions, follow
+   `intent-writing` and start with `uv run devkit docs choices --owner <ID>`. For duplicate prevention
+   outside decision discovery, use `uv run devkit docs search "export"`. For a registered package, use its
+   `docs/packages/<name>/` root for local material.
+3. Choose the owner below. Read `document-writing`, `living-spec-writing` and the applicable instructions
+   in `.devkit/managed/docs/instructions/`. Copy the indicated file from `.devkit/managed/docs/templates/`
+   into the project. Edit the project copy and remove authoring comments.
+4. Give an ID-bearing document an English summary. Use `status: planned` for a proposed capability or
+   use case and `active` for retained behavior. Link use cases and capabilities in both directions.
+   Run `uv run devkit rules check` and check the new ID with `uv run devkit docs resolve <ID>`.
 
-| Statement | Edit here |
-| --- | --- |
-| A delivery command's interface promise | Keep the interface in `behavior/capabilities/delivery/` and link the governing subject. |
-| A rule of what is allowed, for a subject with an invariant document | Edit only `direction/invariants/delivery/INV-<slug>.md`. Its model is in the adjacent `INV-<slug>/model/`. |
-| Such a rule for a subject without one | Edit its owning capability. |
-| How the command works | Explain the mechanism in `system/designs/delivery/`. |
-| What a term means | Edit `reference/background/glossary.md`. |
+## Where to write
 
-A design or glossary cannot change the interface.
+Paths below are relative to the docs root. Create a missing directory when its first document is needed.
+The skeleton creates starting files only where absent. Later syncs preserve project edits.
 
-| Directory | Focus Area |
-| --- | --- |
-| **`system/architecture/`** | System structure with arc42 and C4 |
-| **`direction/decisions/`** | Current choices, context and reasons |
-| **`behavior/capabilities/`** | Purpose, scope and interface of each feature, and behavior rules of subjects without an invariant document |
-| **`direction/invariants/`** | Every behavior rule of one subject, at `<area>/INV-<slug>.md` |
-| **`behavior/usecases/`** | Actor goals, steps and acceptance scenarios |
-| **`behavior/ux/`** | UX Documents |
-| **`system/designs/`** | Implementation design: formal DESIGN IDs for mechanisms, worked examples and datasheets, one `<area>/DESIGN-<slug>/design.md` bundle each; independent details are peer bundles, parent-owned support lives in the bundle |
-| **`system/domain/`** | Domain models: formal DOMAIN IDs for concepts, identities, relationships and the meaning of lifecycle states, at `<area>/DOMAIN-<slug>.md` |
-| **`reference/operations/`** | Operations: formal OPS IDs for symptom/evidence → existing action owner → normal-state observation |
-| **`reference/materials/`** | Raw evidence saved without judging future use |
-| **`reference/knowledge/`** | Verified internal and external findings with their sources and limits |
-| **`reference/development/`** | Setup, verification and collaboration |
-| **`reference/background/`** | Background: `glossary.md`, `glossary.yaml` and project topics |
+### Direction
 
-Run `uv run devkit get-context docs` before document work. Read the applicable writing instructions.
-Use background summaries to choose which bodies to read before a decision.
-Before framing design options, read every active Markdown file directly in the project's
-`docs/direction/steering/` in full, including `README.md` and free prose.
-Capabilities and use cases link both ways. Describe retained behavior in current documents.
-The project's selected development approach defines approvals, change tracking and decision retention.
+| Path | When to write | Starting point |
+| --- | --- | --- |
+| `direction/steering/<topic>.md` | State an agreed project goal in plain prose, such as “Keep checkout usable with a keyboard.” No ID or header is required. Put scoped values under `direction/steering/<area>/`. | Steering documents in `living-spec-writing` |
+| `direction/intents/<area>/<key>.md` | Record a recurring human trade-off, its scope, cost and basis. Check `uv run devkit docs choices --owner <ID>` before asking again. | `intent.md` |
+| `direction/decisions/` | Preserve an adopted technical choice and rejected alternatives when the rationale would otherwise be lost. | [Decision guide](direction/decisions/README.md) and `decision.md` |
+| `direction/invariants/<area>/INV-<slug>.md` | Collect all rules deciding one shared state or result. For example, when several features enforce the same order eligibility policy, give it one owner. | `invariant.md` and `invariant-writing` |
+
+### Behavior
+
+| Directory | Subject | Starting point |
+| --- | --- | --- |
+| **`behavior/usecases/`** | An actor's goal, success scenario, exceptions and acceptance examples | [Use cases](behavior/usecases/README.md) and `usecase.md` |
+| **`behavior/capabilities/`** | Feature scope, interface promises and rules for subjects without an invariant document | [Capabilities](behavior/capabilities/README.md) and `capability.md` |
+| **`behavior/ux/`** | UX Documents | [UX guide](behavior/ux/README.md) and `ux.md` for one screen, modal or panel and its interactions |
+
+### System
+
+| Path | When to write | Starting point |
+| --- | --- | --- |
+| `system/architecture/` | Describe system boundaries, components, runtime interactions and deployment. Start with goals and context. | [Architecture chapters](system/architecture/README.md) and `architecture-writing` |
+| `system/designs/<area>/DESIGN-<slug>/design.md` | Explain a mechanism with a worked example. For data read back later, include a datasheet with location, encoding, fields and ordering. | `design.md` |
+| `system/domain/<area>/DOMAIN-<slug>.md` | Distinguish concepts, identities, relationships and lifecycle states. Cite the rule owner for allowed transitions. | `domain.md` |
+
+### Reference
+
+| Path | What belongs here | Starting point |
+| --- | --- | --- |
+| **`reference/background/`** | Project topics with only `title` and English `summary` frontmatter. Keep project terms in `glossary.md` and search synonyms in `glossary.yaml`. | [Glossary](reference/background/glossary.md) |
+| `reference/development/` | Contributor commands, collaboration and automation. Put exact CLI or API syntax under `reference/development/reference/`. | [Setup](reference/development/setup.md), [workflow](reference/development/workflow.md), [CI](reference/development/ci-cd.md) and `reference.md` |
+| `reference/operations/OPS-<slug>.md` | Route symptoms and evidence to the existing recovery instructions. Describe how to recognize normal operation. | `operations.md` |
+| `reference/materials/` | Raw observations, reports and experiments | [Materials](reference/materials/README.md) |
+| `reference/knowledge/<topic>/` | Verified reusable findings, sources and limits. Curate only on request or in a workflow that enables it. | `knowledge.md` or `knowledge-glossary.md` |
+
+### Work and history
+
+Use `work/roadmap/` for milestones with observable exit conditions (`milestone.md`) and `work/proposals/`
+for open proposals. The project's development approach governs planning, approval and retention.
+Keep retired Living Spec documents and completed or dropped milestones under `_archive/` in the same
+relative directory, for example `_archive/work/roadmap/`. Preserve their IDs and look them up with
+`uv run devkit docs list --history`.
