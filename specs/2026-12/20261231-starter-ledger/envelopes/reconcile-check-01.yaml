@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T00:29:01.699681Z'
+status: completed
+summary: Independent review identified a conflict with the foreign-file rule.
+findings:
+- issue: The shared ledger needs a scoped exception to receipt ownership
+  evidence: CAP-DIST-workspace-ownership lines 70-74 and CAP-DIST-sync-and-transactions lines 96-99
+  failure_condition: A valid ledger outside receipt ownership needs to merge a new or recovered hash
+  suggested_action: Limit the exception to validated origin merges
+  resolution: open
+  severity: P1
+checks: {}
+diff_scope:
+  base: 80dcea6a48a422fca79c276bbdb5ee7c275c834b
+  head: 455ed6f5b1e8a1513d15e255b1802f642eff26d2
+activity_effort: medium
