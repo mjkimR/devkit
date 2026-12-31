@@ -2,7 +2,7 @@
 id: SPEC-context-refresh-reminder
 title: Remind agents to refresh their context after compaction
 summary: Offer an optional reminder to recover assigned work when a host reports compaction.
-status: planned
+status: in-progress
 created: 2026-12-31
 depends_on:
   - SPEC-agent-working-context
