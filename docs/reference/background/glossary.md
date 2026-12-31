@@ -17,6 +17,9 @@ For relationships among availability, requested selection, asset identity, desti
 
 | Term | Definition | Owner | Avoid | Code identifiers |
 | :--- | :--- | :--- | :--- | :--- |
+| **Development harness** | Tools that coordinate and verify development work across agent hosts. In devkit this includes workflows, repository checks and worktrees. The agent runtime runs the model loop. | `ARCH-01-introduction-and-goals` §1 |  | `devkit-dist`, `devkit-agt` |
+| **Agent host** | Application such as Codex or Claude Code that provides an agent runtime and exposes integration interfaces. The **Host** is the main agent in a session of that application. | `ARCH-01-introduction-and-goals` §1, `CAP-HOST-lifecycle-observation` |  | `devkit host` |
+| **Agent runtime** | Component that calls the model, executes requested tools and feeds results back to the model. It manages the session's conversation history and context window. An external caller can request a run without owning this loop. | `ARCH-01-introduction-and-goals` §1 |  |  |
 | **Release version** | One human-selected X.Y.Z assigned to changed distributions and their exact-pin dependents; excludes unchanged package and bundle identities. | `ADR-selective-package-versions` |  | `VERSION`, `release` |
 | **Package version** | A distribution's actual static version, retained when its shipped payload is unchanged; excludes the newest release number. | `ADR-selective-package-versions` |  | `project.version`, `version` |
 | **Release inventory** | Completed artifact provenance and compatible actual package versions for one release; excludes an unpublished preparation plan. | `ARCH-07-deployment` |  | `release-inventory.json` |

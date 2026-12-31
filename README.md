@@ -1,10 +1,13 @@
 # devkit
 
-Personal developer tools monorepo. Its main product is the `devkit` CLI in two distributions released
-together: `devkit-dist` (agent asset distribution: bundles, native projections, sync, context loading,
-playbooks, native hooks and the `devkit` executable) and `devkit-agt` (the developer harness on top of it:
-repository rules, delivery workflows, commit gates, task worktrees and compact command output), with
-`devkit-advisory` for agent advisories.
+devkit is a **host-agnostic development harness** for AI coding agents. It gives teams a common
+way to share project guidance, coordinate work and verify changes across agent hosts such as
+Codex and Claude Code. Each host runs the agent loop and manages its sessions.
+
+This personal developer tools monorepo ships the `devkit` CLI in two distributions released together.
+`devkit-dist` provides the executable, bundles, native projections, sync, context loading, playbooks
+and native hooks. `devkit-agt` adds repository rules, delivery workflows, commit gates, task worktrees
+and compact command output. `devkit-advisory` provides agent advisories.
 
 ![Developers and coding agents use the devkit CLI to sync project guidance and manage Git worktrees and gates.](docs/system/architecture/assets/devkit-overview.svg)
 

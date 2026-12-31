@@ -15,11 +15,29 @@ created_at: 2026-10-17
 
 ## 1. Mission
 
-`devkit` is a developer tooling suite for engineering teams collaborating with AI coding agents (such as Codex, Claude Code, and Antigravity). It ships one CLI (`devkit`) in two Python distributions selected by one release inventory with actual-version exact pins: `devkit-dist` (asset distribution with the shared foundation, host hooks, search and the `devkit` executable) and `devkit-agt` (the developer harness: rules, workflows, gates, worktrees, generated files, integration and compact output, mounted under the same executable), which depends on it; a repository that only deploys agent assets installs `devkit-dist` alone. Its `devkit.advisory` library is also published on its own as `devkit-advisory`, the standard-library-only runtime dependency of repositories that report advisories from their own code, and its command-line boundary as `devkit-cli`, the runtime dependency of other repositories' click tools that agents run.
+devkit provides a **development harness** for teams working with AI coding agents across
+**agent hosts** such as Codex, Claude Code and Antigravity. It coordinates development tasks and
+verifies repository changes. The host provides the **agent runtime** that calls the model,
+executes requested tools and manages conversation history and compaction.
+For example, `devkit dispatch` can request a session continuation and collect the result
+(`CAP-DLV-agent-dispatch` §1). The host controls each model turn within that session.
+See [Agent runtime ownership](../../direction/intents/distribution/agent-runtime-ownership.md)
+for the design choice and when to revisit it.
+
+One release inventory selects two Python distributions with exact pins to their actual versions.
+`devkit-dist` ships the shared foundation, asset distribution, host hooks, search and the `devkit`
+executable. Repositories that only deploy agent assets can install it alone.
+`devkit-agt` depends on `devkit-dist` and adds rules, workflows, gates, worktrees, generated files,
+integration and compact output under the same executable.
+
+Repositories that report advisories from their own code can use the separately published
+`devkit-advisory` library (`devkit.advisory`), which depends only on the standard library.
+Other Click tools that agents run can use the same command-line boundary through `devkit-cli`.
 
 The optional `devkit-development` wheel adds SDD and Adaptive together. Teams select one bundle and choose each task independently (`ADR-paired-development-installation`). Document and harness consumers can omit the wheel.
 
-Its primary mission is to provide an **agent-first developer harness** that unifies:
+The development harness brings together the following capabilities.
+
 1. **Asset Distribution & Guidance Delivery (`devkit_dist.features.distribution`)**: packaging, versioning, selecting, and synchronizing agent guidance, instructions, playbooks, native skills, subagent roles, and bundle assets across repositories.
 2. **Repository Governance & Deterministic Verification (`devkit_agt.features.rules`)**: static invariants, Markdown link integrity, and code hygiene with automated repairs and convergence rechecks.
 3. **Delivery Workflow Orchestration (`devkit_agt.features.workflow`)**: multi-stage delivery procedures declared as data, tracking activity progress, envelopes, and human decisions.
