@@ -2,7 +2,7 @@
 id: PROP-context-refresh-reminder
 title: Remind agents to refresh their context after compaction
 summary: Offer an optional reminder to recover assigned work when a host reports compaction.
-status: draft
+status: reviewing
 created_at: 2026-12-31
 target_area: host/
 priority: medium
