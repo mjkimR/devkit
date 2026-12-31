@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T08:34:40.413736Z'
+status: completed
+summary: Independent reviews passed. The optional context-reminder bundle sends a fixed cue only for Codex compact events. Manual guidance supports no signal and no remembered assignment. No project activation. Real delivery measured separately from unaided model simulations.
+findings: []
+assumptions:
+- Delivery verified on local macOS Codex CLI 0.180.0 roots only. Native children received no cue. See tasks.md for controlled delivery and first-action evidence.
+checks:
+  tests: PASS just test-affected --base 8707c1acf0371c5fb08389aadb28934118d486c6 full 11553 passed 4 skipped at 3d2b04560c5459014ca1a7e70b7f88f318f1526a. Standalone just test-dist 1738 and targeted E2E 18 passed, installed guidance rerun 6 passed.
+  build: PASS just smoke built and exercised wheels, just check passed on the same Python tree, sync --check clean
+  lint: PASS just lint-check and 32 hygiene rules, devkit rules check --ci --base 8707c1acf0371c5fb08389aadb28934118d486c6 29 passed, git diff --check clean
+diff_scope:
+  base: 8ac055779dc5ba5389503a1e2886f2dd636d8ed9
+  head: 1661b4c37bfca49a18d187468d162ebb83d6d656
