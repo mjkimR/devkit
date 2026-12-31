@@ -1,0 +1,22 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-31T07:03:56.566891Z'
+status: completed
+review: challenger-01.yaml
+summary: Planning author verified AC-02 requires real installed root delivery for all three triggers and no new disabled cue. AC-03 starts from that delivered cue. AC-01 checks shared selection in a second checkout with host trust independent.
+findings:
+- issue: AC-02 could record zero fresh reminders for every supported root.
+  evidence: proposal.md:96-105,109-111,126-130 and materials/compact-delivery.md:3-16. The earlier trial used a marker and the first-action scenario supplies the cue.
+  failure_condition: The installed handler passes subprocess tests but never delivers after real compaction.
+  suggested_action: Require the fresh installed response before the next model request in each root mode and no fresh response in the disabled control. Keep untested cases unverified.
+  resolution: resolved
+  severity: P2
+- issue: Calling opt-in local obscures shared project selection.
+  evidence: proposal.md:53-57,87-92 and packages/devkit-dist/src/devkit_dist/features/distribution/cli/selection.py:233-238,265-270. CAP-DIST-sync-and-transactions distinguishes shared selection from local preferences.
+  failure_condition: A maintainer commits the configuration and receipt expecting checkout-only registration, yet another checkout inherits it on sync.
+  suggested_action: Explain shared selection and test another checkout while keeping host permission and trust independent.
+  resolution: resolved
+  severity: P2
+checks: {}
