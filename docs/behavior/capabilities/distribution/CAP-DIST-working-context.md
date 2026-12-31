@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-working-context
 title: Recover a private assignment note
-summary: "A bound Codex thread can recover its next action before it knows the task. Local notes confer no authority and are optional for every task."
+summary: "A bound Codex thread can recover a compact direction and evidence locator before it knows the task. Local notes confer no authority and are optional for every task."
 area: distribution
 status: active
 usecases: [UC-route-development-intent]
@@ -38,11 +38,11 @@ and can also correct an active delegate’s saved brief without reading its prog
    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
 3. **No authority**: Agents MUST NOT use a note or receipt as proof of task selection, ownership, approval, permission or completion.
 4. **Private refresh**: WHEN a caller confirms its current assignment, refresh MUST return only that caller's
-   brief, version and saved fields, including evidence links only on request.
+   current summary and version, with full text, private progress and evidence links available on request.
    `packages/devkit-dist/tests/integration/cli/test_context.py`
 5. **Independent proof**: WHEN a distinct Codex thread runs bare refresh in its bound checkout,
    refresh MUST return only the caller's active native reminders, including current corrections,
-   pending decisions and next checks, without requiring task or assignment input.
+   pending decisions, outstanding work and next checks, without requiring task or assignment input.
    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
 6. **Ambiguous lookup**: IF identity is missing or conflicting, THEN lookup MUST withhold private values and
    direct the caller to recover the verified brief or original task evidence.
@@ -50,10 +50,10 @@ and can also correct an active delegate’s saved brief without reading its prog
 7. **Read only**: Loading guidance, refresh and preview MUST leave notes, bindings, task selection and workflow state unchanged.
    `packages/devkit-dist/tests/integration/features/project/test_context_store.py`
 8. **Scoped update**: WHEN checkpointing, the command MUST accept only the confirmed Host's or writer's permitted
-   fields against the observed generation and revision.
+   fields against the observed generation and revision and reject any mismatched location, caller, role or scope.
    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
 9. **Correction**: WHEN recording an instruction or rationale, a caller MUST supply both and replace the obsolete
-   next action with the required check in the same checkpoint.
+   direction with the required check in the same checkpoint.
    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
 10. **Concurrent saves**: The store MUST apply each update atomically without losing a successful update to another assignment.
     `packages/devkit-dist/tests/integration/features/project/test_context_store.py`
@@ -124,19 +124,38 @@ and can also correct an active delegate’s saved brief without reading its prog
 32. **Limited transfer**: WHEN replacement changes role or scope, the command MUST exclude the former
     correction along with private progress from the new binding.
     `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+33. **Current replacement**: WHEN changing writer identity, the bound or effective brief, or completion, the command MUST
+    discard the former local instructions, next action and open questions while preserving eligible progress.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+34. **Masked action**: IF a writer supplies a new action under a live Host correction, THEN checkpoint MUST
+    refuse the entire save with `ARGUMENT_INVALID` (exit 2) and direct the writer to the Host.
+    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+35. **Resolved questions**: WHEN a caller clears a permitted pending or outstanding field, checkpoint MUST
+    remove only the selected field unless the request also changes other fields.
+    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+36. **Bounded reminders**: Default refresh MUST limit a page to five summaries, mark clipped values,
+    signal additional results and offer complete inspection before acting.
+    `packages/devkit-dist/tests/integration/cli/test_context.py`
+37. **Outstanding work**: IF a Host changes the instruction without reaffirming or clearing existing
+    outstanding work, THEN checkpoint MUST refuse with `ARGUMENT_INVALID` (exit 2).
+    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
 
 ## 4. Interfaces & Data Contracts
 
-`devkit context` offers `bind [--replace [--preview]]`, `refresh [NAME [--task-id ID] | --tag TAG | --confirm] [--evidence]`,
+`devkit context` offers `bind [--replace [--preview]]`, `refresh [NAME [--task-id ID] | --tag TAG | --confirm] [--offset N] [--detail] [--evidence]`,
 `checkpoint`, `correct [--preview]` and `retire [--preview]`. A new binding permits native reminders. Earlier bindings stay
 confirmed-only until verified replacement. A session ID alone cannot distinguish agents.
 Use a verified brief when a distinct thread or read grant is unavailable.
 Confirmed operations take one UTF-8 JSON object on stdin. Native refresh ignores stdin.
 A correction targets one child with verified Host and child identity. Preview and apply return only
-the version. All views of a corrected note show the Host direction, rationale, completion and required
+the version. All views of a Host-corrected delegate note show the Host direction, rationale, completion and required
 check. Local progress remains unverified. No successful command proves delivery.
-One match gives a detail. Several matches or a tag filter give a task-ordered overview.
-A name must resolve to exactly one match. Evidence links require one detail.
+One match gives a summary. Several matches or a tag filter give a task-ordered overview.
+A name must resolve to exactly one match. Detail and evidence inspect one match or one indexed row.
+Reconfirm completion at the source after a local correction and restate any pending question that still applies.
+The request points back to independent evidence. A clipped value requires inspection before use.
+A checkpoint may omit Git location, native caller and bound role and scope. It still needs the confirmed
+active continuation, request, exact assignment and version.
 On success (exit 0), `--format text` prints one `CONTEXT` sentinel per result plus any requested `EVIDENCE` lines.
 `--format json` emits one object. Failures use the shared advisory boundary, including
 `CONTEXT_UNVERIFIED`, `CONTEXT_STALE` and `CONTEXT_UNAVAILABLE` (exit 2).

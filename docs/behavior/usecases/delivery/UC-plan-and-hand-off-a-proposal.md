@@ -67,7 +67,9 @@ capabilities:
    (`CAP-DLV-delivery-workflows`).
 5. After the final Planning commit, the agent reviews the proposal, PADRs and envelopes, and presents findings to the user
    (`CAP-DLV-proposal-planning`).
-6. The user accepts the direction; the agent records the acceptance and the accepted status in one step
+6. The user accepts the direction. For optional notes in the Planning checkout, the Host preserves
+   applicable findings and retires stopped bindings with active evidence before composed acceptance
+   (`CAP-HARN-agent-guidance#retire-before-removal`). The agent records acceptance and status in one step
    (`CAP-DLV-proposal-planning`).
 7. The agent integrates the Planning branch under `plan-accept`'s authority, with final verification pending. The
    Host synchronizes the landed runtime in fresh processes, regenerates and commits required artifacts, and runs
@@ -131,7 +133,7 @@ sequenceDiagram
   rejection ADR when the rejection is lasting, the Intent record of each answer for later cases and any supporting ADR
   (`CAP-DLV-delivery-workflows#one-recorder-for-a-lasting-answer`), the research still useful, the open feedback and the prerequisite
   disposition, deletes the draft, and states the user's decision and reason as a decision sentence, never a quote,
-  in its message; it then discards the Planning branch unmerged with `devkit worktree finish plan-<slug> --discard`
+  in its message; after the same optional note retirement it discards the Planning branch unmerged with `devkit worktree finish plan-<slug> --discard`
   (`CAP-DLV-proposal-planning`); the use case ends.
 - **5b.** The workflow does not open `plan-accept` (a missing feedback sweep, an envelope hold): the system refuses
   with `SPEC_PROPOSAL_APPROVAL_NOT_READY`, lists the unmet checks and holds, and writes nothing
