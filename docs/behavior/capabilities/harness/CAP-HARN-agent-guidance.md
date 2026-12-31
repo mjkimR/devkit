@@ -339,10 +339,26 @@ Applies: global/intent/docs-knowledge
 53. **Durable handoff**: WHEN handing off unfinished work, the agent MUST preserve the needed facts and source links
     in the authorized handoff independently of local notes.
     Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
+54. **Affected assignments**: WHEN the user changes direction, guidance MUST direct the Host to notify
+    affected delegates or hold potentially affected work at the next boundary it controls while allowing
+    independent work to continue.
+    `packages/devkit-development/tests/integration/bundles/test_working_context.py`
+55. **Changed brief**: WHEN a delegate learns of a changed instruction, guidance MUST direct it to
+    reconcile the current brief and effects before its next affected action.
+    `packages/devkit-development/tests/integration/bundles/test_working_context.py`
+56. **Result reuse**: WHEN relying on a delegated result, guidance MUST direct the Host to check its
+    original scope, assumptions and evidence against current instructions regardless of arrival order,
+    format or subsequent refresh.
+    `packages/devkit-development/tests/integration/bundles/test_working_context.py`
+57. **Retained conclusions**: WHEN a premise changes, guidance MUST direct the Host to flag dependent
+    conclusions as uncertain before reuse or handoff until verified, preserving independently valid evidence.
+    `packages/devkit-development/tests/integration/bundles/test_working_context.py`
 
 ## 4. Interfaces & Data Contracts
 
-The common `context/working-context.md` guide covers confirmation and interruption recovery.
+The common `context/working-context.md` guide covers changed briefs, results, confirmation and interruption recovery.
+The development constitution and both delegation paths point to it even without notes. The Host
+chooses the delivery method and checks already started effects before relying on the work.
 `CAP-DIST-working-context` owns the commands. Adaptive sequence notes stay in the Host's scratchpad
 under `CAP-DLV-adaptive-development#host-scratchpad`.
 

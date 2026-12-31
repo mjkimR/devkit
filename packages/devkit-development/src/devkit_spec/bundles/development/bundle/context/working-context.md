@@ -19,6 +19,25 @@ Keep notes optional in both approaches. Use the ordinary handoff and repeat inve
 Loading guidance, refreshing or skipping notes selects no task and creates no workflow record or approval.
 Treat a note or receipt as a hint. It proves no authority, ownership, completion or permission to retry.
 
+## Recheck affected work
+
+1. As Host, at the next opportunity you control, compare the change with active briefs and retained conclusions.
+   Include every assignment for a task-wide change. Continue independent work.
+2. Send each affected delegate the current scoped direction, reason, completion and next check through its authorized channel.
+   For uncertain scope or delivery, hold affected dispatch and use until clarified.
+   Neither a message nor a saved note proves receipt or cancellation.
+   Carry unresolved holds in the ordinary handoff if interrupted between assignments.
+3. As delegate, before the next affected action, confirm the current brief and reconcile intervening edits and external effects.
+   Report uncertain effects to the Host. Check already running actions before retrying.
+4. Before relying on any result, check the work that produced it against the latest instruction.
+   Check late messages and recorded returns alike, even after a successful refresh.
+   Keep the source, scope, assumptions and open checks with conclusions worth retaining in the permitted handoff.
+5. If a premise changes, flag dependent conclusions and downstream actions as uncertain before presenting or handing them off.
+   Recheck the source or repeat only what needs fresh evidence, even for a closed investigation.
+   For example, after publication permission is withdrawn, hold release readiness and publication.
+   Keep a local test result verified against the same source.
+6. In Adaptive, choose how to meet these outcomes within the original permissions and checks.
+
 ## Inspect your reminders
 
 1. Expect one detail or an overview grouped by original task. Check pending decisions and outstanding work.
@@ -79,6 +98,21 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
 5. On `CONTEXT_STALE`, confirm again and review the current result before deciding what still applies.
    Never retry a stale change blindly or recreate a missing binding with a checkpoint.
 
+## Correct one live brief
+
+1. As the binding Host, optionally update one live reader or writer in its bound checkout.
+   Keep a read-only batch free of writes. Use the verified brief alone if access or identity is missing.
+   For changed access, follow the stop and replacement steps below.
+2. After independently checking the assignment, run `uv run devkit context correct --preview --format json`
+   with the five common fields, `host`, `authorized: true` and the exact child `caller`, `role` and `scope`.
+   Expect only `generation` and `revision`. No stop is required.
+3. Run `uv run devkit context correct` with the same input plus the observed pair and a complete
+   `correction` including all still applicable constraints, for example
+   `{"instruction":"Review only the diff","rationale":"Permission withdrawn","completion":"Report risks","next_action":"Check changed files"}`.
+   On `CONTEXT_STALE`, recheck the current direction and version before retrying.
+4. On refresh, treat `direction_source=host` as the latest saved Host direction.
+   Verify it independently before acting. Treat private progress as unverified even after a newer checkpoint.
+
 ## Report a shared thread
 
 1. If two actors report one ID in a checkout, withhold the child's grant before any lookup.
@@ -113,6 +147,8 @@ Treat a note or receipt as a hint. It proves no authority, ownership, completion
 5. To apply, omit `--preview` and add the observed pair. For replacement add the new bind fields and pass the new
    receipt to that caller. Only unchanged role and scope retain progress. Otherwise supply a fresh approved brief.
    On `CONTEXT_STALE`, repeat the checks and preview before another attempt.
+6. With unchanged access, keep the corrected brief and completion.
+   To change them, verify the latest direction and supply a full `correction` matching both in the replacement.
 
 ## Hand off without depending on notes
 

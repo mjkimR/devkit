@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T08:02:04.338047Z'
+status: completed
+summary: Independent review verified CAP-DIST-working-context, CAP-HARN-agent-guidance, UC-route-development-intent, DESIGN-working-context, DOMAIN-delivery-relationships and the distribution reference. All six agree on correction, recovery, replacement and result reuse. No operations change.
+findings: []
+assumptions:
+- Read-only reviewer under emulated isolation. No outside source reads or probes. Both snapshots identical at tree 459e2891904c89eb1855a36b8ed5ccdac6df8e29, HEAD 16a8af72d7acf8f74d45679d0f5d6a25ef14a64e, index 4d5044a3b4c2b544cc37306066b97bcce806d5ae.
+unverified_areas:
+- No independent agent judgment or matched performance trial. See PLAN-context-corrections section 7.
+checks:
+  diff: PASS git diff --check and HEAD verification
+  coverage: PASS six targets match, three guidance projections match, both correction examples match the schema
+  tests: SKIP worker tests reported in envelopes/review-01.yaml at db925fdb5de6d0ba774c40cc3119c9ed33f18636. Only docs and review records followed.
+  lint: SKIP worker checks reported in envelopes/review-01.yaml at db925fdb5de6d0ba774c40cc3119c9ed33f18636. Caller reports 29 staged documentation rules passed.
+diff_scope:
+  base: 1519183a3e44dee4c7dfa112838b4e32aee6b197
+  head: 16a8af72d7acf8f74d45679d0f5d6a25ef14a64e
+activity_effort: medium

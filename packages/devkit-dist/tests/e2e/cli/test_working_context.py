@@ -415,3 +415,77 @@ def test_reported_collision_is_scoped_and_withdrawn_with_last_binding(repo: Path
     assert _bind(repo, host)["generation"] != version["generation"]
     _denied(_invoke(repo, HOST, "context retire", stop), STALE)
     assert _ok(_invoke(repo, HOST, "context refresh"))["assignment"] == "host"
+
+
+DIRECTION = dict(
+    instruction="Review Y only", rationale="User replaced X", completion="Y reported", next_action="inspect Y"
+)
+
+
+def _target(child):
+    return {k: v for k, v in child.items() if k != "confirmed"} | dict(host=HOST, authorized=True)
+
+
+@pytest.mark.parametrize("role", ["writer", "reader"])
+def test_correct_before_first_input_free_read(repo, linked, role):
+    proof = _proof(repo, linked, role=role, caller="child")
+    original = _bind(linked, proof)
+    sibling = _proof(repo, linked, "other", "reader", "private-sibling")
+    _bind(linked, sibling)
+    target = _target(proof)
+    lost = _ok(_invoke(linked, HOST, "context correct --preview", target))
+    assert lost == original
+    updated = _ok(_invoke(linked, HOST, "context correct", target | lost | {"correction": DIRECTION}))
+    assert updated == original | {"revision": 1}
+    # No supplied task, confirmation, name, assignment or receipt after the missed message.
+    first = _ok(_invoke(linked, "child", "context refresh"))
+    assert DIRECTION.items() <= first.items() and first["task_id"] == TASK["task_id"]
+    assert first["brief"] == DIRECTION["instruction"] and "private-sibling" not in str(first)
+    text = _invoke(linked, "child", REFRESH, proof, text=True)
+    assert text.returncode == 0 and all(value in text.stdout for value in DIRECTION.values())
+    assert f"private-{role}-brief" not in text.stdout
+    _denied(_invoke(linked, "child", REFRESH, proof | {"confirmed": False}))
+    _denied(
+        _invoke(linked, "child", SAVE, proof | original | {"changes": {"next_action": "X"}}),
+        UNVERIFIED if role == "reader" else STALE,
+    )
+    second = DIRECTION | {"next_action": "recheck Y"}
+    _ok(_invoke(linked, HOST, "context correct", target | updated | {"correction": second}))
+    _denied(_invoke(linked, HOST, "context correct", target | updated | {"correction": DIRECTION}), STALE)
+    assert second.items() <= _ok(_invoke(linked, "child", "context refresh")).items()
+
+
+def test_live_correction_race_retirement_and_reuse(repo, linked):
+    writer = _proof(repo, linked)
+    version = _bind(linked, writer)
+    other = _proof(repo, linked, "independent", "writer", "second")
+    other_version = _bind(linked, other)
+    target = _target(writer)
+    update = target | version | {"correction": DIRECTION}
+    save = writer | version | {"changes": {"next_action": "X"}}
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        host = pool.submit(_invoke, linked, HOST, "context correct", update)
+        local = pool.submit(_invoke, linked, writer["caller"], SAVE, save)
+        sibling = pool.submit(
+            _invoke, linked, "second", SAVE, other | other_version | {"changes": {"progress": "survives"}}
+        )
+    winner, loser = sorted([host.result(), local.result()], key=lambda r: r.returncode)
+    assert _ok(winner) == version | {"revision": 1}
+    _denied(loser, STALE)
+    assert _ok(sibling.result()) == other_version | {"revision": 1}
+    if host.result().returncode:
+        observed = _ok(_invoke(linked, HOST, "context correct --preview", target))
+        assert observed == version | {"revision": 1}
+        _ok(_invoke(linked, HOST, "context correct", update | observed))
+    current = _ok(_invoke(linked, writer["caller"], "context refresh"))
+    assert DIRECTION.items() <= current.items()
+    assert _ok(_invoke(linked, "second", "context refresh"))["progress"] == "survives"
+    stop = {k: v for k, v in target.items() if k not in {"caller", "role", "scope"}}
+    stop.update(
+        previous_caller=writer["caller"], stopped=True, generation=current["generation"], revision=current["revision"]
+    )
+    _ok(_invoke(linked, HOST, "context retire", stop))
+    _denied(_invoke(linked, HOST, "context correct", update), STALE)
+    _bind(linked, writer)
+    _denied(_invoke(linked, HOST, "context correct", update), STALE)
+    assert _ok(_invoke(linked, writer["caller"], "context refresh"))["brief"] == "private-writer-brief"

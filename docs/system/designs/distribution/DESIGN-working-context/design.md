@@ -41,6 +41,7 @@ rendering. Only version 2 records with this checkout root and observed thread qu
 assignment per checkout. Host names are unique within a task. Bind rejects conflicting request or task
 evidence for the same task ID. The overview sorts by task ID then name using Python string order.
 It shows the brief when no next action exists and omits progress and evidence links.
+For corrected assignments it always includes the effective brief and completion.
 
 A confirmed collision creates an empty private `<digest>.hold` file (0600) in the same directory.
 Derive the digest as above from `[worktree, caller]`, for example `["/work/parser","thread-b"]`.
@@ -61,6 +62,7 @@ unknown fields or versions and invalid types fail validation. Text is nonblank.
 | `tags` | Version 2 only. Ordered array of distinct nonblank strings, empty by default. |
 | `generation`, `revision` | Canonical version 4 UUID string and nonnegative integer starting at zero. |
 | `fields` | Object with optional `progress`, `pending`, `next_action`, `instruction`, `rationale`, ordered `evidence` string array and Host-only `outstanding`. Readers have an empty object. |
+| `correction` | Optional for a reader or writer in either version. Exactly four nonblank strings. `instruction` matches `brief`, `completion` matches the binding, and `rationale` and `next_action` give the reason and required check. |
 
 For example, the linked parser checkout after one checkpoint has this record (formatted for reading).
 
@@ -82,15 +84,26 @@ A checkpoint preserves the format. Verified replacement emits version 2.
 
 Only a fresh bind initializes storage. Refresh takes a shared lock on the existing directory.
 Bind, collision report, replacement and retirement take an exclusive directory lock first, then
-the target slot lock. Checkpoint takes only the slot lock. Each lock waits up to ten seconds.
+the target slot lock. Checkpoint and correction take only the slot lock. Each lock waits up to ten seconds.
 Preview reads one complete record without locking. Before mutation the command
 rereads the file, validates schema, task, location and caller evidence and compares any required version.
-A correction carries instruction, rationale and next action together. Checkpoint merges the changed
-fields and increments the revision. Replacement resets it to zero with a fresh generation and keeps
-fields only for the same role and scope. Both use atomic file replacement.
+Checkpoint merges local fields and increments the revision. A Host correction updates the brief,
+completion and separate correction object together, advancing the revision once. Both use atomic
+file replacement. A later checkpoint can change local fields but each refresh overlays the Host
+instruction, rationale and next action on those fields. Detail labels progress unverified.
+Replacement gives a fresh generation at revision zero. Only unchanged role and scope retain fields
+and correction. A changed brief or completion then needs a full matching replacement correction
+if there was a correction.
 
-If a checkpoint advances the example to revision 2 after a Host preview of revision 1, apply returns
-`CONTEXT_STALE`. Retirement unlinks only the matching note. Keeping the lock file lets a future bind
+If a checkpoint advances the example to revision 2 after a Host preview of revision 1, correction returns
+`CONTEXT_STALE`. With a fresh review of revision 2 the Host can apply this change at revision 3.
+
+```json
+{"instruction":"Review empty input only","rationale":"The user paused edits","completion":"Report one finding","next_action":"Inspect the empty input test"}
+```
+
+If the correction wins at revision 1 instead, the writer’s save against revision 1 is stale.
+Retirement unlinks only the matching note. Keeping the lock file lets a future bind
 serialize with outstanding writers. A read racing retirement can find no record.
 
 ## Authority boundary

@@ -22,6 +22,7 @@ from devkit_dist.features.project.usecases.task_approach import ResolveTaskAppro
 _LOCATION = {"project", "worktree", "request", "assignment"}
 _CALLER = {"caller", "role", "scope"}
 _BRIEF = {"name", "completion", "brief"}
+_CORRECTION = {"instruction", "rationale", "completion", "next_action"}
 _PAIR = {"generation", "revision"}
 _BINDING = _LOCATION | _CALLER | _BRIEF | {"host"}
 _PROGRESS = {"progress", "pending", "next_action", "instruction", "rationale", "evidence"}
@@ -83,9 +84,21 @@ def _fields_valid(fields: object, role: object) -> bool:
     return True
 
 
+def _valid_correction(value: object) -> bool:
+    return isinstance(value, dict) and value.keys() == _CORRECTION and all(_text(item) for item in value.values())
+
+
+def _matches_brief(binding: dict[str, Any], correction: dict[str, str]) -> bool:
+    return binding["brief"] == correction["instruction"] and binding["completion"] == correction["completion"]
+
+
 def _request_keys(operation: str, *, replace: bool, preview: bool) -> set[str]:
     keys = _LOCATION | {"task_context"}
-    if operation in ("bind", "retire"):
+    if operation == "correct":
+        keys.update(_CALLER | {"host", "authorized"})
+        if not preview:
+            keys.update(_PAIR | {"correction"})
+    elif operation in ("bind", "retire"):
         keys.update({"host", "authorized"})
         if replace or operation == "retire":
             keys.update({"previous_caller", "stopped"})
@@ -115,18 +128,36 @@ def _request(root: Path, operation: str, raw: bytes, *, replace: bool, preview: 
         keys.add("tags")
         if not _tags_valid(data.setdefault("tags", [])):
             raise ArgumentError("Supply tags as an array of unique nonblank strings")
+    if replace and not preview and "correction" in data:
+        keys.add("correction")
+    if "correction" in keys and not _valid_correction(data.get("correction")):
+        raise ArgumentError(
+            "Supply exactly instruction, rationale, completion and next_action as nonblank text in correction"
+        )
     if data.keys() - keys:
         raise ArgumentError("Remove unsupported fields from the context request")
     if keys - data.keys():
         raise ContextUnverifiedError(_UNVERIFIED)
-    for key in keys - {"task_context", "changes", "revision", "authorized", "stopped", "confirmed", "tags", "shared"}:
+    for key in keys - {
+        "task_context",
+        "changes",
+        "correction",
+        "revision",
+        "authorized",
+        "stopped",
+        "confirmed",
+        "tags",
+        "shared",
+    }:
         if not _text(data[key]):
             raise ArgumentError("Supply nonblank UTF-8 strings for context text fields")
     if "revision" in keys and not _revision(data["revision"]):
         raise ArgumentError("Supply a nonnegative integer revision")
     if not all(data[key] is True for key in keys & {"authorized", "stopped", "confirmed", "shared"}):
         raise ContextUnverifiedError(_UNVERIFIED)
-    actor = data["host" if operation in ("bind", "retire") else "caller"]
+    if operation == "correct" and data["role"] not in ("reader", "writer"):
+        raise ContextUnverifiedError(_UNVERIFIED)
+    actor = data["host" if "authorized" in keys else "caller"]
     if os.environ.get("CODEX_THREAD_ID") != actor or data["worktree"] != str(root.resolve()):
         raise ContextUnverifiedError(_UNVERIFIED)
     if operation == "bind" and not preview and "shared" not in data and not _binding_valid(data):
@@ -152,6 +183,8 @@ def _request(root: Path, operation: str, raw: bytes, *, replace: bool, preview: 
 def _validate_record(root: Path, record: dict[str, Any]) -> None:
     version = record.get("version")
     extra = {"tags"} if version == 2 else set()
+    if "correction" in record:
+        extra.add("correction")
     if (
         type(version) is not int
         or version not in (1, 2)
@@ -163,6 +196,14 @@ def _validate_record(root: Path, record: dict[str, Any]) -> None:
         or (version == 1 and record["role"] == "host" and record["assignment"] != "host")
         or not _tags_valid(record.get("tags", []))
         or not _fields_valid(record["fields"], record["role"])
+        or (
+            "correction" in record
+            and (
+                record["role"] == "host"
+                or not _valid_correction(record["correction"])
+                or not _matches_brief(record, record["correction"])
+            )
+        )
         or not isinstance(record["task"], dict)
     ):
         raise ContextUnavailableError("The working context record has an unsupported or invalid format")
@@ -202,7 +243,7 @@ def _read(root: Path, store: ContextStore, data: dict[str, Any], *, mutation: bo
     elif "shared" in data:
         if record["host"] != data["host"] or record["caller"] != data["caller"]:
             raise ContextUnverifiedError(_UNVERIFIED)
-    elif any(record[key] != data[key] for key in _CALLER):
+    elif ("host" in data and data["host"] != record["host"]) or any(record[key] != data[key] for key in _CALLER):
         raise ContextUnverifiedError(_UNVERIFIED)
     return record
 
@@ -210,10 +251,17 @@ def _read(root: Path, store: ContextStore, data: dict[str, Any], *, mutation: bo
 _REMINDER = "Verify the original task, live ownership and current brief independently before acting."
 
 
+def _effective_fields(record: dict[str, Any]) -> dict[str, Any]:
+    # Checkpoints can report progress against an obsolete brief, even at a fresh revision.
+    if "correction" in record:
+        return {**record["fields"], **record["correction"], "direction_source": "host", "progress_status": "unverified"}
+    return record["fields"]
+
+
 def _detail(record: dict[str, Any], evidence: bool) -> dict[str, Any]:
     result = {key: record[key] for key in ("assignment", "name", "role", "scope", "completion", "brief")}
     result.update(_pair(record))
-    result.update(record["fields"])
+    result.update(_effective_fields(record))
     if not evidence:
         result.pop("evidence", None)
     return result
@@ -277,14 +325,36 @@ def _discover(root: Path, name: str | None, task_id: str | None, tag: str | None
     for record in sorted(matches, key=lambda item: (item["task"]["task_id"], item["name"])):
         row = {key: record[key] for key in ("assignment", "name", "role", "tags")}
         row.update(record["task"])
-        fields = record["fields"]
+        fields = _effective_fields(record)
         for key in ("instruction", "rationale", "next_action", "pending", "outstanding"):
             if key in fields:
                 row[key] = fields[key]
-        if "next_action" not in fields:
+        if "correction" in record:
+            row.update(brief=record["brief"], completion=record["completion"], direction_source="host")
+        elif "next_action" not in fields:
             row["brief"] = record["brief"]
         rows.append(row)
     return {"reminder": _REMINDER, "contexts": rows}
+
+
+def _new_binding(data: dict[str, Any], previous: dict[str, Any] | None) -> dict[str, Any]:
+    binding = {key: data[key] for key in _BINDING | {"tags"}}
+    binding.update(version=2, task=data["task"], generation=str(uuid4()), revision=0, fields={})
+    if previous and previous["role"] == data["role"] and previous["scope"] == data["scope"]:
+        binding["fields"] = previous["fields"]
+        if "correction" in previous:
+            correction = data.get("correction", previous["correction"])
+            if not _matches_brief(data, correction):
+                raise ArgumentError(
+                    "Verify the current brief and completion. Supply a matching full correction to change them"
+                )
+            binding["correction"] = correction
+            return binding
+    if "correction" in data:
+        raise ArgumentError(
+            "Supply a replacement correction only for a corrected assignment with unchanged role and scope"
+        )
+    return binding
 
 
 class WorkingContext(BaseUseCase):
@@ -306,12 +376,14 @@ class WorkingContext(BaseUseCase):
         preview: bool = False,
     ) -> dict[str, object]:
         if (
-            operation not in ("bind", "refresh", "checkpoint", "retire")
+            operation not in ("bind", "refresh", "checkpoint", "correct", "retire")
             or ((confirm or evidence) and operation != "refresh")
             or (replace and operation != "bind")
-            or (preview and not (replace or operation == "retire"))
+            or (preview and not (replace or operation in ("correct", "retire")))
         ):
-            raise ArgumentError("Use options for the selected operation. Preview requires bind --replace or retire")
+            raise ArgumentError(
+                "Use options for the selected operation. Preview requires bind --replace, correct or retire"
+            )
         filters = [value for value in (name, task_id, tag) if value is not None]
         if (
             (filters and (operation != "refresh" or confirm))
@@ -333,10 +405,16 @@ class WorkingContext(BaseUseCase):
                 if store.held(data["caller"]):
                     raise ContextUnverifiedError(_UNVERIFIED)
                 return _detail(_read(root, store, data, mutation=False), evidence)
-        if operation == "checkpoint":
+        if operation in ("checkpoint", "correct"):
             with store.locked():
                 record = _read(root, store, data, mutation=True)
-                record["fields"].update(data["changes"])
+                if operation == "correct":
+                    correction = data["correction"]
+                    record.update(
+                        correction=correction, brief=correction["instruction"], completion=correction["completion"]
+                    )
+                else:
+                    record["fields"].update(data["changes"])
                 record["revision"] += 1
                 store.write(record)
                 return _pair(record)
@@ -375,11 +453,7 @@ class WorkingContext(BaseUseCase):
                 _check_binding(data, others)
                 if store.held(data["caller"]):
                     raise ContextUnverifiedError(_UNVERIFIED)
-                fields = {}
-                if previous and previous["role"] == data["role"] and previous["scope"] == data["scope"]:
-                    fields = previous["fields"]
-                binding = {key: data[key] for key in _BINDING | {"tags"}}
-                binding.update(version=2, task=data["task"], generation=str(uuid4()), revision=0, fields=fields)
+                binding = _new_binding(data, previous)
                 store.write(binding)
                 result = {"assignment": data["assignment"], **_pair(binding)}
             if release and outgoing:

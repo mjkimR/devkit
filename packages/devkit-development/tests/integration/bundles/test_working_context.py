@@ -74,7 +74,10 @@ def test_scoped_correction_replaces_the_obsolete_action_together() -> None:
     assert_rule(guide, "permitted writer", "reader never checkpoints", "context checkpoint", "generation", "revision")
     assert_rule(guide, "latest user instruction", "returned report", "hold", "each affected agent")
     assert_rule(guide, "Host's `outstanding`", "same update")
-    (correction,) = re.findall(r"`(\{[^\n]+})`", guide)
+    correction, host = re.findall(r"`(\{[^\n]+})`", guide)
+    directive = json.loads(host)
+    assert set(directive) == {"instruction", "rationale", "completion", "next_action"}
+    assert "permission withdrawn" in directive["rationale"].lower() and "changed files" in directive["next_action"]
     change = json.loads(correction)
     assert set(change) == {"instruction", "rationale", "next_action"}
     assert "index" in change["instruction"] and "unstaged diff" in change["next_action"]
@@ -205,3 +208,44 @@ def test_reload_keeps_the_active_task_and_workflow(
     assert notes.execute(repo, "retire", json.dumps(stop | pair).encode()) == {"retired": True}
     check_reload()
     assert not list(directory.glob("*.json"))
+
+
+def test_correction_route_does_not_depend_on_notes_or_compaction() -> None:
+    for path in ("AGENTS.md", PAYLOAD, DELEGATION):
+        assert_rule(raw(path), "Recheck affected work", DEPLOYED, "even without notes")
+    guide = raw(GUIDE)
+    assert_rule(guide, "next opportunity", "active briefs", "task-wide", "continue independent")
+    assert_rule(
+        guide,
+        "affected delegate",
+        "reason",
+        "next check",
+        "uncertain scope or delivery",
+        "hold affected",
+        "interrupted",
+    )
+    assert_rule(guide, "delegate", "before the next affected action", "current brief", "edits and external effects")
+    assert_rule(
+        guide,
+        "any result",
+        "latest instruction",
+        "late messages",
+        "recorded returns",
+        "after a successful refresh",
+        "source, scope, assumptions",
+    )
+    assert_rule(
+        guide,
+        "premise changes",
+        "downstream actions",
+        "before presenting",
+        "closed investigation",
+        "publication permission",
+        "local test result",
+    )
+    assert_rule(guide, "Adaptive", "choose how", "original permissions")
+    assert_rule(guide, "binding Host", "live reader or writer", "read-only batch free of writes")
+    assert_rule(guide, "context correct --preview", "child", "scope", "generation", "revision")
+    assert_rule(guide, "context correct", "complete", "still applicable constraints", "CONTEXT_STALE")
+    assert_rule(guide, "direction_source=host", "independently", "newer checkpoint")
+    assert_rule(guide, "unchanged access", "brief and completion", "matching both")

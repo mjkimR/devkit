@@ -16,11 +16,12 @@ entrypoints:
 ## 1. Summary
 
 An agent can forget a receipt and still recover the next check that replaced an obsolete instruction.
-The Host and each delegate have separate notes. Corrections reach other agents through their handoffs.
+The Host and each delegate have separate notes. The Host sends changes through a handoff
+and can also correct an active delegate’s saved brief without reading its progress.
 
 ## 2. Scope & Boundary
 
-- **In-Scope**. Explicit binding, discovery, confirmed reads, conditional changes and retirement in one Git repository.
+- **In-Scope**. Explicit binding, discovery, confirmed reads, explicit corrections, conditional changes and retirement in one Git repository.
   The command checks the observed caller against truthful handoff evidence within one user's permissions.
   It cannot authenticate the Host or isolate files from arbitrary same-user processes.
 - **Out-of-Scope**. `CAP-DIST-sync-and-transactions` resolves the original task.
@@ -98,14 +99,42 @@ The Host and each delegate have separate notes. Corrections reach other agents t
 25. **Self retirement**: WHEN the Host attests to its own assignment stop, preview and apply MUST
     check the stored Host role, owner, caller and assignment. Delegates cannot attest to their own stop.
     `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+26. **Correction target**: IF the observed authorized Host and exact supplied assignment do not match
+    the bound Host and a live reader or writer binding, THEN `correct` MUST refuse without exposing
+    private content or changing the note.
+    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+27. **Correction version**: WHEN a verified Host previews a correction, the command MUST return only
+    the matched generation and revision.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+28. **Conditional correction**: IF the target disappeared on apply or its version differs, THEN the
+    command MUST return `CONTEXT_STALE` (exit 2) without changing the note.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+29. **Corrected brief**: WHEN the Host applies a valid correction to the observed version, the command
+    MUST replace the assignment's direction, reason, completion and next check together in one revision
+    of that generation while preserving private progress and unrelated assignments.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+30. **Protected direction**: WHEN refreshing a corrected assignment, the command MUST present the latest
+    Host correction as controlling over any saved local action even after subsequent checkpoints or
+    replacement within the same role and scope.
+    `packages/devkit-dist/tests/integration/cli/test_context.py`
+31. **Changed replacement brief**: IF a same-role, same-scope replacement of a corrected binding
+    supplies a different brief or completion without a matching complete replacement correction,
+    THEN the command MUST refuse with `ARGUMENT_INVALID` (exit 2) and leave the binding intact.
+    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+32. **Limited transfer**: WHEN replacement changes role or scope, the command MUST exclude the former
+    correction along with private progress from the new binding.
+    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
 
 ## 4. Interfaces & Data Contracts
 
 `devkit context` offers `bind [--replace [--preview]]`, `refresh [NAME [--task-id ID] | --tag TAG | --confirm] [--evidence]`,
-`checkpoint` and `retire [--preview]`. A new binding permits native reminders. Earlier bindings stay
+`checkpoint`, `correct [--preview]` and `retire [--preview]`. A new binding permits native reminders. Earlier bindings stay
 confirmed-only until verified replacement. A session ID alone cannot distinguish agents.
 Use a verified brief when a distinct thread or read grant is unavailable.
 Confirmed operations take one UTF-8 JSON object on stdin. Native refresh ignores stdin.
+A correction targets one child with verified Host and child identity. Preview and apply return only
+the version. All views of a corrected note show the Host direction, rationale, completion and required
+check. Local progress remains unverified. No successful command proves delivery.
 One match gives a detail. Several matches or a tag filter give a task-ordered overview.
 A name must resolve to exactly one match. Evidence links require one detail.
 On success (exit 0), `--format text` prints one `CONTEXT` sentinel per result plus any requested `EVIDENCE` lines.

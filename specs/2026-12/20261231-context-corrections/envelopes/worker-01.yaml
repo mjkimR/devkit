@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T08:03:26.037518Z'
+status: completed
+summary: Verified live corrections, protected reminders, scoped handoff guidance and six Living Spec targets. Independent code and reconciliation reviews passed. Tracked sync output .devkit/installation.json (sync output). Final report committed. Host integration pending.
+findings: []
+assumptions:
+- Native bare reads coexist with independent verification before action. Emulated worktree boundaries checked through explicit paths, scoped commits, per-operation approvals and review snapshots.
+unverified_areas:
+- Host observations at 59c0ff2fee692dd4fd704a1e4412c0845e8ca973 predate the final guidance. No matched long task, token measurements, guaranteed delivery or model compliance.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS db925fdb5de6d0ba774c40cc3119c9ed33f18636 just test-affected --base d7e41f2d9377a6cb82ad078c8a385c63376dccec mode=full 11540 passed, 4 skipped. just test-dist 1725 passed. uv run pytest -q packages/devkit-dist/tests/e2e/cli/test_working_context.py packages/devkit-development/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py 18 passed.
+  lint: PASS db925fdb5de6d0ba774c40cc3119c9ed33f18636 just lint-check, just check and uv run devkit sync --check. 29 CI rules passed.
+  build: PASS db925fdb5de6d0ba774c40cc3119c9ed33f18636 installed consumer wheel build and E2E, dist-only package installation.
+  reference: PASS correction example in isolated fixture, 29 staged documentation rules, both reviewer snapshots unchanged
+diff_scope:
+  base: 1519183a3e44dee4c7dfa112838b4e32aee6b197
+  head: 14152186093ebf15a6afa06dbbbbf0817cbdac67
+activity_effort: medium

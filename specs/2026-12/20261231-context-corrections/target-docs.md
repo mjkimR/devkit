@@ -2,7 +2,7 @@
 id: PROP-context-corrections-target
 title: Target Living Spec Structure for PROP-context-corrections
 status: draft
-proposal: PROP-context-corrections
+proposal: SPEC-context-corrections
 created_at: 2026-12-31
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-working-context.md

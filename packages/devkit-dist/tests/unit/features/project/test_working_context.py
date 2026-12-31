@@ -87,7 +87,9 @@ def invoke(monkeypatch, slot, defaults):
     def run(operation, actor="lead", **changes):
         options = {key: changes.pop(key) for key in ("confirm", "preview", "evidence", "replace") if key in changes}
         data = {**common, "task_context": ACTIVE}
-        if operation in ("bind", "retire"):
+        if operation == "correct":
+            data.update(**HOST, **CALLER)
+        elif operation in ("bind", "retire"):
             data.update(HOST)
             if operation == "retire" or options.get("replace"):
                 data.update(previous_caller="agent", stopped=True)
@@ -380,3 +382,79 @@ def test_multiple_host_names_and_tasks_are_independent(invoke, slot, monkeypatch
             invoke("bind", **current, name="search", tags=tags)
     assert slot.record is None
     assert invoke("bind", **current, name="search", tags=["research"])["revision"] == 0
+
+
+DIRECTIVE = {**CORRECTION, "completion": "Report only unstaged changes"}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"actor": "agent"},
+        {"actor": "other", "host": "other"},
+        {"authorized": 1},
+        {"caller": "sibling"},
+        {"role": "reader"},
+        {"role": "host"},
+        {"scope": "other"},
+        {"project": "other"},
+        {"assignment": "other"},
+        {"worktree": "other"},
+        {"request": "other"},
+        {"task_context": {**ACTIVE, "evidence": [{**TASK, "origin": "/spec"}]}},
+    ],
+)
+def test_live_correction_checks_the_bound_host_and_exact_child(invoke, slot, change):
+    version = _version(invoke("bind"))
+    before = deepcopy(slot.record)
+    for options in ({"preview": True}, {**version, "correction": DIRECTIVE}):
+        with pytest.raises(ContextUnverifiedError) as error:
+            invoke("correct", **options, **change)
+        assert "private-brief" not in json.dumps(error.value.to_dict())
+        assert slot.record == before
+
+
+@pytest.mark.parametrize(
+    "bad", [None, [], CORRECTION, {**DIRECTIVE, "extra": 1}, *({**DIRECTIVE, k: " "} for k in DIRECTIVE)]
+)
+def test_reject_invalid_host_direction_on_input_and_disk(invoke, slot, bad):
+    version = _version(invoke("bind"))
+    before = deepcopy(slot.record)
+    with pytest.raises(ArgumentError):
+        invoke("correct", **version, correction=bad)
+    assert slot.record == before
+    slot.record["correction"] = bad
+    with pytest.raises(ContextUnavailableError):
+        invoke("refresh", "agent", confirm=True)
+
+
+def test_replacement_cannot_silently_supersede_current_direction(invoke, slot):
+    original = _version(invoke("bind"))
+    pending = invoke("checkpoint", "agent", **original, changes={"progress": "dirty edit"})
+    version = invoke("correct", **pending, correction=DIRECTIVE)
+    updated = {"caller": "new", "brief": DIRECTIVE["instruction"], "completion": DIRECTIVE["completion"]}
+    for change in ({"brief": "Z"}, {"completion": "Z"}, {"brief": "Z", "correction": DIRECTIVE}):
+        with pytest.raises(ArgumentError):
+            invoke("bind", replace=True, **version, **(updated | change))
+        assert slot.record["correction"] == DIRECTIVE
+    receipt = invoke("bind", replace=True, **version, **updated)
+    assert receipt["generation"] != version["generation"]
+    view = invoke("refresh", "new", caller="new", confirm=True)
+    assert view["progress"] == "dirty edit" and DIRECTIVE.items() <= view.items()
+    with pytest.raises(ContextStaleError):
+        invoke("checkpoint", "agent", **version, changes={"progress": "late"})
+    new = dict(instruction="Z", completion="Z verified", rationale="revised", next_action="check Z")
+    current = invoke(
+        "bind",
+        replace=True,
+        previous_caller="new",
+        **_version(receipt),
+        brief="Z",
+        completion="Z verified",
+        correction=new,
+    )
+    view = invoke("refresh", "agent", confirm=True)
+    assert new.items() <= view.items() and DIRECTIVE["instruction"] not in str(view)
+    invoke("bind", replace=True, **_version(current), scope="src/a", brief="Z only")
+    limited = invoke("refresh", "agent", scope="src/a", confirm=True)
+    assert limited["brief"] == "Z only" and not {"instruction", "rationale", "progress", "next_action"} & limited.keys()

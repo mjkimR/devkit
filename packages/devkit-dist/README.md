@@ -40,6 +40,8 @@ uv run devkit add <bundle>    # selects any other bundle
 notes. From the bound checkout, a distinct Codex thread can run it without input to recover
 the latest check even after losing the task ID. Use `refresh NAME` for one detail.
 Check the original task, current brief, worktree, caller and scope independently before acting.
+The binding Host can run `uv run devkit context correct --preview` and then `correct` to update
+one live reader or writer. Notify that delegate separately and verify any intervening work.
 Use `refresh --confirm` for older bindings. Without a distinct thread, use the reissued brief. See the
 [working context guide](../devkit-development/src/devkit_spec/bundles/development/bundle/context/working-context.md)
 for interruption recovery. The [command reference](../../docs/reference/development/reference/distribution.md#assignment-notes)

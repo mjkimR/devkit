@@ -64,6 +64,11 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ## 3. Extensions
 
+- **2s.** When the user changes a delegated task, the Host redirects affected agents or holds dependent work
+  while independent work continues (`CAP-HARN-agent-guidance#affected-assignments`). A delegate checks
+  intervening effects before the next affected action. The Host rechecks late reports and conclusions
+  retained from closed work before reuse, even without context loss. Where authorized, the binding Host
+  can also correct one live child note (`CAP-DIST-working-context#corrected-brief`).
 - **2r.** After context loss the Host or delegate loads development guidance. Where permitted, a bound
   Codex thread runs `uv run devkit context refresh` before knowing the task ID. Its reminders identify
   the next check and where to verify it (`CAP-DIST-working-context`). On `CONTEXT_UNVERIFIED`, the agent
@@ -286,10 +291,13 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **Then** the API change retains its SDD checks and approvals, and the separate request uses Adaptive checks
   without an SDD Unit
 
-### Continue an assignment after context loss
+### Continue after a change or context loss
 
 | Covers | Given | When | Then |
 | --- | --- | --- | --- |
+| 2s | A release was judged ready from a local test | The user withdraws permission and a passing report arrives late | The Host holds publication and the readiness claim, keeping only the independently verified test result. |
+| 2s | An agent cannot use notes | The Host reissues a verified review-only brief | The agent inspects the diff before considering earlier work. |
+| 2r | A reader missed the message and forgot its assignment | The reader recovers a corrected reminder and confirms it with the Host | The reader checks the changed file without writing. |
 | 2r | A bound writer forgot the task | The writer runs bare refresh | The reminder gives the corrected check without sibling data. |
 | 2r | The Host has only a reminder | The original evidence cannot be recovered | The Host requests confirmation and holds the work. |
 | 2r | A writer lost the receipt after saving a correction | The Host confirms the current assignment and the writer refreshes | The writer sees the corrected next check and no sibling progress. |
