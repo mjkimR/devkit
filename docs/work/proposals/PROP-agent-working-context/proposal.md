@@ -21,7 +21,7 @@ workflow: sdd-proposal
 # [PROP-agent-working-context] Recover each agent’s task notes after compaction
 
 **Purpose.** After compaction, the Host and each delegated agent can recover their own task notes without
-remembering a task ID. Assumed: Recovery should prevent an agent from resuming another assignment or
+remembering a task ID. Recovery should prevent an agent from resuming another assignment or
 repeating work the user corrected.
 
 ## 1. Background & Hypothesis
@@ -40,22 +40,31 @@ The probe did not exercise compaction.
 
 ## 3. Proposed Design & Impact
 
-Assumed: Start with a manual Codex workflow alongside `CAP-DIST-context-and-playbooks`.
+Start with manual Codex recovery alongside `CAP-DIST-context-and-playbooks`. Keep the original project
+and task evidence. A task holds the shared goal, decisions and constraints. Start with one working context
+under the task. It groups assignments, each with an explicit role, scope, completion condition and private
+checkpoint. The Host tracks pending decisions and permitted reports. A delegate sees only applicable shared
+instructions and its own progress.
 
-1. During `devkit get-context development` or an equivalent early step, associate the active project and
-   assignment with the agent's native identity. Automatic Codex child binding requires `CODEX_THREAD_ID`
-   because children share the session ID. Avoid process IDs. Record each delegated role and scope explicitly.
-   Repeated `get-context` calls preserve the binding and checkpoint.
-2. Let each agent checkpoint its own transient notes in devkit. Capture decisions, user corrections, work
-   in flight, the next action and references to evidence.
-3. Let Host and child run `devkit context refresh` without arguments. If identity is missing, stale or ambiguous,
-   withhold notes and request explicit reassignment. Verify recovered evidence against the original request
-   and authoritative workflow records before acting. Notes grant no approvals.
-4. Let each agent close its assignment so a later task cannot inherit its notes.
+1. Discover native identity during `devkit get-context development` or an equivalent early step. Confirm the
+   binding at verified intake or delegation. Guidance loading alone cannot select, create or resume a task
+   (see `docs/behavior/capabilities/distribution/CAP-DIST-context-and-playbooks.md:129-133`).
+   Use `CODEX_THREAD_ID` for Codex children. Exclude process IDs and shared session IDs as sole selectors.
+   Repeated loads preserve the binding and checkpoint.
+2. Use `devkit context checkpoint` for transient progress, unresolved questions, next action and evidence
+   references. Record applicable user corrections at their source. Link existing workflow records instead
+   of copying histories.
+3. On `devkit context refresh` without arguments, resolve the caller and assemble current instructions,
+   relevant decisions, outstanding work and the next action. Keep detailed evidence available on demand.
+   Never truncate a correction or hide a conflict to meet a token target. Withhold notes on stale, missing
+   or ambiguous bindings. Require explicit reassignment where native identity cannot be verified.
+4. Verify the original request and authoritative workflow evidence before acting. Notes grant no approvals.
+   Retire the assignment binding on completion or replacement. A reused thread cannot inherit old work.
 
 ## Non-Goals
 
-Automatic reminders, permanent conversation archives and changes to workflow authority are outside this draft.
+Leave named context selection, ordering of corrections across assignments and reminders to separate drafts.
+Exclude permanent conversation archives and changes to workflow authority.
 
 ## 4. Lifecycle & Retirement Criteria
 

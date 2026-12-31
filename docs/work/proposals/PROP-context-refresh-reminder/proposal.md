@@ -21,8 +21,8 @@ depends_on: [PROP-agent-working-context]
 
 # [PROP-context-refresh-reminder] Remind agents to refresh their context after compaction
 
-**Purpose.** Assumed: After compaction, an agent with assigned work gets a timely reminder to refresh its own
-context. Assumed: The reminder should work without exposing task notes or making recovery depend on hooks.
+**Purpose.** After compaction, an agent with assigned work gets a timely reminder to refresh its own
+context. The reminder should work without exposing task notes or making recovery depend on hooks.
 
 ## 1. Background & Hypothesis
 
@@ -42,6 +42,8 @@ Live delivery after compaction remains unverified for both hosts.
 Assumed: Build on the manual refresh in `PROP-agent-working-context` and examine
 `CAP-HOST-lifecycle-observation` for supported events. When enabled, send only a short reminder after
 compaction. An agent with assigned context runs `devkit context refresh` for itself.
+The reminder carries no task names, tags, IDs or notes. Delivery cannot change the selected context,
+create a binding, advance an assignment revision or resume paused work.
 If the signal is unavailable or its recipient is unclear, preserve manual recovery.
 
 ## Non-Goals
@@ -52,4 +54,6 @@ Exclude note injection, refresh on behalf of a child and changes to assignment o
 
 Exercise manual and automatic compaction separately for Host and child on each supported host.
 Verify that ordinary startup and resume produce no reminder. Check disabled, missing and duplicate signals,
-unassigned agents and concurrent siblings. Confirm that manual recovery still works and no signal carries notes.
+unassigned agents and concurrent siblings. With several contexts, verify that
+duplicate reminders preserve selection and reveal no siblings. Confirm that manual recovery still works
+with reminders disabled and after the selected context closes.
