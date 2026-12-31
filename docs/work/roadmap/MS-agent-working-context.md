@@ -19,29 +19,40 @@ proposals:
 Help a Host coordinate concurrent SDD and Adaptive work without carrying every investigation in conversation.
 Keep long-running work consistent even when recovering settled decisions takes extra time and tokens.
 Apply the bounded context principle in `ARCH-01-introduction-and-goals` §2 by recovering what affects each agent's next step.
+Working notes are optional. Losing them can cost another investigation, but the existing workflows must
+still support verification, handoff and completion.
 
 ## Exit condition
 
-- After compaction, the Host and each delegated agent recover their own assignment and next step without recalling an opaque ID.
+- After compaction, each agent recovers its own assignment and next step without recalling an opaque ID.
+  When identity is uncertain, the agent asks for explicit reassignment before reading private notes.
+  A read-only delegate can restart from its brief and identify what it needs to recheck.
 - After an interruption, the Host can use surviving notes alongside Git, the working files and workflow
   records to find the next step. Progress since the last checkpoint may need to be reconstructed.
-- A Host can identify, group, switch and close independent work, including Adaptive work without a workspace.
-  After recovery the Host sees outstanding decisions and the selected work without loading every agent's history.
-  Closing an investigation preserves applicable conclusions and leaves the parent task and unrelated work intact.
-- When the user changes one assignment, a late result from the old instructions requires revalidation.
-  Unaffected agents can continue. Check this both with and without compaction.
-- Each agent acts on the user's latest corrections. Stale notes and sibling agents' notes stay out of the recovered context.
-- Where the agent host supports reminders, agents can receive an optional prompt to refresh their working context.
-  Where reminders are unavailable, agents can identify that limitation and refresh manually.
-- Evaluations compare equivalent long tasks with the prior workflow and show fewer departures from settled decisions.
-  Compare a Host and concurrent delegates on the same corrections, interruptions and evidence requirements.
-  Count missed corrections, lost outstanding work and incorrect resumptions. Include capture, review and cleanup
-  in elapsed time and token use. A run that simply stops before completing valid work does not qualify.
+- The Host can group, inspect and close independent work, including Adaptive work without a workspace.
+  The overview preserves outstanding decisions without loading every investigation. Closing one context
+  preserves applicable conclusions and cannot redirect a delayed write to another.
+- When the user changes one assignment, the Host communicates the correction or holds the affected work
+  at the next boundary it controls. The Host rechecks late results and retained conclusions before reuse.
+  Unaffected agents continue. Recovery excludes superseded actions and siblings' private notes.
+- Where supported, a compaction hook can remind each recipient to refresh. With no signal, an assigned
+  agent can discover the manual step and recover before acting without a prompt from the evaluator.
+- A different checkout can resume handed-off work from the project's persistent records and available
+  sources without access to local notes. Missing local changes remain explicit gaps.
+
+### Evaluation
+
+Before rollout, the Host records a baseline with the existing workflow. At completion review the Host
+repeats the same long task with a Host and two concurrent delegates. Change one instruction, deliver
+the old result late and check that unrelated work continues. Run with and without compaction.
+Use the same evidence requirements and compare completed runs only. Count missed corrections, forgotten
+work and incorrect resumptions. Demonstrate fewer departures from settled decisions and report elapsed
+time and token use, including capture, review and cleanup. Report ties and missing evidence explicitly.
 
 ## Non-goals
 
-- **Scope Excluded**: Global memory across tasks, automatic crash recovery, a prescribed implementation and
-  identical automation across agent hosts.
+- **Scope Excluded**: A shared assignment ledger, global memory across tasks, automatic checkpoint writes,
+  continuous synchronization with project records, automatic crash recovery and identical host integrations.
 
 ## Completion review
 

@@ -47,7 +47,8 @@ For example, `devkit workflow next` derives the current stage from exit checks
    deriving the fact on refresh. Leave read-only commands free of checkpoint writes.
 2. After a successful change, use the same scoped update operation as manual checkpoints. Record only the
    affected facts and their source. Preserve agent decisions, corrections, rationale and next steps. A
-   boundary release alone cannot establish that the work passed verification.
+   boundary release alone cannot establish that the work passed verification. Limit automatic writes
+   to local notes. Leave project handoffs and the selection of durable facts to the existing workflows.
 3. Skip ambiguous targets and stale updates. Repeated events must not duplicate entries. If recording fails,
    distinguish the successful operation from the missing update so the agent can reconcile it manually.
 4. Evaluate optional host signals separately. Where reliable, suggest reviewing a checkpoint after relevant
@@ -61,9 +62,10 @@ about user intent. Post-compaction refresh reminders remain separate.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Compare equivalent SDD and Adaptive tasks with manual checkpoints and with the selected automation.
-Show fewer manual entries while preserving decisions, correct next actions and assignment isolation.
-Report stale facts, review prompts, token use and elapsed time including hook overhead.
+Compare equivalent SDD and Adaptive tasks against manual checkpoints with current facts derived on
+refresh. Keep an automatic write only where it reduces remaining manual work without losing decisions,
+correct next actions or assignment isolation. Count entries and measure time spent recording, reviewing
+and repairing notes. Report stale facts, review prompts, token use and total elapsed time including hooks.
 
 Exercise failed commands, repeated and delayed events, simultaneous assignments, a manual edit between
 updates and an unavailable hook. Verify that no stale event overwrites newer work, that unrelated contexts

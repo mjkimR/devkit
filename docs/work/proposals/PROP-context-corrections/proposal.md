@@ -6,9 +6,9 @@ status: draft
 created_at: 2026-12-31
 target_area: distribution/
 priority: high
-size: L
-planning_effort: high
-dev_effort: high
+size: M
+planning_effort: medium
+dev_effort: medium
 boundaries:
   owns:
     - distribution/
@@ -33,33 +33,39 @@ finishes before compaction and reports afterward.
 
 ## 2. Technical Spike Questions
 
-- How can the Host record a correction once and identify affected assignments when its scope is uncertain?
-- Which devkit operations can check the original revision atomically, and which require Host review?
+- What evidence lets the Host tell which instruction a report or retained finding relied on?
+- Where can the Host reach an active delegate before its next step? What remains under Host review
+  when the agent host cannot interrupt an action or identify the origin of a message?
 
 ## 3. Proposed Design & Impact
 
-Build on the assignment and checkpoint in `PROP-agent-working-context`. Support a single context independently
-of any Host switching interface.
+Extend the correction recorded in `PROP-agent-working-context` to concurrent assignments. A single
+working context suffices.
 
-1. The Host records a correction with its source and task, context or assignment scope. Advance only affected
-   assignment revisions. Surface uncertain scope for resolution before relying on affected work.
-2. Associate work with its assignment identity and revision when it starts. Preserve that association through
-   checkpoint, refresh, reassignment and submission. A refresh cannot relabel an existing result as current.
-3. On refresh show the changed instructions and the next verification step. Keep potentially useful evidence
-   available for inspection. Withhold superseded actions from the current plan.
-4. At devkit checkpoint and result acceptance boundaries compare the originating assignment and revision
-   against current state in the same operation. Prevent stale writes. Hold stale or unattributed results for
-   explicit revalidation against the latest request and workflow evidence before reuse.
+1. The Host identifies which tasks, investigations or assignments the correction affects. When scope
+   is uncertain, hold only potentially affected work for clarification. Let unrelated work continue.
+2. Where supported, send the affected delegate the change promptly. Otherwise the Host holds further
+   delegation or use of its work at the next boundary it controls. On refresh, show the changed instruction
+   and the next verification step. An old checkpoint cannot overwrite the correction.
+3. Before using a report, the Host checks the original brief and evidence against the current instruction.
+   Apply this to ordinary messages as well as recorded results. A later refresh does not make earlier work
+   current. Revalidate stale or unattributed results and retain independently valid evidence.
+4. Reassess conclusions already carried into the parent when their assumptions change. Use the retained
+   source and scope even if the investigation has ended. Flag uncertain findings before presenting them
+   as usable to a returning Host or a replacement delegate.
 
 ## Non-Goals
 
-No automatic capture of every conversation turn, interception of arbitrary shell commands, recall of completed
-side effects or new approval authority.
+Exclude a mandatory revision protocol, automatic interception of messages or shell commands, guaranteed
+immediate cancellation, reversal of completed effects and changes to workflow approval authority.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Replay X to Y with two concurrent children, with and without compaction and without hooks. Deliver A's old
-result after refresh and race a stale checkpoint against the correction. Verify Y remains current, A sees
-the conflict and B keeps its original revision and progress. Repeat with a task-wide correction, uncertain
-scope and a replacement agent. Verify a still-valid finding can be reused after review without accepting
-the obsolete plan. Report which boundaries depend on the Host.
+Change X to Y while A implements X and B investigates an unrelated issue. With no hook or compaction,
+observe the Host's next opportunity to notify A or hold its work. Repeat with compaction. Deliver A's
+old report after refresh and attempt a stale checkpoint. Verify Y survives, the Host rechecks the report
+and B continues. Repeat with a task-wide change, uncertain scope and a replacement delegate.
+
+Change a premise after the Host has accepted a finding and discarded the investigation details. Verify
+that recovery flags the affected conclusion and keeps unrelated evidence usable. Identify which checks
+the Host performed and which devkit enforced.

@@ -27,10 +27,12 @@ context. The reminder should work without exposing task notes or making recovery
 ## 1. Background & Hypothesis
 
 An agent can forget to invoke manual recovery. A host signal could prompt that step where delivery is reliable.
-[Codex 0.180 hook dispatch](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/hook_runtime.rs#L131-L160)
-skips native children for `SessionStart` with source `compact`.
-[Claude Code hook input](https://code.claude.com/docs/en/hooks#common-input-fields) can include child identity.
-Live delivery after compaction remains unverified for both hosts.
+[Codex 0.180 hook dispatch](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/hook_runtime.rs#L144-L169)
+skips native children for `SessionStart` with source `compact`. The devkit adapter covers local Codex
+CLI hooks on POSIX (`docs/behavior/capabilities/host/CAP-HOST-lifecycle-observation.md:33-36,59-63`).
+[Claude Code SessionStart](https://code.claude.com/docs/en/hooks#sessionstart) documents a compact event.
+Its [root instructions](https://code.claude.com/docs/en/memory#instructions-seem-lost-after-compact)
+offer another way to surface recovery guidance. Verify live delivery separately for each role and host.
 
 ## 2. Technical Spike Questions
 
@@ -39,21 +41,26 @@ Live delivery after compaction remains unverified for both hosts.
 
 ## 3. Proposed Design & Impact
 
-Assumed: Build on the manual refresh in `PROP-agent-working-context` and examine
-`CAP-HOST-lifecycle-observation` for supported events. When enabled, send only a short reminder after
-compaction. An agent with assigned context runs `devkit context refresh` for itself.
-The reminder carries no task names, tags, IDs or notes. Delivery cannot change the selected context,
-create a binding, advance an assignment revision or resume paused work.
-If the signal is unavailable or its recipient is unclear, preserve manual recovery.
+Build on manual refresh in `PROP-agent-working-context`. Use `CAP-HOST-lifecycle-observation` to
+identify supported events. When enabled, a compaction hook sends a short reminder to run
+`devkit context refresh` if assigned work exists. Each recipient resolves its own assignment.
+The reminder carries no task names, tags, IDs or notes. Repeated reminders leave bindings, work
+targets and progress unchanged.
+
+Make the manual step discoverable through development guidance independently of hook delivery.
+Identify unsupported or unverified host and role combinations there. A configured Host hook alone
+cannot establish delivery to a child. When delivery is uncertain, rely on manual recovery.
 
 ## Non-Goals
 
-Exclude note injection, refresh on behalf of a child and changes to assignment ownership.
+Exclude note injection, checkpoint writes, refresh on behalf of a child and changes to assignment ownership.
 
 ## 4. Lifecycle & Retirement Criteria
 
 Exercise manual and automatic compaction separately for Host and child on each supported host.
 Verify that ordinary startup and resume produce no reminder. Check disabled, missing and duplicate signals,
-unassigned agents and concurrent siblings. With several contexts, verify that
-duplicate reminders preserve selection and reveal no siblings. Confirm that manual recovery still works
-with reminders disabled and after the selected context closes.
+unassigned agents and concurrent siblings. With a configured Host hook and no child signal, verify that
+the child discovers the limitation and refreshes unaided before acting. Record observed delivery by role.
+
+A single assignment suffices for these checks. Once named contexts and reminders are both available,
+also check that duplicate reminders leave write targets unchanged and that a closed context stays closed.
