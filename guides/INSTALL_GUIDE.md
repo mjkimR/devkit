@@ -51,8 +51,8 @@ git status --porcelain          # uncommitted changes, if any
   monorepo): devkit still installs at the top level. Follow
   [Monorepo or nested project](install/existing-repository.md#monorepo-or-nested-project) when you reach the install
   step.
-- If `.devkit/` exists, [inspect the installation state](install/existing-repository.md#already-installed).
-  A configuration alone can precede the first sync. Choose first sync, restoration or upgrade from the evidence.
+- If `.devkit/` or a devkit dependency exists, [inspect the installation state](install/existing-repository.md#already-installed).
+  Reuse the project's pinned runtime for document work. An initialization request alone authorizes no upgrade.
 
 ## Step 2: Choose the route
 
@@ -92,7 +92,8 @@ Use Git 2.38 or newer for local integration or composed acceptance against a mov
 (`git merge-tree --write-tree`). Older Git refuses that case with `WORKTREE_GIT_UNSUPPORTED`.
 
 Pick the row that covers the requested work. uv resolves its devkit dependencies from the same
-Git commit. The default for a new installation is the harness.
+Git commit. The default for a new installation is the harness. For document initialization or
+alignment, choose at least `devkit-docs`. Keep `devkit-development` if it already supplies docs.
 
 | Need | Direct Git package | What to expect after sync |
 | --- | --- | --- |
@@ -158,7 +159,7 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
 uv run devkit --version
 ```
 
-Return to the route for first sync. For an [upgrade](#upgrade-an-existing-installation), resume at configuration review.
+Return to the route for first sync or resume the existing installation. For an [upgrade](#upgrade-an-existing-installation), resume at configuration review.
 
 ### Select development
 
@@ -233,23 +234,40 @@ or registered research subagents. Declining it does not block installation.
 ### Create the initial project documents
 
 With `devkit-docs` or `devkit-development`, `docs:core` supplies writing instructions and templates.
-Offer the optional `docs:docs-skeleton` preset in the installation plan if the project needs starter
-files under `docs/`. Agree whether to generate files only or also draft the first documents.
+Include the requested scope in the plan. Offer `docs:docs-skeleton` for starter files under `docs/`.
+Distinguish generation alone from drafting project content. Leave existing documents in place by default.
 
-For an approved skeleton, preview it as part of bundle selection.
+After sync, confirm `docs:core` with `uv run devkit status --bundles`. Run `uv run devkit get-context docs`
+and read the applicable writing instructions. Use the installed revision's paths and templates.
+Inventory files alongside `uv run devkit docs list` because ordinary guides can lack IDs.
+
+If the user explicitly requested alignment, complete the
+[approved moves](install/existing-repository.md#align-existing-documents) before seeding so their
+destinations stay available.
+
+For approved preset selection, preview the changes first.
 
 ```bash
-uv run devkit add --dry-run docs:docs-skeleton
+uv run devkit add --dry-run docs:docs-skeleton --format json
 ```
 
-The preset creates only missing files. It checks paths, so compare the preview with existing guides
-on the same topics. If it would duplicate them, keep `docs:core` and draft only the agreed gaps.
-If the preview matches the plan, run `uv run devkit add docs:docs-skeleton`. The project owns the
-generated files. Start at `docs/README.md` for the directory map. If the user requested generation
-only, return to the installation route here.
+Compare the planned actions with existing topics. The preset checks paths only.
 
-For an approved draft, run `uv run devkit get-context docs` and read the writing instructions for
-each document kind. Check `uv run devkit docs list` for existing IDs. Follow the
+- If the preview succeeds and every addition fits the plan, run `uv run devkit add docs:docs-skeleton`.
+- If only some files fit or the preview requires writable settings, leave the configuration alone.
+  Locate the installed seed tree read-only with the command below. Compare its relative paths and
+  topics with `docs/`. Copy only approved missing files to the same relative paths under `docs/`.
+  If the layout differs, inspect the installed bundle's `docs-skeleton` source before copying.
+
+```bash
+uv run --no-sync python -c "from importlib.resources import files; print(files('devkit_docs') / 'bundles/docs/bundle/seed/docs')"
+```
+
+The project owns the generated files. Check the directory map in `docs/README.md` against actual
+files. Preserve an existing index and link to reused guides. For generation alone, leave project
+content for later and return to the installation route.
+
+For an approved draft, follow the
 [new repository](install/new-repository.md#draft-the-first-documents) or
 [existing repository](install/existing-repository.md#draft-from-existing-evidence) route.
 
@@ -278,7 +296,7 @@ once. It is a report, not a second readiness check.
 
 Before reporting success, recheck [native projection coverage](install/new-repository.md#4-ignore-the-native-projections).
 Check `uv run devkit config show` and `uv run devkit status --bundles` against the approved plan.
-If you created or drafted documents, check their IDs with `uv run devkit docs list` and run
+If you created, drafted or moved documents, check their IDs with `uv run devkit docs list` and run
 `uv run devkit rules check`. Reuse the [existing repository check](install/existing-repository.md#5-first-rules-check)
 if the documents have not changed since that check. Report which files still need project input.
 
@@ -306,8 +324,8 @@ uv run devkit docs graph query 'MATCH (d:Document) RETURN d.id AS id LIMIT 1'
 - Explain each warning and its impact.
 - Identify the changed project files to commit. Check `pyproject.toml`, `uv.lock`, `.devkit/config.toml`,
   `.devkit/installation.json`, `.devkit/.gitignore`, `AGENTS.md`, `.gitignore` and any seeded files.
-- Give the fresh-clone commands `uv sync --locked` and then `uv run devkit sync --locked`,
-  including the [project's dependency group](#keep-the-projects-dependency-group) where needed.
+- Give the tested [restore commands](install/existing-repository.md#already-installed), including local
+  prerequisites, the dependency group and whether the project tracks its receipt.
 
 Stop with the reviewed file list. Leave staging, commits and pushes to the user.
 

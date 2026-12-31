@@ -68,6 +68,7 @@ Summarize for the user, then wait for approval:
   Both are optional and independent. Existing UX tables work without adding item keys.
 - which [initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents) are missing,
   which existing files to keep and which workflow to document first if the user wants a draft.
+  For explicit alignment requests, include the [migration map](#align-existing-documents).
 - what changes in `AGENTS.md` (a managed block appended at the end) and in Git hooks;
 - conflicts or decisions found (other Python managers, `requires-python`, `core.hooksPath`, name clashes);
 - recommended bundles from [Bundle Recommendations](bundle-recommendations.md), with evidence.
@@ -123,6 +124,7 @@ uv init --bare --python 3.12 --no-workspace --name <repository-name>
 ```
 
 Install and verify the approved packages once with [step 3](../INSTALL_GUIDE.md#step-3-package-sources).
+If settings already exist, [check saved seeds](#check-saved-seeds) before applying sync.
 Preview sync with the approved targets. This example targets Codex alone.
 
 ```bash
@@ -144,8 +146,7 @@ uv run devkit sync --dry-run --agent codex
 ## 5. First rules check
 
 Select the approved [bundles](bundle-recommendations.md) before checking their rules.
-If approved, [create the initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents)
-and [draft from existing evidence](#draft-from-existing-evidence) to the agreed extent.
+If approved and still pending, [create the initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents).
 With distribution alone, skip rules and gates. With the harness, run the following command.
 
 ```bash
@@ -169,7 +170,7 @@ Then continue with [Installation Guide, step 5](../INSTALL_GUIDE.md#step-5-verif
 ### Draft from existing evidence
 
 1. Use the inventory from step 1. Link to existing guides where they already cover a topic.
-   Leave file moves and bulk migrations out of installation.
+   Limit moves to the [approved map](#align-existing-documents).
 2. Check the README's setup commands against the package manifest, task runner and CI configuration.
    Record verified steps in `docs/reference/development/setup.md` and CI checks in
    `docs/reference/development/ci-cd.md` where those guides are missing or incomplete.
@@ -180,6 +181,38 @@ Then continue with [Installation Guide, step 5](../INSTALL_GUIDE.md#step-5-verif
    For example, compare the CSV export handler with its tests before documenting which orders a merchant
    can export. Cite the relevant code and tests. If the README and implementation disagree, show the
    discrepancy to the user and ask which behavior is intended. Mark only verified current documents `active`.
+
+### Align existing documents
+
+Use this procedure only when the user explicitly asks to reorganize existing documentation.
+
+1. Map each in-scope source to a destination or record why it stays. Include package roots,
+   assets and referring files. Check the pinned version's directory map and writing instructions.
+   For example, with grouped paths, move a setup guide to `docs/reference/development/setup.md`.
+   For a previous devkit layout, follow [grouped document paths](../MIGRATION.md#grouped-document-paths)
+   only when the target revision uses them. Check that migration before the first sync.
+2. Preserve a restorable copy of affected files, including untracked edits. After approval, move the
+   content with its examples and assets. Keep document IDs, history and project-specific instructions.
+   If a destination exists, merge unique content only within the approved scope. Leave unresolved
+   collisions in place and report both paths. Keep one authoritative copy per topic.
+3. Update indexes, relative links in both directions, anchors, image paths and references in scripts
+   or CI. Flag references outside the approved scope. Check each changed link and search for old paths.
+   Run the project's documentation checks. Compare the result with the map and report exceptions.
+4. If restoring, resume the sync preview first. Otherwise return to
+   [initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents)
+   for remaining gaps. Verify the combined result in [step 5](../INSTALL_GUIDE.md#step-5-verify-and-report).
+
+### Check saved seeds
+
+Check `[presets]` in `.devkit/config.toml` before any bootstrap step that runs plain devkit sync.
+If `docs` includes `docs-skeleton` or `all`, separate dependency preparation from sync.
+Once the runtime is ready, compare the [installed seed tree](../INSTALL_GUIDE.md#create-the-initial-project-documents)
+and `uv run devkit sync --dry-run --format json` actions with the plan.
+
+If a seed would occupy an approved move destination, complete just those
+[approved moves](#align-existing-documents) before applying sync. Repeat the preview.
+If seeds still exceed the plan, pause sync for approval of the extra files or a selection
+change that preserves the other assets. Preview again after any change.
 
 ## Monorepo or nested project
 
@@ -228,16 +261,36 @@ Repository-wide effects to present in the plan:
 
 ## Already installed
 
-Inspect `pyproject.toml`, the lockfile, `.devkit/config.toml` and `.devkit/installation.json`.
-Check `git status --short` before restoring anything. A directory alone does not establish that
-a previous installation completed. If a required tracked file is missing, establish whether it
-was removed locally, never committed or intentionally retired. Preserve existing changes.
+If the user requested document work, complete the [inventory](#1-analyze-read-only) and
+[plan](#2-present-the-plan) before writes.
+Inspect the manifest, lockfile, setup recipes and agent instructions. Check what a clone receives.
+
+```bash
+git status --short
+git ls-files -- uv.lock .devkit/config.toml .devkit/installation.json
+git check-ignore -v .devkit/installation.json
+```
+
+No ignore match returns exit 1. Resolve a locally deleted tracked file before restoring.
+For local or editable sources, check `[tool.uv.sources]` and `uv.lock` for required paths.
+Include the project's bootstrap in the plan if it prepares those checkouts or links.
+If it also runs plain devkit sync, [check saved seeds](#check-saved-seeds) before running it.
+After approval, run that preparation before `uv sync --locked`. Verify that the local source
+matches the project's intended revision. Report missing prerequisites instead of replacing
+the source or regenerating the lock. Keep the [project's group](../INSTALL_GUIDE.md#keep-the-projects-dependency-group)
+throughout. If the bootstrap already ran a step, verify its result and resume there.
 
 - **First sync never completed.** Preserve the existing settings. For an interrupted sync, follow
   its journal diagnostic and the approved `uv run devkit sync --recover` procedure before retrying.
   Otherwise resume [analysis](#1-analyze-read-only) and [first sync](#4-install) with the existing
   manifest and approved agents. Skip dependency additions already satisfied. Do not request
   locked receipt restoration until a receipt exists.
+- **Tracked settings and lockfile, deliberately ignored receipt.** Run `uv sync --locked`.
+  If the local receipt is missing, [check saved seeds](#check-saved-seeds) and preview the saved selection
+  with `uv run devkit sync --dry-run`.
+  Review changes to tracked files, projections and seeds against the plan. If they match,
+  run `uv run devkit sync` and `uv run devkit sync --check`. Keep the receipt ignored.
+  If it already exists, check the environment below before deciding whether sync is needed.
 - **Fresh clone with a tracked lockfile and receipt.** After approval, restore the pinned runtime
   and the ignored files recorded by the project.
 
@@ -261,7 +314,11 @@ was removed locally, never committed or intentionally retired. Preserve existing
   including [applicable migrations](../MIGRATION.md). Review [bundle recommendations](bundle-recommendations.md)
   against the installed providers. Keep optional extras and the chosen development approach.
 
-Finish with [verification and reporting](../INSTALL_GUIDE.md#step-5-verify-and-report).
+After restoring the runtime, [verify it](../INSTALL_GUIDE.md#verify-the-runtime).
+For requested document work, propose any missing docs package or selection at the same revision.
+Continue with [initial project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents)
+even when sync reports no changes. Then run the [rules checks](#5-first-rules-check).
+For a restore alone, go straight to [verification and reporting](../INSTALL_GUIDE.md#step-5-verify-and-report).
 
 ### Development entries
 
