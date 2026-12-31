@@ -7,7 +7,7 @@ import json
 import os
 import stat
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 
 from devkit.advisory import Actor, Retry
@@ -124,10 +124,8 @@ class ContextStore:
     def release(self, caller: str) -> None:
         # The caller checked this marker under the directory lock. The slot
         # change has committed. A failed unlink leaves the old ID blocked.
-        try:
+        with suppress(OSError):
             self._hold(caller).unlink()
-        except OSError:
-            pass
 
     def records(self) -> Iterator[dict[str, object]]:
         """Check the file key before allowing a record to participate in lookup."""
