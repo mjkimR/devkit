@@ -6,7 +6,7 @@ plan: PLAN-context-corrections
 
 # Tasks for `SPEC-context-corrections`
 
-- [ ] **Task 1**: Correct live child bindings and protect effective reads and replacements
+- [x] **Task 1**: Correct live child bindings and protect effective reads and replacements
   - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/project/cli.py`, `packages/devkit-dist/src/devkit_dist/features/project/models/working_context.py`, `packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py`, `packages/devkit-dist/tests/unit/features/project/test_working_context.py`, `packages/devkit-dist/tests/e2e/cli/test_working_context.py`, `packages/devkit-dist/tests/integration/cli/test_context.py`, `packages/devkit-dist/README.md`
   - _Requirements: AC-01, AC-02, AC-03_
   - **Verification**: `uv run pytest packages/devkit-dist/tests -k "working_context or test_context"`

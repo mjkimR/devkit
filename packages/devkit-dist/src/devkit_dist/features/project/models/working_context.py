@@ -22,5 +22,5 @@ class ContextStaleError(DevkitCoreError):
     input_error = True
     fix = (
         "Confirm the current assignment again. Refresh before checkpointing or repeat the Host preview "
-        "before replacement or retirement. Review any changes before retrying."
+        "before correction, replacement or retirement. Review any changes before retrying."
     )

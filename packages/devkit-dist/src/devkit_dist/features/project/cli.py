@@ -11,6 +11,7 @@ import click
 _OPERATIONS = {
     "bind": "Bind a caller to an assignment as the authorized Host.",
     "checkpoint": "Save changes against the caller's observed generation and revision.",
+    "correct": "Update one live child brief as its binding Host against the observed version.",
     "refresh": "Recover reminders without input. Verify independently before acting.",
     "retire": "Close a named investigation by assignment key and version after transfer and stop.",
 }
@@ -84,6 +85,8 @@ def _command(operation: str) -> click.Command:
         click.option("--evidence", is_flag=True, help="Include saved evidence links.")(run)
     if operation == "bind":
         click.option("--replace", is_flag=True, help="Replace a stopped binding with a fresh generation.")(run)
-    if operation in {"bind", "retire"}:
-        click.option("--preview", is_flag=True, help="Show only the version before replacement or retirement.")(run)
+    if operation in {"bind", "correct", "retire"}:
+        click.option("--preview", is_flag=True, help="Show only the current version without changing the assignment.")(
+            run
+        )
     return run

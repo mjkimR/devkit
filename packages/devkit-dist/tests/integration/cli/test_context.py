@@ -71,13 +71,13 @@ def _bind(root, assignment):
 
 def test_context_help_lists_operations_and_scopes_flags(tmp_path):
     help_text = _invoke(tmp_path, "--help")
-    for operation in ("bind", "refresh", "checkpoint", "retire"):
+    for operation in ("bind", "refresh", "checkpoint", "correct", "retire"):
         assert operation in help_text
         leaf = _invoke(tmp_path, operation, "--help")
         assert "--format" in leaf and "--workspace-root" in leaf and "--strict" in leaf
         assert ("--confirm" in leaf) == (operation == "refresh")
         assert ("--replace" in leaf) == (operation == "bind")
-        assert ("--preview" in leaf) == (operation in {"bind", "retire"})
+        assert ("--preview" in leaf) == (operation in {"bind", "correct", "retire"})
 
 
 @pytest.mark.contract("CAP-DIST-working-context#private-refresh")
@@ -248,4 +248,75 @@ def test_check_outgoing_hold_before_changing_the_note(tmp_path, assignment, repl
         )
     operation = ("bind", "--replace") if replace else ("retire",)
     _invoke(tmp_path, *operation, data=request, thread="successor", error=error)
+    assert note.read_bytes() == before
+
+
+def test_live_child_version_only_refusals_and_tentative_progress(tmp_path, assignment):
+    child = assignment | dict(caller="worker", role="writer", assignment="patch")
+    proof = child | dict(host="host-thread", authorized=True)
+    receipt = _invoke(
+        tmp_path,
+        "bind",
+        "--format",
+        "json",
+        data=proof | dict(name="Patch", brief=PRIVATE, completion="ship", tags=["active"]),
+    )
+    pair = {key: receipt[key] for key in ("generation", "revision")}
+    changes = dict(
+        instruction="Review only",
+        rationale="permission withdrawn",
+        completion="diff verified",
+        next_action="check diff",
+    )
+    apply = proof | pair | {"correction": changes}
+    (note,) = (tmp_path / ".git/devkit-context").glob("*.json")
+    initial = note.read_bytes()
+    for data, error in [
+        (apply | {"scope": "other"}, "CONTEXT_UNVERIFIED"),
+        (apply | {"correction": {"instruction": PRIVATE}}, "ARGUMENT_INVALID"),
+        (apply | {"changes": {}}, "ARGUMENT_INVALID"),
+    ]:
+        _invoke(tmp_path, "correct", "--format", "json", data=data, error=error)
+        assert note.read_bytes() == initial
+    assert (
+        _invoke(tmp_path, "correct", "--preview", data=proof)
+        == f"[CONTEXT: correct generation={pair['generation']} revision=0]\n"
+    )
+    assert note.read_bytes() == initial
+    updated = _invoke(tmp_path, "correct", "--format", "json", data=apply)
+    assert updated == pair | {"revision": 1}
+    checkpoint = child | updated | {"confirmed": True}
+    _invoke(
+        tmp_path,
+        "checkpoint",
+        thread="worker",
+        data=checkpoint | {"changes": {"correction": changes}},
+        error="ARGUMENT_INVALID",
+    )
+    local = dict(
+        instruction=PRIVATE,
+        rationale="old",
+        next_action="publish",
+        progress="local test passed",
+        evidence=["private-link"],
+    )
+    _invoke(tmp_path, "checkpoint", thread="worker", data=checkpoint | {"changes": local})
+    for args in ((), ("--tag", "active"), ("--confirm",)):
+        view = _invoke(
+            tmp_path, "refresh", *args, "--format", "json", thread="worker", data=child | {"confirmed": True}
+        )
+        if "--tag" in args:
+            (view,) = view["contexts"]
+            assert "progress" not in view
+        else:
+            assert (view["progress"], view["progress_status"]) == ("local test passed", "unverified")
+        assert changes.items() <= view.items() and view["direction_source"] == "host"
+        assert view["brief"] == "Review only" and "evidence" not in view and PRIVATE not in str(view)
+    assert _invoke(tmp_path, "refresh", "--evidence", "--format", "json", thread="worker")["evidence"] == [
+        "private-link"
+    ]
+    note.chmod(0o644)
+    before = note.read_bytes()
+    _invoke(tmp_path, "correct", "--preview", data=proof, error="CONTEXT_UNAVAILABLE")
+    _invoke(tmp_path, "correct", data=apply, error="CONTEXT_UNAVAILABLE")
     assert note.read_bytes() == before
