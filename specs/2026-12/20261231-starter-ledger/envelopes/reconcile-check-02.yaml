@@ -1,0 +1,13 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T00:29:37.145252Z'
+status: completed
+summary: Host rechecked all five targets and closes reconcile-check-01. The scoped exception covers only validated origin merges. The sync, comparison, reference and design agree on precedence and preservation.
+findings: []
+checks: {}
+diff_scope:
+  base: 80dcea6a48a422fca79c276bbdb5ee7c275c834b
+  head: ee099b1ac4d4ebd0e4f987e08bbecbe4230d57b2
+activity_effort: medium

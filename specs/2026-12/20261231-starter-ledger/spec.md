@@ -2,7 +2,7 @@
 id: SPEC-starter-ledger
 title: Preserve starter origins across checkouts
 summary: Carry known starter hashes through projects with local installation receipts.
-status: in-progress
+status: completed
 created: 2026-12-31
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-DIST-workspace-ownership, CAP-DIST-sync-and-transactions]
 related_usecases: []
