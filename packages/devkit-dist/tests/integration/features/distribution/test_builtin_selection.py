@@ -365,10 +365,15 @@ def test_cli_remove_persists_false_and_add_clears_it(target: Path) -> None:
     importlib.util.find_spec("devkit_agt") is not None,
     reason="devkit-agt is installed: its bundles are built in too",
 )
-def test_a_standalone_installation_ships_three_built_in_bundles() -> None:
+def test_a_standalone_installation_ships_four_built_in_bundles() -> None:
     with discover_bundles() as installed:
         builtin = {item.bundle.name: item.package for item in installed if item.builtin}
-    assert builtin == {"advisory": "devkit-dist", "devkit": "devkit-dist", "git-commits": "devkit-dist"}
+    assert builtin == {
+        "advisory": "devkit-dist",
+        "context-reminder": "devkit-dist",
+        "devkit": "devkit-dist",
+        "git-commits": "devkit-dist",
+    }
     assert _default_selection().keys() >= {"advisory", "devkit"} and "harness" not in _default_selection()
 
 
