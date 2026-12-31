@@ -360,6 +360,14 @@ class WorkingContext(BaseUseCase):
                 for record in _records(root, store)
                 if (record["task"]["task_id"], record["assignment"]) != (data["task"]["task_id"], data["assignment"])
             ]
+            # Check the outgoing marker before changing the slot. A refusal
+            # must leave the old record available for recovery.
+            outgoing = previous["caller"] if previous else None
+            release = (
+                outgoing
+                and store.held(outgoing)
+                and not any(other["caller"] == outgoing and other["worktree"] == data["worktree"] for other in others)
+            )
             if operation == "retire":
                 store.remove()
                 result: dict[str, object] = {"retired": True}
@@ -374,8 +382,6 @@ class WorkingContext(BaseUseCase):
                 binding.update(version=2, task=data["task"], generation=str(uuid4()), revision=0, fields=fields)
                 store.write(binding)
                 result = {"assignment": data["assignment"], **_pair(binding)}
-            if previous and not any(
-                other["caller"] == previous["caller"] and other["worktree"] == previous["worktree"] for other in others
-            ):
-                store.release(previous["caller"])
+            if release and outgoing:
+                store.release(outgoing)
             return result

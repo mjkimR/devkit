@@ -218,3 +218,34 @@ def test_pre_native_notes_are_confirmed_only_and_bad_keys_fail_closed(tmp_path, 
     assert _invoke(tmp_path, "refresh", "--confirm", *args, data=assignment | {"confirmed": True})
     path.rename(path.with_name("bad.json"))
     _invoke(tmp_path, "refresh", *args, error="CONTEXT_UNAVAILABLE")
+
+
+@pytest.mark.parametrize("replace", [False, True])
+@pytest.mark.parametrize("unsafe", ["permissions", "link"])
+def test_check_outgoing_hold_before_changing_the_note(tmp_path, assignment, replace, unsafe):
+    receipt = _bind(tmp_path, assignment)
+    common = {key: value for key, value in assignment.items() if key not in {"caller", "role", "scope"}}
+    host = dict(host="host-thread", authorized=True)
+    report = common | host | receipt | {"shared": True, "caller": "host-thread"}
+    _invoke(tmp_path, "bind", data=report)
+    folder = tmp_path / ".git/devkit-context"
+    (hold,) = folder.glob("*.hold")
+    (note,) = folder.glob("*.json")
+    before = note.read_bytes()
+    if unsafe == "permissions":
+        hold.chmod(0o644)
+        error = "CONTEXT_UNAVAILABLE"
+    else:
+        hold.unlink()
+        hold.symlink_to(note)
+        error = "PATH_UNSAFE"
+    request = (
+        common | receipt | {"host": "successor", "authorized": True, "previous_caller": "host-thread", "stopped": True}
+    )
+    if replace:
+        request.update(
+            role="host", caller="successor", scope="private-scope", name="fresh", completion="done", brief=PRIVATE
+        )
+    operation = ("bind", "--replace") if replace else ("retire",)
+    _invoke(tmp_path, *operation, data=request, thread="successor", error=error)
+    assert note.read_bytes() == before

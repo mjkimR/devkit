@@ -1,9 +1,8 @@
 # Payload per role
 
-For optional notes see `.devkit/managed/development/context/working-context.md`. Add to permitted briefs:
-“After loss reload development guidance. Within your read scope, run `uv run devkit context refresh` without input in the bound checkout.
-Have the Host confirm or reissue the brief and reload approach and role guidance before acting.
-Use `uv run devkit context refresh --confirm` for an independently verified assignment.”
+For optional notes (`.devkit/managed/development/context/working-context.md`), add within read scope:
+“After loss run `uv run devkit context refresh` without input. Have the Host confirm or reissue the brief before acting.
+Use `context refresh --confirm` only with independent evidence.”
 Give `moonshot-designer` only the brief, without a reminder, note or receipt.
 
 | Field | Content |

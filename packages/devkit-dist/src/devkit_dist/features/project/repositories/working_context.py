@@ -122,8 +122,12 @@ class ContextStore:
             atomic_write_text(self._hold(caller), "", mode=0o600)
 
     def release(self, caller: str) -> None:
-        if self.held(caller):
+        # The caller checked this marker under the directory lock. The slot
+        # change has committed. A failed unlink leaves the old ID blocked.
+        try:
             self._hold(caller).unlink()
+        except OSError:
+            pass
 
     def records(self) -> Iterator[dict[str, object]]:
         """Check the file key before allowing a record to participate in lookup."""
