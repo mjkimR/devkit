@@ -2,7 +2,7 @@
 id: PROP-context-selection-target
 title: Target Living Spec Structure for PROP-context-selection
 status: draft
-proposal: PROP-context-selection
+proposal: SPEC-context-selection
 created_at: 2026-12-31
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-working-context.md
