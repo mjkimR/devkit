@@ -290,9 +290,12 @@ Run `uv run devkit docs skeleton` after installation or an upgrade. It reads sta
 seed directory above if the command is unavailable.
 
 - With `docs:core`, review missing READMEs in populated areas. Run `uv run devkit docs skeleton --fix`
-  to create them. Keep `.devkit/docs-skeleton.json` with the new guides so teammates share their original hashes.
+  to create them.
 - With `docs:docs-skeleton`, preview `uv run devkit sync --dry-run` and run `uv run devkit sync` to restore
   missing files and add new defaults. Check the other planned sync changes first.
+- For either preset, keep `.devkit/docs-skeleton.json` under version control when generated, even if
+  each checkout builds its own installation receipt. On upgrade, run plain sync in a checkout with
+  known receipt hashes before discarding that receipt. See [starter origins](MIGRATION.md#documentation-starter-origins).
 - Use `uv run devkit docs skeleton --diff` locally. Copy useful additions into the project's own language
   and preserve local examples and links. Treat unknown origins as project work. Keep Steering instructions
   under project control.
@@ -337,7 +340,7 @@ uv run devkit docs graph query 'MATCH (d:Document) RETURN d.id AS id LIMIT 1'
 - List installed packages, extras, selected bundles, presets, agent targets and the effective development approach.
 - Explain each warning and its impact.
 - Identify the changed project files to commit. Check `pyproject.toml`, `uv.lock`, `.devkit/config.toml`,
-  `.devkit/installation.json`, `.devkit/.gitignore`, `AGENTS.md`, `.gitignore` and any seeded files.
+  `.devkit/installation.json`, `.devkit/docs-skeleton.json`, `.devkit/.gitignore`, `AGENTS.md`, `.gitignore` and any seeded files.
 - Give the tested [restore commands](install/existing-repository.md#already-installed), including local
   prerequisites, the dependency group and whether the project tracks its receipt.
 

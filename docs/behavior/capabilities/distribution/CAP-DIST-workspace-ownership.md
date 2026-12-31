@@ -23,6 +23,7 @@ usecases:
   .gitignore              # Seeded ignore rules plus managed /config.local.toml entry; preserves other rules (Git-tracked)
   config.toml             # Project configuration: selection, agents, module tables (Git-tracked)
   config.local.toml       # Optional checkout preferences; ignored and never receipt-owned
+  docs-skeleton.json      # Original documentation hashes shared across checkouts (Git-tracked when present)
   generated.toml          # Optional generated-file registry of `devkit generated` (Git-tracked)
   installation.json       # Receipt: packages, selection, file hashes & modes (Git-tracked)
   managed/<bundle>/       # Upstream copies and rendered Markdown template outputs (generated)
@@ -66,7 +67,8 @@ See `CAP-HOST-lifecycle-observation`.
    see `CAP-DIST-manifest-spec` and `CAP-DIST-sync-and-transactions`.
 3. **Native projections**: copied or rendered files in agent directories
    (`CAP-DIST-agent-projections`), tracked by path, SHA-256 and mode in the receipt.
-4. **Foreign files**: devkit MUST manage only files recorded in the receipt and preserve every other file. A
+4. **Foreign files**: Except for the shared origins merge below, devkit MUST manage only files recorded
+   in the receipt and preserve every other file. A
    planned write onto an existing file the receipt does not record MUST abort the sync before any write
    (`unowned destinations already exist: <paths>`, `SYNC_CONFLICT`), unless the file is identical to the desired
    content (bytes and execute bit): such a file (for example a Git-ignored projection left on disk when the receipt
@@ -75,6 +77,10 @@ See `CAP-HOST-lifecycle-observation`.
    receipt nor the inventory owns MUST be left untouched and reported as `stray` (`MANAGED_FILE_STRAY`): they are never
    deployed or removed, but consumers scanning the directory could pick them up. Project-owned content SHOULD be placed
    outside the managed root (custom rules under a `--rules-dir`, overrides under `.devkit/overrides/`).
+   - **Shared origins exception**. Only the validated merge of `.devkit/docs-skeleton.json` described
+     in `CAP-DIST-sync-and-transactions` and `CAP-DOCS-docs-bundle` is exempt from this rule. Plain
+     full sync may fill missing entries from known receipt hashes. Either writer may record a newly
+     created starter. Other entries stay intact. The ledger remains outside receipt ownership.
 5. **User modifications**: a deployed file whose content or execute bit differs from its receipt signature is a
    user modification, unless it is identical to the desired content (nothing to write) or to the signature this
    clone's last sync left in `.devkit/transient/deployed.json`. The receipt is committed but the files it records are

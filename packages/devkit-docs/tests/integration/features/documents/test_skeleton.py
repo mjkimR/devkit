@@ -53,7 +53,12 @@ def test_compare_receipt_and_defer_full_creation(workspace: Path, write: Write) 
     write(both, "customized")
     write(current, seeds[current].decode())
     records = [
-        {"bundle": "docs", "id": "docs-skeleton", "path": path, "baseline_sha256": sha256(b"old").hexdigest()}
+        {
+            "bundle": "docs",
+            "id": "docs-skeleton",
+            "path": path,
+            "baseline_sha256": "0" * 64 if path == update else sha256(b"old").hexdigest(),
+        }
         for path in (update, both)
     ]
     records.append({"bundle": "docs", "id": "docs-skeleton", "path": missing})
@@ -66,7 +71,7 @@ def test_compare_receipt_and_defer_full_creation(workspace: Path, write: Write) 
         "seeded": records,
     }
     write(".devkit/installation.json", json.dumps(receipt))
-    write(LEDGER, json.dumps({update: "0" * 64}))
+    write(LEDGER, json.dumps({update: sha256(b"old").hexdigest()}))
     report = _report(workspace, "--fix")
     assert report["full"] and report["created"] == 0
     assert "devkit sync" in str(report["guidance"])
@@ -149,3 +154,26 @@ def test_core_repair_checks_previous_layout_before_writing(workspace: Path, writ
     assert not (workspace / ROOT).exists()
     assert not (workspace / AREA).exists()
     assert not (workspace / LEDGER).exists()
+
+
+def test_full_starter_comparison_survives_receipt_free_checkout(workspace: Path, write: Write) -> None:
+    write(".devkit/config.toml", 'schema = 1\n[presets]\ndocs = ["core", "docs-skeleton"]\n')
+    cli_runner = CliRunner()
+
+    def sync() -> None:
+        result = cli_runner.invoke(cli, ["sync", "-w", str(workspace)])
+        assert result.exit_code == 0, (result.output, result.exception)
+
+    sync()
+    ledger = workspace / LEDGER
+    known = ledger.read_bytes()
+    assert json.loads(known) == {path: sha256(seed).hexdigest() for path, seed in seed_files().items()}
+    (workspace / ROOT).write_text("던전 방랑자")
+    before = _report(workspace)
+    assert {"path": ROOT, "status": "customized"} in before["files"]
+    (workspace / ".devkit/installation.json").unlink()
+    assert _report(workspace) == before
+    sync()
+    assert _report(workspace) == before
+    assert ledger.read_bytes() == known
+    assert (workspace / ROOT).read_text() == "던전 방랑자"

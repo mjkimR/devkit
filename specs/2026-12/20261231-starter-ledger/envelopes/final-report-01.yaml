@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T00:30:00.519953Z'
+status: completed
+summary: Core and full presets share the tracked project ledger. Plain full sync carries known receipt hashes forward. Unknown historical origins remain unknown.
+findings: []
+checks:
+  tests: PASS 11398 passed, 4 skipped
+  build: PASS just check and installed CLI smoke
+  lint: PASS just lint-check and branch rules
+diff_scope:
+  base: 80dcea6a48a422fca79c276bbdb5ee7c275c834b
+  head: ee099b1ac4d4ebd0e4f987e08bbecbe4230d57b2

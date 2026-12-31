@@ -107,7 +107,7 @@ class SkeletonUseCase(BaseUseCase):
         if receipt:
             for record in receipt.seeded:
                 if (record.bundle, record.id) == ("docs", "docs-skeleton"):
-                    origins[record.path] = record.baseline_sha256 or ledger.get(record.path)
+                    origins.setdefault(record.path, record.baseline_sha256)
 
         seeds = seed_files()
         targets = {path for path in eligible_paths(seeds, (), full=True) if included(path)}
