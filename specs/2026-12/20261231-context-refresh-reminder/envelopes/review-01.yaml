@@ -1,0 +1,19 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T08:30:18.801570Z'
+status: completed
+summary: Independent PASS. Installed selection, locked replay and removal preserve foreign state. The exact-source advisory and real Codex controls confirm AC-02. Manual recovery, active task and retirement tests cover both approaches. No loosened checks or runtime, permission or dependency change.
+findings: []
+assumptions:
+- Fresh reviewer, emulated isolation. No outside reads reported. Worktree, HEAD and real index matched before and after. Required inventory and sync paths are Tier A.
+- Delivery observations apply to local macOS Codex CLI 0.180.0. The native child path is manual.
+checks:
+  diff: PASS git diff --check and HEAD
+  tests: SKIP reviewer used caller evidence at 3d2b04560c5459014ca1a7e70b7f88f318f1526a, full 11553 passed and 4 skipped, guidance 219 passed, installed rerun 6 passed
+  lint: SKIP reviewer used caller evidence at 3d2b04560c5459014ca1a7e70b7f88f318f1526a, 29 CI rules, 32 hygiene rules and sync check passed
+  supporting: SKIP caller ran lint, types, wheel smoke, standalone 1738 and E2E 18 on matching code and tests, see tasks.md for separate Host trials
+diff_scope:
+  base: 8ac055779dc5ba5389503a1e2886f2dd636d8ed9
+  head: 3d2b04560c5459014ca1a7e70b7f88f318f1526a
