@@ -46,6 +46,10 @@ Give each agent what it needs to finish without asking back:
 Recommended when a decision could change the assignment: give the purpose and the settled decisions as
 `.devkit/managed/development/context/settled-decisions.md` shows. This is no further limit.
 
+When instructions change or before using a result, follow “Recheck affected work” in
+`.devkit/managed/development/context/working-context.md` even without notes.
+Keep brief-only roles within their limits. Send any authorized change in the brief itself.
+
 If using optional notes, follow `.devkit/managed/development/context/working-context.md` and include this reminder
 in the permitted brief.
 “After loss reload development guidance. Within your read scope, run `uv run devkit context refresh` without input in the bound checkout.

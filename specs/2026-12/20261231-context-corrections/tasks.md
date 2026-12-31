@@ -11,7 +11,7 @@ plan: PLAN-context-corrections
   - _Requirements: AC-01, AC-02, AC-03_
   - **Verification**: `uv run pytest packages/devkit-dist/tests -k "working_context or test_context"`
 
-- [ ] **Task 2**: Route changes and verify result reuse with or without notes
+- [x] **Task 2**: Route changes and verify result reuse with or without notes
   - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/working-context.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/delegation.md`, `packages/devkit-development/tests/integration/bundles/test_working_context.py`, `packages/devkit-development/tests/support/spec_support/context_spans.tsv`, `packages/devkit-development/README.md`, `.devkit/installation.json`
   - _Requirements: AC-01, AC-04, AC-05_
   - **Verification**: `uv run pytest packages/devkit-development/tests/integration/bundles/test_working_context.py`

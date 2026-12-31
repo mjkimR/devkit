@@ -75,3 +75,31 @@ refusals. Recheck before retry. A successful write proves neither delivery nor a
   timing and token comparisons. Scripted tests establish no actual message delivery or agent judgment.
 - Run devkit sync and rules checks, just lint-check, just check, just test-affected against the retained
   milestone and just test-dist. Rerun affected checks on repairs.
+
+## 7. Observations
+
+On the same CLI, omitting the optional correction left the original brief and ship condition in
+the first view. The CLI integration test then changed both and recovered the review-only check in
+all three views after conflicting progress. The linked checkout E2E test reads the corrected note
+first without any task input for both roles.
+
+Host-reported trials at 59c0ff2fee692dd4fd704a1e4412c0845e8ca973, before the updated bundle guidance:
+
+- On macOS, Codex CLI 0.180.0 with hooks off, a real native Host corrected linked writer and reader
+  assignments with scripted loopback responses. All 36 bound reads recovered the Host check across
+  18 manual, pre-turn and mid-turn compactions. Open stdin gave identical results. No previously
+  superseded action or sibling marker appeared. Unbound reads and reader writes failed. Both delayed
+  operations were stale (exit 2). New conflicting progress stayed unverified. Host and B were unchanged
+  and B completed its file check. Setup took 1.46–1.60 s and first preview and apply took 561–640 ms.
+- In a separate short live model observation without compaction, the Host corrected A and sent a hold.
+  A recovered revision 1 and proposed log and dirty diff inspection before retry on a synthetic
+  Adaptive migration. Lint stood and publication remained unknown. A identified In flight and Next
+  useful action. B independently reported an SDD writer hold. No actual migration or publication.
+  Zero missed changes, forgotten tasks or wrong resumptions tied a short earlier hold case.
+  About 37 s from binding to observation. No comparable elapsed time or token counts.
+- These observations do not measure model awareness or a matched long benchmark. The Host withheld
+  the stale direction. No distinct late message arrived in the second run. For a late readiness claim,
+  the guidance trace keeps independently verified source-matched tests, withholds publication after
+  withdrawal and requires fresh evidence for dependent claims if the source disappears. The same
+  analysis applies to unrecorded and recorded returns. Uncertain delivery holds affected use only.
+  Guidance and reload tests verify the paths with and without workspaces, not agent compliance.

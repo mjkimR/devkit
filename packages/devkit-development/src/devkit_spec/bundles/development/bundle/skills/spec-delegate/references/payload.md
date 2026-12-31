@@ -1,8 +1,10 @@
 # Payload per role
 
-For optional notes (`.devkit/managed/development/context/working-context.md`), add within read scope:
-“After loss run `uv run devkit context refresh` without input. Have the Host confirm or reissue the brief before acting.
-Use `context refresh --confirm` only with independent evidence.”
+On change or reuse see "Recheck affected work" in
+`.devkit/managed/development/context/working-context.md` even without notes.
+Optional notes within read scope:
+"After loss run `uv run devkit context refresh` without input. Before acting let the Host confirm or reissue the brief.
+Use `context refresh --confirm` only with independent evidence."
 Give `moonshot-designer` only the brief, without a reminder, note or receipt.
 
 | Field | Content |
@@ -12,7 +14,7 @@ Give `moonshot-designer` only the brief, without a reminder, note or receipt.
 | `settled_decisions` | **Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role except `moonshot-designer`, settled proposal and PADR decisions included. For early Scout evidence give only known constraints and sources under **Do not re-ask** |
 | `allowed_boundaries` | Declared read, write and denied paths |
 | `changed_paths` | Review roles: `changed_paths` of `devkit spec worker inspect --format json`, or `git diff --no-renames --name-only <base> <head>` |
-| `diff_scope` | Reviewers, workers and scouts get base and head. For a single snapshot pass its HEAD twice. |
+| `diff_scope` | Reviewers, workers and scouts get base and head (one snapshot: HEAD twice). |
 | `expected_output_format` | Summary, comparison table, envelope or docs diff |
 
 | Role | `relevant_files` | Also pass |

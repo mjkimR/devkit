@@ -7,6 +7,7 @@
 - Before work, including direct skill and playbook execution and delegated roles, read the document for `task.approach` once per agent context and again after context loss.
   - `sdd` → `.devkit/managed/development/context/sdd.md`. For each new task intake, follow the `spec` skill's intake step first.
   - `adaptive-dev` → `.devkit/managed/development/context/adaptive-dev.md`. Use the `adaptive-dev` skill with independent checks and without implicit SDD records.
+- When the user changes delegated work or before relying on a result, follow “Recheck affected work” in `.devkit/managed/development/context/working-context.md`, even without notes.
 - After context loss, if using optional notes, run `uv run devkit context refresh` in the bound checkout before reconstructing the task.
   Follow `.devkit/managed/development/context/working-context.md` for confirmation and handoff.
   Before acting, recover the current brief and verify the original evidence independently, with or without a reminder.

@@ -61,6 +61,10 @@ Each agent loads `uv run devkit get-context development` and only the selected a
 
 ## Recovering an assignment
 
+When instructions change, notify affected delegates or hold their work. Check the assumptions and
+source of late results before reuse. The binding Host can also update a live reader or writer with
+`uv run devkit context correct`. Saving a correction does not deliver a message.
+
 After context loss, reload `uv run devkit get-context development` first.
 With optional notes, run `uv run devkit context refresh` in the bound checkout before reconstructing the task.
 Reload the original approach and role guidance before acting.

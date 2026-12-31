@@ -271,6 +271,8 @@ def test_live_child_version_only_refusals_and_tentative_progress(tmp_path, assig
     apply = proof | pair | {"correction": changes}
     (note,) = (tmp_path / ".git/devkit-context").glob("*.json")
     initial = note.read_bytes()
+    baseline = _invoke(tmp_path, "refresh", "--format", "json", thread="worker")
+    assert baseline["brief"] == PRIVATE and baseline["completion"] == "ship"
     for data, error in [
         (apply | {"scope": "other"}, "CONTEXT_UNVERIFIED"),
         (apply | {"correction": {"instruction": PRIVATE}}, "ARGUMENT_INVALID"),
