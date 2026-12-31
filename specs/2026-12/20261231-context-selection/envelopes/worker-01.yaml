@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T07:36:56.005352Z'
+status: completed
+summary: Completed SPEC-context-selection with independent code and reconcile reviews, fixes and matched real Codex trials (0/12 to 12/12). Resolved FB-confirmed-context-input-burden for distinct bindings. .devkit/installation.json (sync output). Ready for Host verification.
+findings: []
+assumptions:
+- Emulated Codex isolation via scoped commands, approvals and snapshot comparisons. A supported runtime supplies distinct IDs. Explicit collision reports suppress both reads. No automatic detection of silent reuse.
+unverified_areas:
+- Other runtimes and general spontaneous behavior beyond the single installed reader simulation.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base da18c9b649b6d34c662dfe5f6a018641aaf5d3f3 mode=full at 8ac6ff24f, 11517 passed 4 skipped. Final a9b74a452 cleanup syntax verified by 1700 standalone tests including CLI E2E, 163 targeted checks and installed consumer E2E.
+  lint: PASS just lint-check and rules check --ci
+  build: PASS just check and sync --check
+  docs: PASS runnable reference and six targets
+diff_scope:
+  base: 9c724878f3f8594f18bbd228e4ae76ab89dd272d
+  head: 915c2d5f1f3d6ff8e46c045ab025863455f5823c
+activity_effort: medium

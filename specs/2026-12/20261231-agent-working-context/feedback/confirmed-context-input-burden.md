@@ -8,7 +8,7 @@ target: devkit context refresh --confirm
 origin: user
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-31
 ---
 
@@ -41,3 +41,11 @@ created_at: 2026-12-31
 
 Both calls exited 2 with `CONTEXT_UNVERIFIED`. The CLI directs the caller to the Host or independent
 handoff. The confirmation example recovered its next action with all nine fields but no cached version.
+
+## Disposition
+
+`SPEC-context-selection` lets a bound distinct Codex thread recover its reminders without supplying
+any of the nine confirmation fields. The distribution reference separates Git and shell inputs from
+the independent evidence needed before acting. Matched Codex trials recovered 12 of 12 first reads.
+CLI tests cover shared identity, stale versions, inherited Git overrides, clones and confirmed-only records.
+Unsupported callers still need an independent handoff.

@@ -6,7 +6,6 @@ status: planned
 created_at: 2026-12-31
 depends_on: []
 proposals:
-  - PROP-context-selection
   - PROP-context-corrections
   - PROP-context-refresh-reminder
 ---

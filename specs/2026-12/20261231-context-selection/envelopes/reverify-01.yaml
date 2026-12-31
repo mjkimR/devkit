@@ -1,0 +1,27 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T07:31:01.406818Z'
+status: completed
+review: review-01.yaml
+summary: Worker reverified both findings. Validate outgoing hold under the directory lock before retirement or replacement. Four link and mode regressions preserve note bytes. Failed post-commit cleanup leaves access blocked. Delegate payload now uses 12248 of 12288 bytes and still directs independent verification.
+findings:
+- issue: Retirement or replacement can report a storage error after deleting or overwriting the outgoing assignment.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py:363-380 changes the note before checking the outgoing hold in repositories/working_context.py:116-126.
+  failure_condition: The last binding has a symlinked or nonprivate .hold marker and the Host retires or replaces it with a valid pair.
+  suggested_action: Validate the outgoing marker under the membership lock before either change, test unchanged bytes, and avoid reporting post-change cleanup failure as a refused mutation.
+  resolution: resolved
+  severity: P1
+- issue: Delegate payload exceeds its existing byte budget.
+  evidence: packages/devkit-development/tests/integration/bundles/spec/test_bundle_budgets.py:40 found 12389 bytes versus 12288.
+  failure_condition: The new recovery reminder makes the payload 101 bytes too long.
+  suggested_action: Shorten the reminder while preserving guidance coverage and rerun the suite.
+  resolution: resolved
+  severity: P2
+checks:
+  tests: PASS CLI integration, bundle budgets, recovery guidance and context spans
+  lint: PASS just lint-check
+diff_scope:
+  base: 598591e44efe6a45331c7b6a46a79939a7bbb6f0
+  head: a9b74a4525d02c28db3b07da6595d9db8b9590b7

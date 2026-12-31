@@ -1,7 +1,7 @@
 """Exercise the note protocol independently of Git and filesystem permissions."""
 
 import json
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
@@ -39,6 +39,18 @@ class Slot:
             yield
         finally:
             self.writing = False
+
+    def membership(self, **kwargs):
+        return nullcontext()
+
+    def held(self, caller):
+        return False
+
+    def release(self, caller):
+        assert self.writing
+
+    def records(self):
+        return [self.read()] if self.record else []
 
     def read(self):
         return deepcopy(self.record)
@@ -162,8 +174,8 @@ def test_any_mismatch_withholds_private_content(invoke, slot, change):
     assert slot.locks == 1
 
 
-def test_bare_refresh_never_parses_or_looks_up_a_note(monkeypatch):
-    monkeypatch.setenv("CODEX_THREAD_ID", "agent")
+def test_bare_refresh_without_thread_never_parses_or_looks_up_a_note(monkeypatch):
+    monkeypatch.delenv("CODEX_THREAD_ID", raising=False)
     monkeypatch.setattr(working_context, "ContextStore", lambda *args: pytest.fail("lookup"))
     with pytest.raises(ContextUnverifiedError):
         working_context.WorkingContext().execute(Path("/project"), "refresh", b"not json", evidence=True)
@@ -321,7 +333,9 @@ def test_new_access_discards_all_private_progress(invoke, change):
     "corruption",
     [
         {"version": True},
-        {"version": 2},
+        {"version": 3},
+        {"version": 1},
+        {"tags": ["same", "same"]},
         {"revision": False},
         {"revision": -1},
         {"generation": "bad"},
@@ -350,3 +364,19 @@ def test_every_read_including_rebind_and_preview_checks_the_record(invoke, slot,
             invoke(operation, **options)
         assert "private-brief" not in json.dumps(error.value.to_dict())
         assert slot.record == before
+
+
+def test_multiple_host_names_and_tasks_are_independent(invoke, slot, monkeypatch):
+    previous = {"assignment": "first", "caller": "lead", "role": "host"}
+    invoke("bind", **previous)
+    first = slot.read()
+    slot.record = None
+    monkeypatch.setattr(slot, "records", lambda: [first])
+    current = dict(previous, assignment="second")
+    with pytest.raises(ContextUnverifiedError):
+        invoke("bind", **current)
+    for tags in (None, [" "], [1], ["a", "a"]):
+        with pytest.raises(ArgumentError):
+            invoke("bind", **current, name="search", tags=tags)
+    assert slot.record is None
+    assert invoke("bind", **current, name="search", tags=["research"])["revision"] == 0

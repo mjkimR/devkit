@@ -48,8 +48,9 @@ Recommended when a decision could change the assignment: give the purpose and th
 
 If using optional notes, follow `.devkit/managed/development/context/working-context.md` and include this reminder
 in the permitted brief.
-“After context loss, reload required guidance and ask the Host to confirm or reissue this brief before acting.
-Use `uv run devkit context refresh --confirm` only within your read scope.”
+“After loss reload development guidance. Within your read scope, run `uv run devkit context refresh` without input in the bound checkout.
+Have the Host confirm or reissue the brief and reload approach and role guidance before acting.
+Use `uv run devkit context refresh --confirm` for an independently verified assignment.”
 Keep the brief alone for a reader without access or a brief-only designer.
 
 In a shared worktree, also tell each writer to avoid commands that write outside its paths, such as a repository-wide

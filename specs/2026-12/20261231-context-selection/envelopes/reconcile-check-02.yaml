@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T07:35:16.159164Z'
+status: completed
+summary: Worker reverified all six targets and resolved reconcile-check-01.yaml finding 1. LOCK_HELD now covers the shared and exclusive directory lock and slot lock. The CLI example, storage format, ownership, authority, task checks and incident remedies agree with code.
+findings: []
+assumptions:
+- Includes the pending LOCK_HELD row correction in docs/reference/development/reference/distribution.md. No implementation changes since independent review.
+checks:
+  scope: PASS six targets and conditional hold validation
+  tests: PASS reference simulation and 29 rules
+diff_scope:
+  base: 9c724878f3f8594f18bbd228e4ae76ab89dd272d
+  head: e2acb1ef935f77c179122d586424beac1e439095

@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import sys
+from pathlib import Path
+from typing import Any
 
 import click
 
 _OPERATIONS = {
     "bind": "Bind a caller to an assignment as the authorized Host.",
     "checkpoint": "Save changes against the caller's observed generation and revision.",
-    "refresh": "Read the caller's current brief after independent confirmation.",
-    "retire": "Remove a stopped assignment's note as the authorized Host.",
+    "refresh": "Recover reminders without input. Verify independently before acting.",
+    "retire": "Close a named investigation by assignment key and version after transfer and stop.",
 }
 
 
@@ -32,7 +34,7 @@ class _ContextGroup(click.Group):
 def context() -> None:
     """Keep optional local assignment notes. Supply one UTF-8 JSON object on stdin.
 
-    Bare refresh reads no input and withholds notes. Obtain a current brief before confirming.
+    Bare refresh uses only this checkout and bound Codex thread. Verify reminders before acting.
     """
 
 
@@ -51,22 +53,31 @@ def _command(operation: str) -> click.Command:
     @workspace_option()
     @FORMAT_OPTION
     @boundary
-    def run(workspace_root: str | None, output_format: str, **flags: bool) -> None:
+    def run(workspace_root: str | None, output_format: str, **flags: Any) -> None:
         from devkit_dist.features.project.usecases.working_context import WorkingContext
 
         root = resolve_root(workspace_root)
         raw = b"" if operation == "refresh" and not flags["confirm"] else sys.stdin.buffer.read()
-        result = WorkingContext().execute(root, operation, raw, **flags)
+        start = Path.cwd() if workspace_root is None else None
+        result = WorkingContext().execute(root, operation, raw, start=start, **flags)
         if is_json(output_format):
             echo_json(result)
             return
         links = result.pop("evidence", [])
-        click.echo(sentinel("CONTEXT", operation, **result))
+        rows = result.pop("contexts", None)
+        if isinstance(rows, list):
+            for row in rows:
+                click.echo(sentinel("CONTEXT", operation, **result, **row))
+        else:
+            click.echo(sentinel("CONTEXT", operation, **result))
         if isinstance(links, list):
             for link in links:
                 click.echo(sentinel("EVIDENCE", link))
 
     if operation == "refresh":
+        click.argument("name", required=False)(run)
+        click.option("--task-id", help="Disambiguate NAME by original task ID.")(run)
+        click.option("--tag", help="List your assignments with this tag.")(run)
         click.option("--confirm", is_flag=True, help="Read independently confirmed assignment evidence from stdin.")(
             run
         )

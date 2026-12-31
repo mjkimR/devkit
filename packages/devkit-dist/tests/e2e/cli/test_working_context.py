@@ -142,7 +142,12 @@ def test_confirmed_views_isolate_concurrent_revisions(repo: Path, linked: Path) 
         "pending": "private-host-open-question",
     }
     evidence = ["https://example.invalid/private-writer-evidence"]
-    progress = {"next_action": "private-writer-run-tests", "evidence": evidence}
+    progress = {
+        "next_action": "private-writer-run-tests",
+        "evidence": evidence,
+        "instruction": "private-writer-test-only",
+        "rationale": "private-writer-decision",
+    }
     with ThreadPoolExecutor(max_workers=3) as pool:
         first = pool.submit(_invoke, repo, HOST, SAVE, host | version | {"changes": correction})
         second = pool.submit(_invoke, linked, writer["caller"], SAVE, writer | draft | {"changes": progress})
@@ -164,6 +169,25 @@ def test_confirmed_views_isolate_concurrent_revisions(repo: Path, linked: Path) 
     assert own["next_action"] == progress["next_action"] and "evidence" not in own
     assert "private-host" not in str(own) and "private-reader" not in str(own)
     assert _ok(_invoke(linked, writer["caller"], REFRESH + " --evidence", writer)) == own | {"evidence": evidence}
+    folder = repo / ".git/devkit-context"
+    snapshot = {path: path.read_bytes() for path in folder.iterdir()}
+    for root, proof, detail in ((repo, host, recovered), (repo, reader, view), (linked, writer, own)):
+        expected = detail | TASK | {"request": proof["request"], "tags": []}
+        native = _ok(_invoke(root, proof["caller"], "context refresh"))
+        assert "Verify" in native.pop("reminder") and native == expected
+        with subprocess.Popen(
+            [sys.executable, "-m", "devkit_dist", "context", "refresh"],
+            cwd=root,
+            env=os.environ | {"CODEX_THREAD_ID": proof["caller"]},
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        ) as process:
+            assert process.wait(timeout=10) == 0
+            stdout, stderr = process.communicate()
+            assert not stderr and detail.get("next_action", detail["brief"]).encode() in stdout
+            assert b"stage the edit" not in stdout
+    assert snapshot == {path: path.read_bytes() for path in folder.iterdir()}
 
     edits = [writer | current | {"changes": {"progress": f"private-version-{i}"}} for i in range(2)]
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -184,7 +208,7 @@ def test_ambiguous_shell_and_broken_storage_never_disclose_a_candidate(repo: Pat
     initial = _bind(linked, proof)
     (record,) = (repo / ".git/devkit-context").glob("*.json")
     saved = record.read_bytes()
-    _denied(_invoke(linked, thread, "context refresh", proof, text=True))
+    _denied(_invoke(linked, None, "context refresh", proof, text=True))
     _denied(_invoke(linked, None, REFRESH, proof))
     _denied(_invoke(linked, HOST, REFRESH, proof))
     _denied(_invoke(repo, thread, REFRESH, proof | {"worktree": str(repo)}))
@@ -342,9 +366,52 @@ def test_fresh_clone_recovers_only_durable_facts(repo: Path) -> None:
     assert f"Writer owns unmerged patch in {repo}" in received and "Recover patch before verification" in received
     assert "Keep the index unchanged" in received and "git diff --check" in received
     assert f"Sequence from {source}" in received and not (receiver / "patch").exists()
+    _denied(_invoke(receiver, proof["caller"], "context refresh"))
     _denied(_invoke(receiver, proof["caller"], REFRESH, proof))
     local = _proof(receiver, receiver) | {"task_context": continuation}
     _denied(_invoke(receiver, proof["caller"], REFRESH, local))
     assert not (receiver / ".git/devkit-context").exists() and not (receiver / scratch).exists()
     assert (repo / scratch).read_text() == "private-scratchpad"
     assert dirty_paths(repo) == ["patch"] and dirty_paths(receiver) == []
+
+
+def test_reported_collision_is_scoped_and_withdrawn_with_last_binding(repo: Path, linked: Path, monkeypatch) -> None:
+    host = _proof(repo, repo, "host", "host", HOST)
+    version = _bind(repo, host)
+    writer = _proof(repo, linked, "child", "writer", HOST + "-child")
+    _bind(linked, writer)
+    reader = _proof(repo, repo, "review", "reader", "review-thread")
+    _bind(repo, reader)
+    report = {key: host[key] for key in ("task_context", "worktree", "project", "request", "assignment", "caller")}
+    report.update(version, shared=True, host=HOST, authorized=True)
+    for change, error in (
+        ({"revision": 1}, STALE),
+        ({"authorized": False}, UNVERIFIED),
+        ({"role": "host"}, "ARGUMENT_INVALID"),
+        ({"caller": "alien"}, UNVERIFIED),
+    ):
+        _denied(_invoke(repo, HOST, "context bind", report | change), error)
+    _denied(_invoke(repo, "alien", "context bind", report | {"host": "alien"}))
+    before = _ok(_invoke(repo, HOST, "context refresh"))
+    assert before["generation"] == version["generation"]
+    directory = repo / ".git/devkit-context"
+    saved = {path: path.read_bytes() for path in directory.glob("*.json")}
+    assert _ok(_invoke(repo, HOST, "context bind", report)) == {"shared": True}
+    for text in (True, False):
+        _denied(_invoke(repo, HOST, "context refresh", text=text))
+        _denied(_invoke(repo, HOST, REFRESH, host, text=text))
+    assert saved == {path: path.read_bytes() for path in directory.glob("*.json")}
+    assert _ok(_invoke(repo, reader["caller"], "context refresh"))["role"] == "reader"
+    assert _ok(_invoke(linked, writer["caller"], "context refresh"))["role"] == "writer"
+    with monkeypatch.context() as env:
+        env.setenv("GIT_DIR", str(repo / ".git"))
+        env.setenv("GIT_WORK_TREE", str(repo))
+        _denied(_invoke(linked, reader["caller"], "context refresh"))
+    stop = {k: v for k, v in report.items() if k not in ("shared", "caller")}
+    stop.update(stopped=True, previous_caller=HOST)
+    assert _ok(_invoke(repo, HOST, "context retire", stop)) == {"retired": True}
+    assert not list(directory.glob("*.hold"))
+    _denied(_invoke(repo, HOST, "context refresh"))
+    assert _bind(repo, host)["generation"] != version["generation"]
+    _denied(_invoke(repo, HOST, "context retire", stop), STALE)
+    assert _ok(_invoke(repo, HOST, "context refresh"))["assignment"] == "host"

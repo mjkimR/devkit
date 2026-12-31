@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T07:34:44.195375Z'
+status: completed
+summary: Independent reviewer checked all six targets and pending reconciliation against AC-01 through AC-04 including outgoing hold validation. The assignment error table omits directory contention.
+findings:
+- issue: The assignment error table describes only a writer holding the assignment lock.
+  evidence: docs/reference/development/reference/distribution.md:490 and packages/devkit-dist/src/devkit_dist/features/project/repositories/working_context.py:95-106
+  failure_condition: A refresh holds a shared directory lock for more than ten seconds while a bind, report, replacement or retirement waits. LOCK_HELD can occur without a writer on the target.
+  suggested_action: Describe both forms of contention, wait for competing reads or writes and recheck the intended mutation version.
+  resolution: open
+  severity: P2
+assumptions:
+- Codex read-only reviewer under emulated isolation with scope limits and matching before/after snapshots. No outside reads.
+checks:
+  scope: PASS reviewer verified head and six targets
+  tests: SKIP static review only
+diff_scope:
+  base: 9c724878f3f8594f18bbd228e4ae76ab89dd272d
+  head: ac4537b8925171ef5e5700e95e83de381e109bd0

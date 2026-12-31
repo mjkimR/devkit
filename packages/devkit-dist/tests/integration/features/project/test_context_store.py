@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import stat
@@ -15,6 +16,7 @@ from devkit_core.base.errors import LockHeldError, UnsafePathError
 from devkit_core.core.locks import file_lock
 from devkit_dist.features.project.models.working_context import ContextStaleError, ContextUnverifiedError
 from devkit_dist.features.project.repositories.working_context import ContextStore, ContextUnavailableError
+from devkit_dist.features.project.usecases.working_context import WorkingContext
 
 
 def _slot(repo: Path, assignment: str = "writer") -> ContextStore:
@@ -201,3 +203,37 @@ def test_racing_checkouts_serialize_only_the_same_slot(repo: Path, saved: tuple[
     with pytest.raises(ContextStaleError), second.locked():
         pytest.fail("resurrected a retired assignment")
     assert _slot(repo, "review").read() == {"revision": 3}
+
+
+@pytest.mark.parametrize("role", ["host", "writer"])
+def test_competing_bindings_share_one_membership_check(repo: Path, monkeypatch, role):
+    monkeypatch.setenv("CODEX_THREAD_ID", "lead")
+    task = {"task_id": "build", "origin": "default", "approach": "sdd"}
+    barrier = Barrier(2)
+
+    def bind(key):
+        payload = dict(
+            task_context={"mode": "continue", "task_id": "build", "state": "active", "evidence": [task]},
+            project=str(repo / ".git"),
+            worktree=str(repo),
+            request="request",
+            assignment=key,
+            role=role,
+            scope="test",
+            host="lead",
+            authorized=True,
+            caller="lead" if role == "host" else "child",
+            name="search",
+            completion="done",
+            brief="read",
+        )
+        barrier.wait(timeout=10)
+        try:
+            WorkingContext().execute(repo, "bind", json.dumps(payload).encode())
+            return True
+        except ContextUnverifiedError:
+            return False
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert sorted(pool.map(bind, ["one", "two"])) == [False, True]
+    assert len(list((repo / ".git/devkit-context").glob("*.json"))) == 1

@@ -64,8 +64,8 @@ For proposal/spec identity and the difference between membership, prerequisite a
 | Term | Definition | Owner | Avoid | Code identifiers |
 | :--- | :--- | :--- | :--- | :--- |
 | **Development approach** | A choice of `sdd` or `adaptive-dev`. The shared project value supplies the default. A task inherits it or takes an explicit choice for one request through completion, including retries, batches and delegation across checkouts. A Unit or batch does not identify the request. The choice grants no publication authority. | `CAP-DIST-sync-and-transactions` | development mode | `[development] approach`, `DevelopmentApproach`, `TaskApproach` |
-| **Assignment note** | Optional local brief and next action for one caller. Separate from workflow records and Adaptive batch notes. | `CAP-DIST-working-context` |  | `devkit context` |
-| **Assignment binding** | Links a task assignment to a caller, role, checkout and scope. Each generation counts checkpoint revisions until replacement or retirement. | `CAP-DIST-working-context` |  | `assignment`, `generation`, `revision` |
+| **Assignment note** | Optional local brief and next action for one assignment. A bound thread can inspect its own reminders. Separate from workflow records and Adaptive batch notes. | `CAP-DIST-working-context` |  | `devkit context` |
+| **Assignment binding** | Links a task assignment to a caller, role, checkout and scope. A Host can have several named assignments. Each generation counts checkpoint revisions until replacement or retirement. | `CAP-DIST-working-context` |  | `assignment`, `generation`, `revision` |
 | **Neutral request** | A queued proposal with no delivery task or selected approach. | `INV-request-ownership` | | `unassigned` |
 | **Adaptive workspace** | A dated spec anchor and optional notes for one Adaptive attempt, distinct from the project checkpoint. | `CAP-DLV-adaptive-development` | | `adaptive-dev` |
 | **Pickup evidence** | The retained origin, source revision, task and file destinations that connect a request to its new owner. | `DESIGN-proposal-handoff` | | `pickup.yaml` |

@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T07:36:31.074575Z'
+status: completed
+summary: A distinct bound thread recovers its reminders before task reconstruction. Matched Codex CLI trials improved from 0/12 to 12/12 without stale or foreign actions. Explicit writes and independent verification remain mandatory. A shared or unavailable thread needs a separate handoff.
+findings: []
+assumptions:
+- Trust verified distinct runtime IDs and truthful withdrawal. Silent identity reuse is undetectable. A failed hold cleanup leaves that ID blocked.
+checks:
+  tests: PASS just test-affected --base da18c9b649b6d34c662dfe5f6a018641aaf5d3f3 full at 8ac6ff24f, 11517 passed and 4 skipped. Final cleanup syntax at a9b74a452 rechecked with 1700 standalone tests including CLI E2E and installed wheel E2E.
+  build: PASS just check, just test-dist, installed consumer and sync --check
+  lint: PASS just lint-check and devkit rules check --ci
+diff_scope:
+  base: 9c724878f3f8594f18bbd228e4ae76ab89dd272d
+  head: ae091e447807f6de0b281b2e4b303e1be5d8e3d2

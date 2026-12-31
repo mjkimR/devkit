@@ -64,11 +64,13 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ## 3. Extensions
 
-- **2r.** After context loss the Host or delegate recovers the current brief before acting.
-  With notes enabled, an unconfirmed read gives `CONTEXT_UNVERIFIED`. After independent confirmation,
-  the agent can recover the assignment's next check without a receipt (`CAP-DIST-working-context`).
-  With no usable checkpoint, the agent uses the verified handoff. It resumes the original task at its
-  verified stage and holds actions that depend on missing evidence (`CAP-HARN-agent-guidance#interrupted-recovery`).
+- **2r.** After context loss the Host or delegate loads development guidance. Where permitted, a bound
+  Codex thread runs `uv run devkit context refresh` before knowing the task ID. Its reminders identify
+  the next check and where to verify it (`CAP-DIST-working-context`). On `CONTEXT_UNVERIFIED`, the agent
+  recovers the brief independently. A delegate asks the Host to confirm or reissue the assignment.
+  Before acting, reload the original approach and role guidance and verify the task, latest request,
+  ownership and live state. If evidence is missing, request confirmation and hold dependent work
+  (`CAP-HARN-agent-guidance#interrupted-recovery`). Otherwise resume at the verified stage.
 - **1q.** On deferral the Host saves an unclaimed request and ends before task selection. At pickup the Host resolves the current default or explicit entry once. Adaptive pickup continues through `UC-advance-an-idea`. SDD adoption continues through `UC-plan-and-hand-off-a-proposal`.
 - **2q.** After interruption or a lost acknowledgment the Host rereads the publication ref. Resume a match using original evidence even after a default change. On a competing owner report it and stop (`INV-request-ownership`).
 
@@ -288,6 +290,8 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 | Covers | Given | When | Then |
 | --- | --- | --- | --- |
+| 2r | A bound writer forgot the task | The writer runs bare refresh | The reminder gives the corrected check without sibling data. |
+| 2r | The Host has only a reminder | The original evidence cannot be recovered | The Host requests confirmation and holds the work. |
 | 2r | A writer lost the receipt after saving a correction | The Host confirms the current assignment and the writer refreshes | The writer sees the corrected next check and no sibling progress. |
 | 2r | An edit followed the last save | The Host compares the handoff and files | The Host preserves the edit and holds a retry with an uncertain effect. |
 | 2r | A fresh checkout has only the project handoff | The Host verifies the original task and finds an unmerged file missing | The Host identifies the next check and waits for the source before running it. |
