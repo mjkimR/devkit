@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-context-refresh-reminder
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/host/CAP-HOST-lifecycle-observation.md
     resolution: modified

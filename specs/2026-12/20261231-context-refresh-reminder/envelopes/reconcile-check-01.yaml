@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T08:33:27.774974Z'
+status: completed
+summary: Independent verification of CAP-HOST-lifecycle-observation, CAP-DIST-content-packages, ARCH-05-1-containers, ARCH-05-4-distribution-components, distribution and host references and OPS-host-hook-dispatch-routing. Opt-in, delivery limits and permitted manual confirmation match AC-01 through AC-03.
+findings: []
+assumptions:
+- Emulated isolation with explicit checkout limits. Before and after worktree, HEAD and index matched. No outside reads or edits reported.
+- Local macOS Codex CLI 0.180.0 observations apply to unchanged handler and manifest.
+unverified_areas:
+- No reviewer rerun of tests, lint, rules or real host. Separate trials recorded in tasks.md.
+checks:
+  diff: PASS head and git diff --check
+  targets: PASS seven targets, links and planned markers
+  contracts: PASS implementation, guidance and evidence compared with contracts and decisions
+  tests: SKIP supplied evidence in review-01.yaml at 3d2b04560c5459014ca1a7e70b7f88f318f1526a, only docs changed since
+  live: SKIP Host evidence in tasks.md for 313ff4329991283394e5da4851b0a293dc4bf4de and cb2bd6dbaad7e34f7e221f4fdbb8c537428a74e2
+diff_scope:
+  base: 8ac055779dc5ba5389503a1e2886f2dd636d8ed9
+  head: 58c11ca1cdaeef6d5c9f2a6d0908ce8465903ee7
