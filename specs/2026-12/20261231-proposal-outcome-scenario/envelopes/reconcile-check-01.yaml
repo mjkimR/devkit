@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T06:47:52.509113Z'
+status: completed
+summary: Verified CAP-DLV-proposal-planning#purpose-compared-before-the-turn-ends and CAP-DLV-delivery-roles#purpose-challenge against both approved drafts, prompts and AC-01 through AC-03. REC-proposal-outcome-scenario covers both targets and the unchanged design, domain and operations responsibilities.
+findings: []
+assumptions:
+- Emulated read-only reviewer in assigned worktree. Caller checked matching snapshots. No outside checkout reads or probes reported.
+unverified_areas:
+- Worked examples only. Live Host performance is outside scope.
+checks:
+  diff: PASS git diff --check and matching HEAD. Both Living Spec documents remain active with original rule IDs.
+  reconciliation: PASS Planning steps 3 and 5, Challenger item 7, tests and rule references agree. UC-plan-and-hand-off-a-proposal steps 3–6 retain the same questions, findings and approval authority.
+  tests: SKIP review-01.yaml cites caller results at a5906e10f6af6eae588a83880cfd0d8214428de7. Only documentation and review records changed since then.
+diff_scope:
+  base: 33403099d97184efe2d682bba150428b53c677a7
+  head: a2ae250d0174bbb13e4f3b5df41036710c6e6b79

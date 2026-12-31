@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-proposal-outcome-scenario
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md
     resolution: modified
