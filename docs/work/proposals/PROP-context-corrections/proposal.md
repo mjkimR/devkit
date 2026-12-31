@@ -17,7 +17,7 @@ boundaries:
     - docs/direction/decisions/
 task_kind: feature
 workflow: sdd-proposal
-depends_on: [PROP-agent-working-context]
+depends_on: [SPEC-agent-working-context]
 ---
 
 # [PROP-context-corrections] Keep delegated work aligned with user corrections
@@ -39,7 +39,7 @@ finishes before compaction and reports afterward.
 
 ## 3. Proposed Design & Impact
 
-Extend the correction recorded in `PROP-agent-working-context` to concurrent assignments. A single
+Extend the correction recorded in `SPEC-agent-working-context` to concurrent assignments. A single
 working context suffices.
 
 1. The Host identifies which tasks, investigations or assignments the correction affects. When scope
