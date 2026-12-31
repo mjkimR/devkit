@@ -2,7 +2,7 @@
 id: SPEC-proposal-outcome-scenario
 title: Check a proposal’s purpose from the caller’s starting point
 summary: Trace one realistic path from the caller’s available inputs to the promised result. Identify when a design moves the burden back to the caller or leaves no supported way to succeed.
-status: planned
+status: in-progress
 created: 2026-12-31
 related_capabilities: [CAP-DLV-proposal-planning, CAP-DLV-delivery-roles]
 related_usecases: [UC-plan-and-hand-off-a-proposal]

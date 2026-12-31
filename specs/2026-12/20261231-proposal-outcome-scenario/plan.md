@@ -48,3 +48,33 @@ live hosts or how frequently reviewers miss a gap.
   the handoff at `33403099d`, then check the rewritten criteria against those originals.
 - Run both contract tests, guidance inventory, proposal handoff E2E, `just lint-check`, `just check`,
   `just test-affected --base 5d257de90b6ee349167e0e52967c226bfe974fca`, bundle sync and rules checks.
+
+### Worked replay
+
+The baseline in `MAT-proposal-outcome-scenario` allowed both roles to start with supplied
+facts. The two strengthened tests failed on those prompts. I replayed the cases below on
+paper with the new instructions, first using Planning alone and then applying item 7.
+These are judgments about the examples, separate from the tests of prompt placement.
+
+| Starting facts | Planning step 3 | Challenger item 7 |
+| --- | --- | --- |
+| Host has checkout, thread and general guidance | Git identifies the checkout. Neither it nor the thread supplies the original task evidence, request and exact assignment. The correction to leave the index untouched stays unread. | Remove the prepared confirmation. A reused thread could point at another assignment. Withhold private notes and credit only isolation. |
+| Same loss with an accessible, current authorized handoff | The Host retrieves the handoff and checks the current request and assignment on each recovery. This repeated check buys an explicit read. Binding once does not establish continuity. | Remove the fixture. The independent handoff restores all required facts. Accept that route. A stale handoff fails and no automatic route has been shown. |
+| Only receipt lost | The fix allowing a confirmed read without a receipt succeeds with the other inputs supplied. | Close that loss only. Remove task evidence and scope too and the original gap remains. |
+| Collaborator has only the run URL | Supplying a valid ID tests the fetch. Removing it leaves the ID inside the inaccessible report. | Safe rejection of a bad ID proves validation. The collaborator cannot find the report. |
+| Run page displays the ID | Copy it once per lookup under current read access. | Remove the prepared ID and obtain it from the page. Accept without more permissions or review. |
+
+All five judgments agree with the baseline replay. No read exposes sibling notes or authorizes
+resumption. SDD or Adaptive continuation and generation and revision checks on writes stay separate.
+If an authorized source restores the agreed benefit, the agent chooses it. An ordinary edit with
+all inputs needs no extra record or question. If support narrows, retain the purpose and ask in step 4:
+
+> The goal was to recover the correction after losing the task ID. The proposed method requires
+> a current handoff on every recovery because another assignment can reuse the thread. Should we
+> keep looking for a route from the original starting point or narrow support to that handoff case?
+
+Show the purpose and outstanding limits at acceptance. The existing converter returned AC-01,
+AC-02 and AC-03 with the exact trimmed acceptance text at handoff. The rewrite retains their
+conditions. To fit the skill size budget I shortened adjacent step 3 prose while keeping the
+same ownership, citation and review requirements. Neither prompt changes context loading or
+routing, so the two inventory entries retain their case classifications.
