@@ -22,7 +22,8 @@ workflow: sdd-proposal
 
 **Purpose.** After compaction, the Host and each delegated agent can recover their own task notes without
 remembering a task ID. Recovery should prevent an agent from resuming another assignment or
-repeating work the user corrected.
+repeating work the user corrected. After a forced quit, surviving notes can help a Host reconstruct
+unfinished work even if recent progress was never recorded.
 
 ## 1. Background & Hypothesis
 
@@ -53,7 +54,8 @@ instructions and its own progress.
    Repeated loads preserve the binding and checkpoint.
 2. Use `devkit context checkpoint` for transient progress, unresolved questions, next action and evidence
    references. Record applicable user corrections at their source. Link existing workflow records instead
-   of copying histories.
+   of copying histories. Encourage agents to checkpoint after important decisions or corrections, when
+   delegating long work, before switching contexts and when a finding changes the next step.
 3. On `devkit context refresh` without arguments, resolve the caller and assemble current instructions,
    relevant decisions, outstanding work and the next action. Keep detailed evidence available on demand.
    Never truncate a correction or hide a conflict to meet a token target. Withhold notes on stale, missing
@@ -61,10 +63,23 @@ instructions and its own progress.
 4. Verify the original request and authoritative workflow evidence before acting. Notes grant no approvals.
    Retire the assignment binding on completion or replacement. A reused thread cannot inherit old work.
 
+### After an unexpected exit
+
+Reuse the ordinary resume path. A returning Host with a valid binding can refresh directly. In a new thread,
+use the original task evidence to identify unfinished work. Where available, `devkit context list` from
+`PROP-context-selection` can help locate a candidate. Verify ownership and explicitly reconnect before
+reading private notes. An open context alone does not prove the previous agent stopped.
+
+Compare any surviving checkpoint with Git history, local changes, actual files and the current SDD stage
+or Adaptive work record. Continue from verified progress. If notes are missing or behind, reconstruct what
+can be established from those sources and surface unresolved gaps before repeating uncertain work.
+
 ## Non-Goals
 
 Leave named context selection, ordering of corrections across assignments and reminders to separate drafts.
-Exclude permanent conversation archives and changes to workflow authority.
+Exclude permanent conversation archives and changes to workflow authority. No automatic checkpointing on
+commands or hooks, crash detection, heartbeat, action journal, automatic takeover or replay. Recovery of
+unsaved progress and prevention of duplicate effects are outside this scope.
 
 ## 4. Lifecycle & Retirement Criteria
 
@@ -72,3 +87,7 @@ Demonstrate recovery through real manual and automatic compaction with a Host an
 Check that a corrected decision survives and each agent resumes its own next action.
 Exercise thread reuse, concurrent projects, missing identity, stale checkpoints, closed tasks and conflicting
 workflow evidence. Verify isolation without a reminder installed.
+
+As a secondary scenario, save a checkpoint, edit a file and exit without another save. In a fresh thread,
+verify the task and inspect the edit before choosing the next step. Repeat without the checkpoint and
+confirm the Host can use ordinary workflow evidence without inferring completion from missing notes.
