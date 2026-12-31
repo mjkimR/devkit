@@ -117,7 +117,7 @@ def test_refusals_do_not_disclose_private_input_or_saved_fields(tmp_path, assign
     _bind(tmp_path, assignment)
     confirmed = {**assignment, "confirmed": True}
     options = ("--format", fmt, "--verbose")
-    _invoke(tmp_path, "refresh", *options, data=confirmed, error="CONTEXT_UNVERIFIED")
+    _invoke(tmp_path, "refresh", *options, data=confirmed, thread=None, error="CONTEXT_UNVERIFIED")
     _invoke(tmp_path, "bind", "--preview", *options, data=confirmed, error="ARGUMENT_INVALID")
     args = ("refresh", "--confirm", *options)
     _invoke(tmp_path, *args, data=confirmed, thread="other-thread", error="CONTEXT_UNVERIFIED")
@@ -140,3 +140,81 @@ def test_host_previews_disclose_only_version_before_retirement(tmp_path, assignm
         assert preview == version
     applied = _invoke(tmp_path, "retire", data={**stop, **version}, thread="successor")
     assert applied == "[CONTEXT: retire retired=yes]\n"
+
+
+def test_overview_is_read_only_and_close_is_assignment_specific(tmp_path, assignment):
+    def command(*args, **kwargs):
+        return _invoke(tmp_path, *args, "--format", "json", **kwargs)
+
+    nav = assignment | {"assignment": "nav"}
+    search = assignment | {"assignment": "lookup"}
+    other = search | {"task_context": ACTIVE | {"task_id": "two", "evidence": [TASK | {"task_id": "two"}]}}
+    versions = []
+    for proof, name in ((nav, "navigation"), (search, "search"), (other, "search")):
+        binding = proof | {
+            "name": name,
+            "host": "host-thread",
+            "authorized": True,
+            "completion": "report",
+            "brief": PRIVATE,
+            "tags": [name],
+        }
+        receipt = command("bind", data=binding)
+        versions.append(
+            command(
+                "checkpoint",
+                data=proof
+                | receipt
+                | {
+                    "confirmed": True,
+                    "changes": {"pending": name, "next_action": "read", "progress": "long", "evidence": ["link"]},
+                },
+            )
+        )
+    views = command("refresh")["contexts"]
+    assert [(row["task_id"], row["pending"]) for row in views] == [
+        ("notes", "navigation"),
+        ("notes", "search"),
+        ("two", "search"),
+    ]
+    assert all(not row.keys() & {"progress", "evidence", "brief"} for row in views)
+    assert command("refresh", "--tag", "search")["contexts"] == views[1:]
+    for args in (("search",), ("--tag", "missing"), ("absent",)):
+        command("refresh", *args, error="CONTEXT_UNVERIFIED")
+    for args in (("--task-id", "two"), ("search", "--confirm"), ("--tag", "search", "--evidence"), ("--evidence",)):
+        command("refresh", *args, error="ARGUMENT_INVALID")
+    detail = command("refresh", "search", "--task-id", "notes", "--evidence")
+    assert detail["evidence"] == ["link"] and detail["task_id"] == "notes"
+    change = (
+        nav | versions[0] | {"confirmed": True, "changes": {"progress": "preserve search result", "evidence": ["link"]}}
+    )
+    assert command("checkpoint", data=change)["revision"] == 2
+    command("checkpoint", data={k: v for k, v in change.items() if k != "assignment"}, error="CONTEXT_UNVERIFIED")
+    stop = {k: v for k, v in search.items() if k not in ("caller", "scope", "role")}
+    stop.update(host="host-thread", authorized=True, previous_caller="host-thread", stopped=True)
+    command("retire", "--preview", data=stop | {"stopped": False}, error="CONTEXT_UNVERIFIED")
+    assert command("retire", "--preview", data=stop) == versions[1]
+    assert command("retire", data=stop | versions[1]) == {"retired": True}
+    assert command("refresh", "navigation")["progress"] == "preserve search result"
+    assert command("refresh", "search")["task_id"] == "two"
+    command(
+        "checkpoint",
+        data=search | versions[1] | {"confirmed": True, "changes": {"pending": "late"}},
+        error="CONTEXT_STALE",
+    )
+    assert len(command("refresh")["contexts"]) == 2
+
+
+@pytest.mark.parametrize("fmt", ["json", "text"])
+def test_pre_native_notes_are_confirmed_only_and_bad_keys_fail_closed(tmp_path, assignment, fmt):
+    _bind(tmp_path, assignment)
+    (path,) = (tmp_path / ".git/devkit-context").glob("*.json")
+    record = json.loads(path.read_bytes())
+    record.pop("tags")
+    record["version"] = 1
+    path.write_text(json.dumps(record))
+    args = ("--format", fmt)
+    _invoke(tmp_path, "refresh", *args, error="CONTEXT_UNVERIFIED")
+    assert _invoke(tmp_path, "refresh", "--confirm", *args, data=assignment | {"confirmed": True})
+    path.rename(path.with_name("bad.json"))
+    _invoke(tmp_path, "refresh", *args, error="CONTEXT_UNAVAILABLE")

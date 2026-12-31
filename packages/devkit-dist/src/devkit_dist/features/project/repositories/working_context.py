@@ -14,7 +14,7 @@ from devkit.advisory import Actor, Retry
 from devkit_core.base.errors import DevkitCoreError, GitError, LockHeldError, UnsafePathError
 from devkit_core.core.files import atomic_write_text
 from devkit_core.core.git import run_git_text
-from devkit_core.core.locks import file_lock
+from devkit_core.core.locks import file_lock, flock_fd
 
 from devkit_dist.features.project.models.strict_json import strict_json_loads
 from devkit_dist.features.project.models.working_context import ContextStaleError, ContextUnverifiedError
@@ -27,11 +27,19 @@ class ContextUnavailableError(DevkitCoreError):
     fix = "Recover the current brief from the Host and verify the private store before using notes again."
 
 
-def _common_directory(root: Path, project: str) -> Path:
+def checkout_root(start: Path) -> Path:
     try:
-        top = run_git_text(root, "rev-parse", "--show-toplevel", isolated_env=True)
+        top = run_git_text(start, "rev-parse", "--show-toplevel", isolated_env=True)
+        return Path(top).resolve(strict=True)
+    except (GitError, OSError):
+        raise ContextUnverifiedError("Cannot verify the Git checkout.") from None
+
+
+def _common_directory(root: Path, project: str | None) -> Path:
+    try:
+        top = checkout_root(root)
         common = run_git_text(root, "rev-parse", "--path-format=absolute", "--git-common-dir", isolated_env=True)
-        if root == Path(top).resolve(strict=True) and project == common == str(Path(common).resolve(strict=True)):
+        if root == top and project in (None, common) and common == str(Path(common).resolve(strict=True)):
             directory = Path(common)
             # A .git pointer can put Git metadata in a trackable directory. A linked
             # checkout still shares that directory with the original worktree.
@@ -66,27 +74,93 @@ def _private(path: Path, *, directory: bool = False) -> bool:
     return True
 
 
+def _digest(*parts: str) -> str:
+    key = json.dumps(parts, separators=(",", ":")).encode("ascii")
+    return hashlib.sha256(key).hexdigest()
+
+
 class ContextStore:
     """A single slot. The use case checks binding and version inside locked() before any mutation."""
 
-    def __init__(self, root: Path, project: str, task_id: str, assignment: str) -> None:
+    def __init__(self, root: Path, project: str | None = None, task_id: str = "", assignment: str = "") -> None:
         self._directory = _common_directory(root, project) / "devkit-context"
-        key = json.dumps([project, task_id, assignment], separators=(",", ":")).encode("ascii")
-        digest = hashlib.sha256(key).hexdigest()
+        self.project = str(self._directory.parent)
+        self._worktree = str(root)
+        digest = _digest(self.project, task_id, assignment)
         self._note = self._directory / f"{digest}.json"
         self._lock = self._directory / f"{digest}.lock"
         self._creating: bool | None = None
 
+    @contextmanager
+    def membership(self, *, create: bool = False, shared: bool = False) -> Iterator[None]:
+        """Stabilize membership and holds before taking a slot lock. A read creates nothing."""
+        try:
+            if not _private(self._directory, directory=True):
+                if not create:
+                    yield
+                    return
+                self._directory.mkdir(mode=0o700, exist_ok=True)
+                _private(self._directory, directory=True)
+            fd = os.open(self._directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                flock_fd(fd, target=self._directory, shared=shared, timeout=10, what="waiting for context bindings")
+                yield
+            finally:
+                os.close(fd)
+        except OSError:
+            raise ContextUnavailableError("Cannot access private working context bindings.") from None
+
+    def _hold(self, caller: str) -> Path:
+        return self._directory / f"{_digest(self._worktree, caller)}.hold"
+
+    def held(self, caller: str) -> bool:
+        return _private(self._directory, directory=True) and _private(self._hold(caller))
+
+    def withhold(self, caller: str) -> None:
+        self._require_mutation()
+        if not self.held(caller):
+            atomic_write_text(self._hold(caller), "", mode=0o600)
+
+    def release(self, caller: str) -> None:
+        if self.held(caller):
+            self._hold(caller).unlink()
+
+    def records(self) -> Iterator[dict[str, object]]:
+        """Check the file key before allowing a record to participate in lookup."""
+        if not _private(self._directory, directory=True):
+            return
+        for path in self._directory.iterdir():
+            if path.suffix != ".json":
+                continue
+            record = self._read(path)
+            if record is None:
+                continue
+            task = record.get("task")
+            assignment = record.get("assignment")
+            task_id = task.get("task_id") if isinstance(task, dict) else None
+            if (
+                record.get("project") != self.project
+                or not isinstance(task_id, str)
+                or not isinstance(assignment, str)
+                or path.stem != _digest(self.project, task_id, assignment)
+                or not _private(path.with_suffix(".lock"))
+            ):
+                raise ContextUnavailableError("Invalid working context storage key or lock.")
+            yield record
+
     def read(self) -> dict[str, object] | None:
         """Read one complete old or new file without creating a directory or lock."""
+        return self._read(self._note)
+
+    def _read(self, path: Path) -> dict[str, object] | None:
         try:
             if not _private(self._directory, directory=True):
                 return None
-            _private(self._lock)
-            if not _private(self._note):
+            _private(path.with_suffix(".lock"))
+            if not _private(path):
                 return None
             try:
-                raw = self._note.read_text(encoding="utf-8")
+                raw = path.read_text(encoding="utf-8")
             except FileNotFoundError:  # Concurrent retirement.
                 return None
             record = strict_json_loads(raw, reject_constants=True)

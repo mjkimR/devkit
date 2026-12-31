@@ -67,5 +67,5 @@ stale mutations (CONTEXT_STALE). Never fall back from explicit confirmation.
 - AC-02. Check both streams, shared reports, malformed storage, prior notes, linked checkouts and clones.
 - AC-03. Exercise conflicting binds and names, tag and detail filters, stale updates and interrupted close.
 - AC-04. Run both approaches after default changes, also without notes. Check installed guidance and examples.
-- Run targeted pytest including CLI E2E, just lint, just typecheck, just test-affected with retained
+- Run targeted pytest including CLI E2E, just lint-check, just check, just test-affected with retained
   base, just test-dist, devkit sync --check and devkit rules check. Repeat affected checks after fixes.

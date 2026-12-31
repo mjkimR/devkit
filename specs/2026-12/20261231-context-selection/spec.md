@@ -2,7 +2,7 @@
 id: SPEC-context-selection
 title: Manage multiple working contexts in one Host thread
 summary: Let a Host group, inspect and close independent work without redirecting writes or losing decisions in SDD or Adaptive development.
-status: planned
+status: in-progress
 created: 2026-12-31
 depends_on:
   - SPEC-agent-working-context

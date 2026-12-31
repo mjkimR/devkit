@@ -7,7 +7,7 @@ plan: PLAN-context-selection
 
 ## Phase 1. Implementation
 
-- [ ] **Task 1**: Implement private discovery, explicit selection, collision reporting and conditional retirement with CLI and storage tests.
+- [x] **Task 1**: Implement private discovery, explicit selection, collision reporting and conditional retirement with CLI and storage tests.
   - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/project/cli.py`, `packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py`, `packages/devkit-dist/src/devkit_dist/features/project/repositories/working_context.py`, `packages/devkit-dist/src/devkit_dist/features/project/models/working_context.py`, `packages/devkit-dist/tests/unit/features/project/test_working_context.py`, `packages/devkit-dist/tests/integration/features/project/test_context_store.py`, `packages/devkit-dist/tests/integration/cli/test_context.py`, `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
   - **Verification**: `uv run pytest packages/devkit-dist/tests -k "working_context or context_store or test_context"`
