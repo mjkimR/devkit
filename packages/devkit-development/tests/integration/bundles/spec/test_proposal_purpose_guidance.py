@@ -44,6 +44,10 @@ def test_planning_supplies_a_missing_purpose_and_never_changes_one_silently() ->
 def test_planning_compares_the_proposal_with_its_purpose_at_every_effort() -> None:
     planning = raw("skills/spec/references/planning.md")
     assert_rule(planning, "before the final work commit", "at every effort", "compare the finished proposal", "purpose")
+    before_questions, _ = planning.split("\n4. Collect every question", 1)
+    assert_rule(before_questions, "caller could lack", "one acceptance scenario", "first useful result")
+    assert_rule(before_questions, "where", "obtain", "unproven", "routine fallback")
+    assert_rule(before_questions, "after a fix", "original", "case the fix addressed")
 
 
 # AC-07

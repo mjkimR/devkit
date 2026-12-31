@@ -684,6 +684,8 @@ def test_the_challenger_judges_the_whole_against_the_purpose() -> None:
         "spike questions, acceptance checks and retirement conditions that measure something else",
         "a proposal without a purpose is a finding",
     )
+    assert_rule(body, "**Purpose**", "remove prepared inputs", "caller could lack", "still reach")
+    assert_rule(body, "**Purpose**", "safe refusal", "only", "protection")
     assert_rule(
         body, "belongs to a milestone", "only to notice", "points another way", "never to judge a design option"
     )
