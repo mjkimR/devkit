@@ -3,12 +3,15 @@ id: TASKS-context-corrections
 spec: SPEC-context-corrections
 plan: PLAN-context-corrections
 ---
-<!-- devkit:skeleton -->
 
-# Task Breakdown: `SPEC-context-corrections` Keep delegated work aligned with user corrections
+# Tasks for `SPEC-context-corrections`
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: distribution/, delivery/, harness/, packages/devkit-dist/, packages/devkit-development/, docs/system/designs/distribution/DESIGN-working-context/, docs/system/domain/delivery/DOMAIN-delivery-relationships.md, docs/behavior/usecases/delivery/UC-route-development-intent.md, docs/reference/development/reference/distribution.md
-  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05_
-  - **Verification**: <command that verifies the task>
+- [ ] **Task 1**: Correct live child bindings and protect effective reads and replacements
+  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/project/cli.py`, `packages/devkit-dist/src/devkit_dist/features/project/models/working_context.py`, `packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py`, `packages/devkit-dist/tests/unit/features/project/test_working_context.py`, `packages/devkit-dist/tests/e2e/cli/test_working_context.py`, `packages/devkit-dist/tests/integration/cli/test_context.py`, `packages/devkit-dist/README.md`
+  - _Requirements: AC-01, AC-02, AC-03_
+  - **Verification**: `uv run pytest packages/devkit-dist/tests -k "working_context or test_context"`
+
+- [ ] **Task 2**: Route changes and verify result reuse with or without notes
+  - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/working-context.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/delegation.md`, `packages/devkit-development/tests/integration/bundles/test_working_context.py`, `packages/devkit-development/tests/support/spec_support/context_spans.tsv`, `packages/devkit-development/README.md`, `.devkit/installation.json`
+  - _Requirements: AC-01, AC-04, AC-05_
+  - **Verification**: `uv run pytest packages/devkit-development/tests/integration/bundles/test_working_context.py`

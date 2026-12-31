@@ -6,24 +6,20 @@ status: planned
 created: 2026-12-31
 depends_on:
   - SPEC-agent-working-context
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DIST-working-context, CAP-HARN-agent-guidance]
+related_usecases: [UC-route-development-intent]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
+
 
 # [SPEC-context-corrections] Keep delegated work aligned with user corrections
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-context-corrections on 2026-12-31.
-- **Preserved Materials**: `docs/reference/materials/2026-12/20261231-context-corrections`
-- Target Docs Blueprint: `PROP-context-corrections-target` (Living Spec targets for this plan and reconcile.md)
-
 **Purpose.** When the user changes direction during delegated work, the Host and affected agents can recognize
 which steps need another look. Unrelated work can continue, and an old result cannot silently override the correction.
 
-### 1. Background & Hypothesis
+From the accepted direction in `PROP-context-corrections-target` and the reader recovery gap in `MAT-context-corrections-moonshot`.
 
 A Host asks A to implement X and B to investigate an unrelated issue. The user replaces X with Y while A is
 working. Even a faithful recovery of A's private notes could send A back to X. The same risk exists if A
@@ -31,17 +27,22 @@ finishes before compaction and reports afterward.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Keep delegated work aligned with user corrections so that system capabilities are extended.
+- **US-1** As Host I can update a live reader or writer, recover after interruption and check late results without stopping independent work.
+- **US-2** As the delegate in `UC-route-development-intent`, I can recover the latest scoped check before acting, even after losing my task identity.
 
 ## 3. Non-Goals
 
-No shared ledger, automatic checkpoint, mandatory notes, interception of messages or commands, guaranteed
+**Scope Excluded**. No shared ledger, automatic checkpoint, mandatory notes, interception of messages or commands, guaranteed
 immediate cancellation, undo of completed effects, runtime control, new approval gate, identity discovery,
 context selection, tags or compaction hook. No semantic freshness guarantee from a version or a timestamp.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Reach the first safe action without a prepared receipt
+
+- **Given** two independent assignments.
+- **When** the user changes one.
+- **Then** hold or redirect one and continue the other. After loss, first try bare refresh without input on a distinct bound shell. Verify Y before acting.
 
 Start a Host, A implementing X and B checking an unrelated file. Disable hooks, then replace X with Y
 while A is running. Without compaction observe the Host's first controllable action. Send A the scoped
@@ -72,6 +73,10 @@ useful check, still without any reader write. If authority cannot be recovered, 
 
 ### [AC-02] Correct only a confirmed live assignment
 
+- **Given** one live child and no Host note.
+- **When** the binding Host runs correct --preview then correct.
+- **Then** exit 0 twice with only the version. Bare, confirmed and tag reads show Y. Reject bad changes with ARGUMENT_INVALID and unmatched actors with CONTEXT_UNVERIFIED (exit 2).
+
 In a linked checkout bind a writer, then repeat with a reader. Lose the version. From the independently
 confirmed assignment use Host preview and apply. Verify only the version is returned, no progress or
 sibling data. Refresh as the delegate in text and JSON. Show Y, its rationale, completion and first
@@ -84,6 +89,10 @@ Read `CAP-DIST-working-context#private-refresh`, `CAP-DIST-working-context#scope
 `CAP-DIST-working-context#correction` and `global/intent/deterministic-checks`, Priority.
 
 ### [AC-03] Race a late write and replace a delegate
+
+- **Given** a single observed version.
+- **When** two updates race.
+- **Then** exactly one succeeds and one exits 2. A conflicting replacement needs a matching full correction or exits 2 with ARGUMENT_INVALID.
 
 Race the Host correction against A's checkpoint at one version. Require one success and one exit 2
 `CONTEXT_STALE`. When progress wins, recheck the brief and newly observed version before applying Y.
@@ -101,6 +110,10 @@ retry after review. Read `ADR-devkit-local-concurrency` §4, `CAP-DIST-working-c
 
 ### [AC-04] Recheck results even after the investigation ends
 
+- **Given** one test result and one derived release claim.
+- **When** permission changes.
+- **Then** keep only the verified test result and hold publication.
+
 Let A report that a release is ready based on a passing local test and permission to publish. Retain
 the conclusion, scope, source and assumptions, close the investigation and drop intermediate detail.
 Withdraw publication permission. Recover as Host and then as a replacement. Before presenting a next
@@ -112,6 +125,10 @@ source and show only dependent claims need fresh evidence. Keep the reporting fo
 
 ### [AC-05] Preserve the ordinary handoff
 
+- **Given** either approach without notes.
+- **When** a verified handoff supplies Y.
+- **Then** resume the authorized check with zero extra workflow records.
+
 Replay the correction with notes disabled, inaccessible and forbidden by a read-only batch. Exercise
 SDD Unit and session handoffs and Adaptive with and without a workspace. In a fresh checkout recover
 Y, the affected conclusion and its next check from authorized sources. Flag missing local edits and
@@ -121,22 +138,11 @@ and existing current-context triggers. Allow reinvestigation. Read `CAP-HARN-age
 `CAP-DLV-adaptive-development#host-scratchpad`, `CAP-DLV-adaptive-development#current-context-record`
 and `global/intent/adaptive-delegation`, Priority and Left open.
 
-## 5. Carried Proposal Notes
+## 5. Security and privacy
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
-
-### 2. Technical Spike Questions
-
-**Can the Host reach A?** It can send a scoped brief where the agent host supports it. A message can
-wait behind tool calls. Silence cannot prove that a pending effect stopped. Even with no channel,
-the Host controls further dispatch, use of results and integration. Hold those uses until reconciled.
-
-**Can a returning reader recover Y?** A reader cannot save it. At the inspected revision even an
-authorized Host cannot revise a running child's brief. See `MAT-context-corrections-moonshot` for
-the code trace and the missing-history case. Give the binding Host one explicit way to correct that
-brief. The existing handoff still works without notes.
-
-### 3. Proposed Design & Impact
+Preserve the existing private directory, caller and storage checks. A distinct bound shell can read
+without identifying the task first. Even a successful reminder is no permission to act. Keep existing
+role limits, including read-only batches. The host runtime owns message delivery and compaction.
 
 #### Planning decisions
 
@@ -176,7 +182,7 @@ update per affected note and focused rechecks to preserve the latest decision. K
 `devkit_dist.features.project` and the development bundle. No new feature edge. See the target drafts
 for the interface, owners and checks. Current task evidence and handoff authority always apply.
 
-### 4. Lifecycle & Retirement Criteria
+## 6. Outcome comparison
 
 Run CLI races separately from Host scenarios. Record actual host, delivery opportunities, agent actions,
 result use and effect checks with and without compaction. Mark scripted inputs, unavailable host evidence
