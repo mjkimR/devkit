@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T10:02:44.475819Z'
+status: completed
+summary: round 1; closes reconcile-check-01; implementer verified AC-01–07 against both capabilities, all three use cases, design, references and migration. Both exact wording fixes are limited to the named targets. Host reads now require permission and a distinct thread, and Planning 2c and 5a require verified transfer and retirement before draft deletion. The corrected text matches installed recovery and rejection guidance without changing the contract.
+findings: []
+checks:
+  tests: PASS full affected and E2E at 7fe97bef7, documentation only since
+  lint: PASS git diff --check and 29 CI rules
+diff_scope:
+  base: cb1badbc2879e2d1102276c421e63653e6cc79e4
+  head: 162c54afd7a68dfac0dfcb9b5be25a63f06dc585

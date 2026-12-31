@@ -2,7 +2,7 @@
 id: SPEC-working-context-hardening
 title: Recover one current direction with lightweight working notes
 summary: "Keep one effective direction through corrections, bounded discovery, evidence lookup, updates and worktree retirement."
-status: in-progress
+status: completed
 created: 2026-12-31
 related_capabilities: [CAP-DIST-working-context, CAP-HARN-agent-guidance]
 related_usecases: [UC-route-development-intent]
