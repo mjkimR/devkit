@@ -208,9 +208,9 @@ no ID, because an Intent record has none (`CAP-DOCS-document-model#intent-record
 
 ### 4.2 Docs Skeleton
 
-Core repair stores a JSON object in `.devkit/docs-skeleton.json` mapping project-relative POSIX paths
-to the original seed SHA-256 (64 lowercase hexadecimal digits). A matching docs skeleton receipt hash
-takes precedence. Comparison reports paths in lexical order. Equal bytes are current, otherwise the
+Core repair and full sync share `.devkit/docs-skeleton.json` (`DESIGN-starter-origins`).
+Comparison MUST prefer the shared original hash and use a matching docs skeleton receipt hash only
+when the shared entry is absent. Comparison reports paths in lexical order. Equal bytes are current, otherwise the
 original distinguishes a package update, a project edit or changes on both sides. For absent paths,
 a full starter without a previous entry is new. Other eligible absences are missing.
 See the [command reference](../../../reference/development/reference/docs.md#compare-documentation-starters)

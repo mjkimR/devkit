@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import json
 import os
-import re
 import stat
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
@@ -12,11 +10,9 @@ from pathlib import Path
 
 from devkit_agt.features.rules import WorkspaceCache
 from devkit_core.core.files import atomic_write_bytes
-from devkit_dist.features.project.models.strict_json import strict_json_loads
+from devkit_dist.features.project.models.starter_origins import LEDGER, encode_origins, parse_origins
 
 from devkit_docs.base.errors import DocsError
-
-LEDGER = ".devkit/docs-skeleton.json"
 
 
 class SkeletonError(DocsError):
@@ -75,15 +71,10 @@ def read_ledger(root: Path) -> dict[str, str]:
     if raw is None:
         return {}
     try:
-        data = strict_json_loads(raw, reject_constants=True)
-        if isinstance(data, dict) and all(
-            isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) for value in data.values()
-        ):
-            return data
-    except (ValueError, RecursionError):
-        pass
-    raise SkeletonError(f"{LEDGER} must map paths to SHA-256 digests", target_files=[LEDGER])
+        return parse_origins(raw)
+    except ValueError as exc:
+        raise SkeletonError(str(exc), target_files=[LEDGER]) from exc
 
 
 def save_ledger(root: Path, data: dict[str, str]) -> None:
-    atomic_write_bytes(root / LEDGER, (json.dumps(data, sort_keys=True, indent=2) + "\n").encode())
+    atomic_write_bytes(root / LEDGER, encode_origins(data))

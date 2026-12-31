@@ -23,6 +23,7 @@ usecases:
   .gitignore              # Seeded ignore rules plus managed /config.local.toml entry; preserves other rules (Git-tracked)
   config.toml             # Project configuration: selection, agents, module tables (Git-tracked)
   config.local.toml       # Optional checkout preferences; ignored and never receipt-owned
+  docs-skeleton.json      # Original documentation hashes shared across checkouts (Git-tracked when present)
   generated.toml          # Optional generated-file registry of `devkit generated` (Git-tracked)
   installation.json       # Receipt: packages, selection, file hashes & modes (Git-tracked)
   managed/<bundle>/       # Upstream copies and rendered Markdown template outputs (generated)

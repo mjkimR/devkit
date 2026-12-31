@@ -98,6 +98,7 @@ from devkit_dist.features.distribution.services.installation.workspace import (
 from devkit_dist.features.distribution.services.subagents import validate_role_overrides
 from devkit_dist.features.host import CodexAdapter
 from devkit_dist.features.project import deprecated_table_notices
+from devkit_dist.features.project.models.starter_origins import LEDGER, encode_origins, parse_origins
 from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH
 from devkit_dist.features.project.repositories.project import git_toplevel, require_devkit_root
 from devkit_dist.features.project.repositories.receipt import (
@@ -606,6 +607,31 @@ def _plan_seeds(
             baseline = signature(seed.content)[0]
         records.append(SeededRecord(seed.bundle, seed.asset, dest, baseline))
     return tuple(records)
+
+
+def _plan_starter_origins(
+    root: Path, seeded: tuple[SeededRecord, ...], changes: Changes, actions: list[Action]
+) -> None:
+    """Journal actual creations and carry known receipt origins into gaps in the shared ledger."""
+    starters = [item for item in seeded if (item.bundle, item.id) == ("docs", "docs-skeleton")]
+    if not starters:
+        return
+    before = snapshot(root, LEDGER)
+    try:
+        existing = parse_origins(before.data) if before else {}
+    except ValueError as exc:
+        raise ConflictError(
+            str(exc),
+            target_files=[LEDGER],
+            fix=f"Restore a valid {LEDGER} from version control and retry sync",
+        ) from exc
+    origins = existing.copy()
+    for item in starters:
+        if item.baseline_sha256 and (item.path in changes or item.path not in existing):
+            origins[item.path] = item.baseline_sha256
+    if origins != existing:
+        changes[LEDGER] = Content(encode_origins(origins), before.mode if before else 0o644)
+        actions.append(Action(LEDGER, "update" if before else "create"))
 
 
 def _linked_parent(root: Path, name: str) -> bool:
@@ -1154,6 +1180,8 @@ def commit_locked(
     notices.extend(plan_managed_files(root, old_files, deployed, effective.files, changes, actions, conflicts))
     recorded_seeds = {entry.path: entry for entry in previous.seeded} if previous else {}
     seeded = _plan_seeds(root, inventory.seeds, recorded_seeds, changes, actions, locked=locked)
+    if not locked:
+        _plan_starter_origins(root, seeded, changes, actions)
     _plan_devkit_gitignore(root, changes, actions)
     fresh_ignore = not (root / DEVKIT_GITIGNORE).exists()
     prior_personal = (

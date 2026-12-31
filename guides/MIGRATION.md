@@ -6,6 +6,7 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 
 | Change | Check this if the project has… |
 | --- | --- |
+| [Documentation starter origins](#documentation-starter-origins) | Project guides created by core repair or full skeleton sync |
 | [0.4.0 Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
 | [0.4.0 milestone membership](#milestone-membership) | Proposal placement, milestone references or proposal creation scripts |
 | [0.4.0 essential skills](#essential-skill-names) | Essential skills, a custom moonshot role or a separate moonshot selection |
@@ -20,6 +21,17 @@ Use the [installation ground rules](INSTALL_GUIDE.md#ground-rules). Include the 
 one [upgrade plan](INSTALL_GUIDE.md#upgrade-an-existing-installation). For standalone development
 packages, use the paired procedure in place of the ordinary upgrade. Complete removals that need the
 old runtime before replacing it. Check document paths before the first sync with the new runtime.
+
+## Documentation starter origins
+
+For both presets, commit `.devkit/docs-skeleton.json` with the guides when it appears. Check
+`git check-ignore -v .devkit/docs-skeleton.json` if Git omits it. Keep the project's receipt policy.
+
+With the full preset, upgrade in a checkout that still has its original `.devkit/installation.json`.
+Review `uv run devkit sync --dry-run`, then run `uv run devkit sync`. This copies known origins into
+missing ledger entries. Locked sync leaves the ledger alone. If neither file contains an original
+digest, keep existing translations and review `uv run devkit docs skeleton --diff` manually.
+Never delete a guide to establish its origin.
 
 ## 0.4.0
 

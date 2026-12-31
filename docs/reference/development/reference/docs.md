@@ -62,10 +62,10 @@ starter on the right. Review it locally and merge useful changes by hand.
 | `blocked` | Inspect the path and its parents for links or inaccessible entries. |
 
 For `docs:core`, `uv run devkit docs skeleton --fix` creates only missing starter READMEs in areas
-with Markdown content. It records their original hashes in `.devkit/docs-skeleton.json`. For the full
-preset, run `uv run devkit sync --dry-run` and then `uv run devkit sync`. Sync records the original hash
-at creation in `.devkit/installation.json`. Older receipts can lack this field. Keep the relevant file
-under version control. Repeating repair preserves edits. Neither route creates Steering guidance.
+with Markdown content. For the full preset, run `uv run devkit sync --dry-run` and then `uv run devkit sync`.
+Both routes record original hashes in `.devkit/docs-skeleton.json`. Track it with the guides.
+A matching receipt hash fills a gap when available. Plain full sync preserves those known hashes
+for future checkouts. Existing files without either record keep an unknown origin. Repeating repair preserves edits. Neither route creates Steering guidance.
 
 ## Find and maintain Knowledge
 
