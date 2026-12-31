@@ -2,7 +2,7 @@
 id: SPEC-context-corrections
 title: Keep delegated work aligned with user corrections
 summary: Apply corrections to affected assignments and detect results produced under superseded instructions.
-status: in-progress
+status: completed
 created: 2026-12-31
 depends_on:
   - SPEC-agent-working-context

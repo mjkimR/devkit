@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-context-corrections
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-working-context.md
     resolution: modified
