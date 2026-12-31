@@ -2,10 +2,16 @@
 
 import json
 import re
+from dataclasses import asdict
+from pathlib import Path
 
 import pytest
+from devkit_dist.features.distribution.usecases.context import GetContext
+from devkit_dist.features.project.usecases.task_approach import ResolveTaskApproach
+from devkit_dist.features.project.usecases.working_context import WorkingContext
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw
+from spec_support.delivery import _cli, _copy_repo
 
 GUIDE = "context/working-context.md"
 DEPLOYED = f".devkit/managed/development/{GUIDE}"
@@ -112,3 +118,78 @@ def test_handoff_survives_a_checkout_without_notes() -> None:
         "no command reads",
         "only the user removes",
     )
+
+
+@pytest.mark.parametrize("default", ["sdd", "adaptive-dev"])
+@pytest.mark.parametrize(
+    "approach,workspace", [("sdd", True), ("sdd", False), ("adaptive-dev", True), ("adaptive-dev", False)]
+)
+@pytest.mark.contract("CAP-DIST-working-context#optional-notes")
+def test_reload_keeps_the_active_task_and_workflow(
+    synced_template: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, default: str, approach: str, workspace: bool
+) -> None:
+    repo = _copy_repo(synced_template, tmp_path).resolve()
+    config = repo / ".devkit/config.toml"
+    original = config.read_text()
+    config.write_text(original + f'\n[development]\napproach = "{default}"\n')
+    resolver = ResolveTaskApproach()
+    request = {"mode": "new", "task_id": "reload", "entry": "/spec" if approach == "sdd" else "/adaptive-dev"}
+    task = asdict(resolver.execute(repo, request).task)
+    continuation = {"mode": "continue", "task_id": "reload", "state": "active", "evidence": [task]}
+    unit = repo / "specs/2026-12/20261231-reload"
+    if workspace and approach == "sdd":
+        _cli(repo, "workflow", "new", "reload", "--workflow", "sdd-spec-feature", "--date", "2026-12-31")
+        assert (unit / "spec.md").is_file()
+    elif workspace:
+        unit.mkdir(parents=True)
+        (unit / "spec.md").write_text(
+            "---\nid: SPEC-reload\ntitle: Reload\nstatus: paused\napproach: adaptive-dev\n---\n"
+        )
+
+    def evidence():
+        return {
+            path.relative_to(repo): path.read_bytes()
+            for folder in (repo / "specs", repo / ".devkit")
+            for path in folder.rglob("*")
+            if path.is_file() and "transient" not in path.relative_to(repo).parts
+        }
+
+    before = evidence()
+    expected = GetContext().execute(repo, "development")
+    assert expected.constitution and "context refresh" in expected.constitution
+    directory = repo / ".git/devkit-context"
+    monkeypatch.setenv("CODEX_THREAD_ID", "host-thread")
+    notes = WorkingContext()
+    proof = dict(
+        task_context=continuation,
+        project=str(repo / ".git"),
+        worktree=str(repo),
+        request="reload",
+        assignment="host",
+        role="host",
+        scope="review",
+        caller="host-thread",
+    )
+
+    def check_reload():
+        for _ in range(2):
+            assert GetContext().execute(repo, "development") == expected
+            assert asdict(resolver.execute(repo, continuation).task) == task
+        assert evidence() == before
+
+    check_reload()
+    assert not directory.exists()
+    bind = dict(**proof, host="host-thread", authorized=True, name="Review", completion="Verified", brief="Check")
+    notes.execute(repo, "bind", json.dumps(bind).encode())
+    (record,) = directory.glob("*.json")
+    saved = record.read_bytes()
+    other = "adaptive-dev" if default == "sdd" else "sdd"
+    config.write_text(original + f'\n[development]\napproach = "{other}"\n')
+    before[config.relative_to(repo)] = config.read_bytes()
+    confirmed = json.dumps(dict(**proof, confirmed=True)).encode()
+    assert notes.execute(repo, "refresh", confirmed, confirm=True)["brief"] == "Check"
+    check_reload()
+    assert record.read_bytes() == saved
+    record.unlink()
+    check_reload()
+    assert not list(directory.glob("*.json"))

@@ -67,3 +67,14 @@ Tasks T-01, T-02, T-03, T-04 and T-05.
 3. All declared exits passed. The five focused files passed 101 tests. The reference example returned the corrected next check without the receipt. Standalone distribution passed 1686 tests. Full affected unit and integration passed 11496 with 4 skips. Full affected E2E passed 509 with 13 skips. Each invocation used a fresh pytest directory. Lint, type checks, sync, sync check, rules and wave validation passed. The installed plugin inventory had no `context` entry.
 4. No expected failures or unfinished implementation tasks. Resolution `envelopes/resolution-01.yaml` clears the contract and inventory hold. The Host owns the comparative live baseline. Neither live compaction mode was exercised here.
 5. Release the combined change to independent whole-spec review, then reconciliation. No question remains.
+
+### Wave 1 / attempt 3 — green
+
+Starting HEAD `c2feda1cfc571f49cecf0f1a7d5c6aded4401138`. Observed base `c3fef301e5efd58de4a1198691a2c5cd072885b8`.
+Tasks T-01, T-02, T-03, T-04 and T-05.
+
+1. The orchestrator repaired T-01 in `packages/devkit-dist/src/devkit_dist/features/project/repositories/working_context.py` and `packages/devkit-dist/tests/integration/features/project/test_context_store.py`. T-04 added the eight reload cases in `packages/devkit-development/tests/integration/bundles/test_working_context.py`. T-03 clarified confirmation and unsafe storage in `docs/reference/development/reference/distribution.md` and `docs/system/designs/distribution/DESIGN-working-context/design.md`. The complete approved inventory from attempt 2 remains in force, including `.devkit/installation.json` (sync output) from attempt 1. No new sync outputs or concurrent writers.
+2. Review identified a Git layout that puts notes within staging reach. The regression reproduced it and the store now refuses the layout before access, including through a linked checkout. For AC-01 the development suite reuses the installed template and checks file contents across three phases in each state. The distribution suite remains standalone. No change to authority or identity requirements.
+3. All exits passed on the repaired files. Focused tests 110 plus the runnable example, standalone 1687, full unit and integration 11505 passed with 4 skips, full E2E 509 passed with 13 skips. Fresh pytest directories throughout. Lint, types, sync check, rules and wave check passed. Both bare refresh and empty confirmation withheld private data with exit 2.
+4. No expected failure or unresolved implementation item. The Host retains the comparative live check. Simulated callers do not establish native continuity.
+5. Release to verification of the three review findings and independent reconciliation. No further wave or user question.

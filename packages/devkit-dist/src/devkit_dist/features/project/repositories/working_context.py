@@ -32,7 +32,18 @@ def _common_directory(root: Path, project: str) -> Path:
         top = run_git_text(root, "rev-parse", "--show-toplevel", isolated_env=True)
         common = run_git_text(root, "rev-parse", "--path-format=absolute", "--git-common-dir", isolated_env=True)
         if root == Path(top).resolve(strict=True) and project == common == str(Path(common).resolve(strict=True)):
-            return Path(common)
+            directory = Path(common)
+            # A .git pointer can put Git metadata in a trackable directory. A linked
+            # checkout still shares that directory with the original worktree.
+            for parent in (directory, *directory.parents):
+                if parent.name == ".git":
+                    break
+                if parent == root or (parent / ".git").exists():
+                    raise UnsafePathError(
+                        "Working notes would be inside a worktree.",
+                        fix="Use the verified brief alone. Keep private Git storage outside trackable paths.",
+                    )
+            return directory
     except (GitError, OSError):
         raise ContextUnverifiedError("Cannot verify the Git checkout and project.") from None
     raise ContextUnverifiedError("The checkout or project does not match Git.")

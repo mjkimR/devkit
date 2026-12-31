@@ -1,0 +1,8 @@
+request: return:build-verify
+kind: return
+action: accept
+workflow: sdd-spec-feature
+stage: build-verify
+note: Repair in-tree storage, verify development guidance under all AC-01 variants
+  and clarify confirmation evidence from review-01.
+at: '2026-12-31T05:49:55.672204Z'

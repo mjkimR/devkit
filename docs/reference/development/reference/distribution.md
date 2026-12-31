@@ -143,6 +143,21 @@ and any `EVIDENCE` lines, or `--format json` for one object. Success exits 0.
 Bare `refresh` reads no input and exits 2 without private data. Recover the current brief independently.
 For a delegate, get current Host confirmation. If the shell lacks a distinct `CODEX_THREAD_ID`, use the brief alone.
 
+**If you forgot the task ID**, a local note cannot identify it for you. Even the Host needs the
+original task object from the conversation, a handoff or an existing project record. The Host's key
+is always `host`. A delegate asks the Host to confirm or reissue the assignment. If evidence is missing,
+hold dependent actions. A branch name, a single matching thread or a saved receipt cannot fill the gap.
+
+| Source | What to recover for `refresh --confirm` |
+| --- | --- |
+| Git and shell | Obtain `project` with `git rev-parse --path-format=absolute --git-common-dir`, `worktree` with `git rev-parse --show-toplevel` and `caller` from `CODEX_THREAD_ID`. Supply all three. The command checks them against the environment. |
+| Independent handoff or verified active record | Reconstruct `task_context` with the original ID, approach and origin and all attributable evidence. Verify the request reference, assignment key, role and exact scope. Only then set `confirmed: true`. |
+| Successful read | Recover the display name, brief, completion condition, saved progress and current version. No cached generation or revision is needed. |
+
+Before resuming, compare the result with current instructions, ownership, files and any unresolved effects.
+Read success grants no permission to write or retry. A reader cannot checkpoint. An authorized writer
+or Host can use the returned version to checkpoint within its existing scope.
+
 Each explicit operation takes one UTF-8 JSON object on stdin with unique keys and no extra fields.
 Text fields require nonblank strings. Exclude secrets, personal data and transcripts.
 
@@ -439,7 +454,7 @@ checkout policy before task input. Existing file and schema errors retain their 
 | `CONTEXT_UNVERIFIED` | ERROR | Bare refresh, absent binding on read, missing confirmation, identity mismatch or forbidden role. | Recover the verified brief and original evidence. Use `refresh --confirm` only with a distinct matching caller. |
 | `CONTEXT_STALE` | ERROR | Occupied slot on bind, missing note on update or changed generation or revision. | Check the assignment again. Refresh or repeat the Host preview and review differences before retrying. |
 | `CONTEXT_UNAVAILABLE` | ERROR | Inaccessible storage, nonprivate permissions or invalid record format. | Use the confirmed brief and verify the store before using notes again. |
-| `PATH_UNSAFE` | ERROR | A note, lock or directory has an unsafe type or link. | Use the verified brief and inspect the private paths. |
+| `PATH_UNSAFE` | ERROR | The store lies in a trackable checkout path or has an unsafe type or link. | Use the verified brief and inspect the private paths. |
 | `LOCK_HELD` | ERROR | Another writer holds the assignment lock past the timeout. | Wait for the writer and recheck the version. |
 | `ARGUMENT_INVALID` | ERROR | Invalid JSON, extra fields, partial correction or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
 | `TASK_APPROACH_UNRESOLVED` | ERROR | Continuation evidence disagrees or is incomplete. | Recover the original active task from the handoff. |

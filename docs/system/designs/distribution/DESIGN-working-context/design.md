@@ -22,6 +22,9 @@ a candidate. Only a validated binding can supply that caller's next action.
 resolved workspace root. `ResolveTaskApproach` verifies the supplied active continuation.
 `ContextStore` queries Git for the top level and absolute common directory without inherited Git overrides.
 Both paths must match the canonical checkout and project supplied.
+The store checks ancestors up to Git's excluded `.git` directory or the filesystem root.
+A checkout containing the common directory outside that exclusion makes the path unsafe,
+even when the caller uses a linked checkout.
 
 The directory is `<git-common-dir>/devkit-context/` (0700). Encode the ordered array
 `[project, task_id, assignment]` with Python's `json.dumps` using ASCII escapes and separators

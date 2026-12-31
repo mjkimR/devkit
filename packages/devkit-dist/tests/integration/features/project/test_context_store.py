@@ -60,6 +60,25 @@ def test_private_paths_and_lock_free_refresh(repo: Path) -> None:
     assert not lock.exists()
 
 
+@pytest.mark.contract("CAP-DIST-working-context#local-data")
+def test_separate_git_directory_inside_checkout_cannot_hold_notes(tmp_path: Path) -> None:
+    root = tmp_path.resolve() / "main"
+    root.mkdir()
+    common = root / "admin"
+    git(root, "init", "-q", "--separate-git-dir", str(common))
+    assert git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip() == str(common)
+    assert "admin/HEAD" in git(root, "ls-files", "--others", "--exclude-standard").splitlines()
+    git(root, "config", "user.name", "Test")
+    git(root, "config", "user.email", "test@example.invalid")
+    git(root, "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "base")
+    linked = root.parent / "linked"
+    git(root, "worktree", "add", "--detach", str(linked))
+    for checkout in (root, linked):
+        with pytest.raises(UnsafePathError):
+            ContextStore(checkout, str(common), "task", "writer")
+    assert not (common / "devkit-context").exists()
+
+
 def test_git_identity_uses_the_checkout_not_inherited_overrides(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     other = repo.parent / "other" / repo.name
     other.mkdir(parents=True)
