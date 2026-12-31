@@ -64,8 +64,7 @@ Applies: global/intent/docs-knowledge
 - **Non-Goals**:
   - **Scope Excluded**: host-specific content. Skills and role contracts are written once, host-neutral; devkit
     projects them per host (`.claude/`, `.agents/`, `.codex/`).
-  - **Scope Excluded** (`ADR-document-system`): seeding `docs/` by default. An existing `docs/` tree never
-    receives files it did not ask for.
+  - **Scope Excluded**: replacing project-owned starters. The docs bundle supplies them through core.
 
 ## 3. Business Rules & Policies
 
@@ -340,8 +339,7 @@ Applies: global/intent/docs-knowledge
 | --- | --- | --- |
 | `core`, `all` | Explicit selection with `devkit add development` or `devkit add development:all` | Both entries, lifecycle guidance, five lifecycle rules, proposal template, skills, workflows, role contracts and playbooks. |
 
-The devkit-docs wheel auto-selects docs:core for shared document guidance. Its optional `docs:docs-skeleton`
-preset seeds absent document files. The supported SDD setup selects both core bundles.
+The devkit-docs wheel auto-selects `docs:core` for shared guides and missing project starters. The supported SDD setup selects both core bundles.
 
 A project opts out of the bundle with `[presets] development = false` in `.devkit/config.toml`. The constitution
 (`AGENTS.md` at the bundle root) is deployed to `.devkit/managed/development/AGENTS.md` when selected.
@@ -355,7 +353,7 @@ A project opts out of the bundle with `[presets] development = false` in `.devki
 | `workflow` | `sdd-session-feature`, `sdd-session-bugfix`, `sdd-spec-feature`, `sdd-spec-bugfix`, `sdd-proposal` |
 | `subagent` | `planning-worker`, `development-worker`, `git-operator`, `triage`, `decomposer` |
 | `playbook` | `brownfield-adoption`, `sdd-baseline`, `feedback-hygiene`, `adr-consolidation`, `feedback-consolidation` |
-| `document` | `context` holds both approach documents and the shared references `project-steering.md`, `reference-first.md`, `shared-code.md` and `settled-decisions.md`. `adaptive-roles` and `current-context-template` supply the kernel overlays and template. `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the `essential` bundle's generic subagents. docs owns the shared templates and the optional skeleton; `essential` owns the generic subagents (`CAP-DIST-essential-bundle`). |
+| `document` | `context` holds both approach documents and the shared references `project-steering.md`, `reference-first.md`, `shared-code.md` and `settled-decisions.md`. `adaptive-roles` and `current-context-template` supply the kernel overlays and template. `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the `essential` bundle's generic subagents. docs owns the shared templates and project starters; `essential` owns the generic subagents (`CAP-DIST-essential-bundle`). |
 
 ### 4.2 Constitution
 

@@ -136,14 +136,16 @@ See `CAP-HOST-lifecycle-observation`.
      receipt does not record the path under `seeded`), a directory or symlink at the target, two selected bundles
      seeding one path, or a seeded path equal to a managed or projected destination MUST stop the sync before any write.
    - Once recorded, the path is project-owned. Sync MUST NOT compare, update, remove or hash-check it, even
-     under `sync --check`, and only tests it for presence, so whatever the project puts there (an edit, a symlink, a
+     under `sync --check`, and checks presence for ownership, so whatever the project puts there (an edit, a symlink, a
      directory) never fails `sync` or `status`; deselecting the bundle leaves it. One deleted while its asset is
-     still selected is seeded again by the next plain sync (until then `sync --check` exits `1`); `sync --locked`
+     still selected is seeded again by the next plain sync (until then `sync --check` exits `1`).
+     An equivalent project architecture chapter counts as present under `CAP-DIST-sync-and-transactions`.
+     Sync may read chapter identities to decide whether to seed a missing path. `sync --locked`
      MUST NOT write it and does not fail for it. One deleted below a directory the project replaced by a symlink stays
      missing: devkit MUST NOT write through a project symlink, and neither sync fails for it.
 
 
-   - The receipt records which asset seeded which path under `seeded`, never under `files`; the record is
+   - The receipt records the selected asset and each configured seed path under `seeded`, never under `files`; the record is
      informational. Seeded files are never receipt-verified context files; a bundle's declared context document
      directory (`context_documents`, `CAP-DIST-context-and-playbooks`) and the directories a
      `devkit.context_documents` provider lists for it may still list the project files in them, seeded ones

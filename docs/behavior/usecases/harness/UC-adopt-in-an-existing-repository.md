@@ -39,9 +39,10 @@ capabilities:
 
 1. The developer adds devkit-development to the project's development dependencies; the package registers the
    `development` bundle and both command groups through entry points (`CAP-HARN-command-mount`).
-2. The developer runs `uv run devkit add development` and verifies docs is selected. The system deploys the `development` bundle's `core` preset to
+2. The developer checks `uv run devkit sync --dry-run --format json` for overlapping topics,
+   runs `uv run devkit add development` and verifies docs is selected. The system deploys the `development` bundle's `core` preset to
    `.devkit/managed/development/`, projects its skills and role contracts into each agent host and adds the guidance pointer
-   line to the root `AGENTS.md` block, installing the six shared docs guides with core (`CAP-HARN-agent-guidance`).
+   line to the root `AGENTS.md` block, installing six shared docs guides and missing project starters with core (`CAP-HARN-agent-guidance`).
 3. The developer confirms that the `devkit spec` commands answer through the project's `devkit` executable with the
    installed devkit-development version (`CAP-HARN-command-mount`).
 4. The developer runs the rules; the spec rules check the Markdown already under `docs/` and `specs/` and report
@@ -67,8 +68,8 @@ capabilities:
   `development` bundle's managed files or projections, while the `devkit spec` commands stay mounted through their entry
   point. An optional `[presets] development = false` entry also leaves the bundle undeployed and keeps it out of the
   `BUNDLE_UNSELECTED` notice (`CAP-DIST-sync-and-transactions`). The use case ends after step 3.
-- **2b.** The developer adds the opt-in `docs-skeleton` preset: the system seeds only the skeleton files that do not
-  exist yet, and every existing file stays unchanged; resumes at step 3.
+- **2b.** The project uses a different name for an architecture chapter. Sync recognizes its chapter number or ID.
+  The owner resolves any other overlaps manually before applying sync and resumes at step 3.
 - **6a.** A file must stay at its path (a tool reads it there), or the developer chooses to fix a rule's debt in
   place: the agent records the deferral the developer decided as a `.devkit/config.toml` entry with its reason in a
   comment directly above it; resumes at step 7.
@@ -94,17 +95,17 @@ capabilities:
 - **Then**: `.devkit/managed/development/` holds the `core` preset, the root `AGENTS.md` block gains the `development-pointer`
   line, and `uv run devkit spec --version` prints `[VERSION: devkit-spec <version>]`
 
-### Scenario 2: Maintains only shared guides by default
+### Scenario 2: Maintains shared guides and supplies project starters
 - **Covers**: main success scenario (step 2)
 - **Given**: a repository with its own `docs/` tree
-- **When**: `devkit sync` deploys the `development` bundle without the `docs-skeleton` preset
-- **Then**: only the six shared area guides are installed under `docs/`, preserving project notes
+- **When**: `devkit sync` deploys `docs:core`
+- **Then**: six shared area guides and missing starters are installed, preserving project notes
 
 ### Scenario 3: Seeds only the missing skeleton files
 - **Covers**: 2b
-- **Given**: a repository with its own `docs/README.md`
-- **When**: the developer runs `devkit add docs:docs-skeleton`
-- **Then**: the skeleton files that did not exist are written, and `docs/README.md` is unchanged
+- **Given**: a repository with its own `docs/README.md` and ARCH-03-system-context.md in its architecture directory
+- **When**: the developer runs `devkit sync`
+- **Then**: sync omits ARCH-03-context.md, preserves `docs/README.md` and writes the remaining missing starters
 
 ### Scenario 4: Contains legacy documents without rewriting them
 - **Covers**: main success scenario (steps 4 to 7)

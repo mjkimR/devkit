@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-docs-bundle
 title: Docs Bundle
-summary: "The docs:core bundle guides agents through Knowledge search with two English rewrites, source verification, assessment of benefits and harms for the task, and authorized curation. It ships writing instructions, rules, templates and the doc-writer role, with optional seeding through docs-skeleton."
+summary: "The docs:core bundle guides agents through Knowledge search with two English rewrites, source verification, assessment of benefits and harms for the task, and authorized curation. It ships writing instructions, rules, templates and the doc-writer role, and seeds missing project documentation."
 area: documents
 status: active
 created_at: 2026-12-09
@@ -25,8 +25,7 @@ entrypoints:
 
 The `docs` bundle is the half of devkit-docs an agent reads: Knowledge usage, shared writing instructions, the document rule
 assets, the document templates, the steering context and the `doc-writer` role file for the `essential` bundle's
-`implementer` subagent. Its `core` preset is auto-selected; its `docs-skeleton` preset seeds an absent `docs/` tree
-only when a project selects it. The bundle works under either development approach (`ADR-document-system`). The
+`implementer` subagent. Its auto-selected `core` preset supplies project starters (`ADR-default-doc-starters`). The bundle works under either development approach (`ADR-document-system`). The
 generic subagents and the orchestration stance belong to the `essential` bundle of devkit-essential, which devkit-docs
 requires (`ADR-essential-delegation-package`).
 
@@ -41,7 +40,7 @@ Applies: global/intent/english-search
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: the `docs:core` and `docs:docs-skeleton` assets, Knowledge lookup and curation, instruction headers and ownership,
+- **In-Scope**: the `docs:core` assets, Knowledge lookup and curation, instruction headers and ownership,
   reading the root and namespace steering registers, the template conventions, the seeded skeleton and the
   `doc-writer` role.
 - **Out-of-Scope**:
@@ -69,7 +68,7 @@ directory for the working directory. `devkit get-context docs` lists background 
 Project Steering is read directly under `CAP-HARN-agent-guidance#project-reading-scope`.
 The writing instruction distinguishes free-form topics from scoped declarations
 (`CAP-DOCS-document-model#project-steering-topics`).
-`docs:docs-skeleton` seeds absent files only when selected; seeded files remain project-owned.
+Core seeds missing project files under the ownership policy in `CAP-DIST-workspace-ownership`.
 The bundle introduces no SDD entry, approval, immutable ADR history or completed-artifact retention obligations.
 The selected development approach owns those policies (`ADR-document-system`).
 A clean document-only installation omits devkit-development; deselecting development assets does not disable installed extensions.
@@ -84,8 +83,10 @@ Tests: `packages/devkit-docs/tests/integration/bundles/docs/` and `packages/devk
    `implementer` with the `doc-writer` role file.
    `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
 
-3. **Shared area guides**: Both presets MUST select the six fixed READMEs in section 4.2.
-   Sync MUST restore and update them under `CAP-DIST-workspace-ownership`.
+3. **Shared area guides**: The sole declared preset `core` MUST select the six fixed READMEs and the 13 project starters in section 4.2.
+   Sync MUST restore and update the six managed guides under `CAP-DIST-workspace-ownership`.
+   For project starters, sync MUST seed only missing files, preserving existing copies and equivalent
+   architecture chapters under `CAP-DIST-sync-and-transactions`.
 4. **Guide checks**: `RULE-docs-entrypoint` MUST report missing, unsafe or changed guides as errors
    without writing, respecting the evaluated snapshot, targets and exclusions.
 5. **Project notes**: A sibling `LOCAL.md` at each of these six paths MUST remain project-owned
@@ -255,4 +256,4 @@ is not migrated; the instruction's fallback records the same fields in its exist
 Every seeded ID-bearing document MUST parse without document-index problems and resolve by its declared ID.
 The package regression test verifies all seeded architecture IDs and preservation of customized content. The
 consumer wheel smoke installs devkit-development after the base-only checks, verifies its command mount, and checks
-opt-in docs seeding and discovery in the installed package.
+default docs seeding and discovery in the installed package.
