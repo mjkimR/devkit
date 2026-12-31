@@ -362,7 +362,7 @@ class WorkingContext(BaseUseCase):
             ]
             if operation == "retire":
                 store.remove()
-                result = {"retired": True}
+                result: dict[str, object] = {"retired": True}
             else:
                 _check_binding(data, others)
                 if store.held(data["caller"]):

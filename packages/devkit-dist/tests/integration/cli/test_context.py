@@ -30,7 +30,7 @@ def assignment(tmp_path: Path) -> dict[str, object]:
     }
 
 
-def _invoke(root: Path, *args: str, data=None, thread="host-thread", error=None) -> Any:
+def _invoke(root: Path, *args: str, data=None, thread: str | None = "host-thread", error=None) -> Any:
     raw = json.dumps(data).encode() if isinstance(data, dict) else data
     with chdir(root):
         run = CliRunner().invoke(cli, ["context", *args], input=raw, env={"CODEX_THREAD_ID": thread})

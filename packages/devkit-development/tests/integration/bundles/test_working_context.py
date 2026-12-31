@@ -197,7 +197,9 @@ def test_reload_keeps_the_active_task_and_workflow(
     assert notes.execute(repo, "refresh", confirmed, confirm=True)["brief"] == "Check"
     check_reload()
     assert record.read_bytes() == saved
-    stop = {key: proof[key] for key in ("task_context", "project", "worktree", "request", "assignment")}
+    stop: dict[str, object] = {
+        key: proof[key] for key in ("task_context", "project", "worktree", "request", "assignment")
+    }
     stop.update(host="host-thread", authorized=True, previous_caller="host-thread", stopped=True)
     pair = notes.execute(repo, "retire", json.dumps(stop).encode(), preview=True)
     assert notes.execute(repo, "retire", json.dumps(stop | pair).encode()) == {"retired": True}

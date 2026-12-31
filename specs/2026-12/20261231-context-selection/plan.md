@@ -69,3 +69,19 @@ stale mutations (CONTEXT_STALE). Never fall back from explicit confirmation.
 - AC-04. Run both approaches after default changes, also without notes. Check installed guidance and examples.
 - Run targeted pytest including CLI E2E, just lint-check, just check, just test-affected with retained
   base, just test-dist, devkit sync --check and devkit rules check. Repeat affected checks after fixes.
+
+### AC-01 live verification from the Host
+
+The Host compared da18c9b64 with 9fd0fd16b on macOS, Codex CLI 0.180.0 app-server with a
+scripted loopback model and hooks off. Bind the Host, a native writer in a linked checkout and a
+native read-only reviewer. Save distinct checks, correcting the Host and writer actions. Withhold
+task, assignment, receipt and stdin. For each actor run `devkit context refresh` first with no
+compaction, then after manual, automatic pre-turn and automatic mid-turn compaction. Repeat with
+stdin held open. Compare the private files, unbound refusal and confirmed controls.
+
+The retained version recovered 0 of 12 checks by bare read. The new version recovered 12 of 12
+including the applicable corrections and verification reminder, with no foreign or obsolete fields.
+Nine real compactions ran. Open-stdin repeats matched, the unbound thread was refused and 42 files
+stayed unchanged. Setup through correction took 1.396 s, grouped confirmed controls 210 ms and
+first reads 97–111 ms. This measures the scripted command path, not spontaneous agent behavior
+or other hosts. The separate Host shell check also passed.
