@@ -1,101 +1,45 @@
 ---
-id: PROP-context-corrections
+id: SPEC-context-corrections
 title: Keep delegated work aligned with user corrections
 summary: Apply corrections to affected assignments and detect results produced under superseded instructions.
-status: accepted
-created_at: 2026-12-31
-target_area: distribution/
-priority: high
-size: M
-planning_effort: medium
-dev_effort: medium
-boundaries:
-  owns:
-    - distribution/
-    - delivery/
-    - harness/
-    - packages/devkit-dist/
-    - packages/devkit-development/
-    - docs/system/designs/distribution/DESIGN-working-context/
-    - docs/system/domain/delivery/DOMAIN-delivery-relationships.md
-    - docs/behavior/usecases/delivery/UC-route-development-intent.md
-    - docs/reference/development/reference/distribution.md
-  excludes:
-    - docs/direction/decisions/
-task_kind: feature
-workflow: sdd-proposal
-depends_on: [SPEC-agent-working-context]
+status: planned
+created: 2026-12-31
+depends_on:
+  - SPEC-agent-working-context
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-context-corrections] Keep delegated work aligned with user corrections
+# [SPEC-context-corrections] Keep delegated work aligned with user corrections
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-context-corrections on 2026-12-31.
+- **Preserved Materials**: `docs/reference/materials/2026-12/20261231-context-corrections`
+- Target Docs Blueprint: `PROP-context-corrections-target` (Living Spec targets for this plan and reconcile.md)
 
 **Purpose.** When the user changes direction during delegated work, the Host and affected agents can recognize
 which steps need another look. Unrelated work can continue, and an old result cannot silently override the correction.
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
 A Host asks A to implement X and B to investigate an unrelated issue. The user replaces X with Y while A is
 working. Even a faithful recovery of A's private notes could send A back to X. The same risk exists if A
 finishes before compaction and reports afterward.
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-**Can the Host reach A?** It can send a scoped brief where the agent host supports it. A message can
-wait behind tool calls. Silence cannot prove that a pending effect stopped. Even with no channel,
-the Host controls further dispatch, use of results and integration. Hold those uses until reconciled.
+- **US-1**: As a developer/agent, I want to implement Keep delegated work aligned with user corrections so that system capabilities are extended.
 
-**Can a returning reader recover Y?** A reader cannot save it. At the inspected revision even an
-authorized Host cannot revise a running child's brief. See `MAT-context-corrections-moonshot` for
-the code trace and the missing-history case. Give the binding Host one explicit way to correct that
-brief. The existing handoff still works without notes.
-
-## 3. Proposed Design & Impact
-
-### Planning decisions
-
-1. **Act on the correction when it arrives.** At the next opportunity the Host controls, compare the
-   user's latest direction with the original briefs, active assignments and conclusions already in use.
-   Notify each affected delegate of the change, reason, applicable scope and next check through its
-   authorized channel. Where the channel is absent, delivery uncertain or scope unclear, hold the
-   potentially affected work and resolve the gap. Continue independent work. A delegate receiving a
-   change reconciles before its next affected step. Check actual files and external effects already
-   in flight. A sent message or saved note establishes neither receipt nor cancellation.
-2. **Make an optional note useful to the affected caller.** In the bound checkout let the authorized
-   binding Host run `uv run devkit context correct [--preview]` on one live reader or writer assignment.
-   This revises its brief under the existing version check. A preview only supplies the missing version.
-   The Host can save its own latest direction, outstanding holds and next check by ordinary checkpoint.
-   Keep a useful, current summary of all applicable constraints when a later correction supersedes part
-   of an earlier one. Do not rely on atomicity across assignments. Track any partial delivery in the
-   ordinary handoff or Host summary and reconcile before relying on an affected result.
-3. **Separate the user's direction from progress.** Refresh presents the corrected assignment and
-   required check even after later writer checkpoints. Treat progress as evidence to verify. A permission,
-   role or scope change takes the existing stop and reassign path. If the binding Host is unavailable,
-   use a verified handoff. A new actor gets no implicit control over a live assignment.
-4. **Check the claim, including indirect dependencies.** For conclusions worth keeping, carry just their
-   source, scope, material assumptions and unresolved check where the next actor may read them. Compare
-   each affected claim with the latest instruction before presenting it as usable or relying on it.
-   Reopen downstream conclusions when a premise changes. Hold or repeat only what cannot be verified.
-   A report can arrive after refresh yet describe X. Check the work that produced it, even in an
-   ordinary message without a report ID. No mandatory metadata or acknowledgment protocol.
-5. **Keep both approaches usable without notes.** Reach the shared correction guidance from the normal
-   SDD and Adaptive delegation paths even without context loss. Keep existing approvals, required checks,
-   role permissions and read-only batch boundaries. The Adaptive Host chooses its method. Preserve only
-   necessary decisions, outstanding uncertainty, ownership and accessible evidence in existing handoffs.
-   Do not checkpoint Adaptive batch sequence content. Leave delegated discovery and brief-only roles
-   within their original limits.
-
-The user in this task chose lightweight temporary context and selective handoff. We accept one explicit
-update per affected note and focused rechecks to preserve the latest decision. Keep this change in
-`devkit_dist.features.project` and the development bundle. No new feature edge. See the target drafts
-for the interface, owners and checks. Current task evidence and handoff authority always apply.
-
-## Non-Goals
+## 3. Non-Goals
 
 No shared ledger, automatic checkpoint, mandatory notes, interception of messages or commands, guaranteed
 immediate cancellation, undo of completed effects, runtime control, new approval gate, identity discovery,
 context selection, tags or compaction hook. No semantic freshness guarantee from a version or a timestamp.
 
-## Acceptance Criteria
+## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Reach the first safe action without a prepared receipt
 
@@ -177,7 +121,62 @@ and existing current-context triggers. Allow reinvestigation. Read `CAP-HARN-age
 `CAP-DLV-adaptive-development#host-scratchpad`, `CAP-DLV-adaptive-development#current-context-record`
 and `global/intent/adaptive-delegation`, Priority and Left open.
 
-## 4. Lifecycle & Retirement Criteria
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
+
+**Can the Host reach A?** It can send a scoped brief where the agent host supports it. A message can
+wait behind tool calls. Silence cannot prove that a pending effect stopped. Even with no channel,
+the Host controls further dispatch, use of results and integration. Hold those uses until reconciled.
+
+**Can a returning reader recover Y?** A reader cannot save it. At the inspected revision even an
+authorized Host cannot revise a running child's brief. See `MAT-context-corrections-moonshot` for
+the code trace and the missing-history case. Give the binding Host one explicit way to correct that
+brief. The existing handoff still works without notes.
+
+### 3. Proposed Design & Impact
+
+#### Planning decisions
+
+1. **Act on the correction when it arrives.** At the next opportunity the Host controls, compare the
+   user's latest direction with the original briefs, active assignments and conclusions already in use.
+   Notify each affected delegate of the change, reason, applicable scope and next check through its
+   authorized channel. Where the channel is absent, delivery uncertain or scope unclear, hold the
+   potentially affected work and resolve the gap. Continue independent work. A delegate receiving a
+   change reconciles before its next affected step. Check actual files and external effects already
+   in flight. A sent message or saved note establishes neither receipt nor cancellation.
+2. **Make an optional note useful to the affected caller.** In the bound checkout let the authorized
+   binding Host run `uv run devkit context correct [--preview]` on one live reader or writer assignment.
+   This revises its brief under the existing version check. A preview only supplies the missing version.
+   The Host can save its own latest direction, outstanding holds and next check by ordinary checkpoint.
+   Keep a useful, current summary of all applicable constraints when a later correction supersedes part
+   of an earlier one. Do not rely on atomicity across assignments. Track any partial delivery in the
+   ordinary handoff or Host summary and reconcile before relying on an affected result.
+3. **Separate the user's direction from progress.** Refresh presents the corrected assignment and
+   required check even after later writer checkpoints. Treat progress as evidence to verify. A permission,
+   role or scope change takes the existing stop and reassign path. If the binding Host is unavailable,
+   use a verified handoff. A new actor gets no implicit control over a live assignment.
+4. **Check the claim, including indirect dependencies.** For conclusions worth keeping, carry just their
+   source, scope, material assumptions and unresolved check where the next actor may read them. Compare
+   each affected claim with the latest instruction before presenting it as usable or relying on it.
+   Reopen downstream conclusions when a premise changes. Hold or repeat only what cannot be verified.
+   A report can arrive after refresh yet describe X. Check the work that produced it, even in an
+   ordinary message without a report ID. No mandatory metadata or acknowledgment protocol.
+5. **Keep both approaches usable without notes.** Reach the shared correction guidance from the normal
+   SDD and Adaptive delegation paths even without context loss. Keep existing approvals, required checks,
+   role permissions and read-only batch boundaries. The Adaptive Host chooses its method. Preserve only
+   necessary decisions, outstanding uncertainty, ownership and accessible evidence in existing handoffs.
+   Do not checkpoint Adaptive batch sequence content. Leave delegated discovery and brief-only roles
+   within their original limits.
+
+The user in this task chose lightweight temporary context and selective handoff. We accept one explicit
+update per affected note and focused rechecks to preserve the latest decision. Keep this change in
+`devkit_dist.features.project` and the development bundle. No new feature edge. See the target drafts
+for the interface, owners and checks. Current task evidence and handoff authority always apply.
+
+### 4. Lifecycle & Retirement Criteria
 
 Run CLI races separately from Host scenarios. Record actual host, delivery opportunities, agent actions,
 result use and effect checks with and without compaction. Mark scripted inputs, unavailable host evidence
@@ -186,3 +185,4 @@ baseline and completion comparison. Reuse the same long task, count missed corre
 and wrong resumptions, and report elapsed time and tokens including capture, review and cleanup for
 completed comparable runs only. State ties or missing measurements. Preserve unresolved facts before
 retiring disposable notes under existing authority.
+
