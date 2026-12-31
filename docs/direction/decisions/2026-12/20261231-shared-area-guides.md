@@ -9,6 +9,8 @@ supersedes: [ADR-document-system]
 
 # [ADR-shared-area-guides] Maintain shared area guides with the installed docs bundle
 
+Superseded in part by `ADR-default-doc-starters`: the two-preset selection and opt-in condition for project-owned starters.
+
 ## 1. Context & Problem Statement
 
 A write-once guide ages independently of its installed rules. An edited copy without its
