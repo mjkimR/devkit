@@ -2,7 +2,7 @@
 id: PROP-context-corrections
 title: Keep delegated work aligned with user corrections
 summary: Apply corrections to affected assignments and detect results produced under superseded instructions.
-status: draft
+status: reviewing
 created_at: 2026-12-31
 target_area: distribution/
 priority: high
