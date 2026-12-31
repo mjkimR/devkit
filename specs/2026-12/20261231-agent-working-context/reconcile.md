@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-agent-working-context
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-working-context.md
     resolution: modified
@@ -73,3 +73,11 @@ shared by distribution and delivery. It adds no rejected synonyms. All targets a
 The Host owns the comparative live runs under `SPEC-agent-working-context` §6. The tests use real Git
 checkouts and simulated callers. No live manual or automatic compaction was measured. No native
 assignment proof is enabled. The project and role handoffs remain necessary after context loss.
+
+## Verification
+
+The independent check compared all ten targets to the complete implementation and found no
+contract mismatch. Entrypoint derivation added the project CLI to the use case. The existing
+guidance bundle, project use case, storage and CLI paths already cover the remaining reading starts.
+Excluded tests, manuals, models and the shared context directory from additional capability and
+use case entry points because they are not the recovery entry.

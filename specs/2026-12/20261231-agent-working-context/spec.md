@@ -2,7 +2,7 @@
 id: SPEC-agent-working-context
 title: Recover each agent’s task notes after compaction
 summary: Let each agent recover its own decisions, evidence and next action without remembering a task ID.
-status: in-progress
+status: completed
 created: 2026-12-31
 related_capabilities: [CAP-DIST-sync-and-transactions, CAP-HARN-agent-guidance, CAP-DLV-adaptive-development]
 related_usecases: [UC-route-development-intent]
