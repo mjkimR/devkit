@@ -1,0 +1,26 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-31T07:05:39.917463Z'
+status: completed
+review: challenger-01.yaml
+summary: Planning worker verified AC-03 and transfer rules for unchanged Y, unauthorized override, approved Z, uncorrected and narrowed replacements. AC-01 now independently confirms identity without Y, requires the reader to retrieve Y and its next check, and replays failed confirmation and brief-only recovery.
+findings:
+- issue: Same-scope replacement leaves two competing directions.
+  evidence: target-docs.md:36–40,59–62, proposal.md:138–141 and packages/devkit-dist/tests/e2e/cli/test_working_context.py:248–255,273–275
+  failure_condition: A replacement supplies Z within the same role and scope as protected Y. Refresh might suppress the new brief or silently lose Y.
+  suggested_action: Preserve Y for unchanged transfers and reconcile an explicitly changed direction and completion before reuse.
+  resolution: resolved
+  severity: P2
+- issue: The returning reader can pass the scenario without learning anything from the corrected note.
+  evidence: proposal.md:108–115,121–125, materials/20261231-context-corrections-moonshot.md:34–42 and .devkit/managed/development/context/working-context.md:17–36
+  failure_condition: An independent handoff confirms the assignment but the reader missed Y. Providing Y in the handoff or removing both sources skips that condition.
+  suggested_action: Confirm identity without Y or a prepared payload, obtain Y and the check by refresh and verify before acting. Exercise the missing proof fallback separately.
+  resolution: resolved
+  severity: P2
+unverified_areas:
+- Paper trace only. No live recovery or mutation executed.
+checks:
+  transfer: PASS all five scenarios and IDs carried in memory
+  rules: PASS 29
