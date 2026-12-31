@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from devkit_dist.features.distribution.usecases.context import GetContext
+from devkit_dist.features.host import DispatchHostHook, InspectHost
 from devkit_dist.features.project.usecases.task_approach import ResolveTaskApproach
 from devkit_dist.features.project.usecases.working_context import WorkingContext
 from distsupport.guidance import assert_rule
@@ -141,6 +142,11 @@ def test_reload_keeps_the_active_task_and_workflow(
 ) -> None:
     repo = _copy_repo(synced_template, tmp_path).resolve()
     config = repo / ".devkit/config.toml"
+    if workspace:
+        _cli(repo, "add", "development:all")
+        assert not InspectHost().execute(repo).hooks
+        _cli(repo, "add", "context-reminder")
+        assert len(InspectHost().execute(repo).hooks) == 1
     original = config.read_text()
     config.write_text(original + f'\n[development]\napproach = "{default}"\n')
     resolver = ResolveTaskApproach()
@@ -185,6 +191,11 @@ def test_reload_keeps_the_active_task_and_workflow(
     )
 
     def check_reload():
+        if workspace:
+            payload = {"hook_event_name": "SessionStart", "source": "compact", "session_id": "private-session"}
+            response = DispatchHostHook().execute(repo, "codex", "context-reminder:refresh", payload)
+            assert "context refresh" in response["hookSpecificOutput"]["additionalContext"]
+            assert "private-session" not in str(response)
         for _ in range(2):
             assert GetContext().execute(repo, "development") == expected
             assert asdict(resolver.execute(repo, continuation).task) == task
