@@ -17,15 +17,17 @@ from devkit_dist.features.project.repositories.working_context import (
     ContextUnavailableError,
     checkout_root,
 )
+from devkit_dist.features.project.services.working_context import present
 from devkit_dist.features.project.usecases.task_approach import ResolveTaskApproach
 
 _LOCATION = {"project", "worktree", "request", "assignment"}
 _CALLER = {"caller", "role", "scope"}
 _BRIEF = {"name", "completion", "brief"}
-_CORRECTION = {"instruction", "rationale", "completion", "next_action"}
+_DIRECTION = {"instruction", "rationale", "next_action"}
+_CORRECTION = _DIRECTION | {"completion"}
 _PAIR = {"generation", "revision"}
 _BINDING = _LOCATION | _CALLER | _BRIEF | {"host"}
-_PROGRESS = {"progress", "pending", "next_action", "instruction", "rationale", "evidence"}
+_PROGRESS = _DIRECTION | {"progress", "pending", "evidence"}
 _UNVERIFIED = "The current assignment could not be verified"
 
 
@@ -63,19 +65,17 @@ def _tags_valid(tags: object) -> bool:
     return isinstance(tags, list) and all(_text(tag) for tag in tags) and len(set(tags)) == len(tags)
 
 
-def _fields_valid(fields: object, role: object) -> bool:
+def _fields_valid(fields: object, role: object, *, changes: bool = False) -> bool:
     if not isinstance(fields, dict) or (role == "reader" and fields):
         return False
     allowed = _PROGRESS | {"outstanding"} if role == "host" else _PROGRESS
     if fields.keys() - allowed:
         return False
-    if ("instruction" in fields or "rationale" in fields) and not {
-        "instruction",
-        "rationale",
-        "next_action",
-    } <= fields.keys():
+    if ("instruction" in fields or "rationale" in fields) and not _DIRECTION.issubset(fields):
         return False
     for key, value in fields.items():
+        if changes and key in ("pending", "outstanding") and value is None:
+            continue
         if key == "evidence":
             if not isinstance(value, list) or not all(_text(link) for link in value):
                 return False
@@ -122,6 +122,13 @@ def _request(root: Path, operation: str, raw: bytes, *, replace: bool, preview: 
         raise ArgumentError("Supply a context request object")
 
     keys = _request_keys(operation, replace=replace, preview=preview)
+    if operation == "checkpoint":
+        caller = os.environ.get("CODEX_THREAD_ID")
+        if not _text(caller):
+            raise ContextUnverifiedError(_UNVERIFIED)
+        data.setdefault("caller", caller)
+        data.setdefault("worktree", str(root.resolve()))
+        keys -= {"project", "role", "scope"} - data.keys()
     if operation == "bind" and not replace and "shared" in data:
         keys = _LOCATION | _PAIR | {"task_context", "host", "authorized", "caller", "shared"}
     elif operation == "bind" and not preview:
@@ -136,8 +143,8 @@ def _request(root: Path, operation: str, raw: bytes, *, replace: bool, preview: 
         )
     if data.keys() - keys:
         raise ArgumentError("Remove unsupported fields from the context request")
-    if keys - data.keys():
-        raise ContextUnverifiedError(_UNVERIFIED)
+    if missing := keys - data.keys():
+        raise ContextUnverifiedError(f"Supply the missing {operation} fields {', '.join(sorted(missing))}")
     for key in keys - {
         "task_context",
         "changes",
@@ -162,17 +169,6 @@ def _request(root: Path, operation: str, raw: bytes, *, replace: bool, preview: 
         raise ContextUnverifiedError(_UNVERIFIED)
     if operation == "bind" and not preview and "shared" not in data and not _binding_valid(data):
         raise ContextUnverifiedError(_UNVERIFIED)
-    if operation == "checkpoint":
-        changes = data["changes"]
-        if data["role"] == "reader" or (
-            isinstance(changes, dict) and "outstanding" in changes and data["role"] != "host"
-        ):
-            raise ContextUnverifiedError(_UNVERIFIED)
-        if not changes or not _fields_valid(changes, data["role"]):
-            raise ArgumentError(
-                "Supply permitted changes and include instruction, rationale and next_action together for a correction"
-            )
-
     continuation = data.pop("task_context")
     if not isinstance(continuation, dict) or continuation.get("mode") != "continue":
         raise ArgumentError("Supply the original active continuation as task_context")
@@ -216,8 +212,7 @@ def _validate_record(root: Path, record: dict[str, Any]) -> None:
         raise ContextUnavailableError("The stored task reference is invalid") from None
 
 
-def _match(root: Path, record: dict[str, Any], data: dict[str, Any]) -> None:
-    _validate_record(root, record)
+def _match(record: dict[str, Any], data: dict[str, Any]) -> None:
     if any(record[key] != data[key] for key in _LOCATION | {"task"}):
         raise ContextUnverifiedError(_UNVERIFIED)
 
@@ -226,13 +221,54 @@ def _pair(record: dict[str, Any]) -> dict[str, object]:
     return {"generation": record["generation"], "revision": record["revision"]}
 
 
+def _progress(record: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in record["fields"].items() if key in ("progress", "evidence")}
+
+
+def _local_fields(record: dict[str, Any]) -> dict[str, Any]:
+    # Older corrected notes may still have a local action and its obsolete question.
+    if "correction" in record and "next_action" in record["fields"]:
+        return _progress(record)
+    return record["fields"]
+
+
+def _checkpoint(record: dict[str, Any], changes: dict[str, Any]) -> None:
+    # Use the bound permissions only after checking caller, generation and revision under the slot lock.
+    role = record["role"]
+    if role == "reader" or (isinstance(changes, dict) and "outstanding" in changes and role != "host"):
+        raise ContextUnverifiedError(_UNVERIFIED)
+    if "correction" in record and isinstance(changes, dict) and _DIRECTION & changes.keys():
+        raise ArgumentError(
+            "A Host correction controls this assignment's direction",
+            fix="Omit instruction, rationale and next_action. Ask the Host to correct the direction if needed.",
+        )
+    if not changes or not _fields_valid(changes, role, changes=True):
+        raise ArgumentError(
+            "Supply permitted changes and include instruction, rationale and next_action together for a correction"
+        )
+    fields = _local_fields(record)
+    if "instruction" in changes:
+        if "outstanding" in fields and "outstanding" not in changes:
+            raise ArgumentError(
+                "A new instruction requires review of outstanding assignments",
+                fix="Include outstanding in changes with the current assignments or use null to clear it.",
+            )
+        fields.pop("pending", None)
+    for key, value in changes.items():
+        if value is None:
+            fields.pop(key, None)
+        else:
+            fields[key] = value
+    record["fields"] = fields
+
+
 def _read(root: Path, store: ContextStore, data: dict[str, Any], *, mutation: bool) -> dict[str, Any]:
-    record = store.read()
+    record = store.read(validate=lambda record: _validate_record(root, record))
     if record is None:
         if mutation:
             raise ContextStaleError("The assignment is no longer bound")
         raise ContextUnverifiedError(_UNVERIFIED)
-    _match(root, record, data)
+    _match(record, data)
     if mutation and _pair(record) != _pair(data):
         raise ContextStaleError("The observed working context version is no longer current")
     if "previous_caller" in data:
@@ -243,51 +279,54 @@ def _read(root: Path, store: ContextStore, data: dict[str, Any], *, mutation: bo
     elif "shared" in data:
         if record["host"] != data["host"] or record["caller"] != data["caller"]:
             raise ContextUnverifiedError(_UNVERIFIED)
-    elif ("host" in data and data["host"] != record["host"]) or any(record[key] != data[key] for key in _CALLER):
+    elif ("host" in data and data["host"] != record["host"]) or any(
+        record[key] != data[key] for key in _CALLER & data.keys()
+    ):
         raise ContextUnverifiedError(_UNVERIFIED)
     return record
 
 
-_REMINDER = "Verify the original task, live ownership and current brief independently before acting."
-
-
-def _effective_fields(record: dict[str, Any]) -> dict[str, Any]:
-    # Checkpoints can report progress against an obsolete brief, even at a fresh revision.
-    if "correction" in record:
-        return {**record["fields"], **record["correction"], "direction_source": "host", "progress_status": "unverified"}
-    return record["fields"]
-
-
-def _detail(record: dict[str, Any], evidence: bool) -> dict[str, Any]:
-    result = {key: record[key] for key in ("assignment", "name", "role", "scope", "completion", "brief")}
+def _row(record: dict[str, Any]) -> dict[str, Any]:
+    result = {key: record[key] for key in ("request", "assignment", "name", "role", "scope", "completion", "brief")}
+    result.update(record["task"], tags=record.get("tags", []))
     result.update(_pair(record))
-    result.update(_effective_fields(record))
-    if not evidence:
-        result.pop("evidence", None)
+    fields = _local_fields(record)
+    result.update(fields)
+    if "correction" in record:
+        result.update(record["correction"], direction_source="host", progress_status="unverified")
+    elif "instruction" in fields:
+        # A local decision changes the reminder, never the Host's binding.
+        del result["completion"]
+        result.update(brief=fields["instruction"], completion_status="reconfirm")
     return result
 
 
 def _records(root: Path, store: ContextStore) -> list[dict[str, Any]]:
-    records = list(store.records())
+    return list(store.records(validate=lambda record: _validate_record(root, record)))
+
+
+def _check_bindings(records: list[dict[str, Any]]) -> None:
+    tasks: dict[str, tuple[dict[str, Any], str]] = {}
+    names: set[tuple[str, str]] = set()
+    callers: dict[tuple[str, str], str] = {}
     for record in records:
-        _validate_record(root, record)
-    return records
-
-
-def _check_binding(binding: dict[str, Any], others: list[dict[str, Any]]) -> None:
-    for other in others:
-        if other["task"]["task_id"] == binding["task"]["task_id"]:
-            if other["task"] != binding["task"] or other["request"] != binding["request"]:
-                raise ContextUnverifiedError(_UNVERIFIED)
-            if other["role"] == binding["role"] == "host" and other["name"] == binding["name"]:
-                raise ContextUnverifiedError(_UNVERIFIED)
-        if other["worktree"] != binding["worktree"]:
-            continue
-        if other["caller"] == binding["caller"] and not other["role"] == binding["role"] == "host":
+        task_id = record["task"]["task_id"]
+        proof = record["task"], record["request"]
+        if tasks.setdefault(task_id, proof) != proof:
             raise ContextUnverifiedError(_UNVERIFIED)
+        role = record["role"]
+        if role == "host":
+            name = task_id, record["name"]
+            if name in names:
+                raise ContextUnverifiedError(_UNVERIFIED)
+            names.add(name)
+        identity = record["worktree"], record["caller"]
+        if identity in callers and not callers[identity] == role == "host":
+            raise ContextUnverifiedError(_UNVERIFIED)
+        callers[identity] = role
 
 
-def _discover(root: Path, name: str | None, task_id: str | None, tag: str | None, evidence: bool) -> dict[str, Any]:
+def _discover(root: Path, name: str | None, task_id: str | None, tag: str | None) -> list[dict[str, Any]]:
     caller = os.environ.get("CODEX_THREAD_ID")
     if not caller or not _text(caller):
         raise ContextUnverifiedError(_UNVERIFIED)
@@ -296,58 +335,43 @@ def _discover(root: Path, name: str | None, task_id: str | None, tag: str | None
         if store.held(caller):
             raise ContextUnverifiedError(_UNVERIFIED)
         records = _records(root, store)
+        _check_bindings(records)
         matches = []
         for record in records:
             if record["worktree"] != str(root) or record["caller"] != caller or record["version"] != 2:
                 continue
-            _check_binding(record, [other for other in records if other is not record])
             if name is not None and name != record["name"]:
                 continue
             if task_id is not None and task_id != record["task"]["task_id"]:
                 continue
             if tag is not None and tag not in record["tags"]:
                 continue
-            matches.append(record)
+            matches.append(_row(record))
     if not matches or (name is not None and len(matches) != 1):
         raise ContextUnverifiedError(_UNVERIFIED)
-    if len(matches) == 1 and tag is None:
-        record = matches[0]
-        return {
-            "reminder": _REMINDER,
-            **record["task"],
-            "request": record["request"],
-            "tags": record["tags"],
-            **_detail(record, evidence),
-        }
-    if evidence:
-        raise ArgumentError("Request evidence on a single assignment detail")
-    rows = []
-    for record in sorted(matches, key=lambda item: (item["task"]["task_id"], item["name"])):
-        row = {key: record[key] for key in ("assignment", "name", "role", "tags")}
-        row.update(record["task"])
-        fields = _effective_fields(record)
-        for key in ("instruction", "rationale", "next_action", "pending", "outstanding"):
-            if key in fields:
-                row[key] = fields[key]
-        if "correction" in record:
-            row.update(brief=record["brief"], completion=record["completion"], direction_source="host")
-        elif "next_action" not in fields:
-            row["brief"] = record["brief"]
-        rows.append(row)
-    return {"reminder": _REMINDER, "contexts": rows}
+    return matches
 
 
 def _new_binding(data: dict[str, Any], previous: dict[str, Any] | None) -> dict[str, Any]:
     binding = {key: data[key] for key in _BINDING | {"tags"}}
     binding.update(version=2, task=data["task"], generation=str(uuid4()), revision=0, fields={})
     if previous and previous["role"] == data["role"] and previous["scope"] == data["scope"]:
-        binding["fields"] = previous["fields"]
+        # The Host may restore the original brief after a different local instruction.
+        changed = (
+            data["brief"] != previous["brief"]
+            or data["completion"] != previous["completion"]
+            or data["brief"] != previous["fields"].get("instruction", previous["brief"])
+            or (data["role"] == "writer" and data["caller"] != previous["caller"])
+        )
+        binding["fields"] = _progress(previous) if changed else _local_fields(previous)
         if "correction" in previous:
             correction = data.get("correction", previous["correction"])
             if not _matches_brief(data, correction):
                 raise ArgumentError(
                     "Verify the current brief and completion. Supply a matching full correction to change them"
                 )
+            if correction != previous["correction"]:
+                binding["fields"] = _progress(previous)
             binding["correction"] = correction
             return binding
     if "correction" in data:
@@ -371,13 +395,15 @@ class WorkingContext(BaseUseCase):
         task_id: str | None = None,
         tag: str | None = None,
         confirm: bool = False,
+        detail: bool = False,
         evidence: bool = False,
+        offset: int | None = None,
         replace: bool = False,
         preview: bool = False,
     ) -> dict[str, object]:
         if (
             operation not in ("bind", "refresh", "checkpoint", "correct", "retire")
-            or ((confirm or evidence) and operation != "refresh")
+            or ((confirm or detail or evidence or offset is not None) and operation != "refresh")
             or (replace and operation != "bind")
             or (preview and not (replace or operation in ("correct", "retire")))
         ):
@@ -389,32 +415,39 @@ class WorkingContext(BaseUseCase):
             (filters and (operation != "refresh" or confirm))
             or not all(_text(value) for value in filters)
             or (task_id is not None and name is None)
-            or (tag is not None and (name is not None or evidence))
+            or (tag is not None and name is not None)
         ):
             raise ArgumentError("Use refresh NAME [--task-id ID], refresh --tag TAG or refresh --confirm separately")
         if start is not None and checkout_root(start) != root:
             raise ContextUnverifiedError(_UNVERIFIED)
         if operation == "refresh" and not confirm:
-            return _discover(root, name, task_id, tag, evidence)
+            rows = _discover(root, name, task_id, tag)
+            return present(rows, detail=detail, evidence=evidence, offset=offset, tagged=tag is not None)
         data = _request(root, operation, raw, replace=replace, preview=preview)
-        store = ContextStore(root, data["project"], data["task"]["task_id"], data["assignment"])
+        store = ContextStore(root, data.get("project"), data["task"]["task_id"], data["assignment"])
+        if "project" not in data:
+            data["project"] = store.project
         if preview:
             return _pair(_read(root, store, data, mutation=False))
         if operation == "refresh":
             with store.membership(shared=True):
                 if store.held(data["caller"]):
                     raise ContextUnverifiedError(_UNVERIFIED)
-                return _detail(_read(root, store, data, mutation=False), evidence)
+                row = _row(_read(root, store, data, mutation=False))
+            return present([row], detail=detail, evidence=evidence, offset=offset, tagged=False)
         if operation in ("checkpoint", "correct"):
             with store.locked():
                 record = _read(root, store, data, mutation=True)
                 if operation == "correct":
                     correction = data["correction"]
                     record.update(
-                        correction=correction, brief=correction["instruction"], completion=correction["completion"]
+                        correction=correction,
+                        brief=correction["instruction"],
+                        completion=correction["completion"],
+                        fields=_progress(record),
                     )
                 else:
-                    record["fields"].update(data["changes"])
+                    _checkpoint(record, data["changes"])
                 record["revision"] += 1
                 store.write(record)
                 return _pair(record)
@@ -427,9 +460,9 @@ class WorkingContext(BaseUseCase):
                 return {"shared": True}
             previous = None
             if create:
-                existing = store.read()
+                existing = store.read(validate=lambda record: _validate_record(root, record))
                 if existing is not None:
-                    _match(root, existing, data)
+                    _match(existing, data)
                     raise ContextStaleError("The assignment is already bound")
             else:
                 previous = _read(root, store, data, mutation=True)
@@ -450,7 +483,7 @@ class WorkingContext(BaseUseCase):
                 store.remove()
                 result: dict[str, object] = {"retired": True}
             else:
-                _check_binding(data, others)
+                _check_bindings([*others, data])
                 if store.held(data["caller"]):
                     raise ContextUnverifiedError(_UNVERIFIED)
                 binding = _new_binding(data, previous)

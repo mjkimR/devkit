@@ -140,16 +140,26 @@ If the live handoff independently identifies `a7`, retry with its ID. Its task s
 `CAP-DIST-working-context` covers optional notes. Run `uv run devkit context <operation>` in the bound
 checkout or select it with `-w, --workspace-root`. Use `--format text` (default) for a `CONTEXT` line
 and any `EVIDENCE` lines, or `--format json` for one object. Success exits 0.
-After loading development guidance, run `uv run devkit context refresh` before reconstructing the task.
+After loading development guidance, check your read grant and distinct thread identity.
+If both hold, run `uv run devkit context refresh` before reconstructing the task.
 No stdin, name, receipt or task ID is needed. A distinct Codex thread with a native binding in the checkout
-gets a verification reminder and its latest saved check. With several notes it gets `contexts` grouped
-by original task, one row per assignment. Check pending decisions, corrections and outstanding work.
+gets a compact reminder with the latest saved check and a `request` locator. Look up the original
+handoff there, independently of the note. Use the verified brief alone if this host lacks distinct
+thread IDs. Inherited or silently shared IDs are indistinguishable. Withhold access and report known
+collisions before lookup. A reported hold blocks both reads for that ID in this checkout.
 
-- Use `uv run devkit context refresh --tag research` for a filtered overview.
-- Use `uv run devkit context refresh search` for one detail. For equal names across tasks append
-  `--task-id build-7` using the overview. Add `--evidence` only for a single detail.
-- A detail includes the confirmed view plus `task_id`, `approach`, `origin`, `request`, `tags` and
-  `reminder`. Neither a filter nor a detail selects a target for writes.
+- For several matches or `--tag research`, read `contexts` ordered by task ID then name.
+  Check pending decisions, corrections and outstanding work on every page. Use `--offset N` with the
+  same filters, following `page.next` or the text `NEXT_CMD`. Each page holds at most five notes.
+  `more_decisions` signals that other matches lie outside this page in either direction.
+  For a long filter or one with control characters or brackets, set `CONTEXT_TAG` or `CONTEXT_ROOT`
+  to the original value before following a next command that requires it.
+- For one summary use `uv run devkit context refresh search`. Resolve duplicate names with
+  `--task-id build-7`. Summary strings are capped at 120 characters. Check `truncated` before interpreting any field. Inspect clipped directions
+  in full before acting. Use `--detail` on one match or `--detail --offset N` for the zero-based
+  position in a listing. Recheck identity after paging because bindings can change between calls.
+- Detail includes full text, tags and any private progress. Add `--evidence` for saved links.
+  No filter, offset or detail selects a write target.
 - Older version 1 notes remain confirmed-only until the Host verifies and replaces them.
   Use `refresh --confirm` separately. A failed confirmation never falls back to a native read.
 
@@ -171,7 +181,8 @@ Notify the delegate separately and verify any intervening work.
 #### Shared callers and retirement
 
 [Report shared identities and close assignments](working-context.md#shared-callers-and-retirement)
-only after checking the binding. Preserve applicable conclusions before retirement.
+only after checking the binding. Preserve applicable conclusions and retire before checkout removal.
+For an orphan or unreadable note, use [offline recovery](working-context.md#offline-recovery).
 
 ### Sync Options
 
@@ -414,7 +425,7 @@ checkout policy before task input. Existing file and schema errors retain their 
 | `CONTEXT_UNAVAILABLE` | ERROR | Inaccessible storage, nonprivate permissions or invalid record format. | Use the confirmed brief and verify the store before using notes again. |
 | `PATH_UNSAFE` | ERROR | The store lies in a trackable checkout path or has an unsafe type or link. | Use the verified brief and inspect the private paths. |
 | `LOCK_HELD` | ERROR | A competing read or write holds the directory or assignment lock past the ten-second timeout. | Wait for the competing operation. Recheck the version before retrying a change. |
-| `ARGUMENT_INVALID` | ERROR | Invalid JSON, extra fields, partial correction, inconsistent replacement brief or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
+| `ARGUMENT_INVALID` | ERROR | Invalid JSON, extra fields, partial or masked correction, omitted outstanding work on a new instruction, inconsistent replacement brief or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
 | `TASK_APPROACH_UNRESOLVED` | ERROR | Continuation evidence disagrees or is incomplete. | Recover the original active task from the handoff. |
 
 ### Error codes

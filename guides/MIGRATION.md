@@ -6,6 +6,7 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 
 | Change | Check this if the project has… |
 | --- | --- |
+| [Assignment reminders](#assignment-reminders) | Callers of `devkit context refresh` or `checkpoint` |
 | [Reserved context command](#reserved-context-command) | A third-party `devkit.commands` entry named `context` |
 | [Shared documentation guides](#shared-documentation-guides) | Automatic or explicit docs selection |
 | [0.4.0 Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
@@ -22,6 +23,24 @@ Use the [installation ground rules](INSTALL_GUIDE.md#ground-rules). Include the 
 one [upgrade plan](INSTALL_GUIDE.md#upgrade-an-existing-installation). For standalone development
 packages, use the paired procedure in place of the ordinary upgrade. Complete removals that need the
 old runtime before replacing it. Check document paths before the first sync with the new runtime.
+
+## Assignment reminders
+
+When upgrading `devkit-dist`, update readers of `devkit context refresh` including `--confirm`.
+The default summarizes even one note. Follow pages, check truncation and inspect one match with
+`--detail` for full text and progress or `--evidence` to include links. Verify with
+`uv run devkit context refresh --help` and compare one authorized summary with its detail.
+Use the corresponding `devkit-development` guidance after sync.
+
+Existing notes need no file conversion. An older replacement may have carried outdated actions.
+A pending question on an older corrected note can predate the correction, even when no local
+action survives. Verify older actions and questions against the latest independent brief before use. Reconfirm
+completion at the source when `completion_status=reconfirm` replaces an obsolete completion.
+Before transferring to a new writer preserve applicable conclusions and open questions in the handoff.
+When correcting an instruction, restate still-open questions and carry forward or clear existing
+`outstanding` explicitly. A missing decision about outstanding work now refuses the save.
+If a writer's proposed action conflicts with a saved Host correction, send it to the Host separately.
+Save progress without the masked action. See [working context commands](../docs/reference/development/reference/working-context.md).
 
 ## Reserved context command
 

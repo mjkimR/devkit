@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "SDD and Adaptive share guidance on optional assignment recovery, Steering, read-only Knowledge search with two English rewrites, scoped curation and references before optional experiments. SDD agents trace decisions to original clauses and assess alternatives separately from execution authority."
+summary: "SDD and Adaptive share guidance on assignment recovery and retirement, Steering, Knowledge lookup, scoped curation and optional experiments. SDD agents trace decisions to original clauses and assess alternatives separately from execution authority."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -353,6 +353,10 @@ Applies: global/intent/docs-knowledge
 57. **Retained conclusions**: WHEN a premise changes, guidance MUST direct the Host to flag dependent
     conclusions as uncertain before reuse or handoff until verified, preserving independently valid evidence.
     `packages/devkit-development/tests/integration/bundles/test_working_context.py`
+58. **Retire before removal**: WHERE optional notes are bound to an SDD Planning or Development checkout,
+    guidance MUST direct the Host to preserve and verify applicable conclusions and retire stopped bindings
+    while evidence remains active, before cleanup including automatic integration.
+    `packages/devkit-development/tests/integration/bundles/test_context_retirement.py`
 
 ## 4. Interfaces & Data Contracts
 

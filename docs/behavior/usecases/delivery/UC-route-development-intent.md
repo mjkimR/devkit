@@ -70,9 +70,9 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
   retained from closed work before reuse, even without context loss. Where authorized, the binding Host
   can also correct one live child note (`CAP-DIST-working-context#corrected-brief`).
 - **2r.** After context loss the Host or delegate loads development guidance. Where permitted, a bound
-  Codex thread runs `uv run devkit context refresh` before knowing the task ID. Its reminders identify
-  the next check and where to verify it (`CAP-DIST-working-context`). On `CONTEXT_UNVERIFIED`, the agent
-  recovers the brief independently. A delegate asks the Host to confirm or reissue the assignment.
+  Codex thread runs `uv run devkit context refresh` before knowing the task ID. The agent follows pages, inspects any clipped
+  direction and uses the request locator to check the current brief at its independent source (`CAP-DIST-working-context`). On `CONTEXT_UNVERIFIED` or
+  `CONTEXT_UNAVAILABLE`, the agent recovers the brief independently. A delegate asks the Host to confirm or reissue the assignment.
   Before acting, reload the original approach and role guidance and verify the task, latest request,
   ownership and live state. If evidence is missing, request confirmation and hold dependent work
   (`CAP-HARN-agent-guidance#interrupted-recovery`). Otherwise resume at the verified stage.
@@ -298,6 +298,7 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 | 2s | A release was judged ready from a local test | The user withdraws permission and a passing report arrives late | The Host holds publication and the readiness claim, keeping only the independently verified test result. |
 | 2s | An agent cannot use notes | The Host reissues a verified review-only brief | The agent inspects the diff before considering earlier work. |
 | 2r | A reader missed the message and forgot its assignment | The reader recovers a corrected reminder and confirms it with the Host | The reader checks the changed file without writing. |
+| 2r | A Host has several pages of notes | The relevant instruction is clipped | The Host inspects that row, confirms the original request, and checks all remaining decisions before resuming. |
 | 2r | A bound writer forgot the task | The writer runs bare refresh | The reminder gives the corrected check without sibling data. |
 | 2r | The Host has only a reminder | The original evidence cannot be recovered | The Host requests confirmation and holds the work. |
 | 2r | A writer lost the receipt after saving a correction | The Host confirms the current assignment and the writer refreshes | The writer sees the corrected next check and no sibling progress. |

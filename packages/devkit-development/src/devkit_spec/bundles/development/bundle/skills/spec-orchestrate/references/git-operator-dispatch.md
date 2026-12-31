@@ -12,6 +12,10 @@ effects. Planning/Development workers remain one-shot. Before cleanup, quiesce w
 no two writers may own one worktree. Serialize conflicting jobs within this conversation without promising a
 global repository lock.
 
+Before dispatching `execute-integration` (including under `auto`) or `cleanup`, handle optional notes
+as Host while task evidence is active. Follow “Before worktree removal” in
+`.devkit/managed/development/context/working-context.md`. Keep retirement with the Host.
+
 Each dispatch supplies every field of the `git-operator` role contract's Input, with exact `intended_effects` and
 current authority. Repeat them for every job even when the same operator remembers the Unit. A read-only job has no
 mutation authority.

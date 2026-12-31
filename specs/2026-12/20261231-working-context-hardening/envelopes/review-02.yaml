@@ -1,0 +1,18 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T09:55:01.892943Z'
+status: completed
+summary: 'round 2; AC-01 review-01 #1 resolved. A new writer inherits progress and links without old actions even when no instruction changed. Matching Host corrections persist. Checked six views, stale writes and B. No check weakened.'
+findings: []
+assumptions:
+- Fresh reviewer with emulated isolation. Unchanged worktree, real index and HEAD snapshots. Same caller with unchanged direction can retain its own action.
+unverified_areas:
+- Full combined checks and Living Spec reflection remain with caller.
+checks:
+  tests: SKIP caller reverify-01.yaml at 268404248b1cd3c5962504e0814b49b01a719285 verified 203 tests. Only the record changed afterward.
+  lint: PASS independent git diff --check
+diff_scope:
+  base: 13abaf4e26ad514f98e87823f2808c17e3a004cf
+  head: 99bb8b28bb5a2847b6995b298bf57b50f5a8fbbd

@@ -9,6 +9,7 @@ related_domains: [DOMAIN-delivery-relationships]
 entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py
   - packages/devkit-dist/src/devkit_dist/features/project/repositories/working_context.py
+  - packages/devkit-dist/src/devkit_dist/features/project/services/working_context.py
 ---
 
 # [DESIGN-working-context] Assignment notes across Git worktrees
@@ -21,7 +22,9 @@ a candidate. Only a validated binding can supply that caller's next action.
 `WorkingContext.execute` checks the operation, exact request fields, observed `CODEX_THREAD_ID` and
 resolved workspace root. `ResolveTaskApproach` verifies the supplied active continuation.
 `ContextStore` queries Git for the top level and absolute common directory without inherited Git overrides.
-When supplied, both paths must match the canonical checkout and project.
+When supplied, both paths must match the canonical checkout and project. Checkpoint fills omitted
+paths and the caller from those independent observations. Inside the slot lock it checks the exact
+version and caller before applying permissions from the bound role and scope.
 With no explicit workspace root, an independent Git lookup from the current directory checks the
 resolved root before access. A redirected lookup cannot select a different checkout.
 The store checks ancestors up to Git's excluded `.git` directory or the filesystem root.
@@ -39,9 +42,15 @@ to the effective user. Links, multiple file links and unexpected modes or types 
 Bare refresh checks every private record against its filename, project, task schema and binding before
 rendering. Only version 2 records with this checkout root and observed thread qualify. A child holds one
 assignment per checkout. Host names are unique within a task. Bind rejects conflicting request or task
-evidence for the same task ID. The overview sorts by task ID then name using Python string order.
-It shows the brief when no next action exists and omits progress and evidence links.
-For corrected assignments it always includes the effective brief and completion.
+evidence for the same task ID. A single pass indexes task evidence and request by task ID, Host names by task and
+caller roles by checkout and caller. Discovery rejects conflicts before filtering. For malformed JSON, schema
+or slot keys the diagnostic identifies the candidate by the first 16 lowercase hexadecimal digits of
+SHA-256 over Python's `os.fsencode(path.name)`, including the .json suffix. Match privately against
+filenames in the verified store. No absolute paths or record text enter the diagnostic.
+
+The overview sorts by full task ID then name using Python string order. Zero-based offsets index
+the filtered list before clipping. Each summary string over 120 characters becomes its first 119
+characters and an ellipsis. Full inspection uses the original row.
 
 A confirmed collision creates an empty private `<digest>.hold` file (0600) in the same directory.
 Derive the digest as above from `[worktree, caller]`, for example `["/work/parser","thread-b"]`.
@@ -82,18 +91,27 @@ For example, the linked parser checkout after one checkpoint has this record (fo
 The same example at version 1 omits `tags` and allows only confirmed reads.
 A checkpoint preserves the format. Verified replacement emits version 2.
 
-Only a fresh bind initializes storage. Refresh takes a shared lock on the existing directory.
+Only a fresh bind initializes storage. Both refresh paths take a shared lock on the existing directory.
+If absent at entry they refuse immediately. Neither can scan a newly created directory without a lock.
 Bind, collision report, replacement and retirement take an exclusive directory lock first, then
 the target slot lock. Checkpoint and correction take only the slot lock. Each lock waits up to ten seconds.
 Preview reads one complete record without locking. Before mutation the command
 rereads the file, validates schema, task, location and caller evidence and compares any required version.
-Checkpoint merges local fields and increments the revision. A Host correction updates the brief,
-completion and separate correction object together, advancing the revision once. Both use atomic
-file replacement. A later checkpoint can change local fields but each refresh overlays the Host
-instruction, rationale and next action on those fields. Detail labels progress unverified.
-Replacement gives a fresh generation at revision zero. Only unchanged role and scope retain fields
-and correction. A changed brief or completion then needs a full matching replacement correction
-if there was a correction.
+Checkpoint merges local fields and increments the revision. Null removes a pending or outstanding
+field. A local instruction replaces pending unless restated, and requires a choice for existing outstanding
+work. The view uses the instruction as brief and returns `completion_status=reconfirm` in place of the
+prior completion. This leaves the original binding intact.
+
+A Host correction updates brief, completion and correction together. It retains only private progress and
+evidence from the previous local fields. Both operations use atomic replacement. A later writer can
+save progress and fresh questions. A local action under a Host correction fails before saving. Older
+corrected records with a local action show only progress and evidence from the local fields on detail.
+A pending question alone has no provenance in older records. Verify its applicability independently.
+
+Replacement gives a fresh generation at revision zero. Changed access drops local fields and correction.
+With unchanged role and scope, a new writer or a changed brief, completion or correction retains
+only progress and evidence from local fields. Compare both the original brief and the effective local
+instruction to the replacement brief. To change a corrected brief or completion supply a complete matching correction.
 
 If a checkpoint advances the example to revision 2 after a Host preview of revision 1, correction returns
 `CONTEXT_STALE`. With a fresh review of revision 2 the Host can apply this change at revision 3.
