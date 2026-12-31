@@ -1,0 +1,32 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-31T06:57:01.235798Z'
+status: completed
+summary: Git and the shell supply the checkout and thread. Current refresh requires reconstructed task and assignment evidence before lookup.
+findings:
+- issue: Bare refresh always withholds notes. Confirmation needs location, caller, role, scope and active continuation.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py:18-24,78-92,103-137,217-230
+  failure_condition: A Host or child lacks any required input.
+  resolution: open
+- issue: Git verifies project and checkout. CODEX_THREAD_ID must match the supplied actor. The slot hashes project, task ID and assignment.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/repositories/working_context.py:30-49,72-77 and usecases/working_context.py:115-120,171-172,185-192
+  failure_condition: A thread alone neither locates the file nor proves assignment.
+  resolution: open
+- issue: Retirement requires verified Host, former caller, stop, assignment and active task evidence. Apply rechecks the preview pair.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py:78-92,118-120,179-193,232-244
+  failure_condition: A concurrent save changes revision or the binding differs.
+  resolution: open
+- issue: Atomic replacement under a per-slot lock leaves whole reads. Changing scope or role discards progress on replacement.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/repositories/working_context.py:80-136 and usecases/working_context.py:245-255
+  failure_condition: An old version tries to mutate or a changed scope tries to retain private progress.
+  resolution: open
+assumptions:
+- Codex emulated. Commit and clean tree checked before and after, including independent tree and real-index snapshots. No outside reads reported. uv environment lock warning did not prevent context loading.
+unverified_areas:
+- No runtime tests by Scout. Inspected code cannot reconstruct request, assignment, task ID or independent confirmation from Git and shell.
+checks: {}
+diff_scope:
+  base: df0bf8db70cba0490b11785ee9968c43d534cd7c
+  head: df0bf8db70cba0490b11785ee9968c43d534cd7c
