@@ -32,10 +32,16 @@ targets:
     resolution: modified
   - file: docs/system/designs/documents/DESIGN-starter-origins/design.md
     resolution: modified
+  - file: docs/direction/decisions/2026-11/20261102-document-system.md
+    resolution: modified
+  - file: docs/direction/decisions/2026-12/20261231-shared-area-guides.md
+    resolution: modified
+  - file: docs/reference/operations/OPS-distribution-sync.md
+    resolution: modified
+related_operations: [OPS-distribution-sync]
 related_designs: [DESIGN-starter-origins]
 formal_docs:
   domain: "none: Guide placement and ownership add no domain concepts or relationships."
-  operations: "none: Workspace sync remains a local developer operation without a service or deployment change."
 ---
 
 # Shared documentation guides

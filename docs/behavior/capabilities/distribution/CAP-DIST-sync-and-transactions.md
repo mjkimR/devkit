@@ -404,9 +404,10 @@ Every mutating command follows these steps:
 
 1. **Pre-flight**: computes the desired inventory, the seeded files whose targets are absent and the guidance
    block; checks ownership and collisions on disk before writing a byte
-   (`CAP-DIST-workspace-ownership`). If the selected docs skeleton targets a project with previous document
+   (`CAP-DIST-workspace-ownership`). If shared area guides or the docs skeleton target a project with previous document
    files, pre-flight MUST refuse with `SYNC_CONFLICT` before writing, including for checks and dry runs.
-   Name the old path and direct the owner to move files manually or deselect the skeleton.
+   Name the old path and direct the owner to move files manually without overwriting.
+   Removing the skeleton alone leaves the core guide check in effect.
    Prior receipt entries alone do not trigger refusal. The result
    lists every planned write under `actions` (`create`, `update` or `remove` per path, `seed` for a seeded file,
    `AGENTS.md` included, and `.devkit/config.toml` when a selection command creates or changes it; a dry run renders
@@ -524,7 +525,7 @@ The result fields and every notice code are listed in the
 
 ### Locked Synchronization
 
-The receipt, the root `AGENTS.md` block and seeded files are Git-tracked state that every clone shares; the managed
+The receipt, the root `AGENTS.md` block, shared area guides and seeded files are Git-tracked state that every clone shares; the managed
 copies under `.devkit/managed/` (and native projections a repository ignores) are rebuilt per clone. `devkit sync
 --locked` rebuilds only the latter: it plans a plain sync, and commits it only when the receipt it would write is the
 committed one (the `tool` version aside, which it leaves as committed) and every planned action restores an ignored

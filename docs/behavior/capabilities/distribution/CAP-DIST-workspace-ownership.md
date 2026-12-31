@@ -183,7 +183,9 @@ output hashes.
 source) to `.devkit/overrides/<bundle>/...` and to `.devkit/overrides/.baseline/<bundle>/...` as ordinary
 `0644`/`0755` files, then synchronizes, all under one project lock; when the sync fails before it commits, the
 override files are put back as they were (a failure after the commit leaves them, since the receipt cites them). The
-bundle MUST be selected and the asset part of its selected presets; seeded assets MUST NOT be overridden. The current
+bundle MUST be selected and the asset part of its selected presets; seeded assets MUST NOT be overridden.
+The command MUST refuse `docs:area-guides` even with `--force`. Sync MUST also reject manually placed
+overrides of those guides. Keep project additions in adjacent `LOCAL.md` files. The current
 upstream digest becomes the recorded baseline. `--force` overwrites existing override files, and with them the
 baseline, so drift recorded against the old one is gone.
 
