@@ -17,7 +17,7 @@ boundaries:
     - docs/direction/decisions/
 task_kind: feature
 workflow: sdd-proposal
-depends_on: [PROP-agent-working-context]
+depends_on: [SPEC-agent-working-context]
 ---
 
 # [PROP-context-selection] Manage multiple working contexts in one Host thread
@@ -38,7 +38,7 @@ start without a workspace and keep its task across retries (`.agents/skills/adap
 
 ## 3. Proposed Design & Impact
 
-Extend `PROP-agent-working-context` to several contexts per task. Give each a stable internal identity,
+Extend `SPEC-agent-working-context` to several contexts per task. Give each a stable internal identity,
 a name unique within its task and optional tags. In SDD, suggest a proposal, spec or Unit name. In
 Adaptive, link an existing workspace when available. Name independent investigations under the original
 task without requiring a workspace or a new task for each iteration.

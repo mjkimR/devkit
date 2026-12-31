@@ -16,7 +16,7 @@ boundaries:
     - docs/direction/decisions/
 task_kind: feature
 workflow: sdd-proposal
-depends_on: [PROP-agent-working-context]
+depends_on: [SPEC-agent-working-context]
 ---
 
 # [PROP-context-refresh-reminder] Remind agents to refresh their context after compaction
@@ -41,7 +41,7 @@ offer another way to surface recovery guidance. Verify live delivery separately 
 
 ## 3. Proposed Design & Impact
 
-Build on manual refresh in `PROP-agent-working-context`. Use `CAP-HOST-lifecycle-observation` to
+Build on manual refresh in `SPEC-agent-working-context`. Use `CAP-HOST-lifecycle-observation` to
 identify supported events. When enabled, a compaction hook sends a short reminder to run
 `devkit context refresh` if assigned work exists. Each recipient resolves its own assignment.
 The reminder carries no task names, tags, IDs or notes. Repeated reminders leave bindings, work

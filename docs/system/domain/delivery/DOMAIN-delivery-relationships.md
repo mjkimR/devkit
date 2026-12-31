@@ -3,7 +3,7 @@ id: DOMAIN-delivery-relationships
 title: "Delivery relationships"
 status: active
 area: delivery
-summary: "Distinguishes proposal and spec identity, milestone membership, Unit prerequisites and provenance from task identity and dependencies within one spec."
+summary: "Distinguishes proposal and spec identity, milestone membership, Unit prerequisites and provenance from checklist dependencies, delivery task identity and optional assignment bindings."
 related_capabilities: [CAP-DOCS-document-model, CAP-DLV-proposal-handoff, CAP-DLV-spec-bundles]
 ---
 
@@ -25,7 +25,10 @@ In SDD the anchor identifies the Unit. A checklist task ID identifies work withi
 | Milestone membership | Answers which milestone groups this proposed work: a milestone's `proposals` list names proposal anchors. A spec has no membership. | `CAP-DOCS-document-model` §3.3 owns the grammar. |
 | Unit prerequisite | Answers which other Unit this Unit depends on: `depends_on` on a proposal/spec anchor names exact PROP/SPEC anchors. Milestone dependencies form a separate MS graph. | `CAP-DOCS-document-model` §3.3 owns both grammars. |
 | Provenance | Answers where this Unit originated: `proposal`, `decomposed_from` and Unit `supersedes` preserve origin outside the current reference graph; `refs` does not expose them as current references. | `CAP-DOCS-document-model` §3.3 owns their interpretation. |
-| Task identity | The enclosing spec and inline task ID together identify a task. The checklist ordinal identifies its position for retained scope-extension evidence. | `CAP-DLV-spec-bundles` §4 |
+| Delivery task | The active request keeps its original task ID, approach and origin across delegation, including work without a Unit. | `CAP-DIST-sync-and-transactions#task-continuity` |
+| Assignment binding | A stable assignment key belongs to one task and project. A caller serves the assignment for one binding generation. | `CAP-DIST-working-context#binding` |
+| Note revision | A checkpoint advances a revision within one generation. It conveys no workflow progress or ownership. | `CAP-DIST-working-context#scoped-update` |
+| Checklist task identity | The enclosing spec and inline task ID together identify a task. The checklist ordinal identifies its position for retained scope-extension evidence. | `CAP-DLV-spec-bundles` §4 |
 | Task dependency | A task's `_Depends-On:` names prerequisite task IDs in earlier waves of the same spec. The containing Unit's prerequisites belong to its anchor. | `CAP-DLV-spec-bundles` §4 |
 
 At handoff, outgoing Unit prerequisites are carried to the spec and live incoming prerequisite targets are relocated.
@@ -57,7 +60,19 @@ its first-wave interface task `T-01`. When the importer's second-wave parser lis
 requires the importer's interface. Completing the exporter's `T-01` satisfies neither that parser dependency nor
 either spec's Unit prerequisite.
 
+## Two delegates on one task
+
+For task `build-7`, the resolver returns `sdd` with origin `default` to the Host, parser writer
+and reviewer. Their assignment keys are `host`, `parser` and `review`. The parser writer's first
+checkpoint changes only the parser receipt from generation A, revision 0 to A, revision 1.
+After the writer stops, the Host replaces it. The replacement receives generation B, revision 0
+for `parser`. The old receipt can no longer update it. The other two generations and the Unit stay
+unchanged. The same thread ID alone would establish none of those relationships.
+
 ## Update triggers
+
+Recheck the delegate example when `CAP-DIST-working-context` changes assignment keys, callers,
+generations or revisions, or the resolver changes task identity.
 
 Recheck the return example when `returned_from`, `returned_to`, placement or pickup proof changes.
 

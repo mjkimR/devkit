@@ -59,6 +59,18 @@ Each agent loads `uv run devkit get-context development` and only the selected a
   overlays under `adaptive/roles/`. The Host gives each overlay to an `essential` generic subagent.
   Domain bundles add roles, checks, gates and routes through `adaptive/extension.toml`.
 
+## Recovering an assignment
+
+After context loss, reload `uv run devkit get-context development` and the original approach guidance.
+Obtain the current brief and verify the latest instruction against the request and live work before acting.
+The [recovery guide](src/devkit_spec/bundles/development/bundle/context/working-context.md) covers interrupted
+actions, handoff and optional local notes from the distribution command `uv run devkit context`.
+Bare `refresh` withholds private data. With independent confirmation and a distinct thread,
+`refresh --confirm` can recover one assignment even if you lost its receipt.
+
+Keep enough evidence to resume from the existing SDD handoff or Adaptive current context in another checkout.
+Adaptive batch sequence notes stay in the Host's ignored scratchpad.
+
 ## Steering an active task
 
 Informal suggestions leave the current plan intact. Use `/steer note <idea>` for a reminder or

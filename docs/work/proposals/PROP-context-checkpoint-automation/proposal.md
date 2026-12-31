@@ -18,7 +18,7 @@ boundaries:
     - docs/direction/decisions/
 task_kind: feature
 workflow: sdd-proposal
-depends_on: [PROP-agent-working-context]
+depends_on: [SPEC-agent-working-context]
 ---
 
 # [PROP-context-checkpoint-automation] Update working context from verified devkit operations
@@ -29,7 +29,7 @@ After a refresh they should see current progress alongside the decisions and rea
 ## 1. Background & Hypothesis
 
 After a handoff, an agent might manually copy the assignment and evidence location into a checkpoint.
-That copy can become stale. Start with examples of repeated manual entries from `PROP-agent-working-context`.
+That copy can become stale. Start with examples of repeated manual entries from `SPEC-agent-working-context`.
 Prefer looking up current facts during refresh when the source can already answer the question.
 For example, `devkit workflow next` derives the current stage from exit checks
 (`docs/behavior/capabilities/delivery/CAP-DLV-workflow-orchestration.md:19-22`).

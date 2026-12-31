@@ -46,6 +46,12 @@ Give each agent what it needs to finish without asking back:
 Recommended when a decision could change the assignment: give the purpose and the settled decisions as
 `.devkit/managed/development/context/settled-decisions.md` shows. This is no further limit.
 
+If using optional notes, follow `.devkit/managed/development/context/working-context.md` and include this reminder
+in the permitted brief.
+“After context loss, reload required guidance and ask the Host to confirm or reissue this brief before acting.
+Use `uv run devkit context refresh --confirm` only within your read scope.”
+Keep the brief alone for a reader without access or a brief-only designer.
+
 In a shared worktree, also tell each writer to avoid commands that write outside its paths, such as a repository-wide
 formatter, and to report a failure outside them instead of fixing it.
 

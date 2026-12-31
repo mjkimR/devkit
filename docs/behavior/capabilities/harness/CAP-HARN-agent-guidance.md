@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "SDD and Adaptive share guidance on Steering, read-only Knowledge search with two English rewrites, scoped curation and references before optional experiments. SDD agents trace decisions to original clauses and assess alternatives separately from execution authority."
+summary: "SDD and Adaptive share guidance on optional assignment recovery, Steering, read-only Knowledge search with two English rewrites, scoped curation and references before optional experiments. SDD agents trace decisions to original clauses and assess alternatives separately from execution authority."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -328,8 +328,24 @@ Applies: global/intent/docs-knowledge
     only on explicit user request or at a workflow step that explicitly enables curation, even after
     a verified diagnosis or experiment and within existing write scope.
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
+50. **Working context discovery**: WHERE agents use notes, development guidance MUST direct each returning agent
+    to try refresh or recover its independently confirmed brief before acting after context loss.
+    Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
+51. **Manual progress**: Guidance MUST leave checkpoints optional and explicit within the assignment's permissions.
+    Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
+52. **Interrupted recovery**: WHEN resuming interrupted work, the Host MUST check the original task, live ownership,
+    Git, actual files, workflow records and effect receipts before repeating a consequential action.
+    Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
+53. **Durable handoff**: WHEN handing off unfinished work, the agent MUST preserve the needed facts and source links
+    in the authorized handoff independently of local notes.
+    Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
 
 ## 4. Interfaces & Data Contracts
+
+The common `context/working-context.md` guide covers confirmation and interruption recovery.
+`CAP-DIST-working-context` owns the commands. Adaptive sequence notes stay in the Host's scratchpad
+under `CAP-DLV-adaptive-development#host-scratchpad`.
+
 
 ### 4.1 Manifest and Presets
 

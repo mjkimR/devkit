@@ -1,0 +1,84 @@
+---
+id: CAP-DIST-working-context
+title: Recover a private assignment note
+summary: "An agent can save its next action and recover it after independent confirmation. Local notes confer no authority and are optional for every task."
+area: distribution
+status: active
+usecases: [UC-route-development-intent]
+entrypoints:
+  - packages/devkit-dist/src/devkit_dist/features/project/cli.py
+  - packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py
+  - packages/devkit-dist/src/devkit_dist/features/project/repositories/working_context.py
+---
+
+# [CAP-DIST-working-context] Recover a private assignment note
+
+## 1. Summary
+
+An agent can forget a receipt and still recover the next check that replaced an obsolete instruction.
+The Host and each delegate have separate notes. Corrections reach other agents through their handoffs.
+
+## 2. Scope & Boundary
+
+- **In-Scope**. Explicit binding, confirmed reads, conditional changes and retirement in one Git repository.
+  The command checks the observed caller against truthful handoff evidence within one user's permissions.
+  It cannot authenticate the Host or isolate files from arbitrary same-user processes.
+- **Out-of-Scope**. `CAP-DIST-sync-and-transactions` resolves the original task.
+  `INV-request-ownership` governs published ownership. `CAP-DIST-context-and-playbooks` loads guidance.
+  `CAP-HARN-agent-guidance` covers interruption and handoff. Adaptive batch sequence notes stay under
+  `CAP-DLV-adaptive-development#host-scratchpad`.
+
+## 3. Business Rules & Policies
+
+1. **Optional notes**: Agents MUST retain the ordinary verification, handoff and completion paths without notes.
+   `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+2. **Binding**: WHEN the authorized Host binds an empty assignment with active task evidence, the command MUST
+   issue a fresh generation at revision zero for that project, worktree, task, request, assignment, role, scope and caller.
+   `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+3. **No authority**: Agents MUST NOT use a note or receipt as proof of task selection, ownership, approval, permission or completion.
+4. **Private refresh**: WHEN a caller confirms its current assignment, refresh MUST return only that caller's
+   brief, version and saved fields, including evidence links only on request.
+   `packages/devkit-dist/tests/integration/cli/test_context.py`
+5. **Independent proof**: Without a proven independent channel for both current generation and distinct caller,
+   unconfirmed refresh MUST refuse with `CONTEXT_UNVERIFIED` (exit 2).
+   `packages/devkit-dist/tests/integration/cli/test_context.py`
+6. **Ambiguous lookup**: IF identity is missing or conflicting, THEN lookup MUST withhold private values and
+   direct the caller to recover the verified brief or original task evidence.
+   `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+7. **Read only**: Loading guidance, refresh and preview MUST leave notes, bindings, task selection and workflow state unchanged.
+   `packages/devkit-dist/tests/integration/features/project/test_context_store.py`
+8. **Scoped update**: WHEN checkpointing, the command MUST accept only the confirmed Host's or writer's permitted
+   fields against the observed generation and revision.
+   `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+9. **Correction**: WHEN recording an instruction or rationale, a caller MUST supply both and replace the obsolete
+   next action with the required check in the same checkpoint.
+   `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+10. **Concurrent saves**: The store MUST apply each update atomically without losing a successful update to another assignment.
+    `packages/devkit-dist/tests/integration/features/project/test_context_store.py`
+11. **Retirement**: WHEN the Host retires or replaces a binding, the store MUST invalidate its generation even after name reuse.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+12. **No resurrection**: A checkpoint MUST NOT create a note or change its binding.
+    `packages/devkit-dist/tests/integration/features/project/test_context_store.py`
+13. **Local data**: The store MUST keep notes outside tracked files, sync, boundary records and project handoffs.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+14. **Data minimization**: Agents MUST exclude secrets, personal data and transcripts from inputs and logs.
+15. **Unsafe storage**: IF the store is unsafe, inaccessible or malformed, THEN the command MUST refuse without
+    exposing or overwriting stored content.
+    `packages/devkit-dist/tests/integration/features/project/test_context_store.py`
+16. **Recovery preview**: WHEN the authorized Host verifies task, ownership, assignment and former caller's stop,
+    preview MUST return just the matching generation and revision without requiring a receipt.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+17. **Conditional mutation**: IF the observed version has changed, THEN checkpoint, replacement and retirement
+    MUST refuse with `CONTEXT_STALE` (exit 2) without changing the current record.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+
+## 4. Interfaces & Data Contracts
+
+`devkit context` offers `bind [--replace [--preview]]`, `refresh [--confirm] [--evidence]`,
+`checkpoint` and `retire [--preview]`. No native assignment channel is enabled.
+Confirmed operations take one UTF-8 JSON object on stdin. Bare refresh ignores stdin.
+On success (exit 0), `--format text` prints a `CONTEXT` sentinel plus any requested `EVIDENCE` lines.
+`--format json` emits one object. Failures use the shared advisory boundary, including
+`CONTEXT_UNVERIFIED`, `CONTEXT_STALE` and `CONTEXT_UNAVAILABLE` (exit 2).
+See the [distribution reference](../../../reference/development/reference/distribution.md#assignment-notes)
+for payloads and remedies and `DESIGN-working-context` for storage.

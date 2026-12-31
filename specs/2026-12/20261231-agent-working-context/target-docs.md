@@ -2,7 +2,7 @@
 id: PROP-agent-working-context-target
 title: Target Living Spec Structure for PROP-agent-working-context
 status: draft
-proposal: PROP-agent-working-context
+proposal: SPEC-agent-working-context
 created_at: 2026-12-31
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-working-context.md

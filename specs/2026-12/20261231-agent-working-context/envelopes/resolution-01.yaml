@@ -1,0 +1,10 @@
+kind: resolution
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T05:44:28.162449Z'
+status: completed
+summary: The user authorized the nine target documents, glossary and reviewed inventory. Added the contracts, links, advisory table and exercised example. Checked four updated hashes and one static guide entry. All declared wave exits passed on the combined worktree.
+findings: []
+checks: {}
+resolves: worker-01.yaml

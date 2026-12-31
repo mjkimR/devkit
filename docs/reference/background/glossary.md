@@ -67,6 +67,8 @@ For proposal/spec identity and the difference between membership, prerequisite a
 | Term | Definition | Owner | Avoid | Code identifiers |
 | :--- | :--- | :--- | :--- | :--- |
 | **Development approach** | A choice of `sdd` or `adaptive-dev`. The shared project value supplies the default. A task inherits it or takes an explicit choice for one request through completion, including retries, batches and delegation across checkouts. A Unit or batch does not identify the request. The choice grants no publication authority. | `CAP-DIST-sync-and-transactions` | development mode | `[development] approach`, `DevelopmentApproach`, `TaskApproach` |
+| **Assignment note** | Optional local brief and saved next action for one caller on one delivery task. Excludes workflow records, Adaptive current context and batch sequence notes. | `CAP-DIST-working-context` |  | `devkit context` |
+| **Assignment binding** | One association of a task and assignment with a caller, role, checkout and scope. Its generation lasts until replacement or retirement. A note revision counts checkpoints within that generation. | `CAP-DIST-working-context` |  | `assignment`, `generation`, `revision` |
 | **Neutral request** | A queued proposal with no delivery task or selected approach. | `INV-request-ownership` | | `unassigned` |
 | **Adaptive workspace** | A dated spec anchor and optional notes for one Adaptive attempt, distinct from the project checkpoint. | `CAP-DLV-adaptive-development` | | `adaptive-dev` |
 | **Pickup evidence** | The retained origin, source revision, task and file destinations that connect a request to its new owner. | `DESIGN-proposal-handoff` | | `pickup.yaml` |

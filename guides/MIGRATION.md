@@ -6,6 +6,7 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 
 | Change | Check this if the project has… |
 | --- | --- |
+| [Reserved context command](#reserved-context-command) | A third-party `devkit.commands` entry named `context` |
 | [Shared documentation guides](#shared-documentation-guides) | Automatic or explicit docs selection |
 | [0.4.0 Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
 | [0.4.0 milestone membership](#milestone-membership) | Proposal placement, milestone references or proposal creation scripts |
@@ -21,6 +22,13 @@ Use the [installation ground rules](INSTALL_GUIDE.md#ground-rules). Include the 
 one [upgrade plan](INSTALL_GUIDE.md#upgrade-an-existing-installation). For standalone development
 packages, use the paired procedure in place of the ordinary upgrade. Complete removals that need the
 old runtime before replacing it. Check document paths before the first sync with the new runtime.
+
+## Reserved context command
+
+`devkit context` is a built-in and takes precedence over plugins. If your package registers
+`context` under `[project.entry-points."devkit.commands"]`, rename that key to an unused name
+such as `team-context`, keeping its target unchanged. Reinstall the package and
+update callers to the chosen name. Verify with `uv run devkit <new-name> --help`.
 
 ## Shared documentation guides
 
