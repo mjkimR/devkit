@@ -1,0 +1,19 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-31T04:38:51.307641Z'
+status: completed
+review: challenger-01.yaml
+summary: Planning author rechecked AC-03 and AC-05 and the interface. Same-caller confirmation needs no receipt. An authorized Host can preview only a stopped assignment’s generation and revision before replacement or retirement. Both mutations recheck under lock.
+findings:
+- issue: The Host may have no authorized way to obtain the revision needed for replacement or retirement.
+  evidence: docs/work/proposals/PROP-agent-working-context/target-docs.md:32-35,53-57 and proposal.md:109-117,121-125,196-211. Only the bound caller can refresh the observed revision.
+  failure_condition: A delegate checkpoints revision 1 and stops without reporting it. The Host holds revision 0, cannot refresh as the delegate and cannot bind an occupied slot. A lost receipt also makes confirmation circular.
+  suggested_action: Allow a Host-only version preview for replacement and retirement after independent task, assignment, ownership and stop confirmation. Withhold private progress and refuse ambiguity. Test unreported updates, lost receipts and intervening edits.
+  resolution: resolved
+  severity: P1
+unverified_areas:
+- No live compaction, filesystem race or implemented command exercised.
+checks:
+  comparison: PASS seven synthetic predicates including lost receipt and stale revision

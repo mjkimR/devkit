@@ -1,0 +1,23 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-31T04:40:01.599573Z'
+status: completed
+summary: Planned optional per-assignment notes, explicit recovery and durable handoff. Two Scouts and one Challenger informed six acceptance scenarios. Closed the unreported-revision finding. Direction remains in review.
+findings: []
+assumptions:
+- Codex isolation was emulated through absolute worktree paths, scoped approvals and matching Git snapshots.
+- The user fixed the direction. Planning compared storage and recovery methods without a moonshot call. Native refresh requires independent assignment evidence.
+unverified_areas:
+- Live manual and automatic compaction, caller transport, sandbox permissions, races and crash recovery await implementation tests. No paid sessions.
+- The Host owns comparative baseline and rollout verification. No implementation or performance claim.
+checks:
+  rules: PASS proposal, blueprint and evidence
+  delegation: PASS unchanged worktree, real index and HEAD across Scouts and Challenger
+  recovery: PASS synthetic identity and revision comparisons only
+  swept: PASS recorded=0 duplicates=0
+diff_scope:
+  base: 19ce0c5278a6501828c8d3a19c14ebdb352851a6
+  head: 76a6293c2033e6b800afe14c7d139333b8ed1278
+activity_effort: medium
