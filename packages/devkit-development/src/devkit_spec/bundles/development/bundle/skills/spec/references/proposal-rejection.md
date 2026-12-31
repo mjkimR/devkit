@@ -2,10 +2,6 @@
 
 Read when rejecting a proposal, removing a legacy `rejected` one from the base or doing a draft with Planning work as a session.
 
-For optional notes in the Planning worktree, as Host follow “Before worktree removal” in
-`.devkit/managed/development/context/working-context.md` while task evidence is active.
-Do this before deleting the draft, including on session reclassification.
-
 Rejection discards the Planning branch. Never merge a rejected proposal's `plan-<slug>`, and never write `status: rejected` on the base. The Host that received the rejection ends Planning without a worker: from the base checkout it writes one Backlog commit on the base whose message carries the user's decision and its reason, rewritten as one English decision sentence naming `user` as the decider and never as a conversation quote, as every record is; then it discards the branch with `devkit worktree finish plan-<slug> --discard`. Read branch files with `git show <ref>:<path>`, `<ref>` being `plan-<slug>` or, when only the fetched remote branch exists, `origin/plan-<slug>`. If a prerequisite for the base commit fails (a feedback collision, an unresolved live dependency, an edge the user has not disposed of), write no base commit. If an unmerged `plan-<slug>` exists, commit `status: rejected` with the decision sentence there only. Otherwise preserve the draft. Report the blocker and finish once it is cleared.
 
 Run these steps in this order. A draft without a Planning branch takes the same commit and skips steps 2-4.

@@ -137,52 +137,11 @@ If the live handoff independently identifies `a7`, retry with its ID. Its task s
 
 ### Assignment notes
 
-`CAP-DIST-working-context` covers optional notes. Run `uv run devkit context <operation>` in the bound
-checkout or select it with `-w, --workspace-root`. Use `--format text` (default) for a `CONTEXT` line
-and any `EVIDENCE` lines, or `--format json` for one object. Success exits 0.
-After loading development guidance, check your read grant and distinct thread identity.
-If both hold, run `uv run devkit context refresh` before reconstructing the task.
-No stdin, name, receipt or task ID is needed. A distinct Codex thread with a native binding in the checkout
-gets a compact reminder with the latest saved check and a `request` locator. Look up the original
-handoff there, independently of the note. Use the verified brief alone if this host lacks distinct
-thread IDs. Inherited or silently shared IDs are indistinguishable. Withhold access and report known
-collisions before lookup. A reported hold blocks both reads for that ID in this checkout.
-
-- For several matches or `--tag research`, read `contexts` ordered by task ID then name.
-  Check pending decisions, corrections and outstanding work on every page. Use `--offset N` with the
-  same filters, following `page.next` or the text `NEXT_CMD`. Each page holds at most five notes.
-  `more_decisions` signals that other matches lie outside this page in either direction.
-  For a long filter or one with control characters or brackets, set `CONTEXT_TAG` or `CONTEXT_ROOT`
-  to the original value before following a next command that requires it.
-- For one summary use `uv run devkit context refresh search`. Resolve duplicate names with
-  `--task-id build-7`. Summary strings are capped at 120 characters. Check `truncated` before interpreting any field. Inspect clipped directions
-  in full before acting. Use `--detail` on one match or `--detail --offset N` for the zero-based
-  position in a listing. Recheck identity after paging because bindings can change between calls.
-- Detail includes full text, tags and any private progress. Add `--evidence` for saved links.
-  No filter, offset or detail selects a write target.
-- Older version 1 notes remain confirmed-only until the Host verifies and replaces them.
-  Use `refresh --confirm` separately. A failed confirmation never falls back to a native read.
-
-Recover original evidence independently from the conversation, a handoff or an active record.
-A delegate asks the Host to confirm or reissue the current brief. Reload approach and role guidance.
-If the original evidence is missing, request confirmation and hold the work. A reminder, branch or receipt
-alone cannot establish task continuity. With no distinct thread, use the verified brief alone.
-
-See [working context commands](working-context.md) for the JSON fields for each operation,
-[a runnable example](working-context.md#example) and the evidence required for confirmed reads.
-See [assignment errors](#assignment-errors) when a request fails.
-
-#### Correct one live assignment
-
-Use `uv run devkit context correct --preview` to check the current version before the Host
-[updates a delegate's instructions](working-context.md#correct-one-live-assignment).
-Notify the delegate separately and verify any intervening work.
-
-#### Shared callers and retirement
-
-[Report shared identities and close assignments](working-context.md#shared-callers-and-retirement)
-only after checking the binding. Preserve applicable conclusions and retire before checkout removal.
-For an orphan or unreadable note, use [offline recovery](working-context.md#offline-recovery).
+A Host with optional notes can run `uv run devkit context refresh` without input in the bound
+checkout. Use `--detail` for full text on one match and verify original evidence before acting.
+See [working context commands](working-context.md) for a runnable example, sharing holds and
+offline recovery. See [assignment errors](#assignment-errors) for refusal codes.
+`CAP-DIST-working-context` defines the contract.
 
 ### Sync Options
 
@@ -420,12 +379,12 @@ checkout policy before task input. Existing file and schema errors retain their 
 
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
-| `CONTEXT_UNVERIFIED` | ERROR | Absent or ambiguous match, missing confirmation, shared or mismatched caller, wrong binding Host on correction, wrong checkout or forbidden role. | Recover the verified brief and original evidence. Use `refresh --confirm` only with a distinct matching caller. |
+| `CONTEXT_UNVERIFIED` | ERROR | Absent or ambiguous match, missing confirmation, shared or mismatched caller, wrong checkout or inaccessible note. | Recover the verified brief and original evidence. Use `refresh --confirm` only with a distinct matching caller. |
 | `CONTEXT_STALE` | ERROR | Occupied slot on bind, missing note on update or changed generation or revision. | Check the assignment again. Refresh or repeat the Host preview and review differences before retrying. |
 | `CONTEXT_UNAVAILABLE` | ERROR | Inaccessible storage, nonprivate permissions or invalid record format. | Use the confirmed brief and verify the store before using notes again. |
 | `PATH_UNSAFE` | ERROR | The store lies in a trackable checkout path or has an unsafe type or link. | Use the verified brief and inspect the private paths. |
 | `LOCK_HELD` | ERROR | A competing read or write holds the directory or assignment lock past the ten-second timeout. | Wait for the competing operation. Recheck the version before retrying a change. |
-| `ARGUMENT_INVALID` | ERROR | Invalid JSON, extra fields, partial or masked correction, omitted outstanding work on a new instruction, inconsistent replacement brief or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
+| `ARGUMENT_INVALID` | ERROR | Invalid JSON, extra fields, partial correction, omitted outstanding work on a new instruction, or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
 | `TASK_APPROACH_UNRESOLVED` | ERROR | Continuation evidence disagrees or is incomplete. | Recover the original active task from the handoff. |
 
 ### Error codes

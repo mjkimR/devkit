@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T12:17:06.797319Z'
+status: completed
+review: review-01.yaml
+summary: The Host verified the installed development constitution now flags uncertain conclusions from closed work before reuse or handoff even without notes, preserves independent evidence and keeps delegate briefs free of note procedures. All 62 affected guidance and inventory checks passed.
+findings:
+- issue: Hosts without notes can miss the recheck of retained conclusions.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md:10-15 and packages/devkit-development/tests/integration/bundles/test_working_context.py:210-218
+  failure_condition: A changed premise invalidates a closed investigation before handoff, but the Host sees the check only when opening optional note guidance.
+  suggested_action: State the check in ordinary guidance and test the installed no-notes path.
+  resolution: resolved
+  severity: P1
+checks: {}

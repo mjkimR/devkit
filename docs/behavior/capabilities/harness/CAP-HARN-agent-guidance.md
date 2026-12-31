@@ -328,10 +328,11 @@ Applies: global/intent/docs-knowledge
     only on explicit user request or at a workflow step that explicitly enables curation, even after
     a verified diagnosis or experiment and within existing write scope.
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
-50. **Working context discovery**: WHERE agents use notes, development guidance MUST direct each returning agent
-    to try refresh or recover its independently confirmed brief before acting after context loss.
+50. **Working context discovery**: After context loss, guidance MUST direct the Host to try
+    bare refresh where permitted on a distinct thread and verify the original evidence before acting.
+    Delegates recover from their brief or request a fresh one without managing notes.
     Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
-51. **Manual progress**: Guidance MUST leave checkpoints optional and explicit within the assignment's permissions.
+51. **Manual progress**: Guidance MUST leave checkpoints optional and explicit for the Host.
     Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
 52. **Interrupted recovery**: WHEN resuming interrupted work, the Host MUST check the original task, live ownership,
     Git, actual files, workflow records and effect receipts before repeating a consequential action.
@@ -353,16 +354,11 @@ Applies: global/intent/docs-knowledge
 57. **Retained conclusions**: WHEN a premise changes, guidance MUST direct the Host to flag dependent
     conclusions as uncertain before reuse or handoff until verified, preserving independently valid evidence.
     `packages/devkit-development/tests/integration/bundles/test_working_context.py`
-58. **Retire before removal**: WHERE optional notes are bound to an SDD Planning or Development checkout,
-    guidance MUST direct the Host to preserve and verify applicable conclusions and retire stopped bindings
-    while evidence remains active, before cleanup including automatic integration.
-    `packages/devkit-development/tests/integration/bundles/test_context_retirement.py`
 
 ## 4. Interfaces & Data Contracts
 
-The common `context/working-context.md` guide covers changed briefs, results, confirmation and interruption recovery.
-The development constitution and both delegation paths point to it even without notes. The Host
-chooses the delivery method and checks already started effects before relying on the work.
+The Host uses `context/working-context.md` for optional notes. Ordinary delegation covers
+changes to briefs and late results independently. The Host confirms effects before repeating actions.
 `CAP-DIST-working-context` owns the commands. Adaptive sequence notes stay in the Host's scratchpad
 under `CAP-DLV-adaptive-development#host-scratchpad`.
 

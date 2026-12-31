@@ -1,13 +1,8 @@
 # Payload per role
 
-On change or reuse see "Recheck affected work" in
-`.devkit/managed/development/context/working-context.md` even without notes.
-If read scope allows optional notes, pass this reminder.
-"After loss reload guidance. On a distinct thread even without a hook or remembered assignment,
-run `uv run devkit context refresh` without input. Use `request` to find the handoff.
-Before acting have the Host confirm or reissue the brief.
-`context refresh --confirm` needs independent proof."
-`moonshot-designer`: brief only, without a reminder, note or receipt.
+After context loss, confirm or reissue the current brief before the delegate resumes.
+Send corrections through the authorized channel and check late results against the latest instruction.
+Give `moonshot-designer` the brief alone.
 
 | Field | Content |
 | :--- | :--- |

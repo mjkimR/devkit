@@ -6,7 +6,7 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 
 | Change | Check this if the project has… |
 | --- | --- |
-| [Assignment reminders](#assignment-reminders) | Callers of `devkit context refresh` or `checkpoint` |
+| [Assignment reminders](#assignment-reminders) | Callers of `devkit context` |
 | [Reserved context command](#reserved-context-command) | A third-party `devkit.commands` entry named `context` |
 | [Shared documentation guides](#shared-documentation-guides) | Automatic or explicit docs selection |
 | [0.4.0 Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
@@ -26,21 +26,17 @@ old runtime before replacing it. Check document paths before the first sync with
 
 ## Assignment reminders
 
-When upgrading `devkit-dist`, update readers of `devkit context refresh` including `--confirm`.
-The default summarizes even one note. Follow pages, check truncation and inspect one match with
-`--detail` for full text and progress or `--evidence` to include links. Verify with
-`uv run devkit context refresh --help` and compare one authorized summary with its detail.
-Use the corresponding `devkit-development` guidance after sync.
+If using an earlier working-context build, preserve useful delegate findings in an authorized
+handoff before upgrading. Retire stopped delegate bindings with that version while task evidence
+is active. Existing delegate files stay private and cannot be opened or reassigned by the new CLI.
+Keep their keys reserved. Host notes need no conversion. Version 1 requires `refresh --confirm`.
 
-Existing notes need no file conversion. An older replacement may have carried outdated actions.
-A pending question on an older corrected note can predate the correction, even when no local
-action survives. Verify older actions and questions against the latest independent brief before use. Reconfirm
-completion at the source when `completion_status=reconfirm` replaces an obsolete completion.
-Before transferring to a new writer preserve applicable conclusions and open questions in the handoff.
-When correcting an instruction, restate still-open questions and carry forward or clear existing
-`outstanding` explicitly. A missing decision about outstanding work now refuses the save.
-If a writer's proposed action conflicts with a saved Host correction, send it to the Host separately.
-Save progress without the masked action. See [working context commands](../docs/reference/development/reference/working-context.md).
+Sync matching development guidance. Stop sending child note instructions and remove `correct`
+and `bind --replace` calls. Use the original Host thread. Remove explicit location, caller, role,
+scope, previous caller and Host fields. Use `confirmed: true` instead of `authorized`.
+Follow the [Host example](../docs/reference/development/reference/working-context.md#example).
+Check summary pagination and clipping before consuming results. Verify older decisions and
+completion against the original evidence before acting.
 
 ## Reserved context command
 

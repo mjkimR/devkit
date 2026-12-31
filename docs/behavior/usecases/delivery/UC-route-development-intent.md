@@ -67,12 +67,11 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **2s.** When the user changes a delegated task, the Host redirects affected agents or holds dependent work
   while independent work continues (`CAP-HARN-agent-guidance#affected-assignments`). A delegate checks
   intervening effects before the next affected action. The Host rechecks late reports and conclusions
-  retained from closed work before reuse, even without context loss. Where authorized, the binding Host
-  can also correct one live child note (`CAP-DIST-working-context#corrected-brief`).
-- **2r.** After context loss the Host or delegate loads development guidance. Where permitted, a bound
-  Codex thread runs `uv run devkit context refresh` before knowing the task ID. The agent follows pages, inspects any clipped
-  direction and uses the request locator to check the current brief at its independent source (`CAP-DIST-working-context`). On `CONTEXT_UNVERIFIED` or
-  `CONTEXT_UNAVAILABLE`, the agent recovers the brief independently. A delegate asks the Host to confirm or reissue the assignment.
+  retained from closed work before reuse, even without context loss. The Host can record the new direction in its own checkpoint.
+- **2r.** After context loss reload development guidance. A Host with a distinct bound Codex thread
+  can run `uv run devkit context refresh` before knowing the task ID. Inspect clipped text and use
+  the request locator to find independent evidence (`CAP-DIST-working-context`). If lookup fails,
+  recover from the handoff. A delegate asks the Host to confirm or reissue the brief.
   Before acting, reload the original approach and role guidance and verify the task, latest request,
   ownership and live state. If evidence is missing, request confirmation and hold dependent work
   (`CAP-HARN-agent-guidance#interrupted-recovery`). Otherwise resume at the verified stage.
@@ -296,12 +295,12 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 | Covers | Given | When | Then |
 | --- | --- | --- | --- |
 | 2s | A release was judged ready from a local test | The user withdraws permission and a passing report arrives late | The Host holds publication and the readiness claim, keeping only the independently verified test result. |
-| 2s | An agent cannot use notes | The Host reissues a verified review-only brief | The agent inspects the diff before considering earlier work. |
-| 2r | A reader missed the message and forgot its assignment | The reader recovers a corrected reminder and confirms it with the Host | The reader checks the changed file without writing. |
+| 2s | The Host works without notes | The Host reissues a verified review-only brief | The agent inspects the diff before considering earlier work. |
+| 2r | A reader missed the message and forgot its assignment | The Host reissues the latest brief | The reader checks the changed file without writing. |
 | 2r | A Host has several pages of notes | The relevant instruction is clipped | The Host inspects that row, confirms the original request, and checks all remaining decisions before resuming. |
-| 2r | A bound writer forgot the task | The writer runs bare refresh | The reminder gives the corrected check without sibling data. |
+| 2r | A Host forgot the task | The Host runs bare refresh | The reminder gives the corrected check without other threads’ data. |
 | 2r | The Host has only a reminder | The original evidence cannot be recovered | The Host requests confirmation and holds the work. |
-| 2r | A writer lost the receipt after saving a correction | The Host confirms the current assignment and the writer refreshes | The writer sees the corrected next check and no sibling progress. |
+| 2r | A delegate loses context during review | The Host confirms a changed scope | The delegate rechecks the affected files before continuing. |
 | 2r | An edit followed the last save | The Host compares the handoff and files | The Host preserves the edit and holds a retry with an uncertain effect. |
 | 2r | A fresh checkout has only the project handoff | The Host verifies the original task and finds an unmerged file missing | The Host identifies the next check and waits for the source before running it. |
 

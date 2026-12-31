@@ -31,9 +31,6 @@ Steps 1 to 4 run in the task worktree. Local preparation merges a conflict-free 
 4. Run `devkit rules check --ci --base <base-ref>`, the repository's required branch checks and `devkit workflow envelope check --unit <dir>` using the source branch runtime. Resolve blocked records and pending questions before approval. Save the target SHA before the first merge; final affected checks use that SHA, never the target branch compared to itself.
 5. Run `devkit integration prepare <branch> --route local --format json` from the retained base and present its exact scope with the verified change report, the target SHA it merges and the generated artifacts it keeps from one side (`generated`).
    Under `ask`, obtain the user's conversational OK. Under `auto`, preparation and the digest are optional.
-   Before running or dispatching integration, including under `auto`, as Host follow “Before worktree removal”
-   in `.devkit/managed/development/context/working-context.md` for optional notes in the Development worktree
-   while task evidence is active.
    Run `devkit integration integrate <branch> --route local --expected-digest <request.digest>` with that digest.
    On a scope mismatch, prepare again and obtain a fresh decision. The digest grants no approval.
    - If prepare or integrate reports `WORKTREE_MERGE_CONFLICT` or `WORKTREE_MERGE_NOT_FF`, go back to step 1 and run steps 1-5 again.

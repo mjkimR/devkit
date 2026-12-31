@@ -435,6 +435,7 @@ def test_spec_delegate_passes_only_the_payload_to_a_projected_role() -> None:
     assert "Pass the role contract body" not in flat(delegate)
     assert "[payload](references/payload.md)" in flat(delegate)
     payload = raw(DELEGATE.parent / "references/payload.md")
+    assert_rule(payload, "moonshot-designer", "brief alone")
     for role in SUPPORT_AND_ACTIVITY_ROLES:
         assert f"| `{role}` |" in payload, role
 

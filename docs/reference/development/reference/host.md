@@ -45,14 +45,10 @@ mid-turn compaction. Native children received none. Other versions and platforms
 Any recipient can receive the same text, even repeatedly or without an assignment.
 Old text can remain in resumed history.
 
-With or without a signal, reload required guidance after context loss. Only with a distinct thread
-and permission to read optional notes, try `uv run devkit context refresh` without input in the bound
-checkout, even if you forgot the assignment. If the thread is shared or its identity is uncertain,
-skip both bare and confirmed reads. Recover the brief independently and report the risk to the Host.
-For a confirmed collision, follow “Report a shared thread” in the installed working context guide.
-Verify the current brief independently before acting.
-If the read is unavailable or unverified, recover the brief from the handoff or have it
-reissued. A child needs Host confirmation. Hold uncertain work.
+After compaction the Host reloads guidance. Where permitted on a distinct thread, run
+`uv run devkit context refresh` in the bound checkout, even if the assignment is forgotten.
+Verify the live request and original evidence before acting. If identity is uncertain or the note
+is unavailable, use the ordinary handoff. A delegate requests a current brief from the Host.
 See `CAP-DIST-working-context` and `CAP-HARN-agent-guidance`.
 
 Run `uv run devkit remove context-reminder` to remove the owned group. Keep manual recovery

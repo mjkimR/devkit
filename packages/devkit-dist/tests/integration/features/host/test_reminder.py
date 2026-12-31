@@ -98,7 +98,12 @@ def test_compact_needs_only_the_source_and_never_opens_storage(project: Path, mo
     with monkeypatch.context() as scoped:
         scoped.setattr(Path, "open", lambda *args, **kwargs: pytest.fail("unexpected file access"))
         cue = handler(event).additional_context
-    assert cue and len(cue) < 300
+        scoped.setenv("CODEX_THREAD_ID", "private-thread")
+        for role in ("host", "delegate"):
+            fields = {"source": "compact", "role": role, "assignment": "private-assignment"}
+            claimed = HookEvent("codex", "SessionStart", project, "context-reminder:refresh", fields)
+            assert handler(claimed).additional_context == cue
+    assert cue and cue.startswith("For the Host only.") and len(cue) < 300
     assert "If permitted" in cue and "uv run devkit context refresh" in cue and "independently before acting" in cue
 
 
