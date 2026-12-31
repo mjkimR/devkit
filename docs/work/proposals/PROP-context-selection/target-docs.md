@@ -34,7 +34,13 @@ Update the summary, scope and interface. Keep the existing rule IDs on delivery.
    `packages/devkit-dist/tests/integration/cli/test_context.py`
 6. **Exact target**: WHEN saving, replacing or retiring a note, the command MUST require the explicit verified task and assignment even if only one note remains.
    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
-7. **Preserve conclusions**: Before retiring an investigation, the Host MUST verify that applicable conclusions, scope, source and evidence survive in a permitted parent note or handoff.
+7. **Preserve conclusions**: WHEN retiring an investigation, the Host MUST verify that applicable conclusions, scope, source and evidence survive in a permitted parent note or handoff.
+8. **Reported sharing**: WHEN an authorized Host explicitly reports a shared caller against a verified current binding, native refresh MUST withhold all views for that identity in that checkout until the affected bindings are withdrawn.
+   `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+9. **Assignment stop**: Replaces **Recovery preview**. WHEN the authorized Host verifies task, ownership, assignment and cessation of the Host's own work on that assignment or independent stop of the former caller, preview MUST return just the matching generation and revision without a receipt.
+   `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
+10. **Self retirement**: WHEN the retiring Host is the former caller, the command MUST verify the stored Host role, owner and explicit assignment at both preview and apply before accepting assignment-specific stop evidence.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
 
 ### Interface
 
@@ -42,6 +48,15 @@ Update the summary, scope and interface. Keep the existing rule IDs on delivery.
   `tags` as distinct nonblank strings. Host assignments beside `host` have explicit stable keys.
   The normal new Codex binding supports native recovery. A pre-change binding remains private to
   the confirmed path until verified replacement. Never infer permission from a shared session.
+- Reserve a separate bind request with `shared: true` for an explicit collision report. Use the
+  existing verified Host, location, task and assignment fields plus the affected caller and
+  current generation and revision. Match the binding's Host. Success acknowledges only the
+  read hold (exit 0). This request creates no assignment. Reject invalid combinations or stale
+  versions without changing access. Ordinary failed binds have no side effects on existing notes
+  or eligibility. While held, reject native and confirmed reads for the shared caller before
+  applying filters. Keep confirmed recovery available for distinct callers. If the version was
+  lost, use the existing stop and preview path before reporting or replacing. With no such
+  verification keep both actors on their independent briefs.
 - `refresh` without confirmation takes no stdin. One result gives assignment detail and its version.
   Several give a deterministic overview grouped by task. Use `refresh --tag TAG` for a filtered
   overview and `refresh NAME [--task-id ID]` for one detail. An ambiguous name or no match returns
@@ -51,7 +66,8 @@ Update the summary, scope and interface. Keep the existing rule IDs on delivery.
   verification step. Keep `CONTEXT` and optional `EVIDENCE` sentinels or one JSON object.
   Use the existing advisory boundary. Preserve `CONTEXT_UNAVAILABLE` for invalid records.
 - Keep `checkpoint`, `retire [--preview]` and version checks. Show how to close a named
-  investigation in command help. Preserve `CONTEXT_STALE` for stale pairs, including after reuse.
+  investigation in command help. Honor the same Host assignment stop check on preview and apply.
+  Require independent stop evidence for delegates. Preserve `CONTEXT_STALE` for stale pairs, including after reuse.
 
 ## 2. Use case
 
@@ -71,7 +87,9 @@ Update the distribution reference's assignment notes, examples and error table, 
 READMEs and development bundle sources for common discovery, working context, Adaptive delegation
 and SDD brief payloads. Show one early binding and the exact argument-free path before approach
 reconstruction. Preserve all required reads before work. Update integration checks for those
-briefs and regenerate managed outputs through sync. Keep the glossary's assignment and binding
+briefs and regenerate managed outputs through sync. Match `ARCH-08-1-agent-output`,
+`CAP-ADV-agent-advisory-protocol` and `CAP-CLI-agent-cli-toolkit` for deterministic output and remedies.
+Keep the glossary's assignment and binding
 rows consistent. Follow `global/intent/release-compatibility`, Priority for any required upgrade
 actions in `guides/MIGRATION.md`. Do not silently expose or delete earlier notes.
 

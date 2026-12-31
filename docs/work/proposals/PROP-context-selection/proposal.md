@@ -81,25 +81,37 @@ bare refresh currently exits 2. `MAT-context-selection-evidence` records the lim
    mixed roles or conflicting task evidence. Use a fresh thread or retire before reassignment.
    Within this single-user model the native thread owns its active reads until explicit withdrawal.
    Undetectable reuse of identical environment values cannot be authenticated by the CLI.
-5. **Inspect without selecting.** Bare refresh groups the caller's notes by original task. Give
+5. **Handle reported sharing.** If two actors actually report one ID in a checkout, withhold the
+   child's read grant. If the ID already has access there, the authorized Host reports the collision
+   explicitly through bind. After verifying the Host, active task and matching local binding,
+   disable native reads for the ID in that checkout while its bindings remain. One local refusal
+   marker suffices. Preserve contents and versions. Never infer sharing from retries or multiple
+   Host slots. If the report fails, stop using that route. Use a handoff until the caller is distinct.
+   Restore native access by verified replacement onto a fresh thread. Remove the hold with the last
+   affected binding under the same serialization as bind. Keep no history or global registry.
+6. **Inspect without selecting.** Bare refresh groups the caller's notes by original task. Give
    one concise row per context with name, task and assignment references, tags, applicable correction,
-   next action and pending decisions. Use the brief for a new or read-only assignment. Keep long
-   progress and links out of the overview. Use `refresh --tag research` to filter, `refresh search`
+   next action, pending decisions and outstanding work. Use the brief for a new or read-only
+   assignment. Keep long progress and links out of the overview. Use `refresh --tag research` to filter, `refresh search`
    to inspect, and `--task-id` to disambiguate equal names using the overview. Keep filters inside
    the caller's readable set. Require one match for detail. Keep links opt-in. Never resolve
    ambiguity using the last viewed or only remaining note.
-6. **Save and close explicitly.** Checkpoint still takes the confirmed task, assignment and caller
+7. **Save and close explicitly.** Checkpoint still takes the confirmed task, assignment and caller
    fields plus generation and revision. To close search, stop its delegated work and check authorized
    reports. Preserve applicable decisions and findings, source assignment and version, scope,
    rationale, open checks and evidence links in the parent's checkpoint or ordinary handoff.
-   Reread the destination. With missing evidence or a live actor, keep the relevant note open.
+   Reread the destination. Keep the note open while evidence is missing or work on that assignment continues.
    Retire stopped children individually, then the search note, using `context retire` with the
    checked version or its existing preview first. The Host tracks related assignments in its own
-   outstanding work. Transfer and stop are Host checks. The command checks explicit evidence and
+   outstanding work. For a Host retiring its own slot, `stopped: true` means activity on that
+   assignment has ceased. The thread can continue navigation. Verify the stored Host role and
+   matching owner and caller at preview and apply, regardless of the key. A delegate cannot attest
+   to its own stop. Transfer and stop are Host checks. The command checks explicit evidence and
    the version under lock. On conflict, reassess the new facts before retrying. After interruption,
    compare retained sources with each remaining binding before continuing. Never bulk-delete by tag.
 
-This deliberately revises `CAP-DIST-working-context#independent-proof` for reading.
+This deliberately revises `CAP-DIST-working-context#independent-proof` for reading and clarifies
+`CAP-DIST-working-context#recovery-preview` for Host retirement.
 `CAP-DIST-working-context#no-authority` remains in force. The user's zero-input recovery requirement
 rules out prefilling only the local fields. See `MAT-context-selection-evidence` for alternatives.
 
@@ -120,7 +132,7 @@ host remains usable by handoff. A refusal proves only the negative case.
 
 ### [AC-01] Recover before knowing the task
 
-Read the user's recovery requirement in §3 and `global/intent/orchestration-purpose`, Priority.
+Read the recovery requirement from the user in this task in §3 and `global/intent/orchestration-purpose`, Priority.
 Bind a Host, writer in a linked checkout and read-only reviewer early. Save distinct next checks
 and a correction in each writable note. Give the reader its current check in the brief.
 After loss, leave only the checkout, normal host environment and installed guidance. Give no
@@ -134,11 +146,14 @@ Measure setup and verification even if slower. Presentation remains open.
 
 Read `global/intent/agent-runtime-ownership`, Priority and Ask first, and
 `CAP-DIST-working-context#ambiguous-lookup`. Test missing, shared, conflicting and mismatched
-identities, including a child reporting the Host's ID, a shared Claude session without a distinct
-thread, a same-name clone, another linked tree, inherited Git overrides, an unbound or former
-caller, and a prior confirmed-only note. Exit 2 with `CONTEXT_UNVERIFIED` and no candidate data,
+identities, including a shared Claude session without a distinct thread, a same-name clone,
+another linked tree with inherited Git overrides, an unbound or former caller, and a prior confirmed-only note. Exit 2 with `CONTEXT_UNVERIFIED` and no candidate data,
 including counts or tags. Reject unsafe or malformed storage without partial output.
-Check both output streams and formats. Reissue the brief where no distinct identity exists.
+Check both output streams and formats. Bind the Host first, then have a child report that same
+ID in that checkout. Before allowing any child lookup, record the verified collision. Both bare
+reads and an attempted confirmed read using the known shared ID must now refuse. Verify unrelated callers, other worktrees, contents and versions are unchanged.
+Malformed, unauthorized, stale or duplicate attempts must leave native access unchanged. Test an
+ordinary second Host note too. Reissue the brief where no distinct identity exists.
 With independent evidence and a distinct caller, verify `refresh --confirm` still works.
 The extra exchange is acceptable on unsupported routes. No runtime adapter is required.
 
@@ -150,6 +165,8 @@ bind race, tag filter, ambiguous and qualified inspection. Verify all pending de
 on bare refresh. Inspect search, checkpoint navigation and verify only navigation advances.
 Omit the target and expect refusal. Hold close with a running child. Stop, transfer and interrupt
 after one retirement. Verify the parent retains the finding and evidence. Race preview with save.
+From the running Host preview and retire search, then checkpoint navigation. Repeat as a delegate
+claiming its own stop and require refusal.
 After retirement, replacement and name reuse, attempt delayed Host and child writes with old pairs.
 Expect `CONTEXT_STALE` on stale mutations and unchanged survivors, even with one remaining note.
 A reread may be needed. Lock granularity stays open.

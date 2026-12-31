@@ -1,0 +1,23 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-31T07:05:15.805477Z'
+status: completed
+review: challenger-01.yaml
+summary: Worker verified AC-02 and AC-03 against the updated rule drafts. Explicit verified collision reporting holds the affected checkout and caller before child access. Assignment cessation permits a running Host to preview and retire its own named slot while preserving independent delegate stop checks.
+findings:
+- issue: AC-02 promises refusal for a child reporting the Host ID, but the proposed lookup still returns an existing Host binding.
+  evidence: docs/work/proposals/PROP-context-selection/proposal.md:55-64,80-83,133-143 and target-docs.md:25-32. MAT-context-selection-evidence:31-34 acknowledges indistinguishable environments.
+  failure_condition: A child in the same checkout reports an already-bound Host ID. Rejecting only the new bind still exposes the Host note to either shell after the collision was reported.
+  suggested_action: Disable native reads for the affected identity before the child can refresh. Preserve existing data and confirmed recovery. Distinguish bind rejection from subsequent reads and unsupported hosts.
+  resolution: resolved
+  severity: P1
+- issue: The live Host cannot close its own named investigation under the retained previous-caller stop rule.
+  evidence: docs/work/proposals/PROP-context-selection/proposal.md:77-82,91-100,147-154 and target-docs.md:53-54. packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py:78-87,115-120 and docs/reference/development/reference/distribution.md:178-185.
+  failure_condition: The Host running both search and navigation cannot assert its own thread stopped or pass preview and apply for a non-host key.
+  suggested_action: Verify cessation of a specific Host assignment with stored role, owner, assignment and version. Keep independent stop evidence for children. Exercise self-retirement while navigation remains writable.
+  resolution: resolved
+  severity: P1
+checks:
+  rules: PASS 29 checks on proposal, blueprint and evidence
