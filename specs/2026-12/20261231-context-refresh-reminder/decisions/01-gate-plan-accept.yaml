@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-context-refresh-reminder
+by: user
+at: '2026-12-31T08:06:09.674932Z'

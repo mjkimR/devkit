@@ -6,7 +6,7 @@ status: planned
 created_at: 2026-12-31
 depends_on: []
 proposals:
-  - PROP-context-refresh-reminder
+  []
 ---
 
 # [MS-agent-working-context] Keep concurrent work aligned through context loss
