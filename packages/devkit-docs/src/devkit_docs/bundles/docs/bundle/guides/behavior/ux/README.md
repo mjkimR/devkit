@@ -2,7 +2,7 @@
 
 A directory managing what a person sees and operates: one document per screen, modal or panel, with its purpose,
 content, states and interactions. A use case step cites the screen it happens on; each interaction names the step
-it serves. Projects without a user interface leave this directory empty.
+it serves. If the project has no user interface, keep the shared `README.md` and skip UX documents.
 
 ---
 
@@ -13,6 +13,7 @@ UX documents reside in subdirectories partitioned by area, like use cases.
 ```text
 ux/
 ├── README.md
+├── LOCAL.md                   # optional project notes
 └── <area>/                    # e.g., account, checkout
     └── UX-<slug>.md
 ```

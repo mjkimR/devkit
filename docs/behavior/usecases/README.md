@@ -1,4 +1,4 @@
-<!-- devkit-docs managed guide sha256=c8120ffd4fc5f27f9626c507070bf7ba26c26c3b9cc06089ba0fd1c339bad4d5 -->
+<!-- devkit-docs managed guide sha256=71263174986e945c948d23529273ff65147956a3b599644558d7ccd4ffb508ac -->
 > Managed by devkit-docs. Keep project notes in `LOCAL.md` beside this file. Read it when present. Do not edit this guide.
 
 # Use Cases
@@ -15,6 +15,7 @@ Use cases reside in subdirectories partitioned by goal area. The area represents
 ```text
 usecases/
 ├── README.md
+├── LOCAL.md                   # optional project notes
 ├── <area-1>/                  # e.g., onboarding, checkout, operations
 │   └── UC-<slug>.md
 └── <area-2>/
@@ -22,7 +23,8 @@ usecases/
 ```
 
 - File name is `UC-<slug>.md` and frontmatter `id` matches the file stem without sequence numbers.
-- Frontmatter `area` must match the parent directory name. Only `README.md` resides directly under `behavior/usecases/`.
+- Frontmatter `area` must match the parent directory name. Keep use cases in area directories.
+  Reserve the project’s `docs/behavior/usecases/` root for the shared `README.md` and optional `LOCAL.md`.
 - Reuse a matching goal area or create one for the first use case. When moving a use case,
   update `area` and relative links. Keep the `id` unchanged.
 - Conventions are checked by `RULE-id-convention`, and `devkit rules fix` aligns `id`, `area`, and H1 heading token to the path.

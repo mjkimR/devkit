@@ -1,11 +1,11 @@
-<!-- devkit-docs managed guide sha256=f79e1c58f5c7a21217e6f48a8d0f84e258495ab69a87131b47a3a4a3ae531bf1 -->
+<!-- devkit-docs managed guide sha256=84d52a02b5ef39c87dd01aaddc134a89c5e219542ae750662bbd21976467eadc -->
 > Managed by devkit-docs. Keep project notes in `LOCAL.md` beside this file. Read it when present. Do not edit this guide.
 
 # UX Documents
 
 A directory managing what a person sees and operates: one document per screen, modal or panel, with its purpose,
 content, states and interactions. A use case step cites the screen it happens on; each interaction names the step
-it serves. Projects without a user interface leave this directory empty.
+it serves. If the project has no user interface, keep the shared `README.md` and skip UX documents.
 
 ---
 
@@ -16,6 +16,7 @@ UX documents reside in subdirectories partitioned by area, like use cases.
 ```text
 ux/
 ├── README.md
+├── LOCAL.md                   # optional project notes
 └── <area>/                    # e.g., account, checkout
     └── UX-<slug>.md
 ```

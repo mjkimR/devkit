@@ -264,17 +264,19 @@ Compare the planned actions with existing topics. The preset checks paths only.
 uv run --no-sync python -c "from importlib.resources import files; print(files('devkit_docs') / 'bundles/docs/bundle/seed/docs')"
 ```
 
-The project owns the generated files. Check the directory map in `docs/README.md` against actual
-files. Preserve an existing index and link to reused guides. For generation alone, leave project
-content for later and return to the installation route.
+The project owns the starters seeded or copied from the seed tree. These include `docs/README.md`,
+architecture chapters, a glossary and development guides. Sync fills missing starters when the
+optional preset is selected and preserves existing copies. Check the root index against actual
+files and link to reused guides. For generation alone, leave project content for later and return
+to the installation route.
 
 For an approved draft, follow the
 [new repository](install/new-repository.md#draft-the-first-documents) or
 [existing repository](install/existing-repository.md#draft-from-existing-evidence) route.
 
-The skeleton includes architecture chapters, a glossary and development guides. For use cases and
-capabilities it creates directory READMEs. Copy missing documents from `.devkit/managed/docs/templates/`
-using the following paths. Leave the managed originals untouched.
+Both presets supply shared guides for use cases and capabilities. To draft the project documents,
+copy missing files from `.devkit/managed/docs/templates/` using the following paths.
+Leave the managed originals untouched.
 
 | Template | Project file |
 | --- | --- |
@@ -291,9 +293,10 @@ Sync maintains the README in each of these directories under `docs/` for both pr
 - `behavior/capabilities/`, `behavior/usecases/` and `behavior/ux/`
 - `direction/decisions/`, `reference/materials/` and `system/architecture/`
 
-On a new project, commit these guides as generated. Prefer existing project documents.
-Add a sibling `LOCAL.md` only for recurring area guidance that has no other home.
-Link to those notes from `docs/README.md`. Read the notes alongside the guide.
+Keep these six guides as generated. Prefer existing project documents for project details.
+Only these six project directories support an optional sibling `LOCAL.md` for recurring guidance
+that has no other home. If the root index exists, link to those notes from `docs/README.md`.
+Read the notes alongside the guide.
 
 On an existing project, [migrate local additions](MIGRATION.md#shared-documentation-guides)
 before the first sync. After upgrades, review `uv run devkit sync --dry-run` and run
@@ -341,7 +344,9 @@ uv run devkit docs graph query 'MATCH (d:Document) RETURN d.id AS id LIMIT 1'
 - List installed packages, extras, selected bundles, presets, agent targets and the effective development approach.
 - Explain each warning and its impact.
 - Identify the changed project files to commit. Check `pyproject.toml`, `uv.lock`, `.devkit/config.toml`,
-  `.devkit/installation.json`, `.devkit/.gitignore`, `AGENTS.md`, `.gitignore` and any seeded files.
+  `.devkit/installation.json`, `.devkit/.gitignore`, `AGENTS.md` and `.gitignore`.
+  With either docs preset, include the [six shared guides](#maintain-shared-guides) as generated,
+  any project starters and any local notes in the commit list.
 - Give the tested [restore commands](install/existing-repository.md#already-installed), including local
   prerequisites, the dependency group and whether the project tracks its receipt.
 
@@ -372,11 +377,10 @@ upgrade below. Projects using neither can keep development absent.
   Preview new configuration keys with `uv run devkit config template --print`. If the user wants the
   commented defaults added to the shared file, run `uv run devkit config template`. It preserves existing
   lines. Review the effective settings with `uv run devkit config show`.
-- Preview `uv run devkit sync --dry-run`, then run `uv run devkit sync`. Review the receipt, managed
-  block, seeds and [native projections](install/new-repository.md#4-ignore-the-native-projections).
+- Preview `uv run devkit sync --dry-run`. If a shared guide conflicts, [preserve project additions](MIGRATION.md#shared-documentation-guides)
+  and repeat the preview. Run `uv run devkit sync` and review the receipt, managed block,
+  [shared guides](#maintain-shared-guides), starters and [native projections](install/new-repository.md#4-ignore-the-native-projections).
   Finish with [step 5](#step-5-verify-and-report). A fresh clone uses the locked restore instead.
-
-Review the [shared guides](#maintain-shared-guides) and any local notes.
 
 ## Personal checkout preferences
 

@@ -35,12 +35,16 @@ partition must match the date prefix. A feedback file inside a bundle has no dat
 
 ### Living Spec and Roadmap: Capability, Use Case, Architecture, Milestone
 
+Keep shared READMEs in the six project directories managed by `RULE-docs-entrypoint`.
+An optional sibling `LOCAL.md` there needs no ID. This exception does not extend to subdirectories
+or package namespaces.
+
 The ID is the file stem:
 
 | Document | Path | Also required |
 | :--- | :--- | :--- |
 | Capability | `docs/behavior/capabilities/{area}/CAP-{AREA}-{slug}.md` | `{AREA}` upper-case letters and digits; `area: {area}` |
-| Use case | `docs/behavior/usecases/{area}/UC-{slug}.md` | `area: {area}`; only `README.md` directly under `docs/behavior/usecases/` |
+| Use case | `docs/behavior/usecases/{area}/UC-{slug}.md` | `area: {area}` matches the parent directory |
 | Invariant document | `docs/direction/invariants/{area}/INV-{slug}.md` | `area: {area}`; its support, the model included, under `INV-{slug}/` beside it |
 | Architecture | `docs/system/architecture/ARCH-{slug}.md` or `ARCH-{NN}[-{n}]-{slug}.md` | `{NN}` an arc42 chapter, `{n}` a sub-document (1-9) |
 | Milestone | `MS-{slug}.md` under `docs/work/roadmap/` or `docs/packages/<name>/work/roadmap/` of a registered namespace for planned/active; under that docs root's `_archive/work/roadmap/` for done/dropped | no other nesting; an unregistered `docs/packages/<name>/work/roadmap/` is misplaced; a milestone in `work/roadmap/_archive/` is misplaced and excluded from the index |

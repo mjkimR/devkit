@@ -12,6 +12,7 @@ Use cases reside in subdirectories partitioned by goal area. The area represents
 ```text
 usecases/
 ├── README.md
+├── LOCAL.md                   # optional project notes
 ├── <area-1>/                  # e.g., onboarding, checkout, operations
 │   └── UC-<slug>.md
 └── <area-2>/
@@ -19,7 +20,8 @@ usecases/
 ```
 
 - File name is `UC-<slug>.md` and frontmatter `id` matches the file stem without sequence numbers.
-- Frontmatter `area` must match the parent directory name. Only `README.md` resides directly under `behavior/usecases/`.
+- Frontmatter `area` must match the parent directory name. Keep use cases in area directories.
+  Reserve the project’s `docs/behavior/usecases/` root for the shared `README.md` and optional `LOCAL.md`.
 - Reuse a matching goal area or create one for the first use case. When moving a use case,
   update `area` and relative links. Keep the `id` unchanged.
 - Conventions are checked by `RULE-id-convention`, and `devkit rules fix` aligns `id`, `area`, and H1 heading token to the path.

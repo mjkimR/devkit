@@ -74,3 +74,12 @@ def test_directory_anchor_review_keeps_cap_uc_and_design_boundaries_distinct() -
     assert "For CAP/UC, use a directory" in text and "owns the whole package" in text
     assert "For DESIGN, use a directory when it bounds the described mechanism" in text
     assert "excluding unrelated shared directories" in text
+
+
+@pytest.mark.contract("CAP-DOCS-docs-bundle#shared-area-guides", "CAP-DOCS-docs-bundle#project-notes")
+def test_brownfield_adoption_preserves_current_documentation() -> None:
+    adoption = (BUNDLE / "playbooks/brownfield-adoption/SKILL.md").read_text()
+    before_install, command, _ = adoption.partition("uv run devkit add development\n")
+    assert command and "LOCAL.md" in before_install
+    assert "docs/README.md" in adoption
+    assert "/tmp/legacy.txt" not in adoption
