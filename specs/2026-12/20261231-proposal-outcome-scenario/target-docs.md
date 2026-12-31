@@ -2,7 +2,7 @@
 id: PROP-proposal-outcome-scenario-target
 title: Target Living Spec Structure for PROP-proposal-outcome-scenario
 status: draft
-proposal: PROP-proposal-outcome-scenario
+proposal: SPEC-proposal-outcome-scenario
 created_at: 2026-12-31
 targets:
   - file: docs/behavior/capabilities/delivery/CAP-DLV-proposal-planning.md
