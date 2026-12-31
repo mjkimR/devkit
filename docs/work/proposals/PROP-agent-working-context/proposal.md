@@ -63,6 +63,10 @@ instructions and its own progress.
 4. Verify the original request and authoritative workflow evidence before acting. Notes grant no approvals.
    Retire the assignment binding on completion or replacement. A reused thread cannot inherit old work.
 
+Keep checkpoint validation and updates independent of CLI argument parsing. A future devkit operation
+should be able to update selected facts through the same assignment checks while preserving unrelated
+agent notes. Only explicit checkpoint commands initiate these updates in this draft.
+
 ### After an unexpected exit
 
 Reuse the ordinary resume path. A returning Host with a valid binding can refresh directly. In a new thread,
