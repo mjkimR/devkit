@@ -84,7 +84,7 @@ handoff can therefore have different recovery costs. See proposal `proposal.md:1
    that loss preserved the assumption that the caller still had the task and scope. The conditional
    success scenario and unconditional refusal scenario could coexist without demonstrating ordinary
    recovery on a live host. Pending live evaluation remained a real obligation.
-4. **The test verified its stated boundary.** It proved that a supplied confirmation could return a
+4. **The test covered its stated boundary.** It checked that a supplied confirmation returned a
    correction while excluding sibling data. Prepared inputs hid the earlier discovery problem from
    that test. Passing it could not establish a complete recovery experience.
 
@@ -125,3 +125,75 @@ For possible downstream effects, compare `docs/work/proposals/PROP-context-selec
 and `docs/work/proposals/PROP-context-refresh-reminder/proposal.md:44–52` at `6f8262dab`.
 Both sketches rely on useful manual recovery. A reminder can address forgetting the command while
 leaving missing inputs unresolved. These are design dependencies to check, not observed failures.
+
+## Planning replay at `de25e7293`
+
+I followed the checks at `c2feda1cf` on paper. The code and test above supply the conditions.
+I did not run a host or the historical test suite. The later Development revision
+`fab511797` contains `SPEC-agent-working-context`. It was outside the historical replay.
+
+**Withhold the prepared proof.** A Host with only its checkout, stable thread and general guidance
+can identify its Git paths and thread. Even knowing that its slot is `host`, it lacks the original
+task evidence, current request and scope. Bare refresh stops before lookup. Explicit refresh
+cannot reach the correction without those facts. Refusal protects the note. The Host still cannot
+learn the instruction to leave the index alone from that note.
+
+**Restore only a reachable source.** Suppose an authorized current handoff is available outside
+the note. On each recovery the Host retrieves it, checks the request and assignment, and supplies
+confirmation. The fixture checks the remaining read, including the corrected next action.
+A delegate can obtain a fresh brief from its Host if reachable. Neither route proves automatic
+recovery. The one-time binding cannot establish that the same actor still owns the assignment.
+A stale brief on a reused thread fails the independent check. A read leaves SDD or Adaptive
+continuation and generation and revision checks on writes intact.
+
+**Control.** Starting with the run URL, I followed the read-only page to the report lookup.
+Without the ID on the page or elsewhere accessible, the lookup requires opening the report first.
+Supplying a known ID tests the fetch. Rejecting invalid IDs tests the guard. Neither finds the ID.
+With the ID visible on the page, the collaborator copies it once per lookup and reads the report
+under existing permissions. No further design decision is needed.
+
+### What would have changed before approval
+
+At `76a6293c2` the reviewer could close the stopped-writer and lost-receipt finding on its own
+evidence. A separate finding would remain for the original start. Removing the receipt requirement
+still leaves the Host unable to recover the correction when the task evidence disappears. A reviewer
+would request a reachable source for that caller or identify the narrower supported case. The
+historical P3 addressed documentation in Development. That grade settles no Planning judgment.
+Apply existing severity to the actual consequence. An untried route remains unverified.
+
+An example for the existing question round if no in-scope fix restores the intended result follows.
+
+> The goal was to recover the correction after forgetting the task ID. The proposed route works
+> when a current handoff survives and the Host can check it again on each recovery. With only the
+> checkout and thread, the note stays private and the correction remains unavailable. Thread reuse
+> makes the current assignment uncertain. Should we retain the original goal and seek a supported
+> route, or limit recovery to callers with independent confirmation?
+
+Keep the purpose until the user decides. Show the surviving conditions, cost and any unverified
+route with the purpose and findings at acceptance. This example makes no claim about what a
+particular approver saw or decided.
+
+### How short can the prompts be?
+
+The existing general questions permit a reviewer to start with the confirmed read or a valid
+report ID. Asking only whether the example succeeds still allows both shortcuts. I tried the two
+prompts in the blueprint against both pairs above. Removing the unavailable input exposed both
+gaps. Tracing the source admitted both positive controls and separated the recurring lookup from
+initial setup. A longer checklist of every field, environment and failure mode changed neither
+judgment. This is a worked comparison, with no estimate of how often reviewers would miss a gap.
+
+I also ran `carry_proposal_body` and `ensure_ac_ids` in memory on this proposal's original
+acceptance section using `packages/devkit-development/src/devkit_spec/features/proposals/services/body.py`
+at `de25e7293`. The three IDs and trimmed scenario text matched exactly. The purpose went to the
+problem statement. No handoff command ran. A mixed non-goals and acceptance heading would place
+the example in the carried contract instead. Keep the decisive condition under Acceptance Criteria.
+
+### Later documentation check
+
+At `2b09484d1`, `SPEC-agent-working-context` recorded the P3 as resolved in
+`envelopes/reverify-01.yaml:22–26`. The distribution reference at
+`docs/reference/development/reference/distribution.md:143–159` separates Git and shell values
+from evidence a handoff must supply. It explicitly tells a Host that the note cannot supply its
+forgotten task ID. This closes the documentation gap. The confirmed read still relies on that
+external source. The same revision of the selection and reminder drafts changed the dependency
+references only. An overview needs a verified route and a reminder supplies no assignment evidence.

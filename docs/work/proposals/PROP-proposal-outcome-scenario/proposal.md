@@ -2,7 +2,7 @@
 id: PROP-proposal-outcome-scenario
 title: Check a proposal’s purpose from the caller’s starting point
 summary: Trace one realistic path from the caller’s available inputs to the promised result. Identify when a design moves the burden back to the caller or leaves no supported way to succeed.
-status: draft
+status: accepted
 created_at: 2026-12-31
 target_area: delivery/
 priority: medium
@@ -43,48 +43,54 @@ checks whether delivery would help its intended users
 important prerequisite has been met. Starting one step earlier should expose that dependency while
 the design is still cheap to change.
 
-## 2. Technical Spike Questions
+## 2. Technical Spike Results
 
-- Can an existing acceptance scenario carry the caller's starting conditions through handoff without
-  extra fields or repeated prose? Try the recovery case and one unrelated example below.
-- Which missing prerequisites change the promised result, and which are ordinary setup already
-  available to the caller? Compare cases with and without an independent source for the same input.
+The existing handoff preserves a starting condition written in an acceptance scenario.
+Planning ran the body conversion on this proposal and compared all three scenarios and IDs.
+A condition left only in design notes would stay in notes. See `CAP-DLV-proposal-handoff` §4.2
+and the replay in `MAT-proposal-outcome-scenario`.
+
+The source matters more than the number of fields. The returning Host can derive the checkout.
+It cannot derive the original request from a thread ID. A read-only collaborator can use a report
+ID shown on the build page. An ID found only inside the desired report blocks the lookup.
 
 ## 3. Proposed Design & Impact
 
-### Follow one representative use from the request
+### Start one step before the prepared example
 
-When success depends on what a caller knows, can access or can do, keep the decisive starting condition
-next to the problem in the draft. Mark inferred parts of the purpose under the existing `Assumed:`
-convention. Reuse an example from the request when available. At Planning, make that example an
-acceptance scenario or point to one already covering it. A sentence can suffice.
+Use the request to identify the condition that makes the improvement valuable. Keep inferred
+conditions distinct from the requester's commitments. For example, forgetting the task ID motivated
+the recovery request. Losing all independent assignment evidence as well tests its limits.
 
-> After the agent loses the task ID and scope, what can it still use to recover the latest correction
-> before its next action? A current handoff may supply them. Show who has it and when.
+In Planning, reuse one acceptance scenario when the outcome depends on information, access or
+ability that the caller could lack. Keep that starting condition in the scenario. Before collecting
+questions, trace the path to the first useful result. Where does the caller get each disputed input
+at the point of use? A test that supplies it establishes only the later steps. A safe refusal can
+prove isolation while leaving the requested recovery unresolved.
 
-Trace the first useful result from that starting point. For each consequential new prerequisite,
-identify a source the caller can reach at that step. Check setup once, work repeated on every use
-and exceptional recovery separately. Keep safeguards tied to the failure they prevent. A private
-read may need identity checks even when a later write has its own authorization check.
+If a fallback becomes routine, compare its repeated cost and result with the intended improvement.
+Separate one-time setup and exceptional recovery. If the last route disappears, try a simpler
+alternative under the same constraints. Fix what lies within the assignment. If a different purpose
+is needed, keep the original and use the existing question round under
+`CAP-DLV-proposal-planning#purpose-change`. Leave the user in control of any narrower outcome.
 
-### Revisit a design when evidence changes its value
+When a Challenger participates, independently remove prepared inputs the caller could lack.
+After a fix the author checks both the original scenario and the case the fix addressed.
+Keep the final purpose comparison at every effort, including turns without a Challenger.
 
-If the last viable route disappears, a fallback becomes the ordinary route or the caller must now
-reconstruct the desired output, compare a simpler or narrower option against the same scenario.
-Report what each option delivers, who supplies missing information and any recurring burden.
-A conditional route with no demonstrated environment stays unverified. A safe refusal is evidence
-for protection. Record whether the original outcome remains reachable separately.
+### Planning decision
 
-Fix a reversible choice within scope. If the promised improvement must change, use the existing
-purpose-change question with the old outcome, proposed outcome and reason
-(`CAP-DLV-proposal-planning#purpose-change`). Preserve decisions already made by the user.
+I compared two changes to the existing purpose guidance.
 
-### Reuse the same example during review
+| Option | Effect on the replay | Maintenance |
+| --- | --- | --- |
+| Minimal change, ask only the author where the input comes from | Exposes the initial gap. A review can still close the lost-receipt case without testing the original loss. | One instruction, reversible locally. |
+| Selected structure, one scenario and a short challenge to its assumptions | Author and reviewer can each identify the gap. The same scenario reaches Development. | Two role-specific prompts use one example. No duplicate procedure or new record. |
 
-When a Challenger participates, try the scenario without the author's prepared inputs. After a
-proposed fix, replay the original loss as well as the newly fixed case. The Planning author makes
-the same comparison at every effort. Carry the scenario into Development through the ordinary
-acceptance criteria. A test that starts after the disputed step can still verify the rest of the path.
+The second option addresses the missed comparison at `76a6293c2`. The added review effort serves
+the existing discretion and attention priorities in `ADR-delegated-work-control` §4. The author
+chooses how to establish a source. The reviewer checks that choice independently. The comparison
+in `MAT-proposal-outcome-scenario` explains why a longer procedure adds no distinction in either case.
 
 ## Non-Goals
 
@@ -104,11 +110,14 @@ on demand and need not be read on unrelated work.
 
 ### [AC-01] Identify the missing step in recovery
 
-Start with only the checkout, native thread and general instructions. Remove the task ID, scope and
-receipt. With no verified assignment channel, identify the missing independent source before crediting
-recovery. Keep private notes withheld. Repeat with a reachable, authorized handoff supplying the
-missing facts. Credit the explicit route for that case and state its recurring cost. Losing only
-the receipt must not stand in for losing the task ID.
+A returning Host has a checkout, stable native thread and general instructions. It lost the task ID,
+assignment details including exact scope, and receipt. The latest private correction says to leave
+the index untouched. With no independent source, identify what prevents the first read. Withhold
+private notes and count the refusal only as protection. Repeat with an accessible, current,
+authorized handoff supplying all missing facts. Credit that explicit route and state who verifies
+the handoff on each recovery. Removing only the receipt must leave the original loss unproven.
+Keep protection against reassignment, sibling disclosure and stale writes in both cases.
+Reading the correction grants no authority to resume work.
 
 ### [AC-02] Apply the same reasoning outside recovery
 
@@ -119,8 +128,18 @@ that route without requesting broader permissions or another review.
 
 ### [AC-03] Preserve the outcome through the existing workflow
 
-Exercise author-only Planning and a Challenger review. In both, a fixture that supplies the missing
-input must leave the first step unproven. Recheck a fix against the starting conditions. Follow the
-example into the handed-off acceptance criteria without adding a required field. When every route
-would narrow the agreed outcome, present the difference through the existing question round.
-An ordinary edit whose inputs are already available needs no additional artifact or user question.
+Before editing the two prompts, read `global/intent/agent-autonomy` and
+`global/intent/human-interaction`, Priority and Left open, and `ADR-delegated-work-control` §4.
+Extra checking effort is acceptable to preserve the user's result. Leave methods and presentation
+open. Keep direct acceptance, Adaptive discretion and existing approvals unchanged.
+
+Exercise author-only Planning and a Challenger review on AC-01 and AC-02. Compare each judgment
+with the replay in `MAT-proposal-outcome-scenario`. Supply the disputed input in a fixture, then
+remove it. Check a proposed fix against the original loss and the narrower case it fixes.
+Verify the carried acceptance text and IDs with the existing body conversion.
+
+If the only supported result is narrower, keep the purpose and show the user the old result,
+proposed result and reason in the existing question round before acceptance. Check
+`CAP-DLV-proposal-planning#purpose-change` and `CAP-DLV-proposal-planning#purpose-shown-at-acceptance`.
+If an authorized source restores the agreed result, the agent can choose that method within scope.
+An ordinary edit with all inputs available needs no additional artifact or user question.
