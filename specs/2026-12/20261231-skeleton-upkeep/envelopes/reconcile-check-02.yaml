@@ -1,0 +1,13 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T00:08:09.776985Z'
+status: completed
+summary: Host rechecked all five targets and closes reconcile-check-01. DESIGN-starter-origins documents the ledger and receipt, digest derivation, precedence and the tested example.
+findings: []
+checks: {}
+diff_scope:
+  base: 7193a2b38544ca0b4eaba3d710192358896de1de
+  head: 5f7039b39dd1dabfbc884bc4dc9497ed5aa84c69
+activity_effort: medium

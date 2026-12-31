@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-skeleton-upkeep
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/documents/CAP-DOCS-docs-bundle.md
     resolution: modified

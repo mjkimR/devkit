@@ -2,7 +2,7 @@
 id: SPEC-skeleton-upkeep
 title: Restore missing documentation and compare installed seeds safely
 summary: Detect missing entry points and changed upstream defaults offline while preserving project-owned files.
-status: in-progress
+status: completed
 created: 2026-12-31
 related_capabilities: [CAP-DOCS-docs-bundle, CAP-DIST-workspace-ownership, CAP-DIST-sync-and-transactions]
 related_usecases: []
