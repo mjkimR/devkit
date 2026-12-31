@@ -26,7 +26,7 @@
 5. For Knowledge, browse topics with `uv run devkit docs knowledge`.
    Compare senses with `uv run devkit docs terms <spelling>`.
    Find unlinked explanations with
-   `uv run devkit docs search "<symptom>" --query "<neutral paraphrase>" --kind knowledge --limit 5`.
+   `uv run devkit docs search "<neutral English rewrite>" --query "<distinct English alternative>" --kind knowledge --limit 5 --explain`.
    Verify the evidence at `uv run devkit docs show <address>`.
    Before moving a claim, check every page of `uv run devkit docs refs <address> --direction in`.
    Hold the move unless all current citations can be repaired together.

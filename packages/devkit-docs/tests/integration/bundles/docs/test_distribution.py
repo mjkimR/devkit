@@ -252,21 +252,47 @@ def test_installed_symptom_and_both_senses_before_topic(atlas: Path) -> None:
         "only on explicit user request",
         "workflow explicitly enables automatic curation",
     )
+    assert_rule(
+        context["constitution"], "knowledge-usage", "before `rg`, grep or listing files", "--kind knowledge", "metadata"
+    )
+    assert_rule(context["constitution"], "prior observations or experiments", "this repository alone", "current state")
     usage = instructions["knowledge-usage"].read_text()
+    assert_rule(usage, "even for an English report", "neutral English rewrite", "distinct English alternative")
+    assert_rule(usage, "different terms", "same question", "omit the original report by default")
+    assert_rule(
+        usage, "only when exact wording helps", "disclosure is permitted", "original fragment", "another `--query`"
+    )
+    assert_rule(usage, "exact error", "proper name", "registered local term", "keep private details local")
+    assert_rule(usage, "known Knowledge address", "docs show", "before `rg`, grep or listing files")
+    assert_rule(usage, "direct check of current state", "installed version", "go directly to local evidence")
+    assert_rule(usage, "repository-only assignment", "prior observations or experiments", "before scanning logs")
+    assert_rule(usage, "unavailable or still empty", "gap", "permitted independent work")
     assert_rule(usage, "lookup read-only", "verify a correction", "write access", "knowledge-writing")
     example = dedent(usage.split("```sh\n")[1].split("```")[0]).replace("\\\n", " ")
     search, both = (shlex.split(line)[4:] for line in example.strip().splitlines())
     assert search == [
         "search",
-        "여백을 자르면 발이 흔들린다",
-        "--query",
         "character feet shift after trimming transparent sprite margins",
+        "--query",
+        "how to keep animation frames aligned when cropping sprites",
         "--kind",
         "knowledge",
         "--limit",
         "5",
         "--explain",
     ]
+    cue = next(item for item in context["constitution"].split("`") if item.startswith("uv run devkit docs search"))
+    rewrite, alternative = search[1], search[3]
+    filled = cue.replace("<neutral English rewrite>", rewrite).replace("<distinct English alternative>", alternative)
+    assert shlex.split(filled)[4:] == search
+    fragment = shlex.split(next(item for item in usage.split("`") if item.startswith("--query ")))
+    assert fragment == ["--query", "발 고정점"]
+    default = _docs(atlas, *search)
+    assert [row["query"] for row in default["queries"]] == [rewrite, alternative]
+    assert [row["vote"] for row in default["queries"]] == [1, 2]
+    extra = _docs(atlas, *search, *fragment)
+    assert [row["query"] for row in extra["queries"]] == [rewrite, alternative, fragment[1]]
+    assert [row["vote"] for row in extra["queries"]] == [1, 2, 3]
     assert both == ["terms", "pivot"]
     pages = [[row["address"] for row in _docs(atlas, *search)["hits"]] for _ in range(2)]
     assert pages[0] == pages[1] and len(pages[0]) == len(set(pages[0])) <= 5
@@ -319,7 +345,15 @@ def test_corrected_claim_from_fresh_consumer_commit(atlas: Path) -> None:
     assert "KN-trim" in {item["address"] for item in hits}
     shown = invoke(atlas, "docs", "show", "KN-trim").stdout
     assert "in pixels for v1" in shown and "For v2 multiply" in shown
-    (report,) = _docs(atlas, "resolve", "MAT-atlas")["documents"]
+    usage = (atlas / ".devkit/managed/docs/instructions/knowledge-usage.md").read_text()
+    command = next(item for item in usage.split("`") if item.startswith("uv run devkit docs resolve"))
+    assert shlex.split(command) == ["uv", "run", "devkit", "docs", "resolve", "<address>", "MAT-example"]
+    assert "Evidence: `MAT-atlas` | Placement | 2" in shown
+    args = shlex.split(command.replace("<address>", "KN-trim").replace("MAT-example", "MAT-atlas"))
+    finding, report = _docs(atlas, *args[4:])["documents"]
+    assert finding["path"] == page.relative_to(atlas).as_posix()
+    assert report["path"] == "docs/reference/materials/atlas.md"
+    assert _docs(atlas, "resolve", "MAT-atlas")["documents"] == [report]
     assert "samples.txt" in _git(atlas, "show", "HEAD:" + report["path"])
     samples = _git(atlas, "show", "HEAD:docs/reference/materials/samples.txt")
     assert "v1 offset in pixels: 4" in samples and "v2 offset in frame widths: 0.25 for width 16" in samples
@@ -341,11 +375,28 @@ def test_distinguish_empty_missing_and_duplicate_senses(atlas: Path) -> None:
 @pytest.mark.contract("CAP-DOCS-docs-bundle#source-applicability")
 @pytest.mark.contract("CAP-DOCS-docs-bundle#evidence-gaps")
 @pytest.mark.contract("CAP-DOCS-docs-bundle#knowledge-placement")
+@pytest.mark.contract("CAP-DOCS-docs-bundle#effectiveness-claims")
+@pytest.mark.contract("CAP-DOCS-docs-bundle#transfer-to-the-task")
 def test_installed_citation_and_repair_limits(atlas: Path) -> None:
     folder = atlas / ".devkit/managed/docs/instructions"
     usage = (folder / "knowledge-usage.md").read_text()
     writing = (folder / "knowledge-writing.md").read_text()
+    template = (folder.parent / "templates/knowledge.md").read_text()
+    for prompt in (template, writing):
+        assert_rule(prompt, "benefit", "harm", "comparative advantage", "beside the claim", "how strongly")
+        assert_rule(prompt, "conditions", "comparison is missing")
+    assert_rule(writing, "definition", "requirement", "feasibility", "improvement needs a comparison")
+    assert_rule(writing, "alternative actually tested", "observed outcomes", "costs", "harms")
+    assert_rule(writing, "unmeasured", "no difference", "contrary results", "evidence and limits", "disagreement")
+    assert_rule(writing, "one passage", "support and limits match")
+    assert_rule(usage, "intended outcome", "fixed constraints", "available alternative", "goal is unknown")
+    assert_rule(usage, "workload", "duration", "baseline", "measures", "costs", "missing comparison")
+    assert_rule(usage, "task response", "transfer", "observations", "predictions", "unchecked assumptions")
+    assert_rule(usage, "smallest comparison", "no permission to run", "adoption", "project owner")
+    assert_rule(usage, "delegation is required", "assignment size", "decisions lost", "context duplicated")
     assert_rule(usage, "internal and external findings", "read permissions")
+    assert_rule(usage, "exact page or entry address", "same call", "parse memo writes even on errors")
+    assert_rule(usage, "Material alone", "ordinary transient parse memo", "locations only", "read the cited passage")
     assert_rule(usage, "project choices", "owner metadata")
     assert_rule(writing, "without judging necessity or reuse", "internal or external findings", "team benchmark")
     assert_rule(writing, "verify each claim", "project adoption decisions with their owners")

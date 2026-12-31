@@ -2,8 +2,15 @@
 
 The inventory is independent of discovery. One digest covers the full normalized
 file, including text outside an anchor. Trigger anchors localize a stale mapping.
-After reviewing a diff, update only the affected cases, anchors and lines in
-context_spans.tsv. Re-run the wheel check and model. No automatic acceptance.
+Review the mapping for every changed passage. Update only affected cases and
+anchors. Refresh the affected hashes in context_spans.tsv. Run the source and
+installed wheel checks even for wording changes. Never accept a new hash without review.
+
+Rerun TLC only when a model input or modeled behavior changes. Update the model
+first if the behavior changes. Inputs include the .tla and .cfg files, the covered
+invariant rules and Subject, the manifest's model list and run entries, and the
+checker's pinned version and SHA-256. Wording alone with unchanged inputs and
+modeled behavior needs no TLC rerun.
 """
 
 from __future__ import annotations
@@ -53,6 +60,7 @@ CUES = {
         ),
         ("Never switch approaches on a default change", "Repair Handoff"),
         ("before starting or delegating an optional experiment", METHOD),
+        ("direct checks of current state", METHOD),
         ("only on explicit user request", METHOD + " Skill Plain Planning Handoff"),
         ("leaves a question open about an internal or external finding", METHOD + " Typo Scout Handoff"),
     ),
@@ -72,6 +80,7 @@ CUES = {
         ("Even on retry, use no keyword or embedding search", "Scout Resume Typo"),
         ("If the brief settles the question", METHOD),
         ("go directly to local evidence", "Local"),
+        ("For an unresolved reusable finding", METHOD),
     ),
     "docs/instructions/knowledge-writing.md": (
         ("If access or write scope falls short", "Skill Plain Planning Handoff"),
@@ -135,7 +144,10 @@ CUES = {
     "essential/subagents/implementer.md": ((HANDOFF, "Delegate Implementer"),),
     "essential/subagents/role-worker.md": ((HANDOFF, "Planner"),),
     "essential/subagents/reviewer.md": ((HANDOFF, "Nested NestedLoss"),),
-    "essential/subagents/scout.md": ((HANDOFF, "Scout"),),
+    "essential/subagents/scout.md": (
+        (HANDOFF, "Scout"),
+        ("Respect any separate role file's read limits and early return", "Scout"),
+    ),
     "essential/subagents/moonshot-designer.md": (("Read no repository content", "Brief"),),
     "contract/CAP-HARN-agent-guidance": (
         ("before the action it governs", "Skill Plain"),

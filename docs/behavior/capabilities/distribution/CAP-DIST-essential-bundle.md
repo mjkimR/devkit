@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-essential-bundle
 title: Essential Bundle
-summary: "The essential bundle defines presets, generic subagent placement, orchestration and user-invoked skills including optional skill learning, Knowledge curation on request and selective documentation review. Subagent projection, role contracts and code sweep behavior belong elsewhere."
+summary: "The essential bundle defines presets, generic subagent placement, orchestration and opt-in skills for learning, Knowledge curation on request and documentation review with separate fixes and decisions. Subagent projection, role contracts and code sweep behavior belong elsewhere."
 area: distribution
 status: active
 entrypoints:
@@ -430,9 +430,10 @@ The repository provider owns the generated skill. The conditional setup rule als
 
 ### Selective documentation review
 
-87. **Documentation review entry**: Only on explicit invocation, `kit-docs-enrich` MUST review the supplied
-    focus or one consequential path by default, disclosing the scope left unchecked.
-    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py` (invocation).
+87. **Documentation review entry**: Only on explicit invocation, `kit-docs-enrich` MUST start a selected focus
+    immediately, limiting discovery to necessary sources and disclosing unchecked scope.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+   Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
 88. **Reader evidence**: The skill MUST distinguish missing answers, discovery problems, stale guidance and
     unresolved evidence by checking the reader's entry, mode, filters and applicable sources.
 89. **Human choices**: The skill MUST propose Intent only for an attributable human choice covering later cases
@@ -441,45 +442,60 @@ The repository provider owns the generated skill. The conditional setup rule als
     separate from raw observations and adoption decisions.
 91. **Proposal challenge**: The skill MUST challenge concrete proposals with a separate read-only reviewer
     where permitted and available, otherwise disclosing the limitation and performing a second pass itself.
-92. **Useful changes**: By default the skill MUST offer at most five ranked groups of minimal changes, each
-    with the reader question, risk, source, destination and wording, stopping when none justify maintenance.
+92. **Useful changes**: By default the skill MUST present up to five ranked groups in total, separating
+    individually selectable verified fixes with destinations from open questions with each distinct option's
+    scope and consequence and a recommendation where supported.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+   Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
 93. **Edit authority**: The skill MUST leave files untouched without selection or prior authorization covering
     the change under the project workflow.
 94. **Evidence refresh**: Before editing, the skill MUST recheck the sources, target and authority, preserving
     the governing contract when the implementation is wrong.
 95. **Reader verification**: After editing, the skill MUST report checks and the outcome of repeating the lookup
     from the reader's entry with different wording and the original mode and filters.
+96. **Unclear review focus**: WHEN invoked without a clear focus, the skill MUST wait for the user's choice
+    after asking once in one line with a reasoned recommendation before deep discovery.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+   Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
+97. **Review detail**: WHEN asked about an item, the skill MUST provide its reader question, lookup trace,
+    risk, exact source locations and proposed wording within disclosure limits.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+   Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
+98. **Empty documentation review**: WHEN nothing merits upkeep, the skill MUST stop after a brief result
+    stating the checked scope and any material limitations.
+    Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
+   Entrypoints: `bundles/devkit-essential/src/devkit_essential/bundles/essential/bundle/skills/kit-docs-enrich/SKILL.md`
 
 ### Skill creation and learning
 
-96. **Step evidence**: `kit-skillify` MUST distinguish observations, requests and inferred assumptions, marking
+99. **Step evidence**: `kit-skillify` MUST distinguish observations, requests and inferred assumptions, marking
     a step verified only with its conditions, passing check and observed result, otherwise unverified with
     prerequisites, verification method and observable pass condition.
-97. **Execution authority**: Both skills MUST leave untried work unexecuted without separate authority to run it.
-98. **Learning choice**: WHEN creating a skill without a prior explicit choice, after any main work and checks
+100. **Execution authority**: Both skills MUST leave untried work unexecuted without separate authority to run it.
+101. **Learning choice**: WHEN creating a skill without a prior explicit choice, after any main work and checks
     and before writing, `kit-skillify` MUST ask once about review, possible Knowledge additions and proposals,
     stating the OFF default.
-99. **Recommendation**: WHEN asking about a skill where heuristics, local judgment, trial and error, unverified
+102. **Recommendation**: WHEN asking about a skill where heuristics, local judgment, trial and error, unverified
     steps or changing conditions make review useful, `kit-skillify` MUST briefly recommend ON with a specific reason.
-100. **Saved choice**: `kit-skillify` MUST include review instructions and their call in a new skill only for
+103. **Saved choice**: `kit-skillify` MUST include review instructions and their call in a new skill only for
      explicit ON and omit them otherwise.
-101. **Existing skills**: Upgrading `kit-skillify` MUST leave existing skills unchanged.
-102. **Later choice**: Both skills MUST follow the existing skill's instructions without a learning prompt
+104. **Existing skills**: Upgrading `kit-skillify` MUST leave existing skills unchanged.
+105. **Later choice**: Both skills MUST follow the existing skill's instructions without a learning prompt
      on reuse or execution, changing the choice only through an approved source edit.
-103. **Learning off**: WHILE learning is off, both skills MUST skip automatic review, its Knowledge writes and
+106. **Learning off**: WHILE learning is off, both skills MUST skip automatic review, its Knowledge writes and
      its proposals at creation and use, including through ordinary curation, preserving requested maintenance.
-104. **Skillify permissions**: Both skills MUST supply only read permissions to Knowledge lookup and only
+107. **Skillify permissions**: Both skills MUST supply only read permissions to Knowledge lookup and only
      existing scoped curation authority to enabled review after work and checks.
-105. **Unverified proposals**: Both skills MUST keep proposed steps and assumptions out of Knowledge
+108. **Unverified proposals**: Both skills MUST keep proposed steps and assumptions out of Knowledge
      until verified with supporting evidence.
      Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 
 ### Knowledge on request
 
-106. **Knowledge entry**: Only on explicit invocation, `kit-knowledge` MUST use experience from the current
+109. **Knowledge entry**: Only on explicit invocation, `kit-knowledge` MUST use experience from the current
      conversation or user-designated Materials to curate findings under `CAP-DOCS-docs-bundle#knowledge-cue`
      within existing project authority, even when installed globally.
-107. **Knowledge support**: IF docs support or citable evidence is missing, THEN `kit-knowledge` MUST report
+110. **Knowledge support**: IF docs support or citable evidence is missing, THEN `kit-knowledge` MUST report
      the gap without editing Knowledge.
      Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 
@@ -515,9 +531,16 @@ The skill can create, supplement or correct a finding. Conversation alone suppli
 Selecting the preset enables no automatic curation.
 
 Invoke `/kit-docs-enrich [focus]` or `$kit-docs-enrich [focus]` in Codex.
-An area, path or question narrows the review. The numbered proposals support individual selection.
-The conversation keeps significant unresolved leads separate. No project documents or tools are required.
-Projects with devkit docs use the skill's conditional structured lookup guide.
+Choose a kind such as Intent or Knowledge, drift, an area, path or question, or combine them.
+A deliberate broad pass samples one consequential path. With no clear focus, choose once before the review starts.
+The skill works without project documents or tools. Projects with devkit docs use the conditional lookup guide.
+A Knowledge focus requests lookup only (`CAP-DOCS-docs-bundle#knowledge-cue`).
+
+The reply gives scope and counts, short numbered fixes and questions requiring judgment.
+Pending decisions stay visible even when fixes rank higher. The reply notes omitted groups and material limits,
+including what missing evidence prevents checking. Ask for details by item without authorizing edits.
+“Apply all” selects only the displayed fixes. Include or exclude individual numbers even within a group.
+Answering a question selects no fixes. A prior grant covers only matching edits under the project workflow.
 
 Invoke `/kit-skillify` or `$kit-skillify` on Codex with the current task, a named focus, requirements or both
 experience and additions. A global creator still writes only to the repository source.

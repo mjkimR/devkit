@@ -1,0 +1,20 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T15:03:20.747341Z'
+status: completed
+summary: Completed focused review entry, selectable fixes, separate human decisions and on-demand evidence. Updated the README, five capability rules and tests. No tracked sync outputs or scope extensions. Low self-review and reconciliation passed. Integration remains with the Host.
+findings: []
+unverified_areas:
+- No live model invocation or timing measurement.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 6609e864187a15dd97fc262f7c15927455416863 --tier all -- -n 4 (368 passed at 1a41a901c6f97a2ae6c315292ffa715088d09d9c)
+  build: PASS just check, uv run devkit sync and uv run devkit sync --check
+  lint: PASS just lint-check, uv run devkit rules check --staged, uv run devkit rules check --phase hygiene on the skill
+  outcome: PASS six text walkthroughs. Planning baseline required seven details per fix, now change and destination by number. An unclear focus now gets one question.
+diff_scope:
+  base: 27e4c92b681ebcab442d3ceb7a337ff5df5b4e3e
+  head: 7e8e3f658e4202840754a3517582b2b409d40d2d
+activity_effort: low

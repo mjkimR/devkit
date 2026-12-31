@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T15:00:57.885211Z'
+status: completed
+summary: Low self-verification against the committed skill, README, tests and blueprint confirmed all five rules, retained safeguards, the six scenario walkthroughs and bounded design, domain and operations impact. Corrected the rule entrypoint annotations and confirmed all five direct links.
+findings: []
+checks:
+  rules: PASS uv run devkit rules check --staged
+  entrypoints: PASS devkit spec entrypoints derive and devkit docs show for all five rules, each linked to a contract test and the skill itself
+diff_scope:
+  base: 27e4c92b681ebcab442d3ceb7a337ff5df5b4e3e
+  head: 1a41a901c6f97a2ae6c315292ffa715088d09d9c

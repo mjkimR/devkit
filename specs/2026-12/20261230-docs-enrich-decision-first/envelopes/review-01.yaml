@@ -1,0 +1,21 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-30T14:57:31.213496Z'
+status: completed
+summary: Low self-review of the approved six scenarios and task 1.1 found a duplicated trigger in AC-02. The shipped guidance and README meet the agreed behavior. No checks were loosened.
+findings:
+- issue: AC-02 repeats the invocation trigger mid-sentence.
+  evidence: specs/2026-12/20261230-docs-enrich-decision-first/spec.md:52
+  failure_condition: Reading the expected result interrupts the five-group limit with a second When clause.
+  suggested_action: Remove the redundant trigger and keep every expected result. Align the AC-04 Then line.
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS just test-affected --base 6609e864187a15dd97fc262f7c15927455416863 --tier all -- -n 4 (368 passed, 22 paths)
+  lint: PASS just lint-check, just check, uv run devkit rules check --ci --base 6609e864187a15dd97fc262f7c15927455416863
+  scenarios: PASS text walkthrough AC-01 to AC-06. Mixed review gives two fixes, one defect and one question. Four fixes leave room for a lower-ranked question and one omission. Details expand only 2. Each exception states consequences, with no question for settled choices. Selection gives none, both, first, second or none. Prior grants stay scoped through refresh and lookup. Standalone empty reviews preserve limitations. Both invocations distinguish clear and unclear focus, with Knowledge read-only.
+diff_scope:
+  base: 27e4c92b681ebcab442d3ceb7a337ff5df5b4e3e
+  head: 6baa8c6bc37c535d7e297e9e20a5f4c131dcde53
