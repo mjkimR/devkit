@@ -487,7 +487,7 @@ checkout policy before task input. Existing file and schema errors retain their 
 | `CONTEXT_STALE` | ERROR | Occupied slot on bind, missing note on update or changed generation or revision. | Check the assignment again. Refresh or repeat the Host preview and review differences before retrying. |
 | `CONTEXT_UNAVAILABLE` | ERROR | Inaccessible storage, nonprivate permissions or invalid record format. | Use the confirmed brief and verify the store before using notes again. |
 | `PATH_UNSAFE` | ERROR | The store lies in a trackable checkout path or has an unsafe type or link. | Use the verified brief and inspect the private paths. |
-| `LOCK_HELD` | ERROR | Another writer holds the assignment lock past the timeout. | Wait for the writer and recheck the version. |
+| `LOCK_HELD` | ERROR | A competing read or write holds the directory or assignment lock past the ten-second timeout. | Wait for the competing operation. Recheck the version before retrying a change. |
 | `ARGUMENT_INVALID` | ERROR | Invalid JSON, extra fields, partial correction or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
 | `TASK_APPROACH_UNRESOLVED` | ERROR | Continuation evidence disagrees or is incomplete. | Recover the original active task from the handoff. |
 
