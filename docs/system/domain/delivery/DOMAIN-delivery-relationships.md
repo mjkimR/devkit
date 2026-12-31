@@ -27,7 +27,7 @@ In SDD the anchor identifies the Unit. A checklist task ID identifies work withi
 | Provenance | Answers where this Unit originated: `proposal`, `decomposed_from` and Unit `supersedes` preserve origin outside the current reference graph; `refs` does not expose them as current references. | `CAP-DOCS-document-model` §3.3 owns their interpretation. |
 | Delivery task | The active request keeps its original task ID, approach and origin across delegation, including work without a Unit. | `CAP-DIST-sync-and-transactions#task-continuity` |
 | Assignment binding | A stable assignment key belongs to one task and project. A caller serves the assignment for one binding generation. | `CAP-DIST-working-context#binding` |
-| Note revision | A checkpoint advances a revision within one generation. It conveys no workflow progress or ownership. | `CAP-DIST-working-context#scoped-update` |
+| Note revision | A checkpoint or a Host correction advances the revision within one generation. It conveys no workflow progress or ownership. | `CAP-DIST-working-context#scoped-update`, `CAP-DIST-working-context#corrected-brief` |
 | Checklist task identity | The enclosing spec and inline task ID together identify a task. The checklist ordinal identifies its position for retained scope-extension evidence. | `CAP-DLV-spec-bundles` §4 |
 | Task dependency | A task's `_Depends-On:` names prerequisite task IDs in earlier waves of the same spec. The containing Unit's prerequisites belong to its anchor. | `CAP-DLV-spec-bundles` §4 |
 
@@ -65,7 +65,9 @@ either spec's Unit prerequisite.
 For task `build-7`, the resolver returns `sdd` with origin `default` to the Host, parser writer
 and reviewer. Their assignment keys are `host`, `parser` and `review`. The parser writer's first
 checkpoint changes only the parser receipt from generation A, revision 0 to A, revision 1.
-After the writer stops, the Host replaces it. The replacement receives generation B, revision 0
+The binding Host corrects the parser brief to request a check of empty input first. The parser
+moves to A, revision 2. Its scope and permissions stay the same. The reviewer sees no change.
+After the writer stops, the Host replaces it with the same role, scope and corrected brief. The replacement receives generation B, revision 0
 for `parser`. The old receipt can no longer update it. The other two generations and the Unit stay
 unchanged. The same thread ID alone would establish none of those relationships.
 

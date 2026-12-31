@@ -188,13 +188,40 @@ Text fields require nonblank strings. Exclude secrets, personal data and transcr
 | `bind` to report a collision | Five common fields and Host fields plus `caller`, `generation`, `revision` and `shared: true`. | `{"shared": true}` without a new assignment. |
 | `refresh --confirm [--evidence]` | Confirmed read fields. No name or receipt needed. | Receipt, name, role, scope, completion, brief and saved fields. Only `--evidence` includes saved links. |
 | `checkpoint` | Confirmed read fields plus observed `generation`, `revision` and nonempty `changes` object. | Generation and incremented revision. |
+| `correct --preview` | Host fields and the child's exact `caller`, `role` and `scope` from the live binding. | Generation and revision only. |
+| `correct` | Correction preview input plus observed pair and `correction` below. | Same generation and incremented revision only. |
 | `bind --replace --preview` or `retire --preview` | Host fields plus independently verified `previous_caller` and `stopped: true`. | Generation and revision only. |
 | `bind --replace` | Preview input plus observed pair and replacement bind fields. | Fresh receipt. Only unchanged role and scope retain progress. |
 | `retire` | Preview input plus observed pair after preserving handoff facts. | `{"retired": true}`. |
 
 Host and writer checkpoints accept `progress`, `pending`, `next_action` and `evidence` (array of links).
 Include `instruction`, `rationale` and `next_action` together for a correction. Only the Host may add
-`outstanding`. Readers cannot checkpoint. Recheck ownership and the previous caller's stop before applying a preview.
+`outstanding`. Readers cannot checkpoint. Recheck ownership and the previous caller's stop before replacement or retirement.
+
+#### Correct one live assignment
+
+Notify the affected delegate separately. In its checkout the binding Host can use
+`uv run devkit context correct --preview --format json` without stopping the child or having a Host note.
+Use the five common fields and Host fields above plus the child identity from the verified bind handoff.
+For `uv run devkit context correct --format json`, add the returned `generation` and `revision` and a
+`correction` object with these four fields. Include every still-applicable constraint.
+
+```json
+{"instruction":"Review empty input only","rationale":"The user paused edits","completion":"Report one finding","next_action":"Inspect the empty input test"}
+```
+
+After a competing save, review the live assignment and repeat preview before deciding whether to retry.
+Bare, confirmed and filtered reads show `direction_source=host` and the current brief, instruction,
+rationale, completion and next action. Detail adds `progress_status=unverified`. A fresh checkpoint
+can supply progress but cannot change that direction. Verify the latest brief before acting.
+Delivery and cancellation need their own checks. Hold uncertain work and recheck late results.
+
+For `bind --replace` with unchanged role and scope, reuse the corrected brief and completion.
+To supersede a correction, verify the change and include a complete `correction` matching both bind
+fields. Omit it on an uncorrected assignment or a change of role or scope. Changed access drops private
+progress and correction. Send only permitted current instructions in the new brief.
+
+#### Shared callers and retirement
 
 If two actors report the same ID in a checkout, withhold child access before any lookup.
 For an existing binding, have its authorized Host report the collision using the current pair.
@@ -483,12 +510,12 @@ checkout policy before task input. Existing file and schema errors retain their 
 
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
-| `CONTEXT_UNVERIFIED` | ERROR | Absent or ambiguous match, missing confirmation, shared or mismatched caller, wrong checkout or forbidden role. | Recover the verified brief and original evidence. Use `refresh --confirm` only with a distinct matching caller. |
+| `CONTEXT_UNVERIFIED` | ERROR | Absent or ambiguous match, missing confirmation, shared or mismatched caller, wrong binding Host on correction, wrong checkout or forbidden role. | Recover the verified brief and original evidence. Use `refresh --confirm` only with a distinct matching caller. |
 | `CONTEXT_STALE` | ERROR | Occupied slot on bind, missing note on update or changed generation or revision. | Check the assignment again. Refresh or repeat the Host preview and review differences before retrying. |
 | `CONTEXT_UNAVAILABLE` | ERROR | Inaccessible storage, nonprivate permissions or invalid record format. | Use the confirmed brief and verify the store before using notes again. |
 | `PATH_UNSAFE` | ERROR | The store lies in a trackable checkout path or has an unsafe type or link. | Use the verified brief and inspect the private paths. |
 | `LOCK_HELD` | ERROR | A competing read or write holds the directory or assignment lock past the ten-second timeout. | Wait for the competing operation. Recheck the version before retrying a change. |
-| `ARGUMENT_INVALID` | ERROR | Invalid JSON, extra fields, partial correction or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
+| `ARGUMENT_INVALID` | ERROR | Invalid JSON, extra fields, partial correction, inconsistent replacement brief or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
 | `TASK_APPROACH_UNRESOLVED` | ERROR | Continuation evidence disagrees or is incomplete. | Recover the original active task from the handoff. |
 
 ### Error codes
