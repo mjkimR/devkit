@@ -29,7 +29,7 @@ document and history in Git. Avoid duplicating those results in README tables.
 Keep current behavior and structure in the Living Spec. In Adaptive projects, update
 `.devkit/adaptive-dev.md` in place with unfinished work, recovery details and the next action.
 Keep detailed execution logs in local artifacts. Save raw sources, significant observations and their limits
-in `reference/materials/README.md`.
+under `reference/materials/`. Follow the guidance in `reference/materials/README.md`.
 
 ## Where to write
 

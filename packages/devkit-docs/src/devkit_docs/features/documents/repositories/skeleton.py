@@ -10,6 +10,7 @@ from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
+from devkit_agt.features.rules import WorkspaceCache
 from devkit_core.core.files import atomic_write_bytes
 from devkit_dist.features.project.models.strict_json import strict_json_loads
 
@@ -59,14 +60,14 @@ def create_file(root: Path, path: str, seed: bytes) -> None:
 
 
 def document_files(root: Path) -> set[str]:
-    files: set[str] = set()
-    if (root / "docs").is_symlink() or not (root / "docs").is_dir():
-        return files
-    for folder, _, names, fd in os.fwalk(root / "docs", follow_symlinks=False):
-        for name in names:
-            if stat.S_ISREG(os.stat(name, dir_fd=fd, follow_symlinks=False).st_mode):
-                files.add((Path(folder) / name).relative_to(root).as_posix())
-    return files
+    docs = root / "docs"
+    if docs.is_symlink() or not docs.is_dir():
+        return set()
+    return {
+        path.relative_to(root).as_posix()
+        for path in WorkspaceCache(root, facts_enabled=False).find_files(docs)
+        if not path.is_symlink()
+    }
 
 
 def read_ledger(root: Path) -> dict[str, str]:

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
@@ -110,6 +111,15 @@ def test_repair_preserves_unsafe_ledger(workspace: Path, write: Write, link: boo
     assert json.loads(result.stdout)["error"]["code"] == "DOCS_SKELETON_UNAVAILABLE"
     assert not (workspace / ROOT).exists()
     assert (workspace / LEDGER).read_text() == ("{}" if link else "invalid")
+
+
+def test_core_skips_ignored_markdown(workspace: Path, write: Write) -> None:
+    subprocess.run(["git", "init", "-q"], cwd=workspace, check=True)
+    write(".gitignore", "docs/behavior/ux/generated/")
+    write("docs/behavior/ux/generated/report.md", "Generated")
+    write("docs/other.md", "Game")
+    assert _report(workspace, "--fix")["files"] == [{"path": ROOT, "status": "created"}]
+    assert not (workspace / AREA).exists()
 
 
 def test_exclude_sources_and_targets(workspace: Path, write: Write) -> None:
