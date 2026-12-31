@@ -1,10 +1,18 @@
+<!-- devkit-docs managed guide sha256=b3664513c1e9cc6bd9d79f5163096eaa7c567187157dfd80a88f58e8ee8b9686 -->
+> Managed by devkit-docs. Keep project notes in `LOCAL.md` beside this file. Read it when present. Do not edit this guide.
+
 # Architecture Decision Records (ADR)
 
-Start with current contracts and relevant Intent. Keep a recurring human answer directly in Intent.
-Use this ledger for lasting technical rationale missing elsewhere and for required decision changes.
-See `ADR-intent-sources`.
+Use ADRs for lasting technical rationale missing from current contracts and Intent.
+A recurring human answer can stand in Intent alone. The selected development approach defines how decisions are revised and retained.
 
-An accepted ADR decision is never changed in place: reversing, invalidating or changing a decision takes a new ADR that names the earlier one in `supersedes`; the earlier ADR becomes `superseded` with `superseded_by` only when all of its decisions are replaced, and otherwise stays `accepted` with a "Superseded in part by" line. The documents themselves may be edited without changing any decision's meaning: wording, format, stale names and references, metadata, and consolidation of related ADRs into one that lists their IDs in `aliases` (the `adr-consolidation` playbook) (`ADR-decision-ledger`).
+For a project goal, use a short ID-free file in `docs/direction/steering/`.
+For a recurring trade-off, check `devkit docs choices --owner <ID>` and read `intent-writing`.
+Use `.devkit/managed/docs/templates/intent.md` for `docs/direction/intents/<area>/<key>.md`.
+When an ADR records an attributable human decision in force, cite its ID and clause in `Basis`.
+If attribution is unclear, follow the accepted ADR, report the gap and leave the Intent record unwritten.
+
+Keep no ADR catalog table in this README; tools discover ADRs from their frontmatter.
 
 ## Directory Layout & Naming Conventions
 
@@ -15,31 +23,10 @@ docs/direction/decisions/
 ```
 
 - `{YYYY-MM}`: Year-month partition when the decision was accepted. `{YYYYMMDD}`: Decision date. `{slug}`: Kebab-case semantic identifier.
-- The reference identifier is `ADR-{slug}`. Reference documents in prose as `ADR-{slug}` without Markdown file paths.
-- Preliminary decisions during proposal stages reside at `docs/work/proposals/PROP-{slug}/decisions/PADR-{slug}.md` and enter this ledger at handoff.
+- The reference identifier is `ADR-{slug}`. The date prefix is metadata for ordering, not part of the identifier; reference documents in prose as `ADR-{slug}` without Markdown file paths. Number-based or date-based references are rejected by `RULE-id-convention`.
 
-## Frontmatter Schema
+## Frontmatter & Sections
 
-```markdown
----
-id: ADR-<slug>
-title: <Decision Title>
-summary: "For <context>, we <decision>, to <achieved quality>, accepting <downside>." # required, English Y-statement
-status: accepted # proposed | accepted | superseded | rejected | deprecated; superseded only when wholly replaced
-created_at: <YYYY-MM-DD>
-supersedes: [] # optional: the ADRs this one replaces, wholly or in part
-superseded_by: null # optional: only on a superseded ADR; one replaced in part stays accepted with a "Superseded in part by" line
----
-
-# [ADR-<slug>] <Decision Title>
-
-## 1. Context & Problem Statement
-## 2. Decision Drivers
-## 3. Considered Options
-## 4. Decision Outcome & Rationale
-## 5. Consequences
-## 6. Confirmation
-```
-
-`.devkit/managed/docs/instructions/decision-writing.md` sets how to fill the sections and how to record a
-supersession in part.
+Copy and adapt `.devkit/managed/docs/templates/decision.md`, which defines the frontmatter fields, statuses and
+sections; `.devkit/managed/docs/instructions/decision-writing.md` sets how to fill them and how to record
+supersession.

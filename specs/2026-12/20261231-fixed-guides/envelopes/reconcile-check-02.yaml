@@ -1,0 +1,13 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T00:56:21.886723Z'
+status: completed
+summary: Host rechecked all 18 targets and closes reconcile-check-01 findings 1 through 3. The partial ADR supersession preserves opt-in starters, both presets require grouped paths, and manual and CLI guide overrides are refused.
+findings: []
+checks: {}
+diff_scope:
+  base: 4ecf9403c5c30d77de05dc1069e6f92a349b21e4
+  head: 69a7445c0e407cddc8ac8b6c39344fdc3f6b3ef6
+activity_effort: medium

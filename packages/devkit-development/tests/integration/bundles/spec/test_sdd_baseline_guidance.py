@@ -53,7 +53,7 @@ def test_synced_consumer_discovers_entry_and_report_without_creating_a_unit(tmp_
     found = json.loads(invoke("playbook", "search", "adopt SDD from adaptive-dev baseline", "--mode", "lexical"))
     assert any(item["bundle"] == "development" and item["id"] == "sdd-baseline" for item in found["results"])
     assert not (tmp_path / "specs").exists()
-    assert not (tmp_path / "docs/reference/materials").exists()
+    assert [p.name for p in (tmp_path / "docs/reference/materials").iterdir()] == ["README.md"]
     invoke("sync", "--check")
 
 

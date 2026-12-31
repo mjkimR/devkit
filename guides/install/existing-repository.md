@@ -124,7 +124,7 @@ uv init --bare --python 3.12 --no-workspace --name <repository-name>
 ```
 
 Install and verify the approved packages once with [step 3](../INSTALL_GUIDE.md#step-3-package-sources).
-If settings already exist, [check saved seeds](#check-saved-seeds) before applying sync.
+[Check saved seeds](#check-saved-seeds) before applying sync.
 Preview sync with the approved targets. This example targets Codex alone.
 
 ```bash
@@ -204,6 +204,8 @@ Use this procedure only when the user explicitly asks to reorganize existing doc
 
 ### Check saved seeds
 
+For either docs preset, [review existing area READMEs](../MIGRATION.md#shared-documentation-guides)
+before syncing, even when the project relies on automatic core selection.
 Check `[presets]` in `.devkit/config.toml` before any bootstrap step that runs plain devkit sync.
 If `docs` includes `docs-skeleton` or `all`, separate dependency preparation from sync.
 Once the runtime is ready, compare the [installed seed tree](../INSTALL_GUIDE.md#create-the-initial-project-documents)

@@ -68,6 +68,7 @@ def _make_synced_repo(tmp_path: Path, template: Path, *, extra_config: str = "")
     git(repo, "config", "user.name", "t")
     git(repo, "config", "commit.gpgsign", "false")
     shutil.copytree(template / ".devkit", repo / ".devkit", ignore=shutil.ignore_patterns("transient"))
+    shutil.copytree(template / "docs", repo / "docs")
     write(repo, ".gitignore", ".devkit/managed/\n")
     config_path = repo / ".devkit/config.toml"
     config_text = config_path.read_text(encoding="utf-8") if config_path.exists() else ""

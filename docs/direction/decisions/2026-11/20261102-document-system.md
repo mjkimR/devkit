@@ -22,6 +22,8 @@ aliases:
 
 # [ADR-document-system] The document system in devkit-docs and devkit-spec as its SDD layer
 
+Superseded in part by `ADR-shared-area-guides`: the skeleton preset asset list and the guarantee that installation leaves every existing docs tree untouched. Project-owned starter documents remain opt-in.
+
 Superseded in part by `ADR-purpose-grouped-docs`: the seeded synonym location and the single directory component assumption for kind placement.
 
 Superseded in part by `ADR-paired-development-installation`: the standalone SDD distribution, auto-selected spec bundle, separate pointer, context name, bundle-wide skill prefix, package prerequisite and provider registration owner. Command names, version label, generic-first layering and documents-only support remain.

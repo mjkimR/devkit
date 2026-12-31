@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T00:56:45.936804Z'
+status: completed
+summary: Both docs presets sync six common guides and reject edited copies. Projects own optional LOCAL.md files and starters. The comparison CLI and origin tracking have been retired.
+findings: []
+checks:
+  tests: PASS 11396 passed, 4 skipped
+  build: PASS just check and installed rule tests
+  lint: PASS just lint-check and branch rules
+diff_scope:
+  base: 4ecf9403c5c30d77de05dc1069e6f92a349b21e4
+  head: 69a7445c0e407cddc8ac8b6c39344fdc3f6b3ef6

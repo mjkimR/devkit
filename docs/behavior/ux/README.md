@@ -1,3 +1,6 @@
+<!-- devkit-docs managed guide sha256=f79e1c58f5c7a21217e6f48a8d0f84e258495ab69a87131b47a3a4a3ae531bf1 -->
+> Managed by devkit-docs. Keep project notes in `LOCAL.md` beside this file. Read it when present. Do not edit this guide.
+
 # UX Documents
 
 A directory managing what a person sees and operates: one document per screen, modal or panel, with its purpose,
@@ -29,7 +32,9 @@ ux/
 2. **Text contract**: content is written as prose regions and a content tree, never as a character-cell layout; the
    wireframe medium stays the project's, linked from the optional Evidence section.
 3. **Objects**: name objects by glossary terms; their representations and calls to action per role live in the
-   steering file `docs/reference/background/ux-objects.md`, created with the first UX document.
+   root background file `docs/reference/background/ux-objects.md` for shared rows, created only when shared rows are needed.
+   For namespace UX, read the existing root and `docs/packages/<name>/reference/background/ux-objects.md` registers together;
+   create the namespace register only for needed local rows and put namespace-specific rows there.
 
 ---
 

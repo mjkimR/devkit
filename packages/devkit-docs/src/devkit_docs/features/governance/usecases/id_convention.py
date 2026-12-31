@@ -105,7 +105,7 @@ from devkit_docs.features.documents import (
 from devkit_docs.features.documents.models.ids import is_knowledge_topic, is_word_led_slug, legacy_references, word_led
 from devkit_docs.features.documents.models.markdown import body_start
 from devkit_docs.features.documents.models.namespace import Namespace
-from devkit_docs.features.documents.repositories.index import is_document_file
+from devkit_docs.features.documents.repositories.index import LOCAL_NOTES, is_document_file
 from devkit_docs.features.documents.services.namespaces import docs_roots, living_path
 from devkit_docs.features.governance import (
     FIX_COMMAND,
@@ -512,7 +512,7 @@ def _targets(ctx: RuleContext) -> list[_Target]:
     """Every identifier target of the workspace, whatever the run targets, so duplicates are seen across it."""
     targets: list[_Target] = []
     for path in _markdown(ctx, "docs/direction/decisions"):
-        if not path.endswith("/README.md"):
+        if not path.endswith("/README.md") and path not in LOCAL_NOTES:
             targets.append(_decision(path))
     for path in _markdown(ctx, "specs"):
         parts = previous_path(path).split("/")
@@ -545,7 +545,7 @@ def _targets(ctx: RuleContext) -> list[_Target]:
                     if artifact:
                         if problem:
                             targets.append(_support_target(path, row.kind, problem, registered))
-                    elif not path.endswith("/README.md"):
+                    elif not path.endswith("/README.md") and path not in LOCAL_NOTES:
                         target = _living_spec(
                             path,
                             row.kind,

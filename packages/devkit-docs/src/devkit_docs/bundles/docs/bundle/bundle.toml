@@ -129,6 +129,12 @@ source = "rules/traceability_link"
 
 
 [[assets]]
+id = "area-guides"
+kind = "document"
+source = "guides"
+
+
+[[assets]]
 id = "docs-skeleton"
 kind = "document"
 seeded = true
@@ -230,6 +236,7 @@ assets = [
     "id-convention",
     "spec-format",
     "traceability-link",
+    "area-guides",
     "docs-entrypoint",
     "document-summary",
     "steering-documents",
@@ -242,4 +249,4 @@ assets = [
 ]
 
 [presets.docs-skeleton]
-assets = ["docs-skeleton", "docs-entrypoint"]
+assets = ["docs-skeleton", "area-guides", "docs-entrypoint"]

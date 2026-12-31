@@ -15,6 +15,7 @@ from typing import Any
 
 import pytest
 from click.testing import CliRunner
+from devkit_dist.base.docs_layout import GUIDE_PATHS, render_guide
 from devkit_dist.cli import cli
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from distsupport.guidance import assert_rule
@@ -56,8 +57,12 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
     assert bundle.auto_select and bundle.name == "docs" and bundle.default_preset == "core"
     assert {a.id for a in bundle.assets if a.kind == "rule"} == RULES
     assert len([a for a in bundle.assets if a.kind == "instruction"]) == 16
-    assert "docs-entrypoint" in bundle.select(["core"])
-    assert "docs-entrypoint" in bundle.select(["docs-skeleton"])
+    for preset in ("core", "docs-skeleton"):
+        assert {"area-guides", "docs-entrypoint"} <= set(bundle.select([preset]))
+    assert {f"docs/{path.relative_to(BUNDLE / 'guides')}" for path in (BUNDLE / "guides").rglob("*.md")} == set(
+        GUIDE_PATHS
+    )
+    assert all(not (BUNDLE / "seed" / name).exists() for name in GUIDE_PATHS)
     assert not {"docs-skeleton"} & set(bundle.select(["core"]))
     assert {p.stem for p in (BUNDLE / "templates").glob("*.md")} == {
         "adaptive-spec",
@@ -77,7 +82,7 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
         "knowledge-glossary",
     }
     assert next(iter(entry_points(group="devkit.bundles", name="docs"))).value == "devkit_docs.bundles.docs"
-    for parent in ["instructions", "templates", "seed", "subagents", "roles", "skills"]:
+    for parent in ["instructions", "templates", "seed", "guides", "subagents", "roles", "skills"]:
         for source in (BUNDLE / parent).rglob("*.md"):
             body = source.read_text()
             for marker in [
@@ -97,7 +102,12 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
 def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     invoke(tmp_path, "sync")
-    assert not (tmp_path / "docs").exists()
+    assert {p.relative_to(tmp_path).as_posix() for p in (tmp_path / "docs").rglob("*") if p.is_file()} == set(
+        GUIDE_PATHS
+    )
+    for name in GUIDE_PATHS:
+        body = (BUNDLE / "guides" / name.removeprefix("docs/")).read_bytes()
+        assert (tmp_path / name).read_bytes() == render_guide(name, body)
     assert (tmp_path / ".devkit/managed/docs/templates/decision.md").exists()
     design = tmp_path / ".devkit/managed/docs/templates/design.md"
     assert design.read_bytes() == (BUNDLE / "templates/design.md").read_bytes()
@@ -187,7 +197,7 @@ def atlas(tmp_path: Path) -> Path:
     assert not (tmp_path / ".devkit/managed/development").exists()
     docs = tmp_path / "docs/reference"
     materials = docs / "materials"
-    materials.mkdir(parents=True)
+    assert (materials / "README.md").is_file()
     (materials / "atlas.md").write_text("""---
 id: MAT-atlas
 title: Atlas measurements

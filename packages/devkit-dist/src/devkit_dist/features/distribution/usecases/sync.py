@@ -16,7 +16,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core.git import repository_facts, tracked_paths
 
-from devkit_dist.base.docs_layout import check_docs_root
+from devkit_dist.base.docs_layout import GUIDE_PATHS, check_docs_root, is_managed_guide, render_guide
 from devkit_dist.base.errors import ConfigError
 from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.content import Content, json_content, same_content, signature
@@ -98,7 +98,6 @@ from devkit_dist.features.distribution.services.installation.workspace import (
 from devkit_dist.features.distribution.services.subagents import validate_role_overrides
 from devkit_dist.features.host import CodexAdapter
 from devkit_dist.features.project import deprecated_table_notices
-from devkit_dist.features.project.models.starter_origins import LEDGER, encode_origins, parse_origins
 from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH
 from devkit_dist.features.project.repositories.project import git_toplevel, require_devkit_root
 from devkit_dist.features.project.repositories.receipt import (
@@ -567,7 +566,7 @@ def _plan_guidance_block(
 def _plan_seeds(
     root: Path,
     seeds: dict[str, Seed],
-    recorded: dict[str, SeededRecord],
+    recorded: set[str],
     changes: Changes,
     actions: list[Action],
     *,
@@ -577,7 +576,7 @@ def _plan_seeds(
 
     A seeded file is written only when its destination is absent. Afterwards it
     is project-owned: never compared, updated, removed or hash-checked. The
-    record retains the digest of the seed bytes only when sync wrote them. A path the
+    record tracks only its origin and path. A path the
     previous receipt records as seeded (``recorded``) is only tested for
     presence, so whatever the project put there (a symlink, a directory) is
     left alone; one the project deleted is seeded again, except under
@@ -586,52 +585,81 @@ def _plan_seeds(
     stays missing. A path seeded for the first time must be absent or a regular file.
     """
     if any(seed.bundle == "docs" and seed.asset == "docs-skeleton" for seed in seeds.values()):
-        try:
-            check_docs_root(root / "docs")
-        except (ConfigError, OSError) as exc:
-            raise ConflictError(
-                f"Cannot install the docs skeleton in docs/: {exc}",
-                target_files=["docs", ".devkit/config.toml"],
-                fix="Move old files manually to grouped paths without overwriting, or deselect docs-skeleton",
-            ) from exc
+        _require_docs_layout(root)
     records = []
     for dest, seed in sorted(seeds.items()):
-        previous = recorded.get(dest)
-        baseline = None
-        if previous and (previous.bundle, previous.id) == (seed.bundle, seed.asset):
-            baseline = previous.baseline_sha256
-        protected = previous is not None and (locked or occupied(root, dest) or _linked_parent(root, dest))
+        protected = dest in recorded and (locked or occupied(root, dest) or _linked_parent(root, dest))
         if not protected and not project_path(root, dest).exists():
             changes[dest] = seed.content
             actions.append(Action(dest, "seed"))
-            baseline = signature(seed.content)[0]
-        records.append(SeededRecord(seed.bundle, seed.asset, dest, baseline))
+        records.append(SeededRecord(seed.bundle, seed.asset, dest))
     return tuple(records)
 
 
-def _plan_starter_origins(
-    root: Path, seeded: tuple[SeededRecord, ...], changes: Changes, actions: list[Action]
-) -> None:
-    """Journal actual creations and carry known receipt origins into gaps in the shared ledger."""
-    starters = [item for item in seeded if (item.bundle, item.id) == ("docs", "docs-skeleton")]
-    if not starters:
-        return
-    before = snapshot(root, LEDGER)
+def _require_docs_layout(root: Path) -> None:
     try:
-        existing = parse_origins(before.data) if before else {}
-    except ValueError as exc:
+        check_docs_root(root / "docs")
+    except (ConfigError, OSError) as exc:
         raise ConflictError(
-            str(exc),
-            target_files=[LEDGER],
-            fix=f"Restore a valid {LEDGER} from version control and retry sync",
+            f"Cannot install documentation in docs/: {exc}",
+            target_files=["docs", ".devkit/config.toml"],
+            fix="Move old files manually to grouped paths without overwriting, then retry sync",
         ) from exc
-    origins = existing.copy()
-    for item in starters:
-        if item.baseline_sha256 and (item.path in changes or item.path not in existing):
-            origins[item.path] = item.baseline_sha256
-    if origins != existing:
-        changes[LEDGER] = Content(encode_origins(origins), before.mode if before else 0o644)
-        actions.append(Action(LEDGER, "update" if before else "create"))
+
+
+def _plan_area_guides(root: Path, inventory: Inventory, changes: Changes, actions: list[Action]) -> None:
+    """Project only the six fixed guides. The receipt never authorizes project file replacement."""
+    asset = next((a for a in inventory.assets if (a.bundle, a.id) == ("docs", "area-guides")), None)
+    if asset is None:
+        return
+    sources = {path: f"{MANAGED_PATH}/docs/guides/{path.removeprefix('docs/')}" for path in GUIDE_PATHS}
+    if (
+        asset.kind != "document"
+        or set(asset.paths) != set(sources.values())
+        or "area-guides" in inventory.overrides.get("docs", {})
+    ):
+        raise ConflictError(
+            "docs:area-guides must provide exactly the six fixed README files without overrides",
+            target_files=[".devkit/overrides/docs/guides"],
+            fix="Preserve project notes in adjacent LOCAL.md files, remove guide overrides and verify the docs bundle",
+        )
+    _require_docs_layout(root)
+    reserved = [PurePosixPath(path.casefold()) for path in GUIDE_PATHS]
+    collisions = []
+    for path in inventory.seeds:
+        seed = PurePosixPath(path.casefold())
+        if any(seed.is_relative_to(guide) or guide.is_relative_to(seed) for guide in reserved):
+            collisions.append(path)
+    if collisions:
+        raise ConflictError(
+            "Seed targets overlap fixed docs guides",
+            target_files=collisions,
+            fix="Remove the conflicting seed selection and keep project notes in adjacent LOCAL.md files",
+        )
+    conflicts = []
+    for path, source in sources.items():
+        body = inventory.files[source].data
+        desired = render_guide(path, body)
+        try:
+            current = snapshot(root, path)
+        except (UnsafeWorkspaceError, OSError):
+            conflicts.append(path)
+            continue
+        if current is not None:
+            if current.data == desired:
+                continue
+            if current.data != body and not is_managed_guide(path, current.data):
+                conflicts.append(path)
+                continue
+        changes[path] = Content(desired, 0o644)
+        actions.append(Action(path, "create" if current is None else "update"))
+    if conflicts:
+        raise ConflictError(
+            "Fixed docs guides contain local changes or unsafe paths",
+            *conflicts,
+            target_files=conflicts,
+            fix="Merge notes into sibling LOCAL.md files, move original READMEs aside and rerun uv run devkit sync",
+        )
 
 
 def _linked_parent(root: Path, name: str) -> bool:
@@ -1178,10 +1206,9 @@ def commit_locked(
     deployed = read_deployed(root)
     plan_host_hooks(root, previous.host_hooks if previous else (), inventory.host_hooks, changes, actions)
     notices.extend(plan_managed_files(root, old_files, deployed, effective.files, changes, actions, conflicts))
-    recorded_seeds = {entry.path: entry for entry in previous.seeded} if previous else {}
+    recorded_seeds = {entry.path for entry in previous.seeded} if previous else set()
     seeded = _plan_seeds(root, inventory.seeds, recorded_seeds, changes, actions, locked=locked)
-    if not locked:
-        _plan_starter_origins(root, seeded, changes, actions)
+    _plan_area_guides(root, inventory, changes, actions)
     _plan_devkit_gitignore(root, changes, actions)
     fresh_ignore = not (root / DEVKIT_GITIGNORE).exists()
     prior_personal = (

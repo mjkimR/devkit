@@ -89,14 +89,10 @@ The receipt is the single record of the installed state, committed to Git, `sche
   `guidance_block = false`. `AGENTS.md` itself is never listed under `files`.
 - `seeded`: for every selected seeded asset, the paths it seeds (bundle, asset id, path), sorted by path; present
   only while such an asset is selected, informational, never a selection input.
-  When sync creates a file, it records `baseline_sha256` as 64 lowercase hexadecimal digits for the seed bytes.
-  For the same bundle, asset ID and path it keeps that value until it creates the file again. Existing files
-  without a known origin and records from older installations can omit the field. Sync MUST NOT infer a
-  baseline from project bytes or a later package version.
-  With `docs:docs-skeleton` selected, plain sync MUST journal the shared origins file with the seed writes.
-  It replaces an entry on actual creation and fills gaps from known matching receipt hashes, preserving
-  other entries. A malformed ledger stops the transaction with `SYNC_CONFLICT`. Preview and check report
-  the planned change without writing it. Locked sync leaves the ledger alone. See `DESIGN-starter-origins`.
+  Older receipts may include `baseline_sha256`. Readers validate and discard this field.
+  Seed digests never authorize replacement. Shared guide writes use the sync journal and a
+  path-bound marker independent of the receipt (`DESIGN-starter-origins`).
+
 - `tool`: the distributor that wrote the receipt, `devkit-dist` (`ADR-package-ownership-and-release-version`). A different
   running tool alone is not a change: a sync with nothing else to do keeps the receipt byte for byte (so
   `sync --check` stays clean across teammates on different versions); the next sync that writes anything records the
@@ -408,9 +404,10 @@ Every mutating command follows these steps:
 
 1. **Pre-flight**: computes the desired inventory, the seeded files whose targets are absent and the guidance
    block; checks ownership and collisions on disk before writing a byte
-   (`CAP-DIST-workspace-ownership`). If the selected docs skeleton targets a project with previous document
+   (`CAP-DIST-workspace-ownership`). If shared area guides or the docs skeleton target a project with previous document
    files, pre-flight MUST refuse with `SYNC_CONFLICT` before writing, including for checks and dry runs.
-   Name the old path and direct the owner to move files manually or deselect the skeleton.
+   Name the old path and direct the owner to move files manually without overwriting.
+   Removing the skeleton alone leaves the core guide check in effect.
    Prior receipt entries alone do not trigger refusal. The result
    lists every planned write under `actions` (`create`, `update` or `remove` per path, `seed` for a seeded file,
    `AGENTS.md` included, and `.devkit/config.toml` when a selection command creates or changes it; a dry run renders
@@ -528,7 +525,7 @@ The result fields and every notice code are listed in the
 
 ### Locked Synchronization
 
-The receipt, the root `AGENTS.md` block and seeded files are Git-tracked state that every clone shares; the managed
+The receipt, the root `AGENTS.md` block, shared area guides and seeded files are Git-tracked state that every clone shares; the managed
 copies under `.devkit/managed/` (and native projections a repository ignores) are rebuilt per clone. `devkit sync
 --locked` rebuilds only the latter: it plans a plain sync, and commits it only when the receipt it would write is the
 committed one (the `tool` version aside, which it leaves as committed) and every planned action restores an ignored

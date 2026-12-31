@@ -4,4 +4,4 @@ from devkit_docs.features.governance.usecases.docs_entrypoint import DocsEntrypo
 
 
 class DocsEntrypointRule(_Implementation):
-    """Warn about missing project documentation entry points."""
+    """Require the installed version of each shared area README."""

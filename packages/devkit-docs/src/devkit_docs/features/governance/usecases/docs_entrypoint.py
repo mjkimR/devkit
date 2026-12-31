@@ -1,4 +1,4 @@
-"""Report missing documentation seeds in the evaluated workspace or Git snapshot."""
+"""Validate shared documentation guides in the evaluated workspace or Git snapshot."""
 
 from __future__ import annotations
 
@@ -7,10 +7,11 @@ from stat import S_ISDIR, S_ISREG
 
 from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation, match_path
 from devkit_agt.features.rules.services.builtins import BaseRule
+from devkit_dist.base.docs_layout import GUIDE_PATHS, render_guide
 
-from devkit_docs.features.documents.services.skeleton import eligible_paths, full_selection, seed_files
 from devkit_docs.utils.paths import covers
 
+_GUIDES = Path(__file__).resolve().parents[3] / "bundles/docs/bundle/guides"
 _CONFIG = ".devkit/config.toml"
 _RECEIPT = ".devkit/installation.json"
 
@@ -35,8 +36,18 @@ def _kind(ctx: RuleContext, name: str) -> str:
     return ctx.cache.get_or_compute(f"docs-entrypoint:{name}", inspect)
 
 
-def _read(ctx: RuleContext, name: str) -> bytes:
-    return ctx.cache.read_bytes(name) if _kind(ctx, name) == "file" else b""
+def _problem(ctx: RuleContext, name: str) -> str | None:
+    kind = _kind(ctx, name)
+    if kind == "missing":
+        return "Missing"
+    if kind != "file":
+        return "Unsafe path for"
+    body = (_GUIDES / name.removeprefix("docs/")).read_bytes()
+    try:
+        actual = ctx.cache.read_bytes(name)
+    except OSError:
+        return "Unreadable"
+    return None if actual == render_guide(name, body) else "Modified"
 
 
 class DocsEntrypointRule(BaseRule):
@@ -44,39 +55,35 @@ class DocsEntrypointRule(BaseRule):
         super().__init__(
             id="RULE-docs-entrypoint",
             name="docs-entrypoint",
-            description="Missing documentation entry points can be restored from the installed docs bundle.",
+            description="Shared area READMEs must match the installed docs bundle.",
             phase=Phase.LINTER,
-            severity=Severity.WARNING,
+            severity=Severity.ERROR,
             guide="guide.md",
-            inputs=("docs/**", _CONFIG, _RECEIPT),
+            inputs=(*GUIDE_PATHS, _CONFIG, _RECEIPT),
         )
 
     def check(self, ctx: RuleContext) -> list[Violation]:
         def included(name: str) -> bool:
             return not any(match_path(pattern, name) for pattern in ctx.exclude)
 
-        full = full_selection(_read(ctx, _CONFIG), _read(ctx, _RECEIPT))
-        files: set[str] = set()
-        if not full and _kind(ctx, "docs") == "directory":
-            files = {
-                name
-                for path in ctx.cache.find_files(ctx.workspace_root / "docs")
-                if included(name := path.relative_to(ctx.workspace_root).as_posix()) and _kind(ctx, name) == "file"
-            }
         deleted = ctx.snapshot.deleted if ctx.snapshot else ()
         targets = {name for name in (*ctx.changed_files, *deleted) if included(name)}
         all_areas = not ctx.has_targets or bool(targets & {_CONFIG, _RECEIPT})
-        command = "uv run devkit sync" if full else "uv run devkit docs skeleton --fix"
-        return [
-            Violation(
-                rule_id=self.id,
-                file=name,
-                line=1,
-                message=f"Missing documentation file {name}",
-                remediation=f"Run `{command}` to restore missing files from the installed docs bundle.",
-            )
-            for name in sorted(eligible_paths(seed_files(), files, full=full))
-            if included(name)
-            and (all_areas or any(covers(name.rsplit("/", 1)[0], target) for target in targets))
-            and _kind(ctx, name) == "missing"
-        ]
+        findings = []
+        for name in GUIDE_PATHS:
+            if not included(name) or not (all_areas or any(covers(target, name) for target in targets)):
+                continue
+            if problem := _problem(ctx, name):
+                findings.append(
+                    Violation(
+                        rule_id=self.id,
+                        file=name,
+                        line=1,
+                        message=f"{problem} shared documentation guide {name}",
+                        remediation=(
+                            "Keep project notes in a sibling LOCAL.md. Back up and move any conflicting file "
+                            "or unsafe path before running `uv run devkit sync`."
+                        ),
+                    )
+                )
+        return findings

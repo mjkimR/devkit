@@ -234,6 +234,7 @@ or registered research subagents. Declining it does not block installation.
 ### Create the initial project documents
 
 With `devkit-docs` or `devkit-development`, `docs:core` supplies writing instructions and templates.
+Both docs presets install [six shared guides](#maintain-shared-guides) on sync.
 Include the requested scope in the plan. Offer `docs:docs-skeleton` for starter files under `docs/`.
 Distinguish generation alone from drafting project content. Leave existing documents in place by default.
 
@@ -283,22 +284,22 @@ using the following paths. Leave the managed originals untouched.
 Fill in the frontmatter. List the capability ID in the use case's `capabilities` and the use case ID
 in the capability's `usecases`. Replace placeholders and remove authoring comments in completed drafts.
 
-### Repair missing guides and review template changes
+### Maintain shared guides
 
-Run `uv run devkit docs skeleton` after installation or an upgrade. It reads starters from the installed
-`devkit-docs` package offline. On older pins, check `uv run devkit docs --help` and use the installed
-seed directory above if the command is unavailable.
+Sync maintains the README in each of these directories under `docs/` for both presets.
 
-- With `docs:core`, review missing READMEs in populated areas. Run `uv run devkit docs skeleton --fix`
-  to create them.
-- With `docs:docs-skeleton`, preview `uv run devkit sync --dry-run` and run `uv run devkit sync` to restore
-  missing files and add new defaults. Check the other planned sync changes first.
-- For either preset, keep `.devkit/docs-skeleton.json` under version control when generated, even if
-  each checkout builds its own installation receipt. On upgrade, run plain sync in a checkout with
-  known receipt hashes before discarding that receipt. See [starter origins](MIGRATION.md#documentation-starter-origins).
-- Use `uv run devkit docs skeleton --diff` locally. Copy useful additions into the project's own language
-  and preserve local examples and links. Treat unknown origins as project work. Keep Steering instructions
-  under project control.
+- `behavior/capabilities/`, `behavior/usecases/` and `behavior/ux/`
+- `direction/decisions/`, `reference/materials/` and `system/architecture/`
+
+On a new project, commit these guides as generated. Prefer existing project documents.
+Add a sibling `LOCAL.md` only for recurring area guidance that has no other home.
+Link to those notes from `docs/README.md`. Read the notes alongside the guide.
+
+On an existing project, [migrate local additions](MIGRATION.md#shared-documentation-guides)
+before the first sync. After upgrades, review `uv run devkit sync --dry-run` and run
+`uv run devkit sync` to restore missing guides and update unchanged copies. Verify with
+`uv run devkit sync --check` and `uv run devkit rules check`. The optional starter documents,
+root index, Steering and local notes remain under project control.
 
 ## Step 5: Verify and report
 
@@ -340,7 +341,7 @@ uv run devkit docs graph query 'MATCH (d:Document) RETURN d.id AS id LIMIT 1'
 - List installed packages, extras, selected bundles, presets, agent targets and the effective development approach.
 - Explain each warning and its impact.
 - Identify the changed project files to commit. Check `pyproject.toml`, `uv.lock`, `.devkit/config.toml`,
-  `.devkit/installation.json`, `.devkit/docs-skeleton.json`, `.devkit/.gitignore`, `AGENTS.md`, `.gitignore` and any seeded files.
+  `.devkit/installation.json`, `.devkit/.gitignore`, `AGENTS.md`, `.gitignore` and any seeded files.
 - Give the tested [restore commands](install/existing-repository.md#already-installed), including local
   prerequisites, the dependency group and whether the project tracks its receipt.
 
@@ -375,7 +376,7 @@ upgrade below. Projects using neither can keep development absent.
   block, seeds and [native projections](install/new-repository.md#4-ignore-the-native-projections).
   Finish with [step 5](#step-5-verify-and-report). A fresh clone uses the locked restore instead.
 
-Review project-owned starters using [the comparison steps](#repair-missing-guides-and-review-template-changes).
+Review the [shared guides](#maintain-shared-guides) and any local notes.
 
 ## Personal checkout preferences
 

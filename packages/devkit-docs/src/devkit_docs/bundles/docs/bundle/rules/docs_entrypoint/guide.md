@@ -1,28 +1,28 @@
-# [RULE-docs-entrypoint] Missing documentation entry points
+# [RULE-docs-entrypoint] Shared area READMEs
 
 ## 1. Overview
 
-This linter warning identifies missing files from the installed docs bundle. The rule leaves project files untouched.
+Both docs presets require the six shared area READMEs to match the installed docs bundle.
+The linter reports errors and leaves files untouched, including during `devkit rules fix`.
 
 ## 2. Cause of Violation
 
-With `docs:core`, a document area contains Markdown content but lacks its seeded README.
-With `docs:docs-skeleton`, any missing seed file triggers a warning, even in an empty area.
-The bundle supplies no Steering README because the project owns its guidance.
+An area README is missing, differs from the installed copy or cannot be read safely.
+The check rejects symlinks in the path and directories in place of files.
 
 ## 3. Remediation
 
-- For core alone, run `uv run devkit docs skeleton --fix` to create the missing entry points.
-- With the skeleton selected, run `uv run devkit sync` to restore missing files.
-- Review the created files and rerun `uv run devkit rules check`.
-
-Both commands use installed assets and preserve existing documentation. The rule has no `devkit rules fix` action.
+1. Back up any conflicting files. Resolve unsafe paths before writing anything in the area.
+2. Move project-specific notes into a sibling `LOCAL.md`, preserving any existing notes.
+3. Move the conflicting README aside and run `uv run devkit sync` to install the shared copy.
+4. Rerun `uv run devkit rules check`.
 
 ## 4. Configuration
 
-The rule has no settings. The docs preset selection determines its scope.
+The rule has no settings. It covers the README in each of `docs/behavior/capabilities/`,
+`docs/behavior/usecases/`, `docs/behavior/ux/`, `docs/direction/decisions/`,
+`docs/reference/materials/` and `docs/system/architecture/`.
 
 ## 5. Exceptions
 
-For an intentionally absent entry point, add its path to `[rules] exclude` in `.devkit/config.toml` with a reason.
-This excludes that path from all rules. It does not change what sync installs.
+The project owns `docs/README.md`, local notes and Steering guidance. This check skips them.

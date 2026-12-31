@@ -8,7 +8,6 @@ created_at: 2026-12-09
 usecases:
   - UC-adopt-in-an-existing-repository
 entrypoints:
-  - packages/devkit-docs/src/devkit_docs/features/documents/cli/skeleton.py
   - packages/devkit-docs/src/devkit_docs/features/governance/usecases/docs_entrypoint.py
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/AGENTS.md
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/knowledge-usage.md
@@ -85,18 +84,12 @@ Tests: `packages/devkit-docs/tests/integration/bundles/docs/` and `packages/devk
    `implementer` with the `doc-writer` role file.
    `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
 
-3. **Missing documentation guides**: WHEN a starter README is absent in an area containing Markdown
-   beyond READMEs, `RULE-docs-entrypoint` MUST warn without writing. Core checks the project docs root
-   and the supplied area guides, excluding archived roots, hidden paths and package docs. With
-   `docs:docs-skeleton` the warning covers every missing starter. Rule exclusions and the evaluated
-   snapshot apply. Steering stays project-authored.
-4. **Restore missing guides**: WHEN the project uses core alone, `devkit docs skeleton --fix` MUST
-   create only absent eligible READMEs from the installed package without following project links.
-   With the full skeleton, use plain sync under `CAP-DIST-workspace-ownership#seeded-files-write-once-scaffolding`.
-5. **Compare starters**: WHEN a maintainer runs `devkit docs skeleton`, the command MUST compare regular
-   project files offline with the installed defaults and any recorded original, preserving existing content.
-   Only `--diff` includes the local-to-installed text differences. A difference without an original remains
-   unknown. Manual merge guidance accompanies differences.
+3. **Shared area guides**: Both presets MUST select the six fixed READMEs in section 4.2.
+   Sync MUST restore and update them under `CAP-DIST-workspace-ownership`.
+4. **Guide checks**: `RULE-docs-entrypoint` MUST report missing, unsafe or changed guides as errors
+   without writing, respecting the evaluated snapshot, targets and exclusions.
+5. **Project notes**: A sibling `LOCAL.md` at each of these six paths MUST remain project-owned
+   and outside the formal document index. Steering remains project-authored.
 
 ### 3.2 Shared writing instructions
 
@@ -234,25 +227,19 @@ no ID, because an Intent record has none (`CAP-DOCS-document-model#intent-record
 
 ### 4.2 Docs Skeleton
 
-Core repair and full sync share `.devkit/docs-skeleton.json` (`DESIGN-starter-origins`).
-Comparison MUST prefer the shared original hash and use a matching docs skeleton receipt hash only
-when the shared entry is absent. Comparison reports paths in lexical order. Equal bytes are current, otherwise the
-original distinguishes a package update, a project edit or changes on both sides. For absent paths,
-a full starter without a previous entry is new. Other eligible absences are missing.
-See the [command reference](../../../reference/development/reference/docs.md#compare-documentation-starters)
-for the status names, repair commands and error handling.
+The `area-guides` asset installs a shared README under each of `docs/behavior/capabilities/`,
+`docs/behavior/usecases/`, `docs/behavior/ux/`, `docs/direction/decisions/`, `docs/reference/materials/`
+and `docs/system/architecture/`. Each guide directs readers to local notes when present.
+See `DESIGN-starter-origins` for how sync recognizes earlier copies.
 
 The docs bundle's `docs-skeleton` asset seeds `docs/`, each file written once where absent and then project-owned:
 
 ```text
 docs/
 ├── README.md                                  # entry
-├── behavior/{capabilities,usecases,ux}/README.md
-├── direction/decisions/README.md
-├── reference/materials/README.md
 ├── reference/background/                     # glossary.md and glossary.yaml
 ├── reference/development/                    # setup.md, workflow.md and ci-cd.md
-└── system/architecture/                      # README.md and arc42 chapters 01, 03, 05-1, 05-2, 06, 07, 08
+└── system/architecture/                      # arc42 chapters 01, 03, 05-1, 05-2, 06, 07, 08
 ```
 
 The directory READMEs describe document authoring without SDD entry obligations. SDD proposal and roadmap catalog

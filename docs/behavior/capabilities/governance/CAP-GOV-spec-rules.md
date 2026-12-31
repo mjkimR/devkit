@@ -151,7 +151,8 @@ pass changes nothing.
   Skip IDs already examined as Owners on that file and line.
 - **Quick references** match `quick_references` per file, honoring path overrides. Use workspace patterns
   with the `[rules] exclude` grammar (`**`). Defaults are `docs/reference/development/**/*.md`,
-  `guides/**/*.md`, `packages/*/README.md` and `tools/*/README.md`. Disable with `[]`. Invalid patterns
+  `guides/**/*.md`, `packages/*/README.md` and `tools/*/README.md`, plus the six optional `LOCAL.md` paths in
+  `CAP-DOCS-docs-bundle`. Disable with `[]`. Invalid patterns
   give `RULES_SETTINGS_INVALID`. Leave `inputs` unset so targeting these Markdown files evaluates them.
   Indexed documents and steering files keep only their own checks. Otherwise every visible backticked
   full ID MUST resolve to exactly one indexed document. Use indexed-document messages, including fixable

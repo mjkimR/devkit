@@ -8,7 +8,7 @@ repository rules, delivery workflows, commit gates, task worktrees and compact c
 
 ![Developers and coding agents use the devkit CLI to sync project guidance and manage Git worktrees and gates.](docs/system/architecture/assets/devkit-overview.svg)
 
-See the [architecture overview](docs/system/architecture/README.md) for the package map and runtime sequences.
+See the [architecture overview](docs/system/architecture/LOCAL.md) for the package map and runtime sequences.
 
 ## Installing with an AI agent
 

@@ -1,0 +1,31 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T00:55:57.233744Z'
+status: completed
+summary: Independent check confirmed all 15 original targets and identified three documentation mismatches.
+findings:
+- issue: Prior adoption decision guarantees no writes.
+  evidence: ADR-document-system lines 333-335 contradict the six guide writes in sync.py.
+  failure_condition: Existing projects select core only.
+  suggested_action: Partially supersede the original clause.
+  resolution: open
+  severity: P1
+- issue: Preflight suggests deselecting the skeleton.
+  evidence: CAP-DIST-sync-and-transactions lines 407-409 and sync.py lines 599-626.
+  failure_condition: Core still requires grouped paths.
+  suggested_action: Document both triggers and manual migration.
+  resolution: open
+  severity: P1
+- issue: Override contract misses the area guide exception.
+  evidence: CAP-DIST-workspace-ownership lines 182-191 and override_commands.py lines 159-163.
+  failure_condition: A project attempts an override of area-guides.
+  suggested_action: Document command and sync refusal.
+  resolution: open
+  severity: P1
+checks: {}
+diff_scope:
+  base: 4ecf9403c5c30d77de05dc1069e6f92a349b21e4
+  head: fd45abda2382ec81d70456f4898d64f46aa5f914
+activity_effort: medium

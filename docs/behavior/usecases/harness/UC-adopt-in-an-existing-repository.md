@@ -41,7 +41,7 @@ capabilities:
    `development` bundle and both command groups through entry points (`CAP-HARN-command-mount`).
 2. The developer runs `uv run devkit add development` and verifies docs is selected. The system deploys the `development` bundle's `core` preset to
    `.devkit/managed/development/`, projects its skills and role contracts into each agent host and adds the guidance pointer
-   line to the root `AGENTS.md` block, writing nothing under `docs/` or `specs/` (`CAP-HARN-agent-guidance`).
+   line to the root `AGENTS.md` block, installing the six shared docs guides with core (`CAP-HARN-agent-guidance`).
 3. The developer confirms that the `devkit spec` commands answer through the project's `devkit` executable with the
    installed devkit-development version (`CAP-HARN-command-mount`).
 4. The developer runs the rules; the spec rules check the Markdown already under `docs/` and `specs/` and report
@@ -80,7 +80,7 @@ capabilities:
 - **Success guarantee**: the `development` bundle and the `devkit spec` commands are installed, the root `AGENTS.md` block
   carries the guidance pointer, `devkit rules check` passes, legacy files sit under `docs/reference/materials/_legacy/`, and
   every added configuration entry carries the decision that justifies it.
-- **Minimal guarantee**: `devkit sync` changes no existing file under `docs/` or `specs/`; no rule is edited to make
+- **Minimal guarantee**: `devkit sync` preserves project-authored files under `docs/` and `specs/`; no rule is edited to make
   the check pass; a deferral exists only where the developer decided it.
 
 ---
@@ -94,11 +94,11 @@ capabilities:
 - **Then**: `.devkit/managed/development/` holds the `core` preset, the root `AGENTS.md` block gains the `development-pointer`
   line, and `uv run devkit spec --version` prints `[VERSION: devkit-spec <version>]`
 
-### Scenario 2: Leaves existing docs alone by default
+### Scenario 2: Maintains only shared guides by default
 - **Covers**: main success scenario (step 2)
 - **Given**: a repository with its own `docs/` tree
 - **When**: `devkit sync` deploys the `development` bundle without the `docs-skeleton` preset
-- **Then**: no file under `docs/` is created or changed
+- **Then**: only the six shared area guides are installed under `docs/`, preserving project notes
 
 ### Scenario 3: Seeds only the missing skeleton files
 - **Covers**: 2b

@@ -2,10 +2,39 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from pathlib import Path
 
 from devkit_dist.base.errors import ConfigError
+
+GUIDE_PATHS = (
+    "docs/behavior/capabilities/README.md",
+    "docs/behavior/usecases/README.md",
+    "docs/behavior/ux/README.md",
+    "docs/direction/decisions/README.md",
+    "docs/reference/materials/README.md",
+    "docs/system/architecture/README.md",
+)
+
+
+def render_guide(path: str, body: bytes) -> bytes:
+    """Bind a fixed guide to its destination so sync can recognize an unchanged older copy."""
+    if path not in GUIDE_PATHS:
+        raise ValueError(f"Unknown guide destination: {path}")
+    digest = hashlib.sha256(path.encode() + b"\0" + body).hexdigest()
+    return (
+        f"<!-- devkit-docs managed guide sha256={digest} -->\n"
+        "> Managed by devkit-docs. Keep project notes in `LOCAL.md` beside this file. "
+        "Read it when present. Do not edit this guide.\n\n"
+    ).encode() + body
+
+
+def is_managed_guide(path: str, data: bytes) -> bool:
+    """An edited guide, including its ownership notice, must survive a sync conflict."""
+    _, separator, body = data.partition(b"\n\n")
+    return bool(separator) and data == render_guide(path, body)
+
 
 GROUPED = {
     "steering": "reference/background",
