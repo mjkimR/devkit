@@ -361,6 +361,7 @@ def _new_binding(data: dict[str, Any], previous: dict[str, Any] | None) -> dict[
             data["brief"] != previous["brief"]
             or data["completion"] != previous["completion"]
             or data["brief"] != previous["fields"].get("instruction", previous["brief"])
+            or (data["role"] == "writer" and data["caller"] != previous["caller"])
         )
         binding["fields"] = _progress(previous) if changed else _local_fields(previous)
         if "correction" in previous:

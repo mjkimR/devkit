@@ -503,10 +503,16 @@ def _check_direction(root, proof, expected):
 
 
 @pytest.mark.parametrize(
-    ("brief", "completion"),
-    [("Edit README (obsolete)", "Commit obsolete edit"), ("Review README only", "Report findings")],
+    ("brief", "completion", "explicit_instruction"),
+    [
+        ("Edit README (obsolete)", "Commit obsolete edit", True),
+        ("Review README only", "Report findings", True),
+        ("Review README only", "Report findings", False),
+    ],
 )
-def test_replacement_and_live_correction_supersede_only_the_affected_work(repo, linked, brief, completion):
+def test_replacement_and_live_correction_supersede_only_the_affected_work(
+    repo, linked, brief, completion, explicit_instruction
+):
     writer = _proof(repo, linked)
     initial = _bind(linked, writer, brief=brief, completion=completion)
     edits = dict(
@@ -515,6 +521,8 @@ def test_replacement_and_live_correction_supersede_only_the_affected_work(repo, 
         next_action="Apply obsolete patch",
         pending="Publish obsolete patch?",
     )
+    if not explicit_instruction:
+        del edits["instruction"], edits["rationale"]
     old = _ok(_invoke(linked, writer["caller"], SAVE, writer | initial | {"changes": edits | _REPORT}))
     sibling = _proof(repo, linked, "B", "writer", "second")
     other = _bind(linked, sibling, tags=["docs"], brief="private-sibling")
