@@ -1,0 +1,29 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-31T06:13:44.640069Z'
+status: completed
+summary: Existing acceptance sections carry their body and single tagged criterion IDs. Mixed acceptance and non-goals remain carried contracts for later drafting.
+findings:
+- issue: Single tagged H3s retain text and ID. Untagged or multiply tagged headings get a generated ID.
+  evidence: packages/devkit-development/src/devkit_spec/features/proposals/services/body.py:157-219 and packages/devkit-development/tests/unit/features/proposals/test_proposal_body.py:9-26
+  failure_condition: An H3 with zero or multiple tags is rewritten and original tags are removed.
+  resolution: open
+- issue: Scenario text stays in the carried body. List items without H3s get scenario headings.
+  evidence: packages/devkit-development/src/devkit_spec/features/proposals/services/body.py:125-153,202-219 and packages/devkit-development/tests/unit/features/proposals/test_proposal_body.py:28-49,68-76,93-100
+  failure_condition: A mixed acceptance and non-goal heading routes to carried contract instead of acceptance.
+  resolution: open
+- issue: The generated spec uses the carried acceptance body and tasks list the resulting IDs.
+  evidence: packages/devkit-development/src/devkit_spec/features/proposals/usecases/specs.py:127-131,165-171,198-211 and packages/devkit-development/tests/integration/features/proposals/test_proposal_handoff.py:95-106
+  failure_condition: A placeholder for an empty section supplies no actual starting conditions.
+  resolution: open
+assumptions:
+- Emulated Codex isolation with scoped read-only commands. Unchanged working tree, HEAD and real index at the supplied clean commit.
+unverified_areas:
+- Scout inspected tests without executing them.
+checks:
+  tests: SKIP read-only early evidence
+diff_scope:
+  base: de25e729315c73f52bf69831dc13712f904cf631
+  head: de25e729315c73f52bf69831dc13712f904cf631

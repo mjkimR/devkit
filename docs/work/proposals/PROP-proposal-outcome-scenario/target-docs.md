@@ -16,47 +16,56 @@ targets:
 ### CAP-DLV-proposal-planning
 
 1. **Purpose checked from the starting conditions**: Replaces **Purpose compared before the turn ends**.
-   Before ending a Planning turn at any effort, the Planning runner MUST compare the finished proposal
-   with its purpose. Where success depends on what the caller knows, can access or can do, the runner
-   MUST trace one representative acceptance scenario from those starting conditions, account for how
-   the caller obtains each disputed prerequisite and identify any step that remains unverified.
-   When the ordinary path changes, the comparison MUST include the new recurring effort and whether
-   the fallback still delivers the intended improvement.
-
-Keep the existing purpose-change procedure. Preserve the original scenario when checking a fix.
-Use the existing scenario text for the trace. No separate record is required.
+   WHEN a Planning turn ends at any effort, the Planning runner MUST have compared the finished
+   proposal with its purpose, tracing one representative acceptance scenario from the caller's
+   starting conditions when a missing prerequisite could change the outcome.
+   Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
+   Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
 
 ### CAP-DLV-delivery-roles
 
-1. **Challenge the path to the result**: Replaces **Purpose challenge**. The Challenger guidance MUST
-   direct the reviewer to judge whether the proposal as written delivers its stated improvement to the
-   intended people. A missing purpose remains a finding. Where a disputed prerequisite affects success,
-   the reviewer MUST trace the scenario from the caller's starting conditions and distinguish the
-   evidence for obtaining that prerequisite from the evidence for behavior after it is supplied.
-
-Apply existing severity rules to the consequence. A protected refusal and a verified success can each
-be valid for different starting conditions. Report a missing step with its trigger and effect.
+1. **Challenge the path to the result**: Replaces **Purpose challenge**. The Challenger role file MUST
+   direct the reviewer to judge whether delivery as written gives the intended people the stated
+   improvement, testing the scenario without prepared inputs the caller could lack.
+   A proposal without a purpose remains a finding.
+   Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
+   Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`
 
 ## 2. Use cases and interface
 
 Keep the steps of `UC-plan-and-hand-off-a-proposal`. Reuse the acceptance text preserved by
-`CAP-DLV-proposal-handoff` (section mapping and criterion IDs at lines 202–210 in `6f8262dab`).
+`CAP-DLV-proposal-handoff` §4.2.
 No new field, screen, command, envelope, approval or mandatory role.
 
 ## 3. Architecture and decisions
 
-The author and existing reviewer compare evidence. No execution service or runtime integration
-is needed. The owner retains authority over changes to the purpose. No ADR change proposed.
+The role and envelope ownership in `ARCH-04-1-ecosystem-boundaries` stays intact. The Challenger
+returns findings and the runner writes the record. No component, dependency or runtime changes.
+Keep the discretion and attention priorities in `ADR-delegated-work-control` §4 and the comparison
+rules in `ADR-bidirectional-planning-criticism` §4. Both prompts can change locally. No PADR needed.
 
 ## 4. Guidance and verification
 
-Under `packages/devkit-development/src/devkit_spec/bundles/development/bundle/`, put the author
-instruction at the existing purpose comparison in `skills/spec/references/planning.md:68` and the
-review prompt in `roles/challenger.md:20` (both at `6f8262dab`). Keep the wording about initial
-conditions close to the existing example or purpose guidance. Use one source for each instruction.
-Update the related guidance assertions in `packages/devkit-development/tests/integration/bundles/spec/`
-(`test_proposal_purpose_guidance.py` and `test_role_contracts.py`). Check references to the replaced
-rules. Replay AC-01 through AC-03 separately from checking the text of the guidance.
+In `packages/devkit-development/src/devkit_spec/bundles/development/bundle/`, extend the existing
+purpose instructions. Suggested wording follows. Retain the final comparison in Planning step 5
+and the existing severity, missing-purpose and milestone directions in Challenger item 7.
+
+**Planning, before the question round** in `skills/spec/references/planning.md`
+
+> If the caller could lack a needed input or permission, keep that condition in one acceptance
+> scenario. Trace it to the first useful result. Where can the caller get what is missing?
+> Flag any unproven step and what a routine fallback costs. Recheck the original case after a fix.
+
+**Challenger, item 7** in `roles/challenger.md`
+
+> Remove prepared inputs the caller could lack. Can they still reach the promised result?
+> Credit a safe refusal for the protection it proves.
+
+Keep the existing rule names and IDs on delivery. Extend the contract assertions in
+`packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`
+and `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
+Preserve existing assertions and check the prompts at their points of use. Verify the judgments
+separately by AC-01 through AC-03. A passing wording test alone cannot show what a reviewer notices.
 
 ## 5. Before and after
 
