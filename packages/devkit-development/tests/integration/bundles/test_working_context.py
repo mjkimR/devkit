@@ -27,6 +27,9 @@ def test_context_loss_routes_to_a_current_brief_before_work() -> None:
             raw(path), "optional notes", DEPLOYED, "confirm or reissue", "context refresh --confirm", "read scope"
         )
         assert_rule(raw(path), "context refresh` without input", "before acting")
+    for path in ("AGENTS.md", GUIDE, PAYLOAD, DELEGATION):
+        assert_rule(raw(path), "without a hook or remembered assignment", "uv run devkit context refresh")
+    assert_rule(raw(GUIDE), "native child", "unsupported host", "without a read grant", "skip notes", "assigns no work")
     assert_rule(raw(PAYLOAD), "moonshot-designer", "without a reminder, note or receipt")
     assert_rule(raw(DELEGATION), "brief alone", "reader without access")
     guide = raw(GUIDE)
@@ -165,6 +168,8 @@ def test_reload_keeps_the_active_task_and_workflow(
     before = evidence()
     expected = GetContext().execute(repo, "development")
     assert expected.constitution and "context refresh" in expected.constitution
+    assert "without a hook or remembered assignment" in expected.constitution
+    assert "read scope allows optional notes" in expected.constitution
     directory = repo / ".git/devkit-context"
     monkeypatch.setenv("CODEX_THREAD_ID", "host-thread")
     notes = WorkingContext()
