@@ -1,7 +1,7 @@
 ---
 id: UC-route-development-intent
 title: Route a Development Request to the Right Workflow
-summary: "Routes explicit SDD task instructions by task-kind, planning-depth and activity-effort without intent approval records; adaptive development follows its own guidance without implicit SDD Units."
+summary: "Routes explicit SDD task instructions by task-kind, planning-depth and activity-effort without intent approval records; adaptive development follows its own guidance without implicit SDD Units. Returning agents verify the existing task and assignment after context loss."
 area: delivery
 primary_actor: AI coding agent (Host)
 supporting_actors:
@@ -15,6 +15,7 @@ capabilities:
   - CAP-DLV-delivery-roles
   - CAP-HARN-agent-guidance
   - CAP-DIST-context-and-playbooks
+  - CAP-DIST-working-context
   - CAP-DLV-delivery-workflows
   - CAP-DLV-spec-bundles
   - CAP-DLV-project-policy
@@ -62,6 +63,11 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ## 3. Extensions
 
+- **2r.** After context loss the Host or delegate recovers the current brief before acting.
+  With notes enabled, an unconfirmed read gives `CONTEXT_UNVERIFIED`. After independent confirmation,
+  the agent can recover the assignment's next check without a receipt (`CAP-DIST-working-context`).
+  With no usable checkpoint, the agent uses the verified handoff. It resumes the original task at its
+  verified stage and holds actions that depend on missing evidence (`CAP-HARN-agent-guidance#interrupted-recovery`).
 - **1q.** On deferral the Host saves an unclaimed request and ends before task selection. At pickup the Host resolves the current default or explicit entry once. Adaptive pickup continues through `UC-advance-an-idea`. SDD adoption continues through `UC-plan-and-hand-off-a-proposal`.
 - **2q.** After interruption or a lost acknowledgment the Host rereads the publication ref. Resume a match using original evidence even after a default change. On a competing owner report it and stop (`INV-request-ownership`).
 
@@ -276,6 +282,14 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **When** the user starts an API change with `/spec`, resumes it and starts a separate ordinary request
 - **Then** the API change retains its SDD checks and approvals, and the separate request uses Adaptive checks
   without an SDD Unit
+
+### Continue an assignment after context loss
+
+| Covers | Given | When | Then |
+| --- | --- | --- | --- |
+| 2r | A writer lost the receipt after saving a correction | The Host confirms the current assignment and the writer refreshes | The writer sees the corrected next check and no sibling progress. |
+| 2r | An edit followed the last save | The Host compares the handoff and files | The Host preserves the edit and holds a retry with an uncertain effect. |
+| 2r | A fresh checkout has only the project handoff | The Host verifies the original task and finds an unmerged file missing | The Host identifies the next check and waits for the source before running it. |
 
 ### Scenario 16: Recover a pickup race
 - **Covers**: 1q, 2q

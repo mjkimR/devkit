@@ -3,6 +3,8 @@
 import json
 from contextlib import contextmanager
 from copy import deepcopy
+from pathlib import Path
+from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
@@ -10,7 +12,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_dist.features.project.models.task_approach import TaskApproachUnresolvedError
 from devkit_dist.features.project.models.working_context import ContextStaleError, ContextUnverifiedError
 from devkit_dist.features.project.repositories.working_context import ContextUnavailableError
-from devkit_dist.features.project.usecases import working_context
+from devkit_dist.features.project.usecases import task_approach, working_context
 
 TASK = {"task_id": "build", "approach": "sdd", "origin": "default"}
 ACTIVE = {"mode": "continue", "task_id": "build", "state": "active", "evidence": [TASK]}
@@ -58,7 +60,16 @@ def slot(monkeypatch):
 
 
 @pytest.fixture
-def invoke(tmp_path, monkeypatch, slot):
+def defaults(monkeypatch):
+    values = {"development": {"approach": "sdd"}}
+    config = SimpleNamespace(values=values, sources={"development.approach": ".devkit/config.toml"})
+    monkeypatch.setattr(task_approach, "read_effective_config", lambda root: config)
+    return values["development"]
+
+
+@pytest.fixture
+def invoke(monkeypatch, slot, defaults):
+    tmp_path = Path("/project")
     common = {"project": str(tmp_path / ".git"), "worktree": str(tmp_path.resolve()), "request": "R", "assignment": "a"}
 
     def run(operation, actor="lead", **changes):
@@ -87,15 +98,15 @@ def _version(result):
 
 
 @pytest.mark.parametrize("task", [TASK, {**TASK, "approach": "adaptive-dev", "origin": "/adaptive-dev"}])
-def test_original_evidence_survives_a_new_default(tmp_path, invoke, slot, task):
+def test_original_evidence_survives_a_new_default(defaults, invoke, slot, task):
+    defaults["approach"] = task["approach"]
     context = {**ACTIVE, "evidence": [task, task]}
     receipt = invoke("bind", task_context=context)
     assert receipt == {"assignment": "a", "generation": receipt["generation"], "revision": 0}
     assert UUID(receipt["generation"]).version == 4
     assert slot.record["task"] == task
-    (tmp_path / ".devkit").mkdir()
     opposite = "adaptive-dev" if task == TASK else "sdd"
-    (tmp_path / ".devkit/config.toml").write_text(f'[development]\napproach = "{opposite}"\n')
+    defaults["approach"] = opposite
     before = slot.read()
     for _ in range(2):
         view = invoke("refresh", "agent", confirm=True, task_context=context)
@@ -151,20 +162,20 @@ def test_any_mismatch_withholds_private_content(invoke, slot, change):
     assert slot.locks == 1
 
 
-def test_bare_refresh_never_parses_or_looks_up_a_note(tmp_path, monkeypatch):
+def test_bare_refresh_never_parses_or_looks_up_a_note(monkeypatch):
     monkeypatch.setenv("CODEX_THREAD_ID", "agent")
     monkeypatch.setattr(working_context, "ContextStore", lambda *args: pytest.fail("lookup"))
     with pytest.raises(ContextUnverifiedError):
-        working_context.WorkingContext().execute(tmp_path, "refresh", b"not json", evidence=True)
+        working_context.WorkingContext().execute(Path("/project"), "refresh", b"not json", evidence=True)
 
 
 @pytest.mark.parametrize(
     "raw",
     [b"\xff", b"[]", b"{}{}", b'{"private": NaN}', b'{"private":1,"private":2}', b'{"task_context":{"x":1,"x":2}}'],
 )
-def test_malformed_json_yields_no_payload(tmp_path, raw):
+def test_malformed_json_yields_no_payload(raw):
     with pytest.raises(ArgumentError) as error:
-        working_context.WorkingContext().execute(tmp_path, "bind", raw)
+        working_context.WorkingContext().execute(Path("/project"), "bind", raw)
     assert "private" not in json.dumps(error.value.to_dict())
 
 
@@ -186,6 +197,7 @@ def test_independent_host_and_recipient(invoke, slot, change):
     assert slot.locks == 0
 
 
+@pytest.mark.contract("CAP-DIST-working-context#correction")
 def test_corrections_replace_the_obsolete_action_and_links_are_opt_in(invoke, slot):
     version = _version(invoke("bind"))
     initial = {"next_action": "Stage changes", "pending": "Who commits?", "evidence": ["src/file.py"]}

@@ -22,7 +22,7 @@ adaptive = "devkit_adaptive.cli:cli"
 ```
 
 - The entry point name is the command name (`devkit spec ...`); its value is the `module:attribute` of a click command, usually a `click.Group`.
-- Names SHOULD follow the bundle slug grammar (`^[a-z][a-z0-9-]*$`). The built-in command names of `devkit-dist` (`sync`, `add`, `remove`, `status`, `config`, `override`, `bundle`, `get-context`, `playbook`, `host`) are reserved: a plugin that declares one is ignored and the built-in command runs. The harness names are not built in: a third-party plugin declaring one of them next to `devkit-agt` is a second declaration of that name and fails with `COMMAND_PLUGIN_INVALID`.
+- Names SHOULD follow the bundle slug grammar (`^[a-z][a-z0-9-]*$`). The built-in command names of `devkit-dist` (`sync`, `add`, `remove`, `status`, `config`, `context`, `override`, `bundle`, `get-context`, `playbook`, `host`) are reserved: a plugin that declares one is ignored and the built-in command runs. The harness names are not built in: a third-party plugin declaring one of them next to `devkit-agt` is a second declaration of that name and fails with `COMMAND_PLUGIN_INVALID`.
 - The module is imported only when its command is invoked, or when the root `devkit --help` lists every command. Keep its import cheap: a plugin module SHOULD import heavy dependencies inside the command functions, as the built-in groups do.
 
 ## 2. Loading

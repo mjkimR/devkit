@@ -42,7 +42,8 @@ from the Host or an independent handoff. Check the live request, original task, 
 and scope before using `refresh --confirm`. Without that evidence or a distinct shell thread,
 work from the reissued brief and hold any unverified action. See the
 [working context guide](../devkit-development/src/devkit_spec/bundles/development/bundle/context/working-context.md)
-for the stdin format, checkpoints and recovery after an interruption.
+for interruption recovery. The [command reference](../../docs/reference/development/reference/distribution.md#assignment-notes)
+shows the inputs, example and refusal codes for `CAP-DIST-working-context`.
 
 ## Structure and Verification
 

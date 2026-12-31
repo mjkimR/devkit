@@ -62,6 +62,7 @@ Shared-file ownership, codes and setup: [Host Integration Reference](host.md).
 | `devkit config show` | Read-only effective checkout preferences (shared `.devkit/config.toml` with the ignored `.devkit/config.local.toml` over it, then defaults): `configuration`, `sources` (the workspace-relative file, or `default`, behind each dotted key), `presentation_language` and `notices` (`PRESENTATION_LANGUAGE_UNSUPPORTED`, `CONFIG_TABLE_DEPRECATED`). |
 | `devkit config task-approach` | Resolve or inspect one task alongside the current project default. See [Task approach](#task-approach). |
 | `devkit config template` | Writes the commented template into `.devkit/config.toml`: devkit's top-level keys, the tables installed engines register for the reserved names (`devkit.config_tables`: `gates`, `workflow` and `worktree` with `devkit-agt`), and the `[tool.<name>]` tables of the installed tools, at defaults or with marked examples when unset, only the parts the file lacks, keeping the bytes and line endings of existing lines (`CAP-DIST-sync-and-transactions`). Prints `path`, `state` (`created`, `updated`, or `unchanged` exactly when the file's bytes stay the same), `added` (every key and table name written, commented ones included) and `notices`; an invalid file is `CONFIG_INVALID` and is left alone. `--print` writes nothing and adds `text`, the whole file a write would produce. |
+| `devkit context <operation>` | [Assignment notes](#assignment-notes) for an independently verified task. |
 | `devkit get-context <bundle>` | The bundle constitution, the header catalog of its instructions and the `documents` list of its declared context directory merged with the directories the installed `devkit.context_documents` providers list for the working directory (`--for <dir>`, else the cwd inside the project, else the root; a bad `--for` is `ARGUMENT_INVALID`); `documents_elsewhere` names the directories they only mention (`path`, `files`), and `notices` carries one `CONTEXT_DOCUMENTS_EXTENSION_FAILED` per failed provider (exit `1` under `--strict`). JSON-only (`CAP-DIST-context-and-playbooks`). |
 | `devkit playbook get <bundle>/<playbook>` | Exact receipt-backed retrieval by asset ID or declared alias (an exact ID wins; `alias` names the alias used; an alias several effective headers declare is `PLAYBOOK_ALIAS_AMBIGUOUS`): complete body, effective metadata, source path/hash and context requirements. JSON-only, no execution or discovery (`CAP-DIST-context-and-playbooks`). |
 | `devkit playbook search <query>` | Search over synchronized playbook `name` and `description` (aliases are identifiers, never ranked): hybrid with the `search` extra (`devkit-dist[search]` or `devkit-agt[search]`), else lexical BM25; `--mode`, `--min-score`, `--min-similarity`, `--limit`, `--max-bytes` (`CAP-DIST-context-and-playbooks`). |
@@ -133,6 +134,71 @@ If the live handoff independently identifies `a7`, retry with its ID. Its task s
 ```json
 {"mode":"continue","task_id":"a7","state":"active","evidence":[{"task_id":"a7","approach":"adaptive-dev","origin":"/adaptive-dev"}]}
 ```
+
+### Assignment notes
+
+`CAP-DIST-working-context` covers optional notes. Run `uv run devkit context <operation>` in the bound
+checkout or select it with `-w, --workspace-root`. Use `--format text` (default) for a `CONTEXT` line
+and any `EVIDENCE` lines, or `--format json` for one object. Success exits 0.
+Bare `refresh` reads no input and exits 2 without private data. Recover the current brief independently.
+For a delegate, get current Host confirmation. If the shell lacks a distinct `CODEX_THREAD_ID`, use the brief alone.
+
+Each explicit operation takes one UTF-8 JSON object on stdin with unique keys and no extra fields.
+Text fields require nonblank strings. Exclude secrets, personal data and transcripts.
+
+- Include `task_context` (the [active continuation](#task-approach) object), `project` (canonical absolute
+  common Git directory), `worktree` (canonical absolute checkout root), `request` (stable request reference)
+  and `assignment` (stable key).
+- For Host operations add `host` (observed Host thread) and `authorized: true`.
+  Bind only after receiving a distinct delegate thread through the handoff. Reserve key and role
+  `host` for the Host's own thread. Other roles are `reader` and `writer`.
+- For confirmed reads and checkpoints add `caller` (observed thread), `role`, exact `scope`
+  and `confirmed: true`. A thread match or old receipt alone proves no assignment.
+
+| Operation | Additional input | Result |
+| --- | --- | --- |
+| `bind` | Host fields plus `caller`, `role`, `scope`, `name`, `completion` and `brief`. | Nonsecret receipt with `assignment`, UUID `generation` and integer `revision` starting at 0. |
+| `refresh --confirm [--evidence]` | Confirmed read fields. No name or receipt needed. | Receipt, name, role, scope, completion, brief and saved fields. Only `--evidence` includes saved links. |
+| `checkpoint` | Confirmed read fields plus observed `generation`, `revision` and nonempty `changes` object. | Generation and incremented revision. |
+| `bind --replace --preview` or `retire --preview` | Host fields plus independently verified `previous_caller` and `stopped: true`. | Generation and revision only. |
+| `bind --replace` | Preview input plus observed pair and replacement bind fields. | Fresh receipt. Only unchanged role and scope retain progress. |
+| `retire` | Preview input plus observed pair after preserving handoff facts. | `{"retired": true}`. |
+
+Host and writer checkpoints accept `progress`, `pending`, `next_action` and `evidence` (array of links).
+Include `instruction`, `rationale` and `next_action` together for a correction. Only the Host may add
+`outstanding`. Readers cannot checkpoint. Recheck ownership and the previous caller's stop before applying a preview.
+
+Run this simulation from the project root. It uses a disposable Git repository and synthetic caller
+to demonstrate confirmed recovery without passing the receipt back to refresh.
+
+```sh
+uv run python - <<'PYTHON'
+import json, os, pathlib, subprocess, sys, tempfile
+
+with tempfile.TemporaryDirectory() as directory:
+    root = pathlib.Path(directory).resolve()
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    task = {"task_id": "demo", "approach": "sdd", "origin": "default"}
+    common = dict(task_context=dict(mode="continue", state="active", task_id="demo", evidence=[task]),
+                  project=str(root / ".git"), worktree=str(root), request="demo-request",
+                  assignment="host", caller="example", role="host", scope="README.md")
+
+    def run(*args, **fields):
+        return json.loads(subprocess.check_output(
+            [sys.executable, "-m", "devkit_dist", "context", *args, "--format", "json"],
+            cwd=root, env=dict(os.environ, CODEX_THREAD_ID="example"),
+            input=json.dumps({**common, **fields}).encode()))
+
+    receipt = run("bind", host="example", authorized=True, name="Review",
+                  completion="Report findings", brief="Inspect the README")
+    run("checkpoint", **receipt, confirmed=True,
+        changes=dict(instruction="Leave the index alone", rationale="Separate staging",
+                     next_action="Inspect the unstaged diff"))
+    print(run("refresh", "--confirm", confirmed=True)["next_action"])
+PYTHON
+```
+
+Expect `Inspect the unstaged diff`. See [assignment errors](#assignment-errors) on refusal.
 
 ### Sync Options
 
@@ -364,6 +430,20 @@ checkout policy before task input. Existing file and schema errors retain their 
 | `ARGUMENT_INVALID` | ERROR | The JSON or request schema is invalid, including conflicting origin and value within one reference. | Supply one well-formed request with unique fields. |
 | `TASK_APPROACH_UNRESOLVED` | ERROR | `TaskApproachUnresolvedError` (`INPUT_ERROR`) occurs when a continuation supplies a selector or lacks matching evidence of one active task. | Recover the live task ID and original evidence. Omit `entry`. Use a fresh ID only for a separate request. |
 
+### Assignment errors
+
+`devkit context` returns an advisory on refusal. The three assignment codes exit 2.
+
+| Code | Level | Condition | Fix |
+| --- | --- | --- | --- |
+| `CONTEXT_UNVERIFIED` | ERROR | Bare refresh, absent binding on read, missing confirmation, identity mismatch or forbidden role. | Recover the verified brief and original evidence. Use `refresh --confirm` only with a distinct matching caller. |
+| `CONTEXT_STALE` | ERROR | Occupied slot on bind, missing note on update or changed generation or revision. | Check the assignment again. Refresh or repeat the Host preview and review differences before retrying. |
+| `CONTEXT_UNAVAILABLE` | ERROR | Inaccessible storage, nonprivate permissions or invalid record format. | Use the confirmed brief and verify the store before using notes again. |
+| `PATH_UNSAFE` | ERROR | A note, lock or directory has an unsafe type or link. | Use the verified brief and inspect the private paths. |
+| `LOCK_HELD` | ERROR | Another writer holds the assignment lock past the timeout. | Wait for the writer and recheck the version. |
+| `ARGUMENT_INVALID` | ERROR | Invalid JSON, extra fields, partial correction or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
+| `TASK_APPROACH_UNRESOLVED` | ERROR | Continuation evidence disagrees or is incomplete. | Recover the original active task from the handoff. |
+
 ### Error codes
 
 Every error the library raises is an `AdvisoryError`; the CLI renders it as it is. Foundation and project errors pass
@@ -446,6 +526,7 @@ failing engine import cannot make the bundle unusable):
 - `CAP-DIST-workspace-ownership`: workspace layout, ownership categories, the guidance block, seeded files and override drift.
 - `CAP-DIST-sync-and-transactions`: the receipt, the selection model, and the transaction engine (lock, journal, recovery, post-sync extensions).
 - `CAP-DIST-agent-projections`: projection matrix and role contracts for Codex, Claude Code and Antigravity.
+- `CAP-DIST-working-context` covers local assignment notes and their limits.
 - `CAP-DIST-context-and-playbooks`: `get-context`, the skill prerequisite, and playbook search/exact retrieval.
 - `CAP-DIST-in-repo-bundles`: repository-owned assets as a content package installed from the same repository.
 - `ARCH-08-2-resource-taxonomy`: guidance taxonomy and naming standards.

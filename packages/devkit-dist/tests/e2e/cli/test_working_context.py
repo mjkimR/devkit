@@ -105,6 +105,24 @@ def linked(repo: Path) -> Path:
     return root
 
 
+def test_bare_refresh_refuses_without_waiting_for_stdin(tmp_path):
+    with subprocess.Popen(
+        [sys.executable, "-m", "devkit_dist", "context", "refresh"],
+        cwd=tmp_path,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    ) as process:
+        try:
+            assert process.wait(timeout=10) == 2
+        finally:
+            process.kill()
+        stdout, stderr = process.communicate()
+        assert stdout == b"" and b"(CONTEXT_UNVERIFIED)" in stderr
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.contract("CAP-DIST-working-context#concurrent-saves")
 def test_confirmed_views_isolate_concurrent_revisions(repo: Path, linked: Path) -> None:
     host = _proof(repo, repo, "host", "host", HOST)
     writer = _proof(repo, linked)
@@ -194,6 +212,7 @@ def test_ambiguous_shell_and_broken_storage_never_disclose_a_candidate(repo: Pat
 
 
 @pytest.mark.parametrize("operation", ["context bind --replace", "context retire"])
+@pytest.mark.contract("CAP-DIST-working-context#conditional-mutation")
 def test_lost_receipt_and_interrupted_work_require_new_preview(repo: Path, linked: Path, operation: str) -> None:
     proof = _proof(repo, linked)
     writer = proof["caller"]

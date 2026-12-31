@@ -1,15 +1,15 @@
 """Exercise context through the same lazy CLI and output boundary as an installed caller."""
 
 import json
-import os
 import subprocess
-import sys
+from contextlib import chdir
 from pathlib import Path
 from typing import Any
 
 import pytest
+from click.testing import CliRunner
+from devkit_dist.cli import cli
 
-COMMAND = [sys.executable, "-m", "devkit_dist", "context"]
 PRIVATE = "private-brief"
 TASK = {"task_id": "notes", "approach": "sdd", "origin": "default"}
 ACTIVE = {"mode": "continue", "task_id": "notes", "state": "active", "evidence": [TASK]}
@@ -32,29 +32,24 @@ def assignment(tmp_path: Path) -> dict[str, object]:
 
 def _invoke(root: Path, *args: str, data=None, thread="host-thread", error=None) -> Any:
     raw = json.dumps(data).encode() if isinstance(data, dict) else data
-    run = subprocess.run(
-        [*COMMAND, *args],
-        cwd=root,
-        env={**os.environ, "CODEX_THREAD_ID": thread},
-        input=raw,
-        capture_output=True,
-    )
-    assert run.returncode == (2 if error else 0), run
+    with chdir(root):
+        run = CliRunner().invoke(cli, ["context", *args], input=raw, env={"CODEX_THREAD_ID": thread})
+    assert run.exit_code == (2 if error else 0), run.exception
     if error:
         for private in (PRIVATE, "private-request", "private-scope", "host-thread"):
-            assert private.encode() not in run.stdout + run.stderr
+            assert private.encode() not in run.stdout_bytes + run.stderr_bytes
         if "json" in args:
-            assert run.stderr == b""
-            document = json.loads(run.stdout)
+            assert run.stderr_bytes == b""
+            document = json.loads(run.stdout_bytes)
             assert set(document) == {"error"}
             assert document["error"]["code"] == error
             assert document["error"]["advisory"]["action"]
         else:
-            assert run.stdout == b""
-            assert f"({error})".encode() in run.stderr and b"[ACTION]" in run.stderr
+            assert run.stdout_bytes == b""
+            assert f"({error})".encode() in run.stderr_bytes and b"[ACTION]" in run.stderr_bytes
         return None
-    assert run.stderr == b""
-    return json.loads(run.stdout) if "json" in args else run.stdout.decode()
+    assert run.stderr_bytes == b""
+    return json.loads(run.stdout_bytes) if "json" in args else run.stdout_bytes.decode()
 
 
 def _bind(root, assignment):
@@ -85,19 +80,7 @@ def test_context_help_lists_operations_and_scopes_flags(tmp_path):
         assert ("--preview" in leaf) == (operation in {"bind", "retire"})
 
 
-def test_bare_refresh_refuses_without_waiting_for_stdin(tmp_path):
-    with subprocess.Popen(
-        [*COMMAND, "refresh"], cwd=tmp_path, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-    ) as process:
-        try:
-            assert process.wait(timeout=10) == 2
-        finally:
-            process.kill()
-        stdout, stderr = process.communicate()
-        assert stdout == b"" and b"(CONTEXT_UNVERIFIED)" in stderr
-    assert not list(tmp_path.iterdir())
-
-
+@pytest.mark.contract("CAP-DIST-working-context#private-refresh")
 def test_refresh_after_correction_and_default_change(tmp_path, assignment):
     receipt = _bind(tmp_path, assignment)
     assert set(receipt) == {"assignment", "generation", "revision"}
