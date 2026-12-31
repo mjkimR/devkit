@@ -13,6 +13,14 @@ boundaries:
   owns:
     - distribution/
     - delivery/
+    - harness/
+    - docs/system/architecture/
+    - docs/system/domain/delivery/
+    - docs/system/designs/distribution/
+    - docs/reference/development/reference/
+    - guides/
+    - packages/devkit-dist/
+    - packages/devkit-development/
   excludes:
     - docs/direction/decisions/
 task_kind: feature
@@ -28,96 +36,185 @@ unfinished work even if recent progress was never recorded.
 
 ## 1. Background & Hypothesis
 
-A local Codex Host and child probe observed distinct `CODEX_THREAD_ID` values and a shared
-`CODEX_SESSION_ID`. It did not exercise compaction. Codex 0.180 distinguishes
-[thread identity](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/session/session.rs#L732-L740)
-from [inherited session identity](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/session/session.rs#L1095-L1111).
+A Host can lose the reason a user ruled out an action while a delegate still has the old next step.
+Git can show the edit. It cannot show that conversation-only correction. Keep the latest instruction
+and the unfinished decision available to whoever must act, even if recovery takes an extra exchange
+(`global/intent/orchestration-purpose`, Priority).
 
-A reported Claude Code 2.1.358 probe found the same `CLAUDE_CODE_SESSION_ID` for the Host and child.
-The [hook input](https://code.claude.com/docs/en/hooks#common-input-fields) can identify a child.
-Whether the [shell environment](https://code.claude.com/docs/en/env-vars) exposes that identity remains unverified.
+A reported Codex probe saw separate thread IDs and a shared session. A reported Claude Code 2.1.358
+probe saw a shared session ID. Neither exercised compaction. `MAT-agent-working-context-evidence`
+distinguishes shell identity from assignment continuity. A command can help an agent remember its work.
+It cannot tell whether a reused thread still has the same job from the thread ID alone.
 
 ## 2. Technical Spike Questions
 
-- Which caller identities survive manual and automatic compaction and distinguish concurrent children?
-  Can the agent discover how to recover if it also forgets the assignment name?
-- Can a sandboxed child in a linked worktree read its brief and save permitted updates?
-  Compare checkout-local storage with the common Git directory before choosing a path.
-- How can a returning agent distinguish an interrupted assignment from a reused thread?
+- **Can the agent forget both the name and the ID?** Yes when the host supplies an independent,
+  assignment-specific binding to the shell. Without that evidence, recover via a fresh brief.
+  The synthetic check in the comparison shows why a saved thread match alone is ambiguous.
+  No native host has passed the live recovery check here.
+- **Where can a delegate read its brief?** In a private directory in the repository's common Git directory
+  when its scope and sandbox permit the operation. A linked worktree need not have that access.
+  Read-only agents need no writable directory. A missing store or denied operation leaves ordinary work usable.
+- **What survived an interruption?** Only the last complete checkpoint, if any. The Host reconstructs the
+  remainder from current sources and flags what cannot be established.
 
 ## 3. Proposed Design & Impact
 
-### Record only what the agent needs to resume
+### Planning decisions
 
-Keep working notes optional and local. Preserve the ledger-free workflow in `ADR-adaptive-kernel-recast`
-§4 and Host discretion in `ADR-adaptive-host-discretion`. Notes confer no ownership, write authority,
-approval or evidence of completion. Deleting them leaves the ordinary workflow usable.
+1. **Use one optional context per task.** Give each assignment, including the Host's, a separate current
+   note. Keep the Host's decisions, open questions and outstanding assignments in its own note. A child sees
+   its brief, applicable decisions and private progress. A returned report belongs to the Host only to
+   the extent the brief permits. Use the original task object unchanged, even after a default change.
+   No task allocation, lifecycle events, shared assignment ledger or new approval follows from notes.
+2. **Separate the reminder from the read.** Include a short recovery step in the development constitution
+   and opted-in briefs. On losing context, reload the required guidance. Before the next consequential
+   action on assigned work, try `uv run devkit context refresh` if using notes or recover the current
+   brief directly. A caller that forgot even the assignment name can start there. Loading guidance, ordinary
+   intake and repeated refresh never create, select, resume or update work.
+3. **Require current assignment evidence.** At verified intake or delegation the authorized Host uses
+   `uv run devkit context bind` with the active continuation, project, request reference, source worktree,
+   assignment, readable name, role, scope, completion condition and brief. Make a fresh nonsecret generation
+   for that binding. Give the scoped receipt to the assigned caller through its existing handoff.
+   A receipt identifies the assignment and generation. It grants no rights.
+4. **Use a native match only when proven.** For argument-free refresh the host must independently supply
+   the current receipt to that caller's shell, rotate it at reassignment and exclude inheritance by siblings.
+   Match its project, worktree, task, assignment, generation and separate native caller identity to the
+   stored binding. A host can supply a per-assignment environment value at launch. Re-reading an old value
+   from the notes, inheriting a parent environment or finding a single matching thread is insufficient.
+   Treat `CODEX_THREAD_ID` as a candidate. Never use a shared session ID, PID, branch, name, newest note
+   or previous lookup as proof. Leave the native route off where those conditions are unverified.
+5. **Recover explicitly elsewhere.** With no unique match give only the next verification step, without
+   listing candidates or private fields. A delegate gets the Host to confirm or reissue the current brief.
+   A Host checks independent task evidence in the request, handoff or workflow. With a fresh confirmation
+   of that assignment, use `refresh --confirm` with the current receipt and matching continuation on stdin.
+   A name alone can help the Host find the brief outside the command. With no verifiable confirmation
+   proceed from the reissued brief alone, repeating missing investigation as needed. A conflict holds
+   only the affected action. Do not restart intake.
+6. **Checkpoint deliberately.** Use `uv run devkit context checkpoint` with the last observed generation
+   and revision, writing only the caller's allowed fields. Save a changed decision before relying on an
+   old next step, when delegating or before leaving long work. Record the current instruction, scope and
+   rationale at its source, or locally if only spoken. Replace an invalidated next step in that same update
+   with the check now needed. Show unresolved questions, current progress and one next action on refresh.
+   Keep evidence links available on demand. Check returned reports against the latest instruction before reuse.
+   Example: after “leave the index alone”, replace “stage the edit” with “inspect the unstaged diff”.
+   A read-only delegate gets its brief and permitted reports from the Host and never checkpoints.
+7. **Keep one copy per assignment across worktrees.** Use a dedicated, untracked
+   `<git-common-dir>/devkit-context/` store, separate from Adaptive boundaries and sync.
+   Validate the repository and permitted worktree before lookup. Derive safe file keys from the project,
+   original task and stable assignment, never raw names or paths. Use private directories and files, refuse
+   links and malformed or unknown formats, keep secrets, personal data and transcripts out of inputs and logs.
+   Scope isolation is a command and briefing contract within one user's project. It cannot protect against
+   arbitrary same-user filesystem reads. Never widen a sandbox or silently create a second store.
+8. **Prevent stale writes.** Serialize mutations of the same assignment. Reread and compare the caller,
+   generation and revision under the lock, then atomically replace that file. Checkpoints cannot create
+   records or change bindings. Use independent files for unrelated updates. Refresh reads one complete
+   version without creating a lock. For replacement, confirm the former actor has stopped, check
+   ownership and original evidence, then explicitly rebind the same assignment with a fresh generation
+   and the approved scope. A surviving note alone proves none of those things. Preserve progress for
+   the same authorized role only, narrowing the brief before sharing if access changed. Reject late
+   writes even after deletion, rebinding or name reuse. Retire the specific binding on completion.
+   Preserve needed conclusions first. Remove only the corresponding disposable note on authorized retirement.
 
-1. Start with one working context per task. At verified intake or delegation, bind a stable assignment
-   identity to the project, original task evidence and caller. The Host gives the delegate a readable
-   name, scope, completion condition and recovery instructions. Keep a brief and permitted reports for
-   read-only delegates. They can repeat missing investigation without writing a checkpoint.
-2. Discover native identity during `devkit get-context development` or an equivalent early step.
-   Loading guidance alone cannot select, create or resume work
-   (`packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/sdd.md:3-10,32-42`).
-   Prefer a verified `CODEX_THREAD_ID` binding on Codex. A PID, shared session ID or name alone cannot
-   establish ownership. Repeated loads leave notes and bindings unchanged.
-3. Use `devkit context checkpoint` for progress, rationale, open questions, the next action and evidence
-   links. The Host tracks outstanding decisions and assignments. Record a correction once at its source.
-   If it exists only in conversation, save the corrected instruction and its scope in the task notes.
-   Checkpoint when a decision changes the next action, before leaving long work or when delegating it.
-4. After context loss, development guidance directs assigned agents to run `devkit context refresh`.
-   Resolve the caller without arguments when the binding is verified. Otherwise withhold private notes
-   and ask the Host to confirm or reissue the assignment. A supplied name can locate a candidate.
-   Return applicable instructions, pending work and the caller's next step. Keep evidence available on
-   demand. If a correction conflicts with an old action, show the correction and what to verify next.
-   Omit the superseded action. Keep siblings' private progress out of the response.
-5. Verify the request and current workflow evidence before acting. The Host compares incoming reports
-   with the latest instruction before reuse. Retire bindings on completion or replacement.
+### Recovery and handoff
 
-### Keep handoffs independent of local notes
+On an unexpected exit, refresh a still-verified assignment. In a fresh thread, establish the original
+request, task, actor, ownership and source from independent records before reconnecting. Check Git history,
+index, dirty and untracked files, actual file contents, active workflow state and any available effect
+receipts before retrying. Respect published ownership under `INV-request-ownership`. Report uncertain
+effects and missing changes. Hold an unsafe retry until reconciled. Leave unrelated work untouched.
 
-Link to SDD proposals and specs for durable work records. In Adaptive, keep `.devkit/adaptive-dev.md`
-as the project handoff record under `CAP-DLV-adaptive-development`. At pause, handoff, failure checkpoints
-and landed changes affecting later sessions, preserve the facts needed to resume, including unfinished
-work, source, ownership, local changes, next actions and how to run and verify. Keep durable decisions
-and rationale in project documents and link them. A handoff must remain usable without local notes.
-Avoid copying investigation history or synchronizing every checkpoint
-(`.agents/skills/adaptive-dev/references/current-context.md:3-27,52-58`).
+Keep durable facts where the next checkout can use them. For an SDD Unit use the proposal or spec,
+its existing records and handoff. For session work carry the original evidence and needed facts in
+the ordinary handoff without creating a Unit. For Adaptive, update `.devkit/adaptive-dev.md` at pause,
+handoff, failure with unfinished work and landings that matter to a later session. Use the existing
+single writer, reread and preserve unrelated entries. No command writes that record. Keep source,
+ownership, dirty or unmerged work, latest constraints, recovery action and run/verification instructions.
+Link durable rationale at its source. Verify the destination before retiring anything needed. Avoid
+copying intermediate history or synchronizing every note.
 
-### Storage and updates
+**Adaptive sequence exception.** Keep the one sequence pointer in current context. Leave all Host working
+notes for a batch sequence in its existing ignored scratchpad, which no command reads and only the user
+removes. Do not checkpoint sequence content here. Recover that work from current context and Git.
+The Host still chooses whether and how to delegate, check or keep optional notes.
 
-Check workspace-relative `.devkit/transient/` against the cross-worktree requirement
-(`packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/workspace.py:39-46`).
-Evaluate the common Git directory used by Adaptive boundaries
-(`packages/devkit-development/src/devkit_adaptive/features/boundary/repositories/records.py:25-30`).
-Isolate repositories, tasks and assignments. Exclude secrets and personal data. Save updates atomically
-and preserve concurrent changes to unrelated notes. Clean up retired notes after retaining needed findings
-and handoff facts. Keep validation and scoped updates independent of CLI parsing so later callers can reuse
-them. Only explicit checkpoint commands update progress in this draft.
+### Ownership and alternatives
 
-### After an unexpected exit
-
-With a valid binding, refresh normally. In a fresh thread, verify original task evidence and ownership
-before explicitly reconnecting. An open note cannot prove the old agent stopped. On confirmed replacement,
-reject writes from the old binding. Compare surviving notes with Git history, local edits, files and workflow
-records. Reconstruct missing progress where possible and flag uncertainty before repeating an action.
+Keep the common command in the existing `devkit-dist` project feature alongside task resolution. Reuse
+the resolver for supplied continuation evidence. Separate CLI parsing from checked updates and storage.
+The development bundle owns workflow-specific advice. No new feature edge or package is needed.
+`MAT-agent-working-context-evidence` covers the minimum change and
+the selected structure. The user's request fixes the direction. Reliability outranks a faster implicit
+match. Local binding details remain reversible and change no accepted decision.
 
 ## Non-Goals
 
-Leave multiple named contexts, cross-assignment correction handling and hook reminders to separate drafts.
-Exclude a shared assignment ledger, transcript archives, automatic updates, crash detection, heartbeat,
-takeover, replay and guarantees about unsaved progress or duplicate effects.
+No multiple named contexts or tags, propagation of corrections across assignments, hook reminders,
+automatic checkpointing, tracking service, transcript archive, continual synchronization, heartbeat,
+crash detection, automatic takeover or replay. No guarantee about unsaved work or exactly-once effects.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Exercise real manual and automatic compaction with a Host and concurrent children, including a read-only
-reviewer and a worker in a linked worktree. With hooks disabled and no evaluator prompt, observe recovery
-before the first consequential action. Verify that a conversation-only correction replaces a conflicting
-private next step. Check outstanding work, isolation and unchanged reviewer permissions.
+Keep unsupported hosts on explicit recovery. Before enabling a native route, demonstrate the live cases
+below for that host and version with hooks off and record the evidence. A synthetic pass cannot establish
+native continuity. Disable a route that loses its proof. The Host takes the comparative baseline before
+rollout and repeats the same long task at completion, with and without compaction. Count missed corrections,
+forgotten work and wrong resumptions, and record time and tokens including capture and cleanup. Compare
+completed runs at equal evidence requirements. Report ties and gaps without claiming improvement.
 
-Repeat with missing identity, thread reuse, concurrent projects, conflicting evidence and simultaneous
-updates. Check that a closed assignment releases no notes. Save a checkpoint, edit a file on disk and
-exit without another checkpoint. Reconnect explicitly, inspect the edit before retrying and reject a
-delayed write from the prior binding. Repeat without notes. Verify an SDD and an Adaptive handoff from
-another checkout using only persistent records and available sources.
+## Acceptance Criteria
+
+### [AC-01] Keep the original task and authority
+
+Under either default, exercise SDD Unit and session work and Adaptive with and without a workspace.
+Opt out, load guidance twice, delete disposable notes and change the default. Check identical task and
+origin, no new Unit, allocation, gate or permission, and unchanged required reads and verification.
+A changed or missing original reference holds continuation. Preserve the option to repeat investigation.
+Read `ADR-task-approach` §4, `CAP-DIST-sync-and-transactions#unresolved-continuation`,
+`ADR-adaptive-kernel-recast` §4 and `global/intent/adaptive-delegation`, Priority.
+
+### [AC-02] Recover the right next step
+
+With a Host, linked-worktree writer and concurrent read-only reviewer, lose context after saving
+a conversation-only correction to the caller's own next step. With no evaluator hint, each actor
+discovers refresh or requests its brief before acting. On a verified route omit all arguments and
+forget the name. Check only the caller's brief, current correction, verification step and open decisions
+appear. The Host sees outstanding assignments and holds a late conflicting report. The reviewer
+cannot write. Record manual and automatic compaction separately, including actual host, version,
+first action and disclosure. Read `global/intent/orchestration-purpose`, Priority and the user’s
+manual recovery decision in §3. Extra verification time is accepted.
+
+### [AC-03] Refuse an ambiguous read
+
+Vary missing and inherited caller or receipt, shared session, reused thread, conflicting task,
+concurrent repositories with identical names, closed assignment, denied storage and corrupt record.
+Assert no private output, binding change or silent fallback to another note. Confirm or reissue one
+assignment explicitly and check the next authorized action. Test omitting notes entirely. Native
+transport remains open subject to §4. Read `CAP-DIST-context-and-playbooks` §2 and
+`CAP-DIST-sync-and-transactions#task-continuity` before changing discovery.
+
+### [AC-04] Preserve concurrent work and reject stale updates
+
+Race two independent checkpoints and two stale edits to one assignment across linked worktrees.
+Assert both independent updates survive and at most one same-revision edit succeeds. Interrupt before
+replacement, reject an unsafe path, then retry after explicit refresh. Check the old or new complete
+version survives. Reject delayed writes after replacement, retirement and reuse of a label.
+Read `ADR-devkit-local-concurrency` §4, `global/intent/local-concurrency`, Priority and
+`CAP-DLV-adaptive-development#unfinished-work-kept`. A retry costs a reread.
+
+### [AC-05] Reconstruct an interrupted action
+
+Save a checkpoint, edit a file and exit before saving again. Check the fresh Host confirms the old
+actor stopped, verifies assignment and files, recovers the unsaved edit and identifies an unresolved
+external effect before retrying. Repeat without notes and with another actor still running. Preserve
+foreign changes and leave the unresolved action pending. Read `INV-request-ownership` §2 and
+`ADR-adaptive-host-discretion` §4. Do not infer completion from a note.
+
+### [AC-06] Resume without the store
+
+From another checkout, use only the SDD handoff or Adaptive project record and available sources.
+Recover the original task, constraints, ownership, next action and verification steps. Flag a missing
+unmerged file. Check Adaptive current context and sequence pointer on each existing update trigger.
+Verify no command reads, removes or commits the sequence scratchpad. Read
+`CAP-DLV-adaptive-development#current-context-record`, `CAP-DLV-adaptive-development#sequence-pointer`
+and `CAP-DLV-adaptive-development#host-scratchpad`. Losing local detail may cost another investigation.
