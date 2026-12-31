@@ -4,19 +4,14 @@ title: Recover each agent’s task notes after compaction
 summary: Let each agent recover its own decisions, evidence and next action without remembering a task ID.
 status: planned
 created: 2026-12-31
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DIST-sync-and-transactions, CAP-HARN-agent-guidance, CAP-DLV-adaptive-development]
+related_usecases: [UC-route-development-intent]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-agent-working-context] Recover each agent’s task notes after compaction
 
 ## 1. Problem Statement & Motivation
-
-Handed off from proposal PROP-agent-working-context on 2026-12-31.
-- **Preserved Materials**: `docs/reference/materials/2026-12/20261231-agent-working-context`
-- Target Docs Blueprint: `PROP-agent-working-context-target` (Living Spec targets for this plan and reconcile.md)
 
 **Purpose.** After compaction, the Host and each delegated agent can recover their own task notes without
 remembering a task ID. Recovery should prevent an agent from resuming another assignment or
@@ -37,17 +32,25 @@ It cannot tell whether a reused thread still has the same job from the thread ID
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Recover each agent’s task notes after compaction so that system capabilities are extended.
+In `UC-route-development-intent` a returning agent can continue an identified task.
+
+- **US-1** As Host, I can check my latest instruction and outstanding work before acting on a late report.
+- **US-2** As a delegate, I can recover my confirmed assignment without seeing a sibling's private progress.
+- **US-3** As a replacement, I can reconstruct an interrupted action even after losing a receipt or changing checkout.
 
 ## 3. Non-Goals
 
-No multiple named contexts or tags, propagation of corrections across assignments, hook reminders,
+**Scope Excluded.** No multiple named contexts or tags, propagation of corrections across assignments, hook reminders,
 automatic checkpointing, tracking service, transcript archive, continual synchronization, heartbeat,
 crash detection, automatic takeover or replay. No guarantee about unsaved work or exactly-once effects.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
 ### [AC-01] Keep the original task and authority
+
+- Given an active task under either default,
+- When an agent skips notes or reloads guidance,
+- Then the same task and origin continue with zero new workflow records or approvals.
 
 Under either default, exercise SDD Unit and session work and Adaptive with and without a workspace.
 Opt out, load guidance twice, delete disposable notes and change the default. Check identical task and
@@ -58,6 +61,10 @@ Read `ADR-task-approach` §4, `CAP-DIST-sync-and-transactions#unresolved-continu
 
 ### [AC-02] Recover the right next step
 
+- Given a corrected Host instruction and two scoped assignments,
+- When each confirmed caller refreshes after context loss,
+- Then each gets one current view (exit 0) and no other assignment.
+
 With a Host, linked-worktree writer and concurrent read-only reviewer, lose context after saving
 a conversation-only correction to the caller's own next step. With no evaluator hint, each actor
 discovers refresh or requests its brief before acting. On a verified route omit all arguments and
@@ -65,9 +72,13 @@ forget the name. Check only the caller's brief, current correction, verification
 appear. The Host sees outstanding assignments and holds a late conflicting report. The reviewer
 cannot write. Record manual and automatic compaction separately, including actual host, version,
 first action and disclosure. Read `global/intent/orchestration-purpose`, Priority and the user’s
-manual recovery decision in §3. Extra verification time is accepted.
+manual recovery decision in §5. Extra verification time is accepted.
 
 ### [AC-03] Refuse an ambiguous read
+
+- Given no proven assignment channel,
+- When a caller runs bare refresh,
+- Then exit 2 with `CONTEXT_UNVERIFIED` and no private fields.
 
 Vary missing and inherited caller or receipt, shared session, reused thread, conflicting task,
 concurrent repositories with identical names, closed assignment, denied storage and corrupt record.
@@ -75,10 +86,14 @@ Assert no private output, binding change or silent fallback to another note. Con
 assignment explicitly and check the next authorized action. In a stock shell with a matching
 thread and independent confirmation, discard the receipt and recover the caller view. Remove the
 confirmation or change the thread and verify that the same read discloses nothing. Test omitting notes entirely. Native
-transport remains open subject to §4. Read `CAP-DIST-context-and-playbooks` §2 and
+transport remains open subject to §6. Read `CAP-DIST-context-and-playbooks` §2 and
 `CAP-DIST-sync-and-transactions#task-continuity` before changing discovery.
 
 ### [AC-04] Preserve concurrent work and reject stale updates
+
+- Given two writers at the same generation and revision,
+- When both checkpoint the same note,
+- Then one succeeds and one gets `CONTEXT_STALE` (exit 2).
 
 Race two independent checkpoints and two stale edits to one assignment across linked worktrees.
 Assert both independent updates survive and at most one same-revision edit succeeds. Interrupt before
@@ -88,6 +103,10 @@ Read `ADR-devkit-local-concurrency` §4, `global/intent/local-concurrency`, Prio
 `CAP-DLV-adaptive-development#unfinished-work-kept`. A retry costs a reread.
 
 ### [AC-05] Reconstruct an interrupted action
+
+- Given a stopped actor and independent ownership evidence,
+- When a Host previews a lost version and a checkpoint races apply,
+- Then preview shows only generation and revision and stale apply exits 2 without mutating the note.
 
 Save a checkpoint, edit a file and exit before saving again. Check the fresh Host confirms the old
 actor stopped, verifies assignment and files, recovers the unsaved edit and identifies an unresolved
@@ -99,6 +118,10 @@ foreign changes and leave the unresolved action pending. Read `INV-request-owner
 
 ### [AC-06] Resume without the store
 
+- Given a fresh checkout without notes,
+- When a Host verifies the durable handoff,
+- Then it can name the next check and holds every action requiring missing files.
+
 From another checkout, use only the SDD handoff or Adaptive project record and available sources.
 Recover the original task, constraints, ownership, next action and verification steps. Flag a missing
 unmerged file. Check Adaptive current context and sequence pointer on each existing update trigger.
@@ -106,11 +129,9 @@ Verify no command reads, removes or commits the sequence scratchpad. Read
 `CAP-DLV-adaptive-development#current-context-record`, `CAP-DLV-adaptive-development#sequence-pointer`
 and `CAP-DLV-adaptive-development#host-scratchpad`. Losing local detail may cost another investigation.
 
-## 5. Carried Proposal Notes
+## 5. Manual recovery and privacy
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
-
-### 2. Technical Spike Questions
+### Evidence limits
 
 - **Can the agent forget both the name and the ID?** Yes when the host supplies an independent,
   assignment-specific binding to the shell. Without that evidence, recover via a fresh brief.
@@ -122,7 +143,7 @@ Sections of the proposal that did not map to a spec section. Trim or promote the
 - **What survived an interruption?** Only the last complete checkpoint, if any. The Host reconstructs the
   remainder from current sources and flags what cannot be established.
 
-### 3. Proposed Design & Impact
+### Assignment lifecycle
 
 #### Planning decisions
 
@@ -222,7 +243,7 @@ The development bundle owns workflow-specific advice. No new feature edge or pac
 the selected structure. The user's request fixes the direction. Reliability outranks a faster implicit
 match. Local binding details remain reversible and change no accepted decision.
 
-### 4. Lifecycle & Retirement Criteria
+## 6. Rollout and measurement
 
 Keep unsupported hosts on explicit recovery. Before enabling a native route, demonstrate the live cases
 below for that host and version with hooks off and record the evidence. A synthetic pass cannot establish

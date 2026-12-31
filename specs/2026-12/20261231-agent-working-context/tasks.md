@@ -3,12 +3,45 @@ id: TASKS-agent-working-context
 spec: SPEC-agent-working-context
 plan: PLAN-agent-working-context
 ---
-<!-- devkit:skeleton -->
 
 # Task Breakdown: `SPEC-agent-working-context` Recover each agent’s task notes after compaction
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: distribution/, delivery/, harness/, docs/system/architecture/, docs/system/domain/delivery/, docs/system/designs/distribution/, docs/reference/development/reference/, guides/, packages/devkit-dist/, packages/devkit-development/
+## Wave 1
+
+- [ ] [T-01] Serialize private assignment storage and test fault and race boundaries
+  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/project/repositories/working_context.py`, `packages/devkit-dist/tests/integration/features/project/test_context_store.py`
+  - _Requirements: AC-03, AC-04, AC-05_
+  - _Depends-On: none_
+  - _Exit-Check: uv run pytest packages/devkit-dist/tests/integration/features/project/test_context_store.py_
+
+- [ ] [T-02] Check binding and update evidence and test the assignment lifecycle
+  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/project/models/working_context.py`, `packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py`, `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05_
+  - _Depends-On: none_
+  - _Exit-Check: uv run pytest packages/devkit-dist/tests/unit/features/project/test_working_context.py_
+
+- [ ] [T-03] Expose the lazy command, migration and CLI checks
+  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/project/cli.py`, `packages/devkit-dist/src/devkit_dist/cli.py`, `packages/devkit-dist/tests/integration/cli/test_context.py`, `packages/devkit-dist/README.md`, `guides/MIGRATION.md`
+  - _Requirements: AC-01, AC-02, AC-03, AC-05_
+  - _Depends-On: none_
+  - _Exit-Check: uv run pytest packages/devkit-dist/tests/integration/cli/test_context.py_
+  - _Exit-Check: just test-dist_
+
+- [ ] [T-04] Teach discovery, manual recovery and durable handoff with guidance checks
+  - **_Boundary**: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/context/`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec-delegate/references/payload.md`, `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/adaptive-dev/references/delegation.md`, `packages/devkit-development/tests/integration/bundles/test_working_context.py`, `packages/devkit-development/README.md`
+  - _Requirements: AC-01, AC-02, AC-03, AC-05, AC-06_
+  - _Depends-On: none_
+  - _Exit-Check: uv run pytest packages/devkit-development/tests/integration/bundles/test_working_context.py_
+  - _Exit-Check: uv run devkit sync --check_
+
+- [ ] [T-05] Exercise independent callers and interruption in real Git worktrees
+  - **_Boundary**: `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06_
-  - **Verification**: <command that verifies the task>
+  - _Depends-On: none_
+  - _Exit-Check: just lint-check_
+  - _Exit-Check: just check_
+  - _Exit-Check: just test-affected --base c3fef301e5efd58de4a1198691a2c5cd072885b8_
+  - _Exit-Check: just test-affected --base c3fef301e5efd58de4a1198691a2c5cd072885b8 --tier e2e_
+  - _Exit-Check: uv run devkit rules check_
+
+## Wave handoffs
