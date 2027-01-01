@@ -2,7 +2,7 @@
 id: SPEC-docs-enrich-intent-interview
 title: Ask about recurring choices during document enrichment
 summary: Help people explain consequential choices that clear behavior leaves open while keeping the interview short and optional.
-status: in-progress
+status: completed
 created: 2027-01-01
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
@@ -118,4 +118,3 @@ save valid rows or reject the file together. Saving valid rows reduces repeat wo
 but requires operators to identify failures. Rejecting the file preserves a single outcome but makes
 uploaders retry everything. Recommend saving valid rows on those facts. Leave room for another policy
 or a skip. Drop questions about partial success if the maintainer requires atomic imports.
-
