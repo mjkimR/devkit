@@ -1,7 +1,7 @@
 # Working context commands
 
 Use optional private notes as Host when a long task could outlast the conversation.
-Keep them in the Host checkout. Delegates use their brief. Send changes directly and verify late results.
+Keep them in a retained Host checkout. Delegates use their brief. Send changes directly and verify late results.
 Use the existing SDD or Adaptive handoff for anything that must survive another checkout.
 
 ## Recover without an ID
@@ -11,32 +11,49 @@ distinct Codex thread. No input or hook is required. Verify the live request, or
 ownership and actual state independently before acting. If the thread may be shared or unavailable,
 use the handoff instead. Never put secrets, personal data or transcripts into notes.
 
-- Check all pages with `--offset N`. Each has up to five summaries.
+- Check all pages with `--offset N`. Each has up to five summaries. `more_decisions` is true
+  exactly when `page.next` gives another offset.
+- Read `instruction` after a correction and `brief` otherwise. Corrected detail includes both with the same value.
 - Inspect a name with `refresh NAME`, adding `--task-id ID` for duplicates. Filter with `refresh --tag TAG`.
-- Read clipped text and progress with `--detail`, or include saved links with `--evidence`.
+- Read clipped text and progress indicated by `progress_hint` with `--detail`, or include saved links with `--evidence`.
   Supply a single match or its zero-based `--offset N` with the same filters. Recheck the returned key.
 - For an older version 1 note use `refresh --confirm` with the common fields below. This also works for version 2.
+
+## Temporary worktrees
+
+For direct Host work in a temporary worktree, independently verify the retained checkout.
+Use it for every note operation, including checkpoints. For example, from the temporary worktree
+use `uv run devkit context bind --workspace-root /work/retained` with the input below,
+`uv run devkit context refresh --workspace-root /work/retained` without input and
+`uv run devkit context retire --workspace-root /work/retained` with the verified retirement input.
+In the retained checkout, omit the flag. A delegated checkout needs no note cleanup.
 
 ## Inputs and results
 
 Except for native refresh, send one UTF-8 JSON object on stdin. Include `task_context` with the
 original active continuation, a stable `request` reference to independent evidence, the exact
-`assignment` key and `confirmed: true`. Git and `CODEX_THREAD_ID` supply identity. Use
+`assignment` key and `confirmed: true`. Keep the same `request` for every note in a task.
+Git and `CODEX_THREAD_ID` supply identity. Use
 `--format json` to read results as an object. See [assignment errors](distribution.md#assignment-errors).
 
 | Operation | Additional fields | Result |
 | --- | --- | --- |
-| `bind` | `name` unique in the task, `brief`, `completion` and optional `tags` (unique strings) | Key, new generation and revision zero |
+| `bind` | `brief`, `completion` and optional `name` (defaults to `assignment`, unique in the task), `tags` (distinct nonblank strings) and `changes` | Key, new generation and revision zero |
 | `checkpoint` | `generation`, `revision` and `changes` | Same generation and next revision |
 | `retire --preview` | `stopped: true` | Current generation and revision |
 | `retire` | `stopped: true`, `generation` and `revision` | `retired: true` |
 | `bind` to report sharing | `shared: true`, `generation` and `revision` | `shared: true` |
 
+At bind, optional `changes` follow checkpoint validation and are saved in the same write.
+Omit `changes` when there is nothing to save. An empty object is invalid.
 A checkpoint can update `progress`, `pending`, `outstanding`, `next_action` or `evidence` (an array
 of links). Set `pending` or `outstanding` to `null` to clear it. A correction requires `instruction`,
-`rationale` and `next_action` together. It clears any pending question unless restated. Reaffirm or clear
+`rationale` and `next_action` together. Replace the entire direction and rationale, including
+still-active constraints and reasons. Recheck the next action. Restate all open questions in
+`pending` or it clears. There is no automatic merge. Reaffirm or clear
 existing outstanding work. Verify completion at the original source when `completion_status=reconfirm`.
-On a stale version reread the note and review the intervening change before deciding what to save.
+On a stale version, review intervening changes before retrying. Refresh only on a distinct thread
+with read permission. If sharing is suspected, use the independent handoff.
 
 ## Example
 
@@ -49,11 +66,11 @@ uv run devkit context bind --format json <<'JSON'
   "task_context":{"mode":"continue","task_id":"build-7","state":"active",
                   "evidence":[{"task_id":"build-7","approach":"sdd","origin":"default"}]},
   "request":"handoff/build-7","assignment":"search","confirmed":true,
-  "name":"Search","brief":"Check the parser","completion":"Report the failing case",
-  "tags":["research"]
+  "brief":"Check the parser","completion":"Report the failing case",
+  "changes":{"progress":"Read the lexer","next_action":"Run the parser tests"}
 }
 JSON
-uv run devkit context refresh --tag research
+uv run devkit context refresh
 ```
 
 ## Shared callers and retirement
@@ -63,9 +80,16 @@ The hold blocks reads, checkpoints and new bindings for the thread in this check
 Host note there is retired. Silent reuse of an identifier cannot be detected. Use a verified handoff
 if evidence is missing. Never claim another thread's work.
 
-While the original task is active, preserve applicable findings and open checks in the authorized
-handoff and verify them there. Stop work on the note, then retire it in the original checkout.
-A delegated checkout can be removed without a note operation.
+While the original task is active, stop and drain writes. Verify the handoff preserves the applicable
+conclusions, scope, rationale, evidence, open checks, assignment and exact generation and revision.
+Use that pair for `retire`. On `CONTEXT_STALE`, inspect the intervening changes and verify the
+handoff again before retrying. Use `retire --preview` only to recover a lost version.
+Check the matching contents and version independently. A preview alone never authorizes deletion.
+
+Before moving a repository, preserve and retire notes as above. The Git common directory and
+checkout root are absolute. Notes do not automatically reattach after a move.
+Use the verified handoff and check the new paths and active task independently.
+For inaccessible old notes follow offline recovery.
 
 ## Offline recovery
 

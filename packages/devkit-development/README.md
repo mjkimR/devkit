@@ -64,7 +64,9 @@ Each agent loads `uv run devkit get-context development` and only the selected a
 When instructions change, notify affected delegates or hold their work. Check the assumptions and
 source of late results before reuse.
 After context loss, reload `uv run devkit get-context development`. Delegates recover from a current
-brief. A Host with a distinct bound thread can run `uv run devkit context refresh` without input.
+brief. A Host with a distinct bound thread can run `uv run devkit context refresh` without input
+in the retained checkout. From a temporary worktree, specify the verified retained checkout with
+`--workspace-root` on each note command.
 Verify original evidence and the live request before acting. See the
 [Host guide](src/devkit_spec/bundles/development/bundle/context/working-context.md).
 
