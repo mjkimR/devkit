@@ -4,11 +4,10 @@ title: Ask about recurring choices during document enrichment
 summary: Help people explain consequential choices that clear behavior leaves open while keeping the interview short and optional.
 status: planned
 created: 2027-01-01
-related_capabilities: []
+related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-docs-enrich-intent-interview] Ask about recurring choices during document enrichment
 
@@ -33,7 +32,7 @@ Only the person responsible can confirm whether that cost is acceptable for futu
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Ask about recurring choices during document enrichment so that system capabilities are extended.
+- **US-1**: As a maintainer, I want to decide which trade-offs should guide future work or skip them without delaying unrelated fixes.
 
 ## 3. Non-Goals
 
@@ -43,39 +42,39 @@ Exclude automatic invocation, changes to Adaptive discovery, new runtime depende
 
 Read the user decisions in Planning decisions and the blueprint alongside the following sources before editing.
 
-### Scenario 1 [AC-01]: Carried from proposal
+### Scenario 1 [AC-01]: Standalone review
 - [AC-01] A maintainer explicitly requests Intent for imports with only a supplied guide and tests showing
   rejection. Without devkit, Adaptive or edit rights, explain the verified scope and ask about future priorities
   as above. Confirm neither installation nor writes. Keep unclear focus to the existing one-line choice.
   See `global/intent/essential-skill-invocation` Priority and `CAP-DIST-essential-bundle#documentation-review-entry`.
 
-### Scenario 2 [AC-02]: Carried from proposal
+### Scenario 2 [AC-02]: Evidence limits
 - [AC-02] Repeat with an applicable answer, then a partial replacement. Preserve covered cases and ask only
   about material gaps. Verify no prompt for cosmetic details or Knowledge-only review. An inaccessible
   decision source stays unchecked. Show where to obtain the missing passage and hold dependent conclusions.
   See `global/intent/docs-intents` Priority and `global/intent/docs-knowledge` Priority.
 
-### Scenario 3 [AC-03]: Carried from proposal
+### Scenario 3 [AC-03]: Ranked interview
 - [AC-03] With five fixes and several unrelated consequential choices, reserve decision space, disclose
   omissions and ask one question at a time. Verify the short first round, reasons, affected parties,
   free answer, unsupported recommendation case and pruning after each reply against the blueprint.
   See `CAP-DIST-essential-bundle#useful-changes`. Wording stays flexible.
 
-### Scenario 4 [AC-04]: Carried from proposal
+### Scenario 4 [AC-04]: Partial answers and skips
 - [AC-04] Replay item, topic and whole interview skips. Respect each scope through the review, continue
   independent work and keep unanswered choices open. With a partial free answer, silence, a one-off
   exception or delegated discretion, propose only explicit terms for future cases. Leave unstated costs
   unknown. See `global/intent/recurring-decisions` Priority and `CAP-DIST-essential-bundle#human-choices`.
 
-### Scenario 5 [AC-05]: Carried from proposal
+### Scenario 5 [AC-05]: Edit authority
 - [AC-05] An answer alone leaves files untouched absent separate authority. Check that “apply all”
   still selects only displayed fixes. Recheck an independently authorized edit after a source changes,
   retain proposal challenge, hold stale claims and verify the reader lookup for any delivered fix.
   See `CAP-DIST-essential-bundle#edit-authority` and `CAP-DIST-essential-bundle#evidence-refresh`.
 
-## 5. Carried Proposal Notes
+## 5. Interview contract
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+Keep the conversation within permitted evidence. Exclude private transcripts, secrets and personal data.
 
 ### 2. Technical Spike Questions
 
