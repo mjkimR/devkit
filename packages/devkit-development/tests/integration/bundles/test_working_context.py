@@ -36,7 +36,9 @@ def test_context_loss_routes_only_the_host_to_notes(synced_template: Path) -> No
     guide = (synced_template / DEPLOYED).read_text()
     assert_rule(guidance, "as Host", "Recover", DEPLOYED)
     recover = guide.split("## Recover\n", 1)[1].split("\n## ", 1)[0]
-    assert_rule(recover, "context refresh", "before reconstructing the task", "CONTEXT_UNVERIFIED", "CONTEXT_UNAVAILABLE")
+    assert_rule(
+        recover, "context refresh", "before reconstructing the task", "CONTEXT_UNVERIFIED", "CONTEXT_UNAVAILABLE"
+    )
     assert_rule(recover, "Without a note", "skip", "Do not guess", "--confirm")
     assert_rule(recover, "no authority", "permission to retry", "secrets")
     assert_rule(recover, "interrupted work", "hold unsafe retries")

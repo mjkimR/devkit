@@ -56,6 +56,8 @@ See `CAP-DIST-working-context` and `CAP-HARN-agent-guidance`.
 
 The selection and receipt travel through Git. Each checkout has its own ignored `.codex/hooks.json`.
 Keep manual recovery available after removal and on unsupported hosts.
+Before manual edits, stop concurrent writers and verify a regular, unlinked file and valid JSON
+with unique keys. Stop on uncertain ownership, local edits to the group or duplicate matches.
 
 1. Before replacing the old receipt, inspect `host_hooks` in `.devkit/installation.json` and the local
    `hooks.SessionStart` array. Preserve a private copy of the file and the recorded registration.
