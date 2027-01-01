@@ -1,0 +1,13 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T10:03:46.206390Z'
+status: completed
+summary: Swept the implementation, corrected review findings, installed guidance, checks and Living Spec. No outstanding workflow observations or duplicates.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0
+diff_scope:
+  base: ''
+  head: fa63999d53a20d22a1e198e9ccab6fbaa817a663

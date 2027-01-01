@@ -1,0 +1,25 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T06:49:14.418228Z'
+status: completed
+summary: Planning and Challenger now test prerequisites against the promised result. Two contract tests and the reviewed guidance inventory were updated. .devkit/installation.json (sync output). Both capability rules kept their IDs. Independent reviews passed. Host integration pending.
+findings: []
+assumptions:
+- Emulated isolation with absolute worktree paths, per-operation approvals and matching reviewer tree, HEAD and index snapshots. No native enforcement claimed.
+- Condensed adjacent Planning instructions to fit the size limit. See FB-planning-reference-size-budget.
+unverified_areas:
+- Worked comparisons only. No live host compaction or measurement of reviewer effectiveness. Runtime unchanged.
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 5d257de90b6ee349167e0e52967c226bfe974fca at a5906e10f6af6eae588a83880cfd0d8214428de7 full 11505 passed, 4 skipped. Focused 120 passed.
+  e2e: PASS 7 installed consumer and handoff tests
+  build: PASS just check and installed wheel
+  lint: PASS just lint-check, hygiene, sync, 29 CI rules and whitespace
+  replay: PASS both examples with and without prepared inputs, narrower fix and original case, 3 exact IDs and bodies at handoff
+  review: PASS independent code and reconcile reviews with no findings
+diff_scope:
+  base: 33403099d97184efe2d682bba150428b53c677a7
+  head: 588d51ab30f34e93537f8bfae98fe91d29b5bea5
+activity_effort: medium

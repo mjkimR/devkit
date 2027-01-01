@@ -351,7 +351,7 @@ else:
 with discover_bundles() as bundles:
     assert {item.bundle.name: item.package for item in bundles if item.builtin} == {
         'devkit': 'devkit-dist', 'advisory': 'devkit-dist', 'git-commits': 'devkit-dist',
-        'authoring': 'devkit-agt', 'harness': 'devkit-agt',
+        'context-reminder': 'devkit-dist', 'authoring': 'devkit-agt', 'harness': 'devkit-agt',
     }
     assert {item.bundle.name for item in bundles if item.package == 'devkit-catalog'} == {'cli-tool', 'command-design', 'deep-research', 'app-uiux-improve', 'design-explore', 'pilot-debrief'}
     assert {item.bundle.name for item in bundles if item.package == 'devkit-development'} == {'development'}

@@ -1,0 +1,12 @@
+schema = 1
+name = "context-reminder"
+version = "0.1.0"
+default_preset = "core"
+
+[[assets]]
+id = "refresh"
+kind = "hook"
+source = "hooks/refresh.toml"
+
+[presets.core]
+assets = ["refresh"]

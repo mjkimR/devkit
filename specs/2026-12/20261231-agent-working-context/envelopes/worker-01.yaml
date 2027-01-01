@@ -1,0 +1,32 @@
+kind: worker
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T05:23:04.961761Z'
+status: needs_input
+summary: Wave 1 held. Implemented optional assignment notes, CLI, recovery guidance and tests. Regenerated .devkit/installation.json (sync output). The implementation accompanies this problem record.
+findings: []
+assumptions:
+- No verified native assignment transport. Explicit confirmation uses truthful handoff attestations. The local store does not authenticate same-user processes.
+- Codex emulated isolation. Scoped paths and unchanged HEAD and real index were checked across all five implementers. Combined paths cannot identify sibling edits.
+unverified_areas:
+- No live compaction, comparative host baseline, independent review, reconciliation or final green wave. The Host owns the live comparison.
+checks:
+  sync_start: PASS exit=0
+  sync: PASS uv run devkit sync --check
+  lint: PASS just lint-check and changed-file Ruff
+  types: PASS just check after correcting fixture typing
+  standalone: PASS just test-dist 1686
+  focused: PASS 123 initial, 72 corrected lifecycle and E2E, 824 bundle checks after shortening the reminder. Five pending contract marker warnings.
+  tests: FAIL just test-affected --base c3fef301e5efd58de4a1198691a2c5cd072885b8 full selection 11472 passed, 4 skipped, 25 failed. Brief budget repaired, inventory and code documentation pending.
+  e2e: FAIL just test-affected --base c3fef301e5efd58de4a1198691a2c5cd072885b8 --tier e2e 507 passed, 13 skipped, one installed guidance inventory failure
+  rules: PASS uv run devkit rules check and spec wave check after repairing premature citations
+diff_scope:
+  base: c91122e801a7136b5a76eac0c9e3082b90d95cc5
+  head: 7d222d9c7326046f4c15737a562426bdc2ace457
+problem:
+  cause: Automatic approval rejected the Living Spec reference and capability writes as outside user-authorized Tier A. The subsequent narrower CAP-HARN-agent-guidance.md request was also refused. Required verification cannot pass without the approved contract targets and reviewed guidance inventory.
+  attempts:
+  - Checked target-docs.md with the Host. Automatic review rejected the narrowed single-file guidance rule request because the Host assertion cannot expand user authority. No refused write was rerouted. Ran independent checks and preserved the combined scope.
+  recovery: Obtain direct user approval for the nine target-docs.md paths plus reviewed context_spans.tsv and glossary changes. Resume this Unit and task, repair the links, contract markers, code table and guidance inventory, record resolution with the fix, rerun the complete wave and finish independent review and reconciliation.
+activity_effort: medium

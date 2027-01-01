@@ -6,6 +6,8 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 
 | Change | Check this if the project has… |
 | --- | --- |
+| [Assignment reminders](#assignment-reminders) | Callers of `devkit context` |
+| [Reserved context command](#reserved-context-command) | Third-party `context` commands or `context-reminder` bundles or handlers |
 | [Shared documentation guides](#shared-documentation-guides) | Automatic or explicit docs selection |
 | [0.4.0 Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
 | [0.4.0 milestone membership](#milestone-membership) | Proposal placement, milestone references or proposal creation scripts |
@@ -21,6 +23,47 @@ Use the [installation ground rules](INSTALL_GUIDE.md#ground-rules). Include the 
 one [upgrade plan](INSTALL_GUIDE.md#upgrade-an-existing-installation). For standalone development
 packages, use the paired procedure in place of the ordinary upgrade. Complete removals that need the
 old runtime before replacing it. Check document paths before the first sync with the new runtime.
+
+## Assignment reminders
+
+If using an earlier working-context build, preserve useful delegate findings in an authorized
+handoff before upgrading. Retire stopped delegate bindings with that version while task evidence
+is active. Existing delegate files stay private and cannot be opened or reassigned by the new CLI.
+Keep their keys reserved. Host notes need no conversion. Version 1 requires `refresh --confirm`.
+
+Sync matching development guidance. Stop sending child note instructions and remove `correct`
+and `bind --replace` calls. Use the original Host thread. Remove explicit location, caller, role,
+scope, previous caller and Host fields. Use `confirmed: true` instead of `authorized`.
+Follow the [Host example](../docs/reference/development/reference/working-context.md#example).
+Read `instruction` for a corrected summary and `brief` otherwise. Full detail retains both after a
+correction. Follow `page.next` while `more_decisions` is true, and inspect clipped values or
+`progress_hint` with `--detail`. Verify decisions and completion against original evidence before acting.
+
+Before moving a repository, stop and drain note writes. Preserve and independently verify each
+assignment, its contents and exact generation and revision in an authorized handoff. Retire only
+that version while task evidence is active. The common Git directory and checkout root are absolute.
+After a move, notes do not automatically reattach. Use the verified handoff, check the new paths and
+live task, and follow [offline recovery](../docs/reference/development/reference/working-context.md#offline-recovery)
+for stranded records. Never recreate paths or rewrite records to claim them.
+
+If removing the optional compaction reminder, [check each checkout](../docs/reference/development/reference/host.md#remove-the-reminder-in-each-checkout).
+After pulling a removal, a successful sync check alone cannot rule out a stale local hook.
+
+## Reserved context command
+
+Before upgrading, also check third-party entry points for `context-reminder` under both
+`devkit.bundles` and `devkit.host.handlers`. The built-in bundle and its handler use that key even
+when the reminder is unselected. With the old runtime, remove the conflicting selection after
+preserving local customizations. Rename or remove the third-party registrations before upgrading.
+For a rename, align the bundle ID, handler key, hook references, configuration and callers under a
+free name, then reinstall the provider. Verify `uv run devkit status --bundles` and inspect the
+[host registration](../docs/reference/development/reference/host.md#compaction-reminder)
+after restoring the intended selections and syncing.
+
+`devkit context` is a built-in and takes precedence over plugins. If your package registers
+`context` under `[project.entry-points."devkit.commands"]`, rename that key to an unused name
+such as `team-context`, keeping its target unchanged. Reinstall the package and
+update callers to the chosen name. Verify with `uv run devkit <new-name> --help`.
 
 ## Shared documentation guides
 

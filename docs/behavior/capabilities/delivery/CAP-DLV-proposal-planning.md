@@ -3,7 +3,7 @@ id: CAP-DLV-proposal-planning
 aliases:
   - CAP-DLV-proposal-incubation
 title: Proposal Planning and Handoff
-summary: "Proposal Planning defines bundle layout, eligibility, approval, retirement and handoff policy. Detailed lifecycle execution and command interfaces belong to CAP-DLV-proposal-authoring, CAP-DLV-proposal-acceptance and CAP-DLV-proposal-handoff."
+summary: "Proposal Planning checks the promised result from the caller’s starting point and defines bundle layout, eligibility, approval, retirement and handoff policy. For commands and execution see CAP-DLV-proposal-authoring, CAP-DLV-proposal-acceptance and CAP-DLV-proposal-handoff."
 area: delivery
 status: active
 created_at: 2026-10-13
@@ -23,6 +23,7 @@ entrypoints:
   - packages/devkit-development/src/devkit_spec/features/scope/services/active_work.py
   - packages/devkit-development/src/devkit_spec/features/scope/services/blockers.py
   - packages/devkit-development/src/devkit_spec/features/delivery/usecases/attach.py
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md
 ---
 
 # [CAP-DLV-proposal-planning] Proposal Planning and Handoff
@@ -385,9 +386,11 @@ Applies: global/intent/recurring-decisions
     put the old purpose, the new one and the reason to the user in the turn's question round. A rewording that keeps the
     meaning is no change.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
-42. **Purpose compared before the turn ends**: WHEN a Planning turn ends at any effort, the Planning runner MUST have
-    compared the finished proposal with its purpose.
+42. **Purpose compared before the turn ends**: WHEN a Planning turn ends at any effort, the runner MUST have
+    compared the finished proposal with its purpose, tracing one acceptance scenario from the caller's starting
+    conditions to the first useful result if a missing prerequisite could change the outcome.
     Evidence: `packages/devkit-development/tests/integration/bundles/spec/test_proposal_purpose_guidance.py`.
+    Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/references/planning.md`
 43. **Decision readings in criteria**: WHEN a settled decision governs a proposed change, the Planning runner MUST
     record its trigger, protected outcome, exceptions, accepted cost, open choices, original clause to read before
     editing and observable check in an Acceptance Criteria scenario.

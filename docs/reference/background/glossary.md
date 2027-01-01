@@ -5,10 +5,7 @@ summary: Read before naming a domain concept, choosing user-facing or interface 
 
 # Glossary
 
-The ubiquitous terms of devkit as its documents, commands and bundles use them. Each row gives the `Term`, its
-`Definition`, the `Owner` (the capability or decision that defines the term's contract), the rejected synonyms to
-`Avoid` and the matching `Code identifiers` (fields, types and paths). Search synonyms for these terms live in
-[glossary.yaml](glossary.yaml).
+The owner defines the term's contract. See [glossary.yaml](glossary.yaml) for search synonyms.
 
 ## 1. Distribution and Packaging
 
@@ -67,6 +64,8 @@ For proposal/spec identity and the difference between membership, prerequisite a
 | Term | Definition | Owner | Avoid | Code identifiers |
 | :--- | :--- | :--- | :--- | :--- |
 | **Development approach** | A choice of `sdd` or `adaptive-dev`. The shared project value supplies the default. A task inherits it or takes an explicit choice for one request through completion, including retries, batches and delegation across checkouts. A Unit or batch does not identify the request. The choice grants no publication authority. | `CAP-DIST-sync-and-transactions` | development mode | `[development] approach`, `DevelopmentApproach`, `TaskApproach` |
+| **Assignment note** | Optional local decisions and next check for one Host investigation. Separate from workflow records and Adaptive batch notes. | `CAP-DIST-working-context` |  | `devkit context` |
+| **Assignment binding** | Links a task and key to the Host thread and checkout. A Host can have several named assignments. Each generation counts checkpoint revisions until retirement. | `CAP-DIST-working-context` |  | `assignment`, `generation`, `revision` |
 | **Neutral request** | A queued proposal with no delivery task or selected approach. | `INV-request-ownership` | | `unassigned` |
 | **Adaptive workspace** | A dated spec anchor and optional notes for one Adaptive attempt, distinct from the project checkpoint. | `CAP-DLV-adaptive-development` | | `adaptive-dev` |
 | **Pickup evidence** | The retained origin, source revision, task and file destinations that connect a request to its new owner. | `DESIGN-proposal-handoff` | | `pickup.yaml` |

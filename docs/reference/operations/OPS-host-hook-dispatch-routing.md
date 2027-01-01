@@ -34,6 +34,7 @@ only on the hook's stderr. Only the built-in `observe` handler writes an observa
 | Invalid definition | The entry has `state` `invalid`, and `errors` carries `HOST_HOOK_DISPATCH_FAILED`: definition and receipt differ, or the observation metadata is malformed | The `HOST_HOOK_DISPATCH_FAILED` row of the [host code table](../development/reference/host.md); `CAP-HOST-lifecycle-observation` §4 owns the handler contract. |
 | Interrupted sync | The entry can stay `state` `ok`, while the same report has `pending_journal: true` with `TRANSACTION_PENDING`; dispatch refuses every hook with `HOST_HOOK_DISPATCH_FAILED` before reading the receipt while the sync journal exists | `OPS-distribution-sync` routes the pending journal; `CAP-HOST-lifecycle-observation` §4 owns the dispatch refusal. |
 | Handler missing or failed during the call | The entry has `state` `ok` and no journal is pending; the only devkit evidence is the hook's stderr warning `HOST_HOOK_DISPATCH_FAILED` naming the handler (missing, duplicated or unloadable entry point, its exception type, or a result that is not a `HookResponse`), where the host exposes hook stderr | The service package that registers the handler, under `CAP-HOST-lifecycle-observation` §4; the [host code table](../development/reference/host.md) maps the code. |
+| Missing compaction reminder | Check the receipt and registration for `context-reminder:refresh` first. With state `ok` and no pending journal, `last_received: null` is normal. A native child can miss the cue even when the root receives it. | The [host reference](../development/reference/host.md#compaction-reminder) covers host enablement and delivery limits. Delegates request a fresh brief. Without a cue the Host follows manual recovery under `CAP-HARN-agent-guidance` and `CAP-DIST-working-context`. |
 | Host did not run the hook | The entry has `state` `ok`, no journal is pending, no warning is reachable and an `observe` registration's `last_received` does not advance; devkit reports nothing about host trust, execution permissions or the PATH of the host process | The agent host application, which owns hook trust, execution permissions, its launch PATH, timeouts and the display of hook stderr (`CAP-HOST-lifecycle-observation` §3, §5). |
 
 Read the `invalid` entries first, because their codes are already under `errors`, and `pending_journal` before reading
@@ -46,8 +47,9 @@ After the owner's action, every `host_hooks` entry of `devkit status` has `state
 code and `pending_journal` is `false`; `CAP-DIST-sync-and-transactions` Readiness Gate owns the
 synchronized-checkout criterion. For an `observe` registration, `last_received.received_at` advances after the host
 delivers the next matching event (`CAP-HOST-lifecycle-observation` §5). The status report does not establish
-effective host enablement; only an observation from a real host session shows that a hook ran
-(`CAP-HOST-lifecycle-observation` §1, §5).
+effective host enablement. Only an observation from a real host session shows that a hook ran.
+For the reminder, look for fresh text in the immediate continuation of a real compact event
+(`CAP-HOST-lifecycle-observation` §§1, 4–5).
 
 ## Authority boundary
 
@@ -61,4 +63,5 @@ handler other than `observe`, a missing observation proves nothing.
 - The `devkit status` `host_hooks` fields `state` or `last_received`, or the handler check of its hook inspection, change.
 - The dispatch checks in
   [runner.py](../../../packages/devkit-dist/src/devkit_dist/features/host/usecases/runner.py) change order.
+- The reminder handler, its matcher or the hosts and roles receiving the cue change.
 - A host other than `codex` gains an adapter.

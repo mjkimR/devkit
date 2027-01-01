@@ -1,0 +1,21 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T09:53:03.637640Z'
+status: completed
+review: review-01.yaml
+summary: Restoring the original brief now checks the effective instruction. A new writer receives eligible progress and evidence without the prior writer action, even without an instruction. Both failures reproduced before repair and passed across six views afterward. Changed behavior requires a fresh high-effort round.
+findings:
+- issue: Replacement restoring the original bound brief can inherit a contradictory writer instruction.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py:289-300,355-361 compares only binding text although the projected local instruction can differ. packages/devkit-dist/tests/unit/features/project/test_working_context.py:257-267 only changed stored fields.
+  failure_condition: A writer bound to review README later checkpoints edit README. When the Host replaces the writer using the original review-only brief, role, scope and completion, every view inherits the old edit action and pending question.
+  suggested_action: Treat a replacement brief that differs from the effective instruction as changed, retaining eligible progress, evidence and Host-correction checks. Cover every view.
+  resolution: resolved
+  severity: P1
+checks:
+  tests: PASS 203 across six assigned files, including all three replacement scenarios
+  lint: PASS just lint-check devkit-dist, just check devkit-dist, sync --check, rules check and rules check --ci
+diff_scope:
+  base: 13abaf4e26ad514f98e87823f2808c17e3a004cf
+  head: 268404248b1cd3c5962504e0814b49b01a719285

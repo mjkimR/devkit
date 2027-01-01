@@ -49,6 +49,7 @@ _DISTRIBUTION = "devkit_dist.features.distribution.cli"
 
 # Top-level command name -> "module:attribute" of its click command; only modules devkit-dist ships.
 COMMANDS: dict[str, str] = {
+    "context": "devkit_dist.features.project.cli:context",
     "get-context": f"{_DISTRIBUTION}.context:context",
     "playbook": f"{_DISTRIBUTION}.playbooks:playbook",
     "bundle": f"{_DISTRIBUTION}.bundles:bundle",

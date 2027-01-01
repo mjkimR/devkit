@@ -1,0 +1,21 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2027-01-01T04:42:56.548002Z'
+status: completed
+review: review-01.yaml
+summary: Worker verified AC-02 on both rendered help surfaces, including normal fallback to independent evidence and conditional name disambiguation. Both use the same guidance. No authorization or input change.
+findings:
+- issue: AC-02 recovery instructions are incomplete in context group help.
+  evidence: SPEC-host-note-guidance lines 39–42 and rendered context --help. packages/devkit-dist/src/devkit_dist/features/project/cli.py:12–16,68–72 omits the absent-note fallback and repeated-name advice available at lines 39–43. packages/devkit-dist/tests/integration/cli/test_context.py:99–103 checks neither instruction on the two help surfaces.
+  failure_condition: A Host consulting group help with a distinct thread and read access cannot see how to continue if no note exists or a name may repeat across tasks.
+  suggested_action: Share an absent-note handoff instruction and conditional refresh NAME --task-id ID advice requiring an independently verified original ID across both help pages. Assert both instructions on each page.
+  resolution: resolved
+  severity: P1
+checks:
+  help: PASS rendered context group and refresh help via test_context.py and direct group help
+  tests: PASS uv run pytest packages/devkit-dist/tests/integration/cli/test_context.py
+diff_scope:
+  base: 58ccd394afd214fb41b41da94bae71e87b3a4cfe
+  head: e6658dcf0d5e5d59406c248c63a76124eb0956b6

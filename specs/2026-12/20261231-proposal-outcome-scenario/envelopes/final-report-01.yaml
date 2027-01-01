@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T06:48:56.596816Z'
+status: completed
+summary: Planning traces one existing acceptance scenario from what the caller can obtain before questions. The Challenger removes prepared inputs. Both examples distinguish safe refusal from success and accept a reachable route. Existing approvals and runtime behavior are unchanged.
+findings: []
+assumptions:
+- Compared written scenarios with MAT-proposal-outcome-scenario. No live compaction or reviewer frequency study. Rejected unrelated entrypoints, tests and inventory as capability entrypoints.
+- To fit the size budget, condensed nearby step 3 instructions without relaxing checks. FB-planning-reference-size-budget records the remaining maintenance cost.
+checks:
+  tests: PASS just test-affected --base 5d257de90b6ee349167e0e52967c226bfe974fca at a5906e10f6af6eae588a83880cfd0d8214428de7 full fallback 11505 passed, 4 skipped. Focused tests 120 passed. Installed consumer and proposal handoff E2E 7 passed. Source unchanged since.
+  build: PASS just check and installed wheel exercise at a5906e10f6af6eae588a83880cfd0d8214428de7
+  lint: PASS just lint-check, hygiene and CI rules, git diff --check, devkit sync --check
+diff_scope:
+  base: 33403099d97184efe2d682bba150428b53c677a7
+  head: 29f55142d1eb5bc07396ae5243ef7bdf8425216a

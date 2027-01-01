@@ -1,0 +1,25 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T06:10:08.669614Z'
+status: completed
+summary: Optional assignment notes recover a corrected next check without a cached receipt. Missing task evidence requires the independent brief. The reviewed fixes reject trackable storage and cover all eight guidance variants. No Host-answered questions.
+findings: []
+assumptions:
+- No implicit assignment route. Git and shell observations are checked against independent handoff evidence. No note grants authority.
+unverified_areas:
+- The Host owns the comparative live baseline. Real Git with simulated callers does not establish native continuity or live manual or automatic compaction. No performance claim.
+checks:
+  tests: PASS 110 focused plus 1 runnable reference, 1687 standalone, full unit and integration 11505 passed 4 skipped
+  e2e: PASS full 509 passed 13 skipped using simulated caller IDs and real Git worktrees
+  build: PASS just check and just test-dist without harness
+  lint: PASS just lint-check, rules check and git diff --check
+  sync: PASS uv run devkit sync --check
+  rules: PASS 29 rules over committed range since c91122e8
+  review: PASS review-02 and independent reconcile-check-01, zero open findings
+  wave: PASS attempt 3 current green at d8cf044c5f251557782179c74ab0d4f137054a22. Only records and the verified use case CLI entry point changed since.
+diff_scope:
+  base: c91122e801a7136b5a76eac0c9e3082b90d95cc5
+  head: 71f2db219a12a6f600ba5c379e3d40e9e9eda42e
+activity_effort: medium

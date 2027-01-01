@@ -73,6 +73,7 @@ def test_discovery_reports_both_wheels_bundles_as_built_in() -> None:
         "advisory": "devkit-dist",
         "authoring": "devkit-agt",
         "devkit": "devkit-dist",
+        "context-reminder": "devkit-dist",
         "git-commits": "devkit-dist",
         "harness": "devkit-agt",
     }

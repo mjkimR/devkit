@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2027-01-01T01:55:42.918511Z'
+status: completed
+summary: A Host can bind progress in one write at revision zero, recover the current direction once, and retire the version preserved in its verified handoff. Installed guidance covers corrections, retained checkouts, moves and registration conflicts. Independent review found one stale sharing advisory, fixed and verified. Reconciliation passed eight targets.
+findings: []
+assumptions:
+- The Host verifies handoff coverage and full correction contents. No automatic merge, reattachment or new authority. Corrected summaries use instruction, detail retains brief too. Against 464e05c9c, default CLI JSON for 50 notes with 2 KiB rationales dropped from 2988 to 2873 bytes. The detail hint adds 38 bytes (417 to 455) to a hidden 32 KiB progress report.
+checks:
+  tests: PASS just test-affected --base 3afadb4a4 full rerun 11563 passed 4 skipped at 2c7046a78. Earlier concurrent run had two failures in scope collection and dispatch cancellation, both files passed alone (59) and in the unchanged rerun. Same command --tier e2e full 514 passed 13 skipped on a58c9b99a source, only Unit records since.
+  build: PASS just check across workspace, installed wheel E2E and uv run devkit sync --check
+  lint: PASS just lint-check, uv run devkit rules check --ci --base 3afadb4a4 (29 rules) and git diff --check
+diff_scope:
+  base: 3afadb4a4c57c3ea924aa5170fca6772ab1a8507
+  head: 2c7046a788f16babc2210878eb84086e3f94fe00

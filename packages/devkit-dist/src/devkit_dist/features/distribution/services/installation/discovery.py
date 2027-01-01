@@ -12,7 +12,7 @@ from devkit_dist.features.distribution.services.bundles import Bundle, load_bund
 
 GROUP = "devkit.bundles"
 # Bundles registered by the first-party devkit wheels are built in: devkit-dist (``devkit``, ``advisory``,
-# ``git-commits``) and devkit-agt (``authoring``, ``harness``); distribution names, never modules. Any bundle declaring
+# ``git-commits``, ``context-reminder``) and devkit-agt (``authoring``, ``harness``). Any bundle declaring
 # ``auto_select``, built in or not, is selected by default (see ``config``).
 BUILTIN_DISTRIBUTIONS = frozenset({"devkit-dist", "devkit-agt"})
 

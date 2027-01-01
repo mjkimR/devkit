@@ -1,0 +1,28 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2027-01-01T01:27:05.622583Z'
+status: completed
+summary: REVISE. All nine criteria covered, one stale advisory risks directing a shared caller to private notes. Changed summary and retirement assertions reflect the approved contract. No unexplained test weakening.
+findings:
+- issue: The stale-version advisory tells a known shared caller to refresh private notes.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/models/working_context.py:23-25 instructs all callers to refresh. usecases/working_context.py:186-187,314-321 raises before withholding. packages/devkit-dist/tests/e2e/cli/test_working_context.py:376-391 shows refresh remains possible, contrary to the stop-reads instruction in working-context.md:27,97-98.
+  failure_condition: A Host reporting shared=true with a stale revision follows that advice before the hold exists and exposes private reminders.
+  suggested_action: Limit refresh advice to a verified distinct thread with read permission. Direct shared or uncertain callers to stop reads and recover independent handoff evidence. Assert the stale sharing report advice in the collision test.
+  resolution: open
+  severity: P2
+assumptions:
+- Fresh reviewer, emulated isolation via scoped reads, unchanged tree 1d1d81b38c8f672f393d01776a35bbe1fe9dca64, HEAD and index digest. No outside reads reported. Reconcile references next.
+unverified_areas:
+- No independent test rerun. Full unit/integration count pending at reviewer return.
+checks:
+  diff: PASS git diff --check 3afadb4a4 6115787d2 and unchanged snapshots
+  policy: PASS host-note-polish sdd default
+  tests: SKIP caller reports 105 dist and 62 guidance/span passes at 6115787d28d2af69580ce8ce20c9559d3d762c60 without source envelope
+  e2e: SKIP caller reports 514 passed 13 skipped at 6115787d28d2af69580ce8ce20c9559d3d762c60
+  lint: SKIP caller reports just lint-check, just check, sync, rules and hygiene pass at 6115787d28d2af69580ce8ce20c9559d3d762c60
+  measurements: SKIP caller reports 2988 to 2873 B for first page, 417 to 455 B with progress hint and one write at revision zero versus two commands at revision one
+diff_scope:
+  base: 3afadb4a4c57c3ea924aa5170fca6772ab1a8507
+  head: 6115787d28d2af69580ce8ce20c9559d3d762c60

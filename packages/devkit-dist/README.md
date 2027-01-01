@@ -14,10 +14,12 @@ schema and the receipt format, and runs no repository rules, commit gates or del
 
 ## Provides
 
-- Commands: `devkit sync`, `add`, `remove`, `status`, `config`, `get-context`, `playbook`, `override`, `bundle` and
+- Commands: `devkit sync`, `add`, `remove`, `status`, `config`, `context`, `get-context`, `playbook`, `override`, `bundle` and
   `host hook` ([distribution reference](../../docs/reference/development/reference/distribution.md)); `devkit add --global`
   deploys global-eligible assets once per home directory (`CAP-DIST-global-scope`).
-- Built-in bundles: `devkit` and `advisory` (auto-selected) and opt-in `git-commits`
+- Built-in bundles: `devkit` and `advisory` (auto-selected), opt-in
+  [`context-reminder`](../../docs/reference/development/reference/host.md) for Codex compaction,
+  and opt-in `git-commits`
   ([gate reference](../../docs/reference/development/reference/gate.md#built-in-git-commits-bundle)).
 - In a distribution-only installation, harness command names answer `HARNESS_COMMAND_UNAVAILABLE` and deployed
   rule, gate or workflow assets warn `HARNESS_ENGINE_MISSING` (`ARCH-05-3-command-plugins`).
@@ -34,9 +36,16 @@ uv run devkit sync            # deploys every installed bundle that declares aut
 uv run devkit add <bundle>    # selects any other bundle
 ```
 
+## Recover an assignment
+
+`devkit get-context` loads bundle guidance. A Host can use `uv run devkit context refresh`
+in its bound checkout to recover personal reminders without IDs. To capture progress at once,
+include `changes` in `context bind`. The name defaults to the assignment key. Verify the live request and
+original evidence before acting. See [working context commands](../../docs/reference/development/reference/working-context.md).
+
 ## Structure and Verification
 
-- `src/devkit_dist/features/`: `project` (configuration, receipt, workspace queries), `distribution` (bundles,
+- `src/devkit_dist/features/`: `project` (configuration, receipt, workspace queries, Host notes), `distribution` (bundles,
   sync, context, playbooks, overrides; CLI modules composed in `cli/app.py`), `host` (hooks, host adapters,
   `devkit status`) and `search`. Edges: distribution uses project, search and host; host uses project
   (`.devkit/architecture.toml`).

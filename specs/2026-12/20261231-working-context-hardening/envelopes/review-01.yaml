@@ -1,0 +1,24 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T09:48:02.438162Z'
+status: completed
+summary: round 1; AC-01 can restore a superseded writer instruction. Accepted explicit progress and evidence inspection, obsolete pending removal, stale before reader checks, executable installed example and reviewed guidance hashes. AC-02 through AC-07 checked against original intent, tests and guidance.
+findings:
+- issue: Replacement restoring the original bound brief can inherit a contradictory writer instruction.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py:289-300,355-361 compares only binding text although the projected local instruction can differ. packages/devkit-dist/tests/unit/features/project/test_working_context.py:257-267 only changed stored fields.
+  failure_condition: A writer bound to review README later checkpoints edit README. When the Host replaces the writer using the original review-only brief, role, scope and completion, every view inherits the old edit action and pending question.
+  suggested_action: Treat a replacement brief that differs from the effective instruction as changed, retaining eligible progress, evidence and Host-correction checks. Cover every view.
+  resolution: open
+  severity: P1
+assumptions:
+- Emulated Codex isolation with a fresh reviewer and identical before/after worktree, index and HEAD snapshots.
+unverified_areas:
+- Static finding without a probe. Living Spec and migration follow, including legacy pending questions.
+checks:
+  tests: SKIP caller verified tasks.md wave 1 at 13abaf4e26ad514f98e87823f2808c17e3a004cf
+  lint: SKIP caller verified lint, types and CI rules at 13abaf4e26ad514f98e87823f2808c17e3a004cf
+diff_scope:
+  base: cb1badbc2879e2d1102276c421e63653e6cc79e4
+  head: 13abaf4e26ad514f98e87823f2808c17e3a004cf

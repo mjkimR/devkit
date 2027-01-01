@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2027-01-01T04:47:31.738348Z'
+status: completed
+summary: Reviewed all eight targets. Recovery, correction, validation and partial restore agree with the implementation. The host reference needs a qualification about Git tracking.
+findings:
+- issue: Reminder removal assumes every checkout ignores .codex/hooks.json.
+  evidence: docs/reference/development/reference/host.md:57,62–71 and docs/behavior/capabilities/distribution/CAP-DIST-workspace-ownership.md:48–51,159–163. packages/devkit-dist/tests/integration/features/host/test_reminder.py:58–76 excludes .codex when simulating a local file.
+  failure_condition: A repository tracks its shared hooks.json. Committing only the selection and receipt can leave a registration in Git. Cleanup after a pull would edit a tracked file.
+  suggested_action: Check tracking and coordinate a tracked registration change with the selection and receipt. Scope local cleanup to ignored or untracked files.
+  resolution: open
+  severity: P2
+assumptions:
+- Fresh Codex reviewer with emulated read boundaries. HEAD, index and worktree snapshots agree. No outside project reads reported.
+checks:
+  inspection: PASS diff --check, scope, target inventory, HEAD, task policy and historical EOF diffs
+  tests: SKIP per reviewer assignment. Worker verifies independently.
+diff_scope:
+  base: 58ccd394afd214fb41b41da94bae71e87b3a4cfe
+  head: 384e03c6f3173fcace7653cd58250b26435b3113

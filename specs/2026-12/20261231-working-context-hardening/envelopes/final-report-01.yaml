@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T10:04:29.461620Z'
+status: completed
+summary: Agents can recover a short current reminder without IDs, independently recheck it and save with the exact task, assignment and version. Replacement drops obsolete actions. Default JSON for 50 notes with 2 KiB rationales went from 114565 bytes to 3178 for the first five. One note with 32 KiB progress went from 33281 to 455. Full inspection remains explicit. No open finding or Host-decided question.
+findings: []
+assumptions:
+- Use independent handoff on shared or uncertain threads. Recheck legacy pending questions against their source. Explicitly preserve and retire stopped assignments before cleanup.
+checks:
+  tests: PASS just test-affected --base eae0da9d853ab6ae010086f3fb018693d19b390b and same --tier e2e at 7fe97bef7da4307a4e239313f4f2a98dac8c7878, full fallback 11602 passed 4 skipped and 518 passed 13 skipped. Only reference prose and Unit records changed afterward.
+  build: PASS just check and uv run devkit sync --check, installed guidance and fresh checkout E2E
+  lint: PASS just lint-check, git diff --check and uv run devkit rules check --ci --base cb1badbc2879e2d1102276c421e63653e6cc79e4 (29 rules)
+diff_scope:
+  base: cb1badbc2879e2d1102276c421e63653e6cc79e4
+  head: 72faa37bf9d55fa1ddd157aaad2418dcad679bf0

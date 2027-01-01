@@ -1,30 +1,32 @@
 # Payload per role
 
-Read this when building a payload (`spec-delegate` step 2).
+After context loss, confirm or reissue the current brief before the delegate resumes.
+Send corrections through the authorized channel and check late results against the latest instruction.
+Give `moonshot-designer` the brief alone.
 
 | Field | Content |
 | :--- | :--- |
-| `task_goal` | One goal for this call |
-| `relevant_files` | Starting points: files, AC, non-goals, ADRs |
-| `settled_decisions` | **Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role except `moonshot-designer`, settled proposal and PADR decisions included. For early Scout evidence give only known constraints and sources under **Do not re-ask** |
-| `allowed_boundaries` | Read scope, write scope and denied paths, as the repository's declared paths |
+| `task_goal` | One goal |
+| `relevant_files` | Files, AC, non-goals, ADRs |
+| `settled_decisions` | **Purpose** and **Do not re-ask** by `.devkit/managed/development/context/settled-decisions.md`, for every role except `moonshot-designer`, including settled proposal and PADR decisions. Early Scout evidence: only known constraints and sources under **Do not re-ask** |
+| `allowed_boundaries` | Declared read, write and denied paths |
 | `changed_paths` | Review roles: `changed_paths` of `devkit spec worker inspect --format json`, or `git diff --no-renames --name-only <base> <head>` |
-| `diff_scope` | Supply the base and head for reviewers, workers and scouts. For a scout investigating a single snapshot, use its HEAD SHA for both. |
-| `expected_output_format` | Summary, comparison table, envelope or docs diff |
+| `diff_scope` | Reviewers, workers, scouts: base and head (snapshot: HEAD twice). |
+| `expected_output_format` | Summary, table, envelope or docs diff |
 
 | Role | `relevant_files` | Also pass |
 | --- | --- | --- |
-| `scout` | Starting points | For early evidence follow the section below. Otherwise give the `materials/` path when an artifact is wanted; require full backticked IDs for ID-bearing documents cited there |
+| `scout` | Starting points | See Early Scout evidence. For artifacts give `materials/` path and require full backticked document IDs |
 | `challenger` | Proposal or spec, AC, non-goals, ADRs, capabilities and invariant documents as paths; at `high` the `scout` list | `activity-effort` |
-| `code-reviewer` | `spec.md`, `plan.md`, `tasks.md`, touched capabilities, invariant documents and ADRs | Your check results; `activity-effort`; an ignored probe path inside the worktree for throwaway probe tests, preparing one if none exists, and this round's own subdirectory of it (e.g. `<probe path>/review-NN/`), or for a lens leaf its lens's subdirectory within it |
-| `ux-reviewer` | The Screens drafts (`spec.md` or `target-docs.md`), the use cases they list, `docs/reference/background/ux-objects.md` and selected namespace `docs/packages/<name>/reference/background/ux-objects.md` when they exist, the linked Evidence | The round number (at most two) and the earlier round's envelope; the last commit, stating any uncommitted draft |
-| `triage` | The open-feedback listing (`devkit docs list feedback --status open --all-namespaces -n 0`) or the user's named subset | The clean base HEAD as `diff_scope.head` |
+| `code-reviewer` | `spec.md`, `plan.md`, `tasks.md`, touched capabilities, invariant documents and ADRs | Checks; `activity-effort`; an ignored probe path inside the worktree for throwaway probe tests, preparing one if none exists, and this round's own subdirectory of it (e.g. `<probe path>/review-NN/`), or for a lens leaf its lens's subdirectory within it |
+| `ux-reviewer` | Screens drafts (`spec.md` or `target-docs.md`), the use cases they list, `docs/reference/background/ux-objects.md` and selected namespace `docs/packages/<name>/reference/background/ux-objects.md` when they exist, the linked Evidence | Round (at most two), prior envelope, last commit and any uncommitted draft |
+| `triage` | Open feedback (`devkit docs list feedback --status open --all-namespaces -n 0`) or the user's named subset | The clean base HEAD as `diff_scope.head` |
 | `decomposer` | The draft's directory (`proposal.md`, `target-docs.md`, `decisions/`, `envelopes/`, `materials/`) and its `devkit docs refs PROP-<slug> --direction in -n 0` listing | The clean base HEAD as `diff_scope.head`; the trigger (`needs_decompose`, the user's request, a screen that found separate goals); the parent's milestone; edges the user waived |
 | `reconcile-reviewer` | `spec.md`, `reconcile.md`, the deciding review envelope, the docs `devkit docs refs <ID> --direction in` lists | `activity-effort` |
 | `implementer` | Current interface, prior wave handoff and ACs | Absolute worktree, baseline HEAD, wave and task IDs, literal edit paths (including the leaf's own ignored scratch directory `<probe path>/<task ID>/`), reserved outputs and permitted read-only checks, including `uv run --frozen devkit get-context development` and reading `.devkit/managed/development/context/sdd.md`; write every `uv` command as `uv run --frozen`. Pass the carried expected-failure list by test ID with its clearing task, marked not to be fixed unless the leaf's task clears it. Name the file editor as the way to edit and give absolute paths, also for a sibling worktree (`<parent>/<repo>-wt-<branch>/src/app.py`); never ask for shell edits, and say which writes need the host's approval. Keep the **Do not re-ask** block in the brief. Require actual paths by task, checks/results, deviations and blockers. |
-| `development-worker` | `spec.md`, the code starting points and any existing `plan.md` and `tasks.md` | Absolute worktree path; write scope (unit directory, `_Boundary:` paths, reconcile targets); checks to run; `activity-effort`; a recovery request for an open problem |
+| `development-worker` | `spec.md`, code and existing `plan.md` and `tasks.md` | Absolute worktree path; write scope (unit directory, `_Boundary:` paths, reconcile targets); checks to run; `activity-effort`; a recovery request for an open problem |
 | `git-operator` | Current CLI/Git observations and the requested operation | Every field of the `git-operator` role contract's Input. Repeat every job; a preparation list of `prepare-worktree` items repeats every field per item. Use native identity continuation per the orchestration dispatch reference. |
-| `planning-worker` | The proposal bundle and starting points | Absolute worktree path; the proposal directory as write scope (on the turn that moves legacy `[planned: PROP-<slug>]` rules into `target-docs.md`, also the capability files holding them, and inspect with `--scope` naming both); `activity-effort`; the rewritten answers, each naming who decided it (`by: user`, `host` or `policy`) |
+| `planning-worker` | Proposal and starting points | Absolute worktree path; the proposal directory as write scope (on the turn that moves legacy `[planned: PROP-<slug>]` rules into `target-docs.md`, also the capability files holding them, and inspect with `--scope` naming both); `activity-effort`; the rewritten answers, each naming who decided it (`by: user`, `host` or `policy`) |
 
 For a later reviewer round at `high`, also pass the earlier rounds' envelope files and set `diff_scope` to the fixes since the previous round (the `spec` skill's `references/review-loop.md`).
 
@@ -82,12 +84,12 @@ Read this when one pass runs as concurrent lens leaves (the `spec` skill's `refe
 
 ## Workers
 
-For each Planning or Development dispatch, including retries and handoffs:
+For each Planning or Development dispatch, retry or handoff:
 
 1. Verify `devkit spec policy --task-context JSON` before dispatch.
 2. Pass the original `task` and the `task_context` continuation with all attributable evidence.
    Include the project, original request, live work identity, Unit and worktree.
-3. Require the worker to verify the same active SDD task in its assigned checkout before acting.
+3. Have the worker verify the same active SDD task in its checkout before acting.
 
 - Pass the worker the required native check commands and coverage; it runs them synchronously in its assigned
   worktree, including necessary selective E2E, and returns source-specific evidence. Keep Host exec launch, wait,
@@ -95,7 +97,9 @@ For each Planning or Development dispatch, including retries and handoffs:
   after landing; sharing a worktree or inherited instructions does not transfer that responsibility.
 - Name initial declared paths and explicit denied paths separately for Development.
 - Set the `diff_scope` base to the unit's last accepted head.
-- Name absolute paths for nested-role reads (the worktree's own startup skills and instructions and the effective role contract): a host skill catalog can list another checkout's copies. A generic native call also gets the absolute effective contract path and the emulation assumption.
+- Name absolute paths for nested-role reads (worktree startup skills, instructions and effective role contract).
+  Catalog paths can point elsewhere.
+  A generic native call also gets the absolute effective contract path and the emulation assumption.
 - If a `_Boundary:` includes a bundle source the project selects, the write scope admits, as a class, every tracked path `devkit sync` writes in the worktree after the change (seeded files, projected files, `.devkit/installation.json` and the managed `AGENTS.md` block), not only what `devkit sync --check` lists before the change: the worker runs the sync the change implies and records each output. `.devkit/managed/` is ignored and never a write path.
 - A payload that delegates a cross-feature design choice either names in the write scope the architecture declaration the project's dependency check reads, limited to its feature edge entries, or states that a new feature edge is out of scope: any option may need a new edge, and the check refuses an undeclared one at commit.
 - Never ask a worker to delete a scratch file or fixture it created: authored scratch files stay in the ignored path inside the worktree, and removing the worktree (`devkit worktree finish` or integration cleanup) cleans them.

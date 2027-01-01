@@ -71,7 +71,7 @@ The main scenario follows a spec Unit at the default `activity-effort` `medium`,
    branch was cut needs no merge into the branch (`CAP-DLV-delivery-workflows`, `CAP-INT-mcp-services`).
 7. The agent reads the effective policy, prepares the scope, which checks the merge with a moved base, presents the
    verified report, the merged target SHA, the pending final-verification boundary and exact merge/cleanup effects, receives the
-   user's conversational approval under `ask`, then requests integration pinned to the prepared scope (`CAP-DLV-project-policy`, `CAP-INT-mcp-services`).
+   user's conversational approval under `ask`, and requests integration pinned to the prepared scope (`CAP-DLV-project-policy`, `CAP-INT-mcp-services`).
 8. The system builds the result commit outside the base checkout, fast-forwards the base onto it without network
    operations, removes the task worktree, deletes the local branch as the policy selects and runs the scoped
    post-finish cleanup (`CAP-INT-mcp-services`, `CAP-WT-task-worktrees`).

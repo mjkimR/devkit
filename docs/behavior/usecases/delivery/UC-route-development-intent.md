@@ -1,7 +1,7 @@
 ---
 id: UC-route-development-intent
 title: Route a Development Request to the Right Workflow
-summary: "Routes explicit SDD task instructions by task-kind, planning-depth and activity-effort without intent approval records; adaptive development follows its own guidance without implicit SDD Units."
+summary: "Routes explicit SDD task instructions by task-kind, planning-depth and activity-effort without intent approval records; adaptive development follows its own guidance without implicit SDD Units. Returning agents verify the existing task and assignment after context loss."
 area: delivery
 primary_actor: AI coding agent (Host)
 supporting_actors:
@@ -9,12 +9,14 @@ supporting_actors:
 status: active
 entrypoints:
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/skills/spec/SKILL.md.jinja
+  - packages/devkit-dist/src/devkit_dist/features/project/cli.py
 created_at: 2026-10-13
 capabilities:
   - CAP-DLV-proposal-handoff
   - CAP-DLV-delivery-roles
   - CAP-HARN-agent-guidance
   - CAP-DIST-context-and-playbooks
+  - CAP-DIST-working-context
   - CAP-DLV-delivery-workflows
   - CAP-DLV-spec-bundles
   - CAP-DLV-project-policy
@@ -62,6 +64,21 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ## 3. Extensions
 
+- **2s.** When the user changes a delegated task, the Host redirects affected agents or holds dependent work
+  while independent work continues (`CAP-HARN-agent-guidance#affected-assignments`). A delegate checks
+  intervening effects before the next affected action. The Host rechecks late reports and conclusions
+  retained from closed work before reuse, even without context loss. The Host can record the full
+  current direction, retaining applicable constraints, reasons and open questions and rechecking the next action.
+  For a task-wide correction, the Host updates affected notes separately where authorized and safe.
+  The handoff carries any uncovered work and restrictions.
+- **2r.** After context loss reload development guidance. A Host with read access on a distinct bound
+  Codex thread can recover notes in the retained checkout before knowing the task ID.
+  On a shared or uncertain thread, skip lookup and use the handoff.
+  Inspect clipped text and relevant progress. Use the request locator to find independent evidence (`CAP-DIST-working-context`). If lookup fails,
+  recover from the handoff. A delegate asks the Host to confirm or reissue the brief.
+  Before acting, reload the original approach and role guidance and verify the task, latest request,
+  ownership and live state. If evidence is missing, request confirmation and hold dependent work
+  (`CAP-HARN-agent-guidance#interrupted-recovery`). Otherwise resume at the verified stage.
 - **1q.** On deferral the Host saves an unclaimed request and ends before task selection. At pickup the Host resolves the current default or explicit entry once. Adaptive pickup continues through `UC-advance-an-idea`. SDD adoption continues through `UC-plan-and-hand-off-a-proposal`.
 - **2q.** After interruption or a lost acknowledgment the Host rereads the publication ref. Resume a match using original evidence even after a default change. On a competing owner report it and stop (`INV-request-ownership`).
 
@@ -276,6 +293,23 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **When** the user starts an API change with `/spec`, resumes it and starts a separate ordinary request
 - **Then** the API change retains its SDD checks and approvals, and the separate request uses Adaptive checks
   without an SDD Unit
+
+### Continue after a change or context loss
+
+| Covers | Given | When | Then |
+| --- | --- | --- | --- |
+| 2s | A release was judged ready from a local test | The user withdraws permission and a passing report arrives late | The Host holds publication and the readiness claim, keeping only the independently verified test result. |
+| 2s | The Host works without notes | The Host reissues a verified review-only brief | The agent inspects the diff before considering earlier work. |
+| 2r | A reader missed the message and forgot its assignment | The Host reissues the latest brief | The reader checks the changed file without writing. |
+| 2s | The Host has a local-only review constraint | The user also reserves staging | The next reminder includes both limits and the revised check. |
+| 2r | The Host saved progress when binding from a temporary worktree | The temporary worktree is gone | The retained checkout still offers the next check and access to full progress. |
+| 2r | A Host has several pages of notes | The relevant instruction is clipped | The Host inspects that row, confirms the original request, and checks all remaining decisions before resuming. |
+| 2s | Two notes are affected and only one can be updated safely | The Host saves the correction | The second note remains stale and the handoff preserves the uncovered restriction. |
+| 2r | A Host forgot the task | The Host runs bare refresh | The reminder gives the corrected check without other threads’ data. |
+| 2r | The Host has only a reminder | The original evidence cannot be recovered | The Host requests confirmation and holds the work. |
+| 2r | A delegate loses context during review | The Host confirms a changed scope | The delegate rechecks the affected files before continuing. |
+| 2r | An edit followed the last save | The Host compares the handoff and files | The Host preserves the edit and holds a retry with an uncertain effect. |
+| 2r | A fresh checkout has only the project handoff | The Host verifies the original task and finds an unmerged file missing | The Host identifies the next check and waits for the source before running it. |
 
 ### Scenario 16: Recover a pickup race
 - **Covers**: 1q, 2q

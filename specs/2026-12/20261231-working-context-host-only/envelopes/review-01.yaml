@@ -1,0 +1,22 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T12:16:27.118101Z'
+status: completed
+summary: Host-only operations, version guards and isolation pass AC-01 to AC-03. AC-04 needs the retained conclusions check outside optional notes. Removed child tests concern deliberately retired behavior.
+findings:
+- issue: Hosts without notes can miss the recheck of retained conclusions.
+  evidence: packages/devkit-development/src/devkit_spec/bundles/development/bundle/AGENTS.md:10-15 and packages/devkit-development/tests/integration/bundles/test_working_context.py:210-218
+  failure_condition: A changed premise invalidates a closed investigation before handoff, but the Host sees the check only when opening optional note guidance.
+  suggested_action: State the check in ordinary guidance and test the installed no-notes path.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh emulated reviewer. HEAD, real index digest and working tree unchanged.
+checks:
+  tests: PASS 11557 unit and integration, 512 E2E, 17 skipped
+  lint: PASS lint and types
+diff_scope:
+  base: aba851cc9a58fd27a023af72f6331889335c9a7e
+  head: 99096f34efb5d4b62a8d4cd23faa230ac812991f

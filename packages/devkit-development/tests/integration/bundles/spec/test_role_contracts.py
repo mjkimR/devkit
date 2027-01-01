@@ -435,6 +435,7 @@ def test_spec_delegate_passes_only_the_payload_to_a_projected_role() -> None:
     assert "Pass the role contract body" not in flat(delegate)
     assert "[payload](references/payload.md)" in flat(delegate)
     payload = raw(DELEGATE.parent / "references/payload.md")
+    assert_rule(payload, "moonshot-designer", "brief alone")
     for role in SUPPORT_AND_ACTIVITY_ROLES:
         assert f"| `{role}` |" in payload, role
 
@@ -684,6 +685,8 @@ def test_the_challenger_judges_the_whole_against_the_purpose() -> None:
         "spike questions, acceptance checks and retirement conditions that measure something else",
         "a proposal without a purpose is a finding",
     )
+    assert_rule(body, "**Purpose**", "remove prepared inputs", "caller could lack", "still reach")
+    assert_rule(body, "**Purpose**", "safe refusal", "only", "protection")
     assert_rule(
         body, "belongs to a milestone", "only to notice", "points another way", "never to judge a design option"
     )

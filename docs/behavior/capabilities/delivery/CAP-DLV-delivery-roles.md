@@ -1,7 +1,7 @@
 ---
 id: CAP-DLV-delivery-roles
 title: Delivery roles and worker result validation
-summary: "One orchestrator assigns disjoint work to implementers in an activity worktree. Role contracts, committed worker ranges and read-only inspection define the evidence the Host uses for acceptance."
+summary: "One orchestrator assigns disjoint work to implementers in an activity worktree. Role contracts cover the Challenger’s check of the proposed outcome, committed worker ranges and read-only inspection for Host acceptance."
 area: delivery
 status: active
 created_at: 2026-11-10
@@ -18,6 +18,7 @@ entrypoints:
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/implementer.md
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/code-reviewer.md
   - packages/devkit-development/src/devkit_spec/bundles/development/bundle/subagents/decomposer.md
+  - packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md
 ---
 
 # [CAP-DLV-delivery-roles] Delivery roles and worker result validation
@@ -85,8 +86,9 @@ Applies: global/intent/agent-autonomy
 11. **Reuse decisions in leaf briefs**: WHEN a leaf's behavior has a reuse decision of `CAP-HARN-shared-code`, the orchestrator MUST name it with
     `path#symbol` in the leaf's brief, and the leaf MUST return a symbol that does not fit instead of changing it. Test:
     `packages/devkit-development/tests/integration/bundles/spec/test_shared_code_guidance.py`.
-12. **Purpose challenge**: The `challenger` role file MUST direct the challenger to judge whether delivering the material
-    as written would give the people its purpose names the stated improvement. A proposal without a purpose is a finding.
+12. **Purpose challenge**: The `challenger` role file MUST direct the reviewer to judge whether delivery as written
+    gives the intended people the stated improvement by testing the scenario without prepared inputs the caller
+    could lack. Credit safe refusal only as protection. A proposal without a purpose is a finding.
     `packages/devkit-development/tests/integration/bundles/spec/test_role_contracts.py`.
     Entrypoints: `packages/devkit-development/src/devkit_spec/bundles/development/bundle/roles/challenger.md`
 

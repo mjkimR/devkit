@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T12:19:59.884248Z'
+status: completed
+summary: Host notes recover decisions by thread. Delegates use current briefs. Native smoke checked two notes, a correction, foreign caller exclusion and retirement. No identity authentication, transfer or checkpoint automation. No unanswered questions.
+findings: []
+assumptions:
+- Local integration into milestone/agent-working-context only. Keep main and remote unchanged. Existing delegate files remain private and occupied.
+checks:
+  tests: PASS 11557 unit and integration, 512 E2E, 17 skipped. Review fix verified by 62 guidance and inventory tests.
+  build: PASS installed consumer and sync
+  lint: PASS lint, pyright and 29 rules
+diff_scope:
+  base: aba851cc9a58fd27a023af72f6331889335c9a7e
+  head: ab403f44070e91ea250438a3e65105001e5fc95b

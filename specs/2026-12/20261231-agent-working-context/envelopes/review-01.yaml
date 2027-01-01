@@ -1,0 +1,41 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-31T05:49:26.707873Z'
+status: completed
+summary: REVISE. Manual recovery, scoped reads, races, stale mutation checks and Adaptive guidance verified. Address in-tree storage, AC-01 variants and confirmation documentation. No weakened checks.
+findings:
+- issue: The common Git directory can place private notes inside the tracked worktree.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/repositories/working_context.py:30-35,61-66,91-95 checks paths and permissions only. CAP-DIST-working-context#local-data excludes tracked files.
+  failure_condition: A separate Git directory under <root>/admin referenced by .git passes the checks and leaves notes eligible for staging.
+  suggested_action: Reject in-tree common directories outside .git before lookup or creation and exercise a disposable Git fixture.
+  resolution: open
+  severity: P1
+- issue: AC-01 opt-out and guidance reload coverage omits the changed development bundle and required workflow variants.
+  evidence: packages/devkit-dist/tests/e2e/cli/test_working_context.py:280-304 loads devkit only. packages/devkit-development/tests/integration/bundles/test_working_context.py:16-28 checks source strings.
+  failure_condition: Required evidence or verification could change after reloading development for a Unit, session or Adaptive work with or without a workspace. Dirty names miss content changes.
+  suggested_action: Exercise installed development guidance twice with and without notes in all four states under both defaults and compare continuation and workflow evidence.
+  resolution: open
+  severity: P2
+- issue: The recovery reference does not distinguish shell facts from facts requiring a current handoff.
+  evidence: docs/reference/development/reference/distribution.md:143-156,171-198 reuses a prepared object. packages/devkit-dist/src/devkit_dist/features/project/usecases/working_context.py:78-108,215-220 requires complete proof.
+  failure_condition: After losing a task ID and assignment, a caller cannot reconstruct confirmation from just Git and thread ID.
+  suggested_action: Identify external and environment inputs, receipt-free limits and the brief-only fallback.
+  resolution: open
+  severity: P3
+assumptions:
+- User-approved nine targets, glossary and inventory. Sync output separately declared.
+- Truthful handoff attestations within one user. No implicit channel.
+- Emulated read-only review. Worktree snapshot, HEAD and real index matched. No outside reads or probes reported.
+unverified_areas:
+- Live compaction and baseline belong to Host. In-tree storage issue from static review.
+checks:
+  policy: PASS SDD continuation and HEAD verified
+  tests: SKIP caller reports 101 focused, 1686 standalone, 11496 unit/integration passed, 4 skipped in tasks.md and resolution-01.yaml at 7df5e834cb2532b584bf0525f7cbc3d89903cdf3
+  e2e: SKIP caller reports 509 passed 13 skipped in tasks.md and resolution-01.yaml at 7df5e834cb2532b584bf0525f7cbc3d89903cdf3
+  lint: SKIP caller reports lint, types, sync and rules passed in tasks.md and resolution-01.yaml at 7df5e834cb2532b584bf0525f7cbc3d89903cdf3, 29 CI rules clean
+diff_scope:
+  base: c91122e801a7136b5a76eac0c9e3082b90d95cc5
+  head: 7df5e834cb2532b584bf0525f7cbc3d89903cdf3
+activity_effort: medium

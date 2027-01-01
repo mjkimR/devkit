@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "SDD and Adaptive share guidance on Steering, read-only Knowledge search with two English rewrites, scoped curation and references before optional experiments. SDD agents trace decisions to original clauses and assess alternatives separately from execution authority."
+summary: "SDD and Adaptive share guidance on assignment recovery and retirement, Steering, Knowledge lookup, scoped curation and optional experiments. SDD agents trace decisions to original clauses and assess alternatives separately from execution authority."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -328,8 +328,48 @@ Applies: global/intent/docs-knowledge
     only on explicit user request or at a workflow step that explicitly enables curation, even after
     a verified diagnosis or experiment and within existing write scope.
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
+50. **Working context discovery**: After context loss, guidance MUST direct the Host to try
+    bare refresh in the retained checkout where permitted on a distinct thread and verify the original evidence
+    before acting. A Host working directly in a temporary worktree can target the retained checkout explicitly.
+    Delegates recover from their brief or request a fresh one without managing notes.
+    Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
+51. **Manual progress**: Guidance MUST leave initial progress and checkpoints optional and explicit for the Host.
+    Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
+52. **Interrupted recovery**: WHEN resuming interrupted work, the Host MUST check the original task, live ownership,
+    Git, actual files, workflow records and effect receipts before repeating a consequential action.
+    Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
+53. **Durable handoff**: WHEN handing off unfinished work, the agent MUST preserve the needed facts and source links
+    in the authorized handoff independently of local notes.
+    Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
+54. **Affected assignments**: WHEN the user changes direction, guidance MUST direct the Host to notify
+    affected delegates or hold potentially affected work at the next boundary it controls while allowing
+    independent work to continue.
+    `packages/devkit-development/tests/integration/bundles/test_working_context.py`
+55. **Changed brief**: WHEN a delegate learns of a changed instruction, guidance MUST direct it to
+    reconcile the current brief and effects before its next affected action.
+    `packages/devkit-development/tests/integration/bundles/test_working_context.py`
+56. **Result reuse**: WHEN relying on a delegated result, guidance MUST direct the Host to check its
+    original scope, assumptions and evidence against current instructions regardless of arrival order,
+    format or subsequent refresh.
+    `packages/devkit-development/tests/integration/bundles/test_working_context.py`
+57. **Retained conclusions**: WHEN a premise changes, guidance MUST direct the Host to flag dependent
+    conclusions as uncertain before reuse or handoff until verified, preserving independently valid evidence.
+    `packages/devkit-development/tests/integration/bundles/test_working_context.py`
 
 ## 4. Interfaces & Data Contracts
+
+After context loss the Host starts with “Recover” in `context/working-context.md`.
+Writing, exceptions and retirement have separate instructions for those operations.
+A task-wide correction requires a separate checkpoint for each affected note the Host can safely update within its authority.
+Changes stay local to that note. Treat uncorrected notes as stale and preserve uncovered
+work and restrictions in the authorized handoff.
+On correction, restate the full direction and reason, including surviving constraints and open questions.
+Check the next action again. Before retirement, verify that the handoff covers the exact version
+under `CAP-DIST-working-context#verified-retirement`. Ordinary delegation covers
+changes to briefs and late results independently. The Host confirms effects before repeating actions.
+`CAP-DIST-working-context` owns the commands. Adaptive sequence notes stay in the Host's scratchpad
+under `CAP-DLV-adaptive-development#host-scratchpad`.
+
 
 ### 4.1 Manifest and Presets
 

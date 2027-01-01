@@ -46,6 +46,10 @@ Give each agent what it needs to finish without asking back:
 Recommended when a decision could change the assignment: give the purpose and the settled decisions as
 `.devkit/managed/development/context/settled-decisions.md` shows. This is no further limit.
 
+After context loss, confirm or reissue the current brief before the delegate resumes.
+Send corrections within the brief's scope and check late results against the latest instruction.
+Keep brief-only roles within their limits.
+
 In a shared worktree, also tell each writer to avoid commands that write outside its paths, such as a repository-wide
 formatter, and to report a failure outside them instead of fixing it.
 

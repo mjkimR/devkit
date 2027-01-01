@@ -62,6 +62,7 @@ Shared-file ownership, codes and setup: [Host Integration Reference](host.md).
 | `devkit config show` | Read-only effective checkout preferences (shared `.devkit/config.toml` with the ignored `.devkit/config.local.toml` over it, then defaults): `configuration`, `sources` (the workspace-relative file, or `default`, behind each dotted key), `presentation_language` and `notices` (`PRESENTATION_LANGUAGE_UNSUPPORTED`, `CONFIG_TABLE_DEPRECATED`). |
 | `devkit config task-approach` | Resolve or inspect one task alongside the current project default. See [Task approach](#task-approach). |
 | `devkit config template` | Writes the commented template into `.devkit/config.toml`: devkit's top-level keys, the tables installed engines register for the reserved names (`devkit.config_tables`: `gates`, `workflow` and `worktree` with `devkit-agt`), and the `[tool.<name>]` tables of the installed tools, at defaults or with marked examples when unset, only the parts the file lacks, keeping the bytes and line endings of existing lines (`CAP-DIST-sync-and-transactions`). Prints `path`, `state` (`created`, `updated`, or `unchanged` exactly when the file's bytes stay the same), `added` (every key and table name written, commented ones included) and `notices`; an invalid file is `CONFIG_INVALID` and is left alone. `--print` writes nothing and adds `text`, the whole file a write would produce. |
+| `devkit context <operation>` | [Assignment notes](#assignment-notes) for recovery and verified updates. |
 | `devkit get-context <bundle>` | The bundle constitution, the header catalog of its instructions and the `documents` list of its declared context directory merged with the directories the installed `devkit.context_documents` providers list for the working directory (`--for <dir>`, else the cwd inside the project, else the root; a bad `--for` is `ARGUMENT_INVALID`); `documents_elsewhere` names the directories they only mention (`path`, `files`), and `notices` carries one `CONTEXT_DOCUMENTS_EXTENSION_FAILED` per failed provider (exit `1` under `--strict`). JSON-only (`CAP-DIST-context-and-playbooks`). |
 | `devkit playbook get <bundle>/<playbook>` | Exact receipt-backed retrieval by asset ID or declared alias (an exact ID wins; `alias` names the alias used; an alias several effective headers declare is `PLAYBOOK_ALIAS_AMBIGUOUS`): complete body, effective metadata, source path/hash and context requirements. JSON-only, no execution or discovery (`CAP-DIST-context-and-playbooks`). |
 | `devkit playbook search <query>` | Search over synchronized playbook `name` and `description` (aliases are identifiers, never ranked): hybrid with the `search` extra (`devkit-dist[search]` or `devkit-agt[search]`), else lexical BM25; `--mode`, `--min-score`, `--min-similarity`, `--limit`, `--max-bytes` (`CAP-DIST-context-and-playbooks`). |
@@ -133,6 +134,15 @@ If the live handoff independently identifies `a7`, retry with its ID. Its task s
 ```json
 {"mode":"continue","task_id":"a7","state":"active","evidence":[{"task_id":"a7","approach":"adaptive-dev","origin":"/adaptive-dev"}]}
 ```
+
+### Assignment notes
+
+A Host with read permission on a distinct thread can run `uv run devkit context refresh`
+without input in the bound checkout. If sharing is possible, stop and use the independent handoff.
+Use `--detail` for full text on one match and verify original evidence before acting.
+See [working context commands](working-context.md) for a runnable example, sharing holds and
+offline recovery. See [assignment errors](#assignment-errors) for refusal codes.
+`CAP-DIST-working-context` defines the contract.
 
 ### Sync Options
 
@@ -364,6 +374,20 @@ checkout policy before task input. Existing file and schema errors retain their 
 | `ARGUMENT_INVALID` | ERROR | The JSON or request schema is invalid, including conflicting origin and value within one reference. | Supply one well-formed request with unique fields. |
 | `TASK_APPROACH_UNRESOLVED` | ERROR | `TaskApproachUnresolvedError` (`INPUT_ERROR`) occurs when a continuation supplies a selector or lacks matching evidence of one active task. | Recover the live task ID and original evidence. Omit `entry`. Use a fresh ID only for a separate request. |
 
+### Assignment errors
+
+`devkit context` returns an advisory on refusal. The three assignment codes exit 2.
+
+| Code | Level | Condition | Fix |
+| --- | --- | --- | --- |
+| `CONTEXT_UNVERIFIED` | ERROR | Absent or ambiguous match, missing confirmation, shared or mismatched caller, wrong checkout or inaccessible note. | Use the independent handoff and original evidence. Stop reads on a shared or uncertain thread. With read access on a distinct thread, use `refresh NAME --task-id ID` for repeated names if the ID is verified. |
+| `CONTEXT_STALE` | ERROR | Occupied slot on bind, missing note on update or changed generation or revision. | Check the assignment again. On a shared or uncertain thread stop reads and use the independent handoff. Refresh only on a distinct thread with read permission. Review changes and verify the exact handoff version after draining writes before retirement. |
+| `CONTEXT_UNAVAILABLE` | ERROR | Inaccessible storage, nonprivate permissions or invalid record format. | Use the confirmed brief and verify the store before using notes again. |
+| `PATH_UNSAFE` | ERROR | The store lies in a trackable checkout path or has an unsafe type or link. | Use the verified brief and inspect the private paths. |
+| `LOCK_HELD` | ERROR | A competing read or write holds the directory or assignment lock past the ten-second timeout. | Wait for the competing operation. Recheck the version before retrying a change. |
+| `ARGUMENT_INVALID` | ERROR | Invalid JSON, invalid change types, extra fields, partial correction, omitted outstanding work on a new instruction, or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
+| `TASK_APPROACH_UNRESOLVED` | ERROR | Continuation evidence disagrees or is incomplete. | Recover the original active task from the handoff. |
+
 ### Error codes
 
 Every error the library raises is an `AdvisoryError`; the CLI renders it as it is. Foundation and project errors pass
@@ -432,6 +456,7 @@ failing engine import cannot make the bundle unusable):
 | Bundle | Wheel | Resource module | Selection | Contents |
 | --- | --- | --- | --- | --- |
 | `advisory` | `devkit-dist` | `devkit_dist.bundles.advisory` | Auto-selected (`core`); `devkit add advisory:python` for Python repositories | Agent Advisory Protocol guides and, in `python`, `RULE-advisory-unique-code` (run by the rule engine of `devkit-agt`); see [devkit.advisory](advisory.md). |
+| `context-reminder` | `devkit-dist` | `devkit_dist.bundles.context_reminder` | Opt in with `devkit add context-reminder` | [Codex compaction reminder](host.md#compaction-reminder). |
 | `git-commits` | `devkit-dist` | `devkit_dist.bundles.git_commits` | Opt-in: `devkit add git-commits` | Commit message conventions and their `AGENTS.md` pointer; see [devkit_agt.features.gate](gate.md#built-in-git-commits-bundle). |
 | `authoring` | `devkit-agt` | `devkit_agt.bundles.authoring` | Opt-in: `devkit add authoring` (`all`), or one of the presets `skill-authoring`, `agent-guide-authoring` | Size rules and restructuring playbooks for skills and agent guides, the `agent-asset-writing` instruction and its wording rule; see [devkit_agt.features.rules](rules.md#built-in-authoring-bundle). |
 | `harness` | `devkit-agt` | `devkit_agt.bundles.harness` | Auto-selected (`core`); `devkit add harness:run` for the `AGENTS.md` pointer, `harness:shared-code` for the shared code rules | The harness guidance above. |
@@ -446,6 +471,7 @@ failing engine import cannot make the bundle unusable):
 - `CAP-DIST-workspace-ownership`: workspace layout, ownership categories, the guidance block, seeded files and override drift.
 - `CAP-DIST-sync-and-transactions`: the receipt, the selection model, and the transaction engine (lock, journal, recovery, post-sync extensions).
 - `CAP-DIST-agent-projections`: projection matrix and role contracts for Codex, Claude Code and Antigravity.
+- `CAP-DIST-working-context` covers local assignment notes and their limits.
 - `CAP-DIST-context-and-playbooks`: `get-context`, the skill prerequisite, and playbook search/exact retrieval.
 - `CAP-DIST-in-repo-bundles`: repository-owned assets as a content package installed from the same repository.
 - `ARCH-08-2-resource-taxonomy`: guidance taxonomy and naming standards.

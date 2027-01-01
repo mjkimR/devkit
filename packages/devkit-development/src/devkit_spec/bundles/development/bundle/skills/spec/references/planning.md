@@ -21,25 +21,31 @@ by `.devkit/managed/development/context/project-steering.md`.
 2. For any answers, record them first per [worker records](worker-records.md) §2, then fold per [folding answers](planning-folding.md) for Intent, `reverify` and PADRs.
    - If the user settles a `Decision needed:` finding that no worker question carried, write no `answer` envelope: fold the decision into the documents, name it in the summary of the `reverify` that resolves the finding and in the next `worker` summary.
    - New PADR: only for a decision meeting the `decision-writing` admission criteria (When to Write); keep local choices in the proposal's Planning decisions.
-3. Assess design, domain and operations against the actual change. For each responsibility record affected IDs
-   or a prospective canonical destination, changed statements, source identity, one statement owner, maintenance
-   action and verification; give a bounded source-based reason when unaffected.
-   - Back each unaffected-architecture claim, here or in `target-docs.md`, by searching `docs/system/architecture/` for the
-     changed mechanism's terms and checking every normative line found, not only the one you cite.
-   - Select only useful owner/detail links, with no fixed layer order or empty document requirement.
-   - Before authoring, read the `design-writing`, `domain-writing` and `operations-writing` instructions; they own
-     identity, relations, artifacts and entrypoint eligibility.
-   - Write each rule of a capability or invariant document being added or revised as a rule draft
+3. Assess design, domain and operations for this change. Record each affected ID or future owner document,
+   changed statements, source identity, one owner, maintenance and verification.
+   For each unaffected role give a bounded reason with evidence.
+   - Before claiming no architecture impact here or in `target-docs.md`, search `docs/system/architecture/`
+     for the mechanism and check every normative match.
+   - Link only useful details. No fixed layer order or empty documents required.
+   - Before authoring, read `design-writing`, `domain-writing` and `operations-writing`.
+   - Write each rule of a capability or invariant document you add or revise as a rule draft
      (`capability-writing`, `invariant-writing`) under its owner in `target-docs.md`.
-     Add a missing file with `devkit spec proposal new <slug> --with-target-docs` alone.
-     For a revision use a different bold name and open with `Replaces **<current name>**.`
-     List every Living Spec file the proposal changes in `target-docs.md` `targets`, including removals and non-rule changes.
+     If missing, run `devkit spec proposal new <slug> --with-target-docs` alone.
+     For revisions change the bold name and start with `Replaces **<current name>**.`
+     List every Living Spec file the proposal changes in `target-docs.md` `targets`, even removals and non-rule edits.
      Change no file outside the proposal directory except a new follow-up draft proposal.
      Development writes delivered drafts into their owners.
-   - Cite only IDs on this branch. Use `<document ID>#<slug>` for existing rules, including `[planned]` rules.
-     Never cite numbers, which shift. For a draft use its owner and bold name
-     ("`CAP-<AREA>-<slug>` the **Archive placement** draft"). Its ID resolves only after Development writes it.
-   - If direction you cite exists only as a rule draft or a PADR on a `depends_on` proposal's own `plan-<slug>` branch, cite it in your rule drafts only, by that proposal's `PROP-<slug>` ID with a short description of the decision ("the rule-ID decision of `PROP-<slug>`"), not the PADR ID, until that proposal hands off; a branch refresh cannot bring it, so this is no problem for the Host. Its handoff rewrites `PROP-<slug>` to `SPEC-<slug>`.
+   - Cite only IDs on this branch. Use `<document ID>#<slug>` for existing rules, even `[planned]`.
+     Never cite numbers, which shift. For drafts use the owner and bold name until delivery.
+   - If a decision exists only as a rule draft or PADR on a `depends_on` proposal's own `plan-<slug>` branch,
+     cite it in your rule drafts only by `PROP-<slug>` ID with a short description of the decision, not the PADR ID, until that proposal hands off. Handoff rewrites `PROP-<slug>` to `SPEC-<slug>`.
+   - If the caller could lack an input, permission or ability, keep that starting condition in one acceptance scenario.
+     Trace the path to the first useful result.
+     Where can the caller obtain what is missing at the point of use?
+     Weigh any routine fallback cost against the gain.
+     Flag unproven steps.
+     If blocked, try a simpler path under the same constraints.
+     After a fix, recheck the original scenario and the case the fix addressed.
    - Keep the current purpose. To change it, ask the user in step 4 with the old one, the new one and the reason.
    - Discover decisions by “Find what bears on the work” in `.devkit/managed/development/context/settled-decisions.md`.
      Where effort allows, use the `spec-delegate` early Scout brief before completing lookup.

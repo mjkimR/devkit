@@ -256,7 +256,10 @@ essential skills (`ADR-essential-delegation-package`); `devkit_spec/bundles/deve
 No asset has two owners (`ADR-document-system`).
 
 
-The project feature owns typed shared development approach inspection in devkit-dist. Integration in devkit-agt owns approved Git effects and scoped cleanup, without content readiness. The Host runs branch checks and fresh-process final checks after synchronizing landed dependencies. SDD rule applicability and mutation judgments remain in devkit-development. The common committed-ownership repository reads workflow anchor frontmatter without importing the
+The project feature owns typed shared development approach inspection in devkit-dist.
+It also implements `devkit context` for both approaches. The command reuses task resolution and
+keeps Host notes separate from sync and workflow records (`CAP-DIST-working-context`).
+The development bundle owns approach-specific recovery instructions. Integration in devkit-agt owns approved Git effects and scoped cleanup, without content readiness. The Host runs branch checks and fresh-process final checks after synchronizing landed dependencies. SDD rule applicability and mutation judgments remain in devkit-development. The common committed-ownership repository reads workflow anchor frontmatter without importing the
 workflow engine or optional SDD tooling. `RULE-architecture` enforces these dependency edges.
 
 ## 3. Isolated execution ownership
