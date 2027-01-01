@@ -12,6 +12,8 @@ _PROOF = "one UTF-8 JSON object on stdin with task_context (active continuation)
 _READ = (
     "Read only on a distinct Codex thread with read access in the retained checkout. "
     "If the thread is missing, shared or uncertain, stop and use the independent handoff. "
+    "If no note is available, use the handoff. "
+    "For a repeated name use refresh NAME --task-id ID with the verified original ID. "
     "Verify original evidence before acting."
 )
 _CHANGES = (
@@ -38,8 +40,7 @@ _OPERATIONS = {
     ),
     "refresh": (
         f"Recover up to five Host reminders without input. {_READ} "
-        "Check other pages and inspect clipped fields with --detail. If no note is available, use the handoff. "
-        "For a repeated name use NAME --task-id ID with the verified original ID. "
+        "Check other pages and inspect clipped fields with --detail. "
         f"Only for an independently verified assignment, use --confirm and supply {_PROOF}."
     ),
     "retire": (
@@ -67,8 +68,8 @@ class _ContextGroup(click.Group):
 
 @click.group(
     cls=_ContextGroup,
-    help=f"Keep optional Host notes in this Git checkout for your CODEX_THREAD_ID. {_READ} "
-    "After context loss, run refresh without input.",
+    help="Keep optional Host notes in this Git checkout for your CODEX_THREAD_ID. "
+    f"After context loss, run refresh without input. {_READ}",
 )
 def context() -> None:
     """Manage the Host's optional notes."""

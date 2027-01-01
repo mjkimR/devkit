@@ -101,6 +101,8 @@ def test_help_describes_changes_and_read_conditions(tmp_path):
         assert "distinct Codex thread with read access" in help_text
         assert "shared or uncertain, stop" in help_text and "independent handoff" in help_text
         assert "Verify original evidence before acting" in help_text
+        assert "If no note is available, use the handoff" in help_text
+        assert "repeated name use refresh NAME --task-id ID with the verified original ID" in help_text
 
 
 @pytest.mark.parametrize(
