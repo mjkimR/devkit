@@ -25,6 +25,9 @@ resolved workspace root. `ResolveTaskApproach` verifies the supplied active cont
 Explicit operations derive the paths and caller. Requests cannot override them.
 With no explicit workspace root, an independent Git lookup from the current directory checks the
 resolved root before access. A redirected lookup cannot select a different checkout.
+With `--workspace-root`, the specified checkout supplies the Git identity even when the Host
+runs the command from a temporary worktree. A move can change the absolute common directory
+in the file key or the checkout path in the binding. No lookup rewrites either path.
 The store checks ancestors up to Git's excluded `.git` directory or the filesystem root.
 A checkout containing the common directory outside that exclusion makes the path unsafe,
 even when the caller uses a linked checkout.
@@ -46,7 +49,9 @@ filenames in the verified store. No absolute paths or record text enter the diag
 
 The overview sorts by full task ID then name using Python string order. Zero-based offsets index
 the filtered list before clipping. Each summary string over 120 characters becomes its first 119
-characters and an ellipsis. Full inspection uses the original row.
+characters and an ellipsis. The next offset is the starting offset plus the row count if that
+sum is below the total, otherwise null. `more_decisions` reports whether that offset exists.
+Full inspection uses the original row.
 
 A reported collision creates an empty private `<digest>.hold` file (0600) in the same directory.
 Derive the digest as above from `[worktree, caller]`, for example `["/work/parser","thread-b"]`.
@@ -63,13 +68,14 @@ unknown fields or versions and invalid types fail validation. Text is nonblank.
 | `version`, `task` | Integer 1 or 2 and the original object with `task_id`, `approach` and `origin`. |
 | `project`, `worktree`, `request`, `assignment` | Absolute common directory, absolute checkout root, stable request reference and assignment key. |
 | `host`, `caller`, `role`, `scope` | New notes use the observed thread twice and `host` for role and scope. Existing Host scopes remain on disk. |
-| `name`, `completion`, `brief` | Display name, completion condition and current authorized brief. |
+| `name`, `completion`, `brief` | Display name (defaults to assignment), initial completion condition and initial brief. |
 | `tags` | Version 2 only. Ordered array of distinct nonblank strings, empty by default. |
 | `generation`, `revision` | Canonical version 4 UUID string and nonnegative integer starting at zero. |
 | `fields` | Object with optional `progress`, `pending`, `next_action`, `instruction`, `rationale`, ordered `evidence` string array and Host-only `outstanding`. |
 
-For example, a Host on thread A creates a search note within task build-7. Its revision starts
-at zero. A checkpoint against that generation and revision saves a decision and advances
+Bind applies any initial `changes` to empty `fields` using the checkpoint rules before its single
+write. For example, the Host binds `search` for task build-7 with `progress` and `next_action`.
+The name defaults to `search`. The revision starts at zero. A checkpoint against that generation and revision saves a decision and advances
 the revision to one. A delayed write with revision zero fails. Retirement removes the note.
 Reusing its key creates a new generation, so a delayed write cannot match even at revision zero.
 
@@ -81,8 +87,10 @@ retirement take the directory lock exclusively before locking the slot. Preview 
 atomic record. Every mutation verifies its target under lock. Retirement leaves the slot lock file.
 
 A new instruction supplies a rationale and next check. It clears the previous question unless
-restated. Outstanding work requires explicit review. The view replaces the brief with the instruction
-and reports `completion_status=reconfirm` instead of the old completion. Version 1 lacks tags and
+restated. Outstanding work requires explicit review. No text merges with an earlier instruction.
+A corrected summary omits `brief`. Detail exposes the current instruction under both `brief` and
+`instruction`. Both views report `completion_status=reconfirm` in place of the initial completion.
+Only the summary adds `progress_hint` when `progress` exists, using the filtered row index. Version 1 lacks tags and
 remains confirmed-only. A checkpoint preserves its format. Delegate files with role `reader` or `writer` are excluded from Host validation after file and key checks.
 
 ## Authority boundary

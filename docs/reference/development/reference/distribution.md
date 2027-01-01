@@ -380,7 +380,7 @@ checkout policy before task input. Existing file and schema errors retain their 
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
 | `CONTEXT_UNVERIFIED` | ERROR | Absent or ambiguous match, missing confirmation, shared or mismatched caller, wrong checkout or inaccessible note. | Recover the verified brief and original evidence. Use `refresh --confirm` only with a distinct matching caller. |
-| `CONTEXT_STALE` | ERROR | Occupied slot on bind, missing note on update or changed generation or revision. | Check the assignment again. Refresh or repeat the Host preview and review differences before retrying. |
+| `CONTEXT_STALE` | ERROR | Occupied slot on bind, missing note on update or changed generation or revision. | Check the assignment again. On a shared or uncertain thread stop reads and use the independent handoff. Refresh only on a distinct thread with read permission. Review changes and verify the exact handoff version after draining writes before retirement. |
 | `CONTEXT_UNAVAILABLE` | ERROR | Inaccessible storage, nonprivate permissions or invalid record format. | Use the confirmed brief and verify the store before using notes again. |
 | `PATH_UNSAFE` | ERROR | The store lies in a trackable checkout path or has an unsafe type or link. | Use the verified brief and inspect the private paths. |
 | `LOCK_HELD` | ERROR | A competing read or write holds the directory or assignment lock past the ten-second timeout. | Wait for the competing operation. Recheck the version before retrying a change. |

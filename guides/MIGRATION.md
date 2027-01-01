@@ -7,7 +7,7 @@ Before changing dependencies, use the guide at the target revision. Compare `pyp
 | Change | Check this if the project has… |
 | --- | --- |
 | [Assignment reminders](#assignment-reminders) | Callers of `devkit context` |
-| [Reserved context command](#reserved-context-command) | A third-party `devkit.commands` entry named `context` |
+| [Reserved context command](#reserved-context-command) | Third-party `context` commands or `context-reminder` bundles or handlers |
 | [Shared documentation guides](#shared-documentation-guides) | Automatic or explicit docs selection |
 | [0.4.0 Knowledge search](#knowledge-search) | Callers grouping Knowledge hits by path or document ID |
 | [0.4.0 milestone membership](#milestone-membership) | Proposal placement, milestone references or proposal creation scripts |
@@ -35,10 +35,27 @@ Sync matching development guidance. Stop sending child note instructions and rem
 and `bind --replace` calls. Use the original Host thread. Remove explicit location, caller, role,
 scope, previous caller and Host fields. Use `confirmed: true` instead of `authorized`.
 Follow the [Host example](../docs/reference/development/reference/working-context.md#example).
-Check summary pagination and clipping before consuming results. Verify older decisions and
-completion against the original evidence before acting.
+Read `instruction` for a corrected summary and `brief` otherwise. Full detail retains both after a
+correction. Follow `page.next` while `more_decisions` is true, and inspect clipped values or
+`progress_hint` with `--detail`. Verify decisions and completion against original evidence before acting.
+
+Before moving a repository, stop and drain note writes. Preserve and independently verify each
+assignment, its contents and exact generation and revision in an authorized handoff. Retire only
+that version while task evidence is active. The common Git directory and checkout root are absolute.
+After a move, notes do not automatically reattach. Use the verified handoff, check the new paths and
+live task, and follow [offline recovery](../docs/reference/development/reference/working-context.md#offline-recovery)
+for stranded records. Never recreate paths or rewrite records to claim them.
 
 ## Reserved context command
+
+Before upgrading, also check third-party entry points for `context-reminder` under both
+`devkit.bundles` and `devkit.host.handlers`. The built-in bundle and its handler use that key even
+when the reminder is unselected. With the old runtime, remove the conflicting selection after
+preserving local customizations. Rename or remove the third-party registrations before upgrading.
+For a rename, align the bundle ID, handler key, hook references, configuration and callers under a
+free name, then reinstall the provider. Verify `uv run devkit status --bundles` and inspect the
+[host registration](../docs/reference/development/reference/host.md#compaction-reminder)
+after restoring the intended selections and syncing.
 
 `devkit context` is a built-in and takes precedence over plugins. If your package registers
 `context` under `[project.entry-points."devkit.commands"]`, rename that key to an unused name

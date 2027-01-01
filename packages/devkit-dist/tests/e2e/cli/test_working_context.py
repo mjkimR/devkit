@@ -169,7 +169,7 @@ def test_confirmed_views_isolate_concurrent_revisions(repo: Path, linked: Path) 
         ) as process:
             assert process.wait(timeout=10) == 0
             stdout, stderr = process.communicate()
-            assert not stderr and detail.get("next_action", detail["brief"]).encode() in stdout
+            assert not stderr and (detail.get("next_action") or detail["brief"]).encode() in stdout
             assert b"stage the edit" not in stdout
     assert snapshot == {path: path.read_bytes() for path in folder.iterdir()}
 
@@ -380,7 +380,12 @@ def test_reported_collision_is_scoped_and_withdrawn_with_last_binding(repo: Path
         ({"role": "host"}, "ARGUMENT_INVALID"),
         ({"caller": HOST}, "ARGUMENT_INVALID"),
     ):
-        _denied(_invoke(repo, HOST, "context bind", report | change), error)
+        result = _invoke(repo, HOST, "context bind", report | change)
+        _denied(result, error)
+        if error == STALE:
+            fix = json.loads(result.stdout)["error"]["advisory"]["fix"]
+            assert "shared or uncertain" in fix and "stop reads" in fix and "independent handoff" in fix
+            assert "distinct thread with read permission" in fix
     _denied(_invoke(repo, "alien", "context bind", report))
     before = _ok(_invoke(repo, HOST, "context refresh"))
     assert before["generation"] == version["generation"]
@@ -431,8 +436,10 @@ def _check_direction(root, proof, expected):
             assert "completion" not in view
         assert view["request"] == proof["request"] and "pending" not in view
         if "--detail" in command or "--evidence" in command:
+            assert view["brief"] == view["instruction"]
             assert view["progress"] == _REPORT["progress"]
         else:
+            assert "brief" not in view and view["progress_hint"] == "--detail --offset 0"
             assert "progress" not in view and _REPORT["progress"] not in result.stdout
         if "--evidence" in command:
             assert view["evidence"] == _REPORT["evidence"]
@@ -449,7 +456,7 @@ def test_host_checkpoint_replaces_staging_and_resolves_outstanding_separately(re
     _denied(_invoke(repo, HOST, SAVE, host | version | {"changes": correction}), "ARGUMENT_INVALID")
     current = _ok(_invoke(repo, HOST, SAVE, host | version | {"changes": correction | {"outstanding": "Review B"}}))
     _denied(_invoke(repo, HOST, SAVE, host | version | {"changes": old}), STALE)
-    direction = correction | {"brief": correction["instruction"], "completion_status": "reconfirm"}
+    direction = correction | {"completion_status": "reconfirm"}
     _check_direction(repo, host, direction | current | {"outstanding": "Review B"})
     _ok(_invoke(repo, HOST, SAVE, host | current | {"changes": {"outstanding": None}}))
     resolved = _ok(_invoke(repo, HOST, "context refresh"))
@@ -480,3 +487,39 @@ def test_bare_refresh_recovers_a_correction_among_independent_notes(repo):
     assert current.items() <= detail.items() and detail["completion_status"] == "reconfirm"
     _denied(_invoke(repo, HOST, SAVE, host | initial | {"changes": {"progress": "obsolete report"}}), STALE)
     assert _ok(_invoke(repo, HOST, "context refresh")) == recovered
+
+
+@pytest.mark.contract("CAP-DIST-working-context#preserve-conclusions")
+def test_retire_uses_preserved_version_even_when_preview_sees_later_save(repo):
+    proof = _proof()
+    version = _bind(repo, proof)
+    r1 = _ok(_invoke(repo, HOST, SAVE, proof | version | {"changes": {"progress": "checked"}}))
+    preserved = _ok(_invoke(repo, HOST, "context refresh --detail"))
+    assert preserved["revision"] == 1 and r1.items() <= preserved.items()
+    delayed = proof | r1 | {"changes": {"pending": "private-late-question"}}
+    r2 = _ok(_invoke(repo, HOST, SAVE, delayed))
+    stop = proof | {"stopped": True}
+    assert _ok(_invoke(repo, HOST, "context retire --preview", stop)) == r2
+    _denied(_invoke(repo, HOST, "context retire", stop | r1), STALE)
+    latest = _ok(_invoke(repo, HOST, "context refresh --detail"))
+    assert latest["revision"] == 2 and latest["pending"] == "private-late-question"
+    assert latest["generation"] == preserved["generation"] and latest["progress"] == preserved["progress"]
+
+
+def test_direct_host_uses_retained_checkout_for_notes(repo, linked):
+    root = f" --workspace-root {os.path.relpath(repo, linked)}"
+    proof = _proof()
+    changes = {"progress": "private-check", "next_action": "Review diff"}
+    payload = proof | {"brief": "Inspect", "completion": "Report", "changes": changes}
+    receipt = _ok(_invoke(linked, HOST, "context bind" + root, payload))
+    assert receipt["revision"] == 0
+    _denied(_invoke(linked, HOST, "context refresh"))
+    row = _ok(_invoke(linked, HOST, "context refresh" + root))
+    assert row == _ok(_invoke(repo, HOST, "context refresh"))
+    assert row["name"] == proof["assignment"] and row["next_action"] == changes["next_action"]
+    assert changes.items() <= _ok(_invoke(linked, HOST, "context refresh --detail" + root)).items()
+    _denied(_invoke(linked, "other-thread", "context refresh" + root))
+    stop = proof | receipt | {"stopped": True}
+    _denied(_invoke(linked, HOST, "context retire", stop))
+    assert _ok(_invoke(linked, HOST, "context retire" + root, stop)) == {"retired": True}
+    _denied(_invoke(repo, HOST, "context refresh"))

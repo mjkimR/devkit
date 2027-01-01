@@ -1,0 +1,23 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2027-01-01T01:28:00.099171Z'
+status: completed
+review: review-01.yaml
+summary: Implementer verified review-01 finding 1. The stale fix limits refresh to distinct threads with read permission and directs uncertain or shared callers to stop reads and use independent evidence. The E2E collision test failed before the fix and passed after it.
+findings:
+- issue: The stale-version advisory tells a known shared caller to refresh private notes.
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/models/working_context.py:23-25 instructs all callers to refresh. usecases/working_context.py:186-187,314-321 raises before withholding. packages/devkit-dist/tests/e2e/cli/test_working_context.py:376-391 shows refresh remains possible, contrary to the stop-reads instruction in working-context.md:27,97-98.
+  failure_condition: A Host reporting shared=true with a stale revision follows that advice before the hold exists and exposes private reminders.
+  suggested_action: Limit refresh advice to a verified distinct thread with read permission. Direct shared or uncertain callers to stop reads and recover independent handoff evidence. Assert the stale sharing report advice in the collision test.
+  resolution: resolved
+  severity: P2
+assumptions:
+- Includes the model advisory and E2E assertion committed together with this record. No scope expansion or runtime change.
+checks:
+  tests: PASS uv run pytest -q packages/devkit-dist/tests/e2e/cli/test_working_context.py -k reported_collision (1 pass after 1 expected failure)
+  lint: PASS uv run ruff check on both files
+diff_scope:
+  base: 6115787d28d2af69580ce8ce20c9559d3d762c60
+  head: d2c944759bcfb42d9bf099cc864c5708c61a9c05

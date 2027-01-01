@@ -15,10 +15,17 @@ def test_installed_retirement_procedure(synced_template: Path) -> None:
     assert_rule(before, "authorized handoff", "rationale", "source links", "open checks", "next authorized action")
     assert_rule(before, "verify the destination", "applicable conclusions", "scope", "source assignment and version")
     assert_rule(before, "your own note", "task evidence is active", "activity on that assignment has stopped")
+    stop = before.index("stop and drain writes")
+    handoff = before.index("Verify the destination")
+    assert stop < handoff < before.index("context retire --format json")
+    assert_rule(before, "exact", "generation", "revision", "verified with that handoff")
     assert_rule(
-        after, "stopped: true", "generation", "revision", "context retire --format json", "`retired` to be true"
+        before, "stopped: true", "generation", "revision", "context retire --format json", "`retired` to be true"
     )
-    assert_rule(after, "CONTEXT_STALE", "repeat the checks and preview")
+    assert_rule(before, "CONTEXT_STALE", "drain again", "intervening changes", "recheck the handoff")
+    assert "Only for a lost version" in before
+    assert_rule(after, "stopped: true", "preview alone never authorizes deletion", "independently verify")
+    assert_rule(guide, "retained checkout", "delegated worktrees need no note cleanup")
 
 
 @pytest.mark.parametrize("host", [".agents", ".claude"])

@@ -47,10 +47,30 @@ def test_context_loss_routes_only_the_host_to_notes(synced_template: Path) -> No
 
 
 @pytest.mark.contract("CAP-HARN-agent-guidance#working-context-discovery")
-def test_confirm_example_needs_independent_evidence_but_no_saved_receipt() -> None:
-    guide = raw(GUIDE)
+def test_first_example_binds_from_independent_evidence(synced_template, tmp_path, monkeypatch) -> None:
+    repo = _copy_repo(synced_template, tmp_path).resolve()
+    guide = (repo / DEPLOYED).read_text()
+    assert_rule(guide, "original task", "conversation or authorized handoff", "same `request`", "every note")
+    assert_rule(guide, "temporary worktree", "--workspace-root", "bind", "refresh", "checkpoint", "retire")
+    assert_rule(guide, "progress_hint", "--detail")
+    assert_rule(guide, "changes", "progress", "next_action", "revision")
+    assert_rule(guide, "repository move", "absolute", "do not reattach", "verified handoff")
     assert_rule(guide, "context refresh --confirm --format json", "version 1", "common fields")
-    example = json.loads(guide.split("```json\n", 1)[1].split("```", 1)[0])
+    block = guide.split("```sh\n", 1)[1].split("\nJSON\n", 1)[0]
+    command, payload = block.split(" <<'JSON'\n")
+    assert command == "uv run devkit context bind --format json"
+    monkeypatch.chdir(repo)
+    monkeypatch.setenv("CODEX_THREAD_ID", "host-thread")
+    result = CliRunner().invoke(devkit_cli, command.split()[3:], input=payload)
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout)["revision"] == 0
+    example = json.loads(payload)
+    reminder = WorkingContext().execute(repo, "refresh", b"")
+    assert reminder["name"] == example["assignment"]
+    assert reminder["brief"] == example.pop("brief")
+    assert reminder["completion"] == example.pop("completion")
+    confirmed = WorkingContext().execute(repo, "refresh", json.dumps(example).encode(), confirm=True)
+    assert confirmed == reminder
     assert set(example) == {"task_context", "request", "assignment", "confirmed"}
     assert example["confirmed"] is True
     continuation = example["task_context"]
@@ -86,11 +106,14 @@ def test_scoped_correction_replaces_the_obsolete_action_together(
     assert set(change) == {"instruction", "rationale", "next_action", "outstanding"}
     assert "index" in change["instruction"] and "unstaged diff" in change["next_action"]
 
-    proof = json.loads(guide.split("```json\n", 1)[1].split("```", 1)[0])
+    assert_rule(guide, "full `instruction`", "`rationale`", "still-active constraints", "recheck", "next_action")
+    assert_rule(guide, "restate every open question", "pending", "neither merges instructions nor sends")
+    bind = json.loads(guide.split("<<'JSON'\n", 1)[1].split("\nJSON\n", 1)[0])
+    proof = {key: value for key, value in bind.items() if key not in ("brief", "completion")}
+    assert "without pushing" in bind["brief"] and "without pushing" in change["instruction"]
     assert proof.items() <= checkpoint.items()
     monkeypatch.setenv("CODEX_THREAD_ID", "host-thread")
     notes = WorkingContext()
-    bind = dict(**proof, name="Review", completion="Staged", brief="Stage")
     receipt = notes.execute(repo, "bind", json.dumps(bind).encode())
     checkpoint["generation"] = receipt["generation"]
     monkeypatch.chdir(repo)
@@ -99,7 +122,7 @@ def test_scoped_correction_replaces_the_obsolete_action_together(
     assert json.loads(result.stdout)["revision"] == 1
     reminder = notes.execute(repo, "refresh", b"")
     assert reminder["next_action"] == change["next_action"]
-    assert reminder["brief"] == change["instruction"]
+    assert reminder["instruction"] == change["instruction"] and "brief" not in reminder
     assert reminder["completion_status"] == "reconfirm" and "completion" not in reminder
     assert reminder["outstanding"] == change["outstanding"]
     confirmed = notes.execute(repo, "refresh", json.dumps(proof).encode(), confirm=True)
@@ -188,7 +211,7 @@ def test_reload_keeps_the_active_task_and_workflow(
     check_reload()
     assert not directory.exists()
     bind = dict(**proof, name="Review", completion="Verified", brief="Check")
-    notes.execute(repo, "bind", json.dumps(bind).encode())
+    receipt = notes.execute(repo, "bind", json.dumps(bind).encode())
     (record,) = directory.glob("*.json")
     saved = record.read_bytes()
     other = "adaptive-dev" if default == "sdd" else "sdd"
@@ -202,7 +225,8 @@ def test_reload_keeps_the_active_task_and_workflow(
     assert record.read_bytes() == saved
     stop = dict(**proof, stopped=True)
     pair = notes.execute(repo, "retire", json.dumps(stop).encode(), preview=True)
-    assert notes.execute(repo, "retire", json.dumps(stop | pair).encode()) == {"retired": True}
+    assert pair == {key: receipt[key] for key in ("generation", "revision")}
+    assert notes.execute(repo, "retire", json.dumps(stop | receipt).encode()) == {"retired": True}
     check_reload()
     assert not list(directory.glob("*.json"))
 

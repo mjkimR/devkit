@@ -47,6 +47,7 @@ Old text can remain in resumed history.
 
 After compaction the Host reloads guidance. Where permitted on a distinct thread, run
 `uv run devkit context refresh` in the bound checkout, even if the assignment is forgotten.
+From a temporary worktree, add `--workspace-root` with the verified retained checkout path.
 Verify the live request and original evidence before acting. If identity is uncertain or the note
 is unavailable, use the ordinary handoff. A delegate requests a current brief from the Host.
 See `CAP-DIST-working-context` and `CAP-HARN-agent-guidance`.

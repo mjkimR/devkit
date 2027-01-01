@@ -29,6 +29,7 @@ class Slot:
         self.record = None
         self.writing = False
         self.locks = 0
+        self.writes = 0
 
     @contextmanager
     def locked(self, *, create=False):
@@ -59,6 +60,7 @@ class Slot:
 
     def write(self, record):
         assert self.writing
+        self.writes += 1
         self.record = deepcopy(record)
 
     def remove(self):
@@ -215,7 +217,7 @@ def test_corrections_replace_the_obsolete_action_and_links_are_opt_in(invoke, sl
     assert second == {**version, "revision": 2}
     view = invoke("refresh", confirm=True)
     assert {**second, **CORRECTION}.items() <= view.items()
-    assert view["brief"] == CORRECTION["instruction"] and view["completion_status"] == "reconfirm"
+    assert "brief" not in view and view["completion_status"] == "reconfirm"
     assert not view.keys() & {"pending", "evidence", "completion"}
     assert slot.record["brief"] == BRIEF["brief"]
     assert invoke("refresh", confirm=True, evidence=True)["evidence"] == ["src/file.py"]
@@ -232,7 +234,11 @@ def test_host_checkpoint_supersedes_brief_completion_and_pending(invoke):
     invoke("checkpoint", **current, changes={**CORRECTION, "outstanding": None})
     for options in ({}, {"confirm": True}, {"detail": True}, {"evidence": True}):
         view = invoke("refresh", **options)
-        assert view["brief"] == CORRECTION["instruction"]
+        assert view["instruction"] == CORRECTION["instruction"]
+        if options.get("detail") or options.get("evidence"):
+            assert view["brief"] == CORRECTION["instruction"]
+        else:
+            assert "brief" not in view
         assert view["completion_status"] == "reconfirm"
         assert not view.keys() & {"completion", "pending", "outstanding"}
 
@@ -256,6 +262,9 @@ def test_host_checkpoint_supersedes_brief_completion_and_pending(invoke):
     ],
 )
 def test_no_partial_correction_or_rebinding(invoke, slot, changes):
+    with pytest.raises(ArgumentError):
+        invoke("bind", changes=changes)
+    assert slot.record is None and slot.writes == 0
     version = _version(invoke("bind"))
     before = slot.read()
     with pytest.raises(ArgumentError):
@@ -383,6 +392,8 @@ def test_multiple_host_names_and_tasks_are_independent(invoke, slot, monkeypatch
     current = dict(previous, assignment="second")
     with pytest.raises(ContextUnverifiedError):
         invoke("bind", **current)
+    with pytest.raises(ContextUnverifiedError):
+        invoke("bind", assignment=BRIEF["name"], omit=("name",))
     for tags in (None, [" "], [1], ["a", "a"]):
         with pytest.raises(ArgumentError):
             invoke("bind", **current, name="search", tags=tags)
@@ -425,3 +436,42 @@ def test_existing_host_notes_keep_their_read_restrictions(invoke, slot, version)
     if version == 1:
         with pytest.raises(ContextUnverifiedError):
             invoke("refresh")
+
+
+@pytest.mark.parametrize("name", [None, " ", 0, []])
+def test_explicit_name_must_be_nonblank(invoke, slot, name):
+    with pytest.raises(ArgumentError):
+        invoke("bind", name=name)
+    assert slot.record is None and slot.writes == 0
+
+
+@pytest.mark.contract("CAP-DIST-working-context#binding")
+def test_bind_captures_initial_fields_once(invoke, slot):
+    changes = {"progress": "read", "next_action": "check", "pending": None, "evidence": ["src/file.py"]}
+    receipt = invoke("bind", omit=("name",), changes=changes)
+    assert slot.writes == 1 and receipt["revision"] == 0
+    assert slot.record["version"] == 2 and "changes" not in slot.record
+    view = invoke("refresh", evidence=True)
+    assert view["name"] == receipt["assignment"]
+    assert "pending" not in view
+    assert {k: v for k, v in changes.items() if v is not None}.items() <= view.items()
+    with pytest.raises(ArgumentError):
+        invoke("bind", **receipt, shared=True, changes=changes)
+    assert slot.writes == 1
+
+
+@pytest.mark.contract("CAP-DIST-working-context#correction")
+def test_correction_replaces_the_entire_snapshot(invoke):
+    old = dict(CORRECTION, instruction="Leave the index alone and run all tests", pending="Review docs?")
+    initial = invoke("bind", changes=old)
+    assert invoke("refresh")["instruction"] == old["instruction"]
+    current = dict(
+        instruction="Leave the index alone and run focused tests",
+        rationale="Shared index and limited test time",
+        pending=old["pending"],
+        next_action="Run parser tests",
+    )
+    invoke("checkpoint", **initial, changes=current)
+    summary = invoke("refresh")
+    assert current.items() <= summary.items()
+    assert "all tests" not in str(summary) and CORRECTION["next_action"] not in str(summary)

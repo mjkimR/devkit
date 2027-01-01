@@ -69,7 +69,7 @@ def test_context_help_lists_operations_and_scopes_flags(tmp_path):
     help_text = _invoke(tmp_path, "--help")
     assert "CODEX_THREAD_ID" in help_text and "correct" not in help_text
     keys = {
-        "bind": ("name", "brief", "completion", "tags", "shared=true", "generation", "revision"),
+        "bind": ("name", "brief", "completion", "changes", "tags", "shared=true", "generation", "revision"),
         "checkpoint": ("generation", "revision", "changes", "instruction", "rationale", "next_action", "outstanding"),
         "refresh": (),
         "retire": ("stopped=true", "generation", "revision"),
@@ -117,17 +117,18 @@ def test_refresh_after_correction_and_default_change(tmp_path, assignment):
     refresh = ("refresh", "--confirm")
     view = _invoke(tmp_path, *refresh, "--format", "json", data=assignment)
     assert "evidence" not in view and view["next_action"] == changes["next_action"]
-    assert view["brief"] == changes["instruction"]
+    assert view["instruction"] == changes["instruction"] and "brief" not in view
+    assert _invoke(tmp_path, "refresh").count(changes["instruction"]) == 1
     assert "completion" not in view and view["completion_status"] == "reconfirm"
     assert view == _invoke(tmp_path, "refresh", "--format", "json")
     assert view["revision"] == 1 and view["generation"] == receipt["generation"]
     full = _invoke(tmp_path, *refresh, "--evidence", "--format", "json", data=assignment)
-    assert full == {**view, "evidence": changes["evidence"], "tags": []}
+    assert full == {**view, "brief": changes["instruction"], "evidence": changes["evidence"], "tags": []}
     assert not full.keys() & {"host", "caller", "role", "scope", "project", "worktree"}
     text = _invoke(tmp_path, *refresh, "--evidence", "-w", str(tmp_path), data=assignment)
     line, link = text.splitlines()
     assert line.startswith("[CONTEXT: refresh ") and line.endswith("]")
-    assert f"brief={json.dumps(view['brief'], ensure_ascii=False)}" in line
+    assert f"brief={json.dumps(full['brief'], ensure_ascii=False)}" in line
     assert link == "[EVIDENCE: docs/findings.md]"
 
 
@@ -179,7 +180,9 @@ def test_overview_is_read_only_and_close_is_assignment_specific(tmp_path, assign
     ]
     assert all(not row.keys() & {"progress", "evidence", "tags"} for row in views)
     assert all(row["request"] == assignment["request"] and row["brief"] == PRIVATE for row in views)
-    assert command("refresh", "--tag", "search")["contexts"] == views[1:]
+    filtered = command("refresh", "--tag", "search")["contexts"]
+    assert filtered == [row | {"progress_hint": f"--detail --offset {i}"} for i, row in enumerate(views[1:])]
+    assert views[2]["progress_hint"] == "--detail --offset 2"
     for args in (("search",), ("--tag", "missing"), ("absent",)):
         command("refresh", *args, error="CONTEXT_UNVERIFIED")
     for args in (("--task-id", "two"), ("search", "--confirm"), ("--tag", "search", "--evidence"), ("--evidence",)):
@@ -273,6 +276,8 @@ def test_large_progress_is_only_read_on_explicit_inspection(tmp_path, assignment
     assert len(raw) < 1024
     summary = json.loads(raw)
     assert not summary.keys() & {"progress", "evidence", "tags"}
+    assert summary["progress_hint"] == "--detail --offset 0"
+    assert "progress_hint" in _invoke(tmp_path, "refresh")
     assert summary["pending"] == "check" and summary["outstanding"] == "ask"
     assert summary["request"] == assignment["request"]
     assert "Verify" in summary["reminder"]
@@ -318,11 +323,15 @@ def test_many_long_decisions_page_and_inspect_by_absolute_offset(tmp_path, assig
         assert row["truncated"] == ["rationale"] and len(row["rationale"]) == 120
         assert f"--detail --offset {index}" in row["inspect"]
     last = refresh("--offset", "45")
+    assert last["more_decisions"] is False
     assert last["page"]["next"] is None and len(last["contexts"]) == 5
     assert last["contexts"][4]["name"] == "item-49"
     assert "--detail --offset 49" in last["contexts"][4]["inspect"]
     assert refresh("--offset", "49", "--detail")["rationale"] == rationale
-    assert refresh("--offset", "50")["contexts"] == []
+    for offset, count in ((44, 5), (49, 1), (50, 0), (51, 0)):
+        page = refresh("--offset", str(offset))
+        assert len(page["contexts"]) == count
+        assert page["more_decisions"] is (page["page"]["next"] is not None) is (offset == 44)
     for args in (
         ("--detail",),
         ("--offset", "-1"),

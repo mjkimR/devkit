@@ -26,8 +26,8 @@ In SDD the anchor identifies the Unit. A checklist task ID identifies work withi
 | Unit prerequisite | Answers which other Unit this Unit depends on: `depends_on` on a proposal/spec anchor names exact PROP/SPEC anchors. Milestone dependencies form a separate MS graph. | `CAP-DOCS-document-model` §3.3 owns both grammars. |
 | Provenance | Answers where this Unit originated: `proposal`, `decomposed_from` and Unit `supersedes` preserve origin outside the current reference graph; `refs` does not expose them as current references. | `CAP-DOCS-document-model` §3.3 owns their interpretation. |
 | Delivery task | The active request keeps its original task ID, approach and origin across delegation, including work without a Unit. | `CAP-DIST-sync-and-transactions#task-continuity` |
-| Assignment binding | A stable assignment key belongs to one task and project. One Host thread in one checkout holds the note for a generation. | `CAP-DIST-working-context#binding` |
-| Note revision | A Host checkpoint advances the revision within one generation. It conveys no workflow progress or ownership. | `CAP-DIST-working-context#scoped-update` |
+| Assignment binding | A stable assignment key belongs to one task and project. One Host thread holds the note in a retained checkout, even when work happens elsewhere. | `CAP-DIST-working-context#binding` |
+| Note revision | Revision zero can already contain progress. A Host checkpoint advances the revision within one generation. It conveys no workflow progress or ownership. | `CAP-DIST-working-context#scoped-update` |
 | Checklist task identity | The enclosing spec and inline task ID together identify a task. The checklist ordinal identifies its position for retained scope-extension evidence. | `CAP-DLV-spec-bundles` §4 |
 | Task dependency | A task's `_Depends-On:` names prerequisite task IDs in earlier waves of the same spec. The containing Unit's prerequisites belong to its anchor. | `CAP-DLV-spec-bundles` §4 |
 
@@ -67,7 +67,8 @@ with a new search direction advances only the search revision. The Host sends th
 brief to the affected delegate and checks any late result against it. Neither delegate
 needs a binding. Inspecting `search` leaves
 the next checkpoint addressed to `navigation` when the Host supplies that key and version.
-After preserving search findings in the parent, the Host retires that assignment. Reusing its
+The Host stops writes and preserves search revision one in the parent. If a delayed update produces
+revision two, retirement of revision one fails. The Host verifies the updated handoff before retiring revision two. Reusing its
 name gives no continuity of generation. A second task can have its own `search` even while both
 investigations run. The task ID distinguishes the two details.
 

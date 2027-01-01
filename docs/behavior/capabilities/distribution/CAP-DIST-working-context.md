@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-working-context
 title: Recover personal Host notes
-summary: "A bound Host on a distinct Codex thread can recover a compact direction and evidence locator before it knows the task. Local notes confer no authority and are optional for every task."
+summary: "A Host can bind work once, recover decisions on its distinct Codex thread without a task ID and retire the version preserved at handoff. Local notes remain optional and confer no authority."
 area: distribution
 status: active
 usecases: [UC-route-development-intent]
@@ -53,7 +53,7 @@ briefs and return results through ordinary channels. `ADR-host-working-notes` ex
    fields against the observed generation and revision and reject any mismatched task, request, location or caller.
    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
 9. **Correction**: WHEN recording an instruction or rationale, a caller MUST supply both and replace the obsolete
-   direction with the required check in the same checkpoint.
+   direction with the full current instruction, rationale and next action in the same update.
    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
 10. **Concurrent saves**: The store MUST apply each update atomically without losing a successful update to another assignment.
     `packages/devkit-dist/tests/integration/features/project/test_context_store.py`
@@ -77,7 +77,7 @@ briefs and return results through ordinary channels. `ADR-host-working-notes` ex
     native refresh MUST return `CONTEXT_UNVERIFIED` (exit 2) without private data.
     `packages/devkit-dist/tests/integration/cli/test_context.py`
 19. **Concurrent names**: WHEN adding Host work, bind MUST require a separate assignment key and
-    a unique active Host name within the task.
+    a unique active Host name within the task, defaulting an omitted name to the assignment key.
     `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
 20. **Prior delegate records**: The command MUST leave older delegate records private and unchanged.
     Their keys remain occupied. Other Host investigations can continue.
@@ -91,6 +91,7 @@ briefs and return results through ordinary channels. `ADR-host-working-notes` ex
 23. **Preserve conclusions**: Before retirement the Host MUST verify that applicable conclusions,
     source assignment and version, scope, rationale, open checks and evidence survive in a permitted
     parent note or handoff.
+    `packages/devkit-dist/tests/e2e/cli/test_working_context.py`
 24. **Reported sharing**: WHEN the binding Host reports a shared caller with current evidence,
     the CLI MUST withhold note contents, new bindings and checkpoints for that identity in the checkout until its
     last Host binding there is withdrawn.
@@ -102,11 +103,23 @@ briefs and return results through ordinary channels. `ADR-host-working-notes` ex
     remove only the selected field unless the request also changes other fields.
     `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
 27. **Bounded reminders**: Default refresh MUST limit a page to five summaries, mark clipped values,
-    signal additional results and offer complete inspection before acting.
+    signal additional results exactly when a next page exists and offer complete inspection before acting.
     `packages/devkit-dist/tests/integration/cli/test_context.py`
 28. **Outstanding work**: IF a Host changes the instruction without reaffirming or clearing existing
     outstanding work, THEN checkpoint MUST refuse with `ARGUMENT_INVALID` (exit 2).
     `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+29. **Initial changes**: WHEN a new Host binding includes `changes`, bind MUST apply checkpoint validation
+    and save the initial fields atomically with the binding at revision zero.
+    `packages/devkit-dist/tests/unit/features/project/test_working_context.py`
+30. **Current direction**: Default summaries MUST show direction once, using `instruction` after a correction
+    and `brief` otherwise.
+    `packages/devkit-dist/tests/integration/cli/test_context.py`
+31. **Progress hint**: WHEN a summary hides saved progress, refresh MUST provide a `progress_hint`
+    for inspecting that row without exposing the progress text.
+    `packages/devkit-dist/tests/integration/cli/test_context.py`
+32. **Verified retirement**: WHEN retiring a note, the Host MUST stop and drain writes and use the exact
+    generation and revision independently verified in the handoff or parent note.
+    `packages/devkit-development/tests/integration/bundles/test_context_retirement.py`
 
 ## 4. Interfaces & Data Contracts
 
@@ -119,8 +132,11 @@ A name must resolve to exactly one match. Detail and evidence inspect one match 
 Reconfirm completion at the source after a local correction and restate any pending question that still applies.
 The request points back to independent evidence. A clipped value requires inspection before use.
 All explicit requests carry `task_context`, `request`, `assignment` and `confirmed: true`.
+Each operation accepts `--workspace-root` to select a verified retained checkout.
 Git supplies the project and checkout. `CODEX_THREAD_ID` supplies the caller.
 Updates and retirement require an observed generation and revision.
+Preview only recovers a lost version. It cannot establish that the handoff covers it.
+If retirement is stale, review the intervening change and verify preservation again.
 On success (exit 0), `--format text` prints one `CONTEXT` sentinel per result plus any requested `EVIDENCE` lines.
 `--format json` emits one object. Failures use the shared advisory boundary, including
 `CONTEXT_UNVERIFIED`, `CONTEXT_STALE` and `CONTEXT_UNAVAILABLE` (exit 2).

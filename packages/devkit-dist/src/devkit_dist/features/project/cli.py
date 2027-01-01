@@ -11,14 +11,17 @@ import click
 _PROOF = "one UTF-8 JSON object on stdin with task_context (active continuation), request, assignment, confirmed=true"
 _OPERATIONS = {
     "bind": (
-        f"Start a Host note. Supply {_PROOF}, name, brief, completion and optional tags. "
+        f"Start a Host note. Supply {_PROOF}, brief and completion. "
+        "Optional name defaults to assignment. Use one request per task and a unique name per note. "
+        "Optional tags and initial changes (as for checkpoint) are saved at revision zero. "
         "To report a shared thread on an existing note, use shared=true, generation and revision "
-        "in place of name, brief, completion and tags."
+        "in place of name, brief, completion, tags and changes."
     ),
     "checkpoint": (
         f"Update one Host note. Supply {_PROOF}, generation, revision and changes. "
         "In changes, set progress, evidence, pending, outstanding or next_action. "
-        "For a correction include instruction, rationale and next_action together. "
+        "For a correction replace the full instruction and rationale, including active constraints. "
+        "Recheck next_action and restate still-open pending questions. "
         "Reaffirm existing outstanding work or clear it with null."
     ),
     "refresh": (
@@ -27,7 +30,8 @@ _OPERATIONS = {
     ),
     "retire": (
         f"Close one Host note. Supply {_PROOF}, stopped=true, generation and revision. "
-        "Omit generation and revision with --preview."
+        "Stop and drain writes first. Use the exact version preserved in the verified handoff. "
+        "Only for a lost version, omit generation and revision with --preview and verify coverage before retiring."
     ),
 }
 
@@ -130,7 +134,5 @@ def _command(operation: str) -> click.Command:
         click.option("--detail", is_flag=True, help="Show full fields and progress for one match.")(run)
         click.option("--evidence", is_flag=True, help="Include saved evidence links and imply --detail.")(run)
     if operation == "retire":
-        click.option("--preview", is_flag=True, help="Show only the current version without changing the assignment.")(
-            run
-        )
+        click.option("--preview", is_flag=True, help="Look up a lost version. Verify the handoff separately.")(run)
     return run

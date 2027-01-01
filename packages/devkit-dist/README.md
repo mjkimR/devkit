@@ -39,7 +39,8 @@ uv run devkit add <bundle>    # selects any other bundle
 ## Recover an assignment
 
 `devkit get-context` loads bundle guidance. A Host can use `uv run devkit context refresh`
-in its bound checkout to recover personal reminders without IDs. Verify the live request and
+in its bound checkout to recover personal reminders without IDs. To capture progress at once,
+include `changes` in `context bind`. The name defaults to the assignment key. Verify the live request and
 original evidence before acting. See [working context commands](../../docs/reference/development/reference/working-context.md).
 
 ## Structure and Verification

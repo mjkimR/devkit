@@ -329,10 +329,11 @@ Applies: global/intent/docs-knowledge
     a verified diagnosis or experiment and within existing write scope.
     Test: `packages/devkit-development/tests/integration/bundles/test_adaptive_dev.py`.
 50. **Working context discovery**: After context loss, guidance MUST direct the Host to try
-    bare refresh where permitted on a distinct thread and verify the original evidence before acting.
+    bare refresh in the retained checkout where permitted on a distinct thread and verify the original evidence
+    before acting. A Host working directly in a temporary worktree can target the retained checkout explicitly.
     Delegates recover from their brief or request a fresh one without managing notes.
     Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
-51. **Manual progress**: Guidance MUST leave checkpoints optional and explicit for the Host.
+51. **Manual progress**: Guidance MUST leave initial progress and checkpoints optional and explicit for the Host.
     Test: `packages/devkit-development/tests/integration/bundles/test_working_context.py`.
 52. **Interrupted recovery**: WHEN resuming interrupted work, the Host MUST check the original task, live ownership,
     Git, actual files, workflow records and effect receipts before repeating a consequential action.
@@ -357,7 +358,10 @@ Applies: global/intent/docs-knowledge
 
 ## 4. Interfaces & Data Contracts
 
-The Host uses `context/working-context.md` for optional notes. Ordinary delegation covers
+The Host uses `context/working-context.md` for optional notes.
+On correction, restate the full direction and reason, including surviving constraints and open questions.
+Check the next action again. Before retirement, verify that the handoff covers the exact version
+under `CAP-DIST-working-context#verified-retirement`. Ordinary delegation covers
 changes to briefs and late results independently. The Host confirms effects before repeating actions.
 `CAP-DIST-working-context` owns the commands. Adaptive sequence notes stay in the Host's scratchpad
 under `CAP-DLV-adaptive-development#host-scratchpad`.
