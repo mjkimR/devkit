@@ -40,7 +40,8 @@ formal_docs:
   from an unsafe existing one. `DOMAIN-delivery-relationships` still describes the same binding
   and version, with no new storage or ownership.
 - AC-05. Compared the host reference and migration link with the two-checkout fixture and
-  `CAP-HOST-lifecycle-observation` on exact receipt ownership. `OPS-host-hook-dispatch-routing`
+  `CAP-HOST-lifecycle-observation` on exact receipt ownership.
+  Rechecked the local-file case separately from Git-tracked hooks under `CAP-DIST-workspace-ownership` §2. `OPS-host-hook-dispatch-routing`
   points to the same host reference. No dispatch, sync, trust or hook change.
 - No planned rule delivered, glossary addition, new architecture edge, decision change or deferred work.
   Both requested historical edits remove only the last blank line.

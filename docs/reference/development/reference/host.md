@@ -54,7 +54,11 @@ See `CAP-DIST-working-context` and `CAP-HARN-agent-guidance`.
 
 ### Remove the reminder in each checkout
 
-The selection and receipt travel through Git. Each checkout has its own ignored `.codex/hooks.json`.
+Run `git ls-files -- .codex/hooks.json` from the repository root to check whether Git tracks
+the shared file. If it prints the path, coordinate removal with the repository owner.
+Commit the exact registration removal with the selection and receipt. If a pulled change
+missed a tracked registration, coordinate a reviewed fix in Git.
+For an ignored or untracked file, verify removal separately in every checkout.
 Keep manual recovery available after removal and on unsupported hosts.
 Before manual edits, stop concurrent writers and verify a regular, unlinked file and valid JSON
 with unique keys. Stop on uncertain ownership, local edits to the group or duplicate matches.
@@ -64,7 +68,7 @@ with unique keys. Stop on uncertain ownership, local edits to the group or dupli
    While the receipt still owns the group, run `uv run devkit remove context-reminder` in the checkout
    publishing the change. Commit the selection and receipt together. In other checkouts still on
    the old selection, the same command also edits tracked files. Coordinate those changes before pulling.
-2. If the removal has already arrived, inspect the local file directly. A stale group can survive
+2. If a removal has already arrived, inspect the ignored or untracked file directly. A stale group can survive
    successful `uv run devkit sync` and `uv run devkit sync --check`. Status only checks receipt entries.
    Recover the previous receipt from the verified earlier revision if needed. With permission to edit
    the local file, back it up and remove only the single group matching the previous registration exactly.
