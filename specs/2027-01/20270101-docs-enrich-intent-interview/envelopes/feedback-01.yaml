@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2027-01-01T06:47:40.500023Z'
+status: completed
+summary: Reviewed Development activity and diff for repository and upstream feedback. No observations or duplicates.
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0
