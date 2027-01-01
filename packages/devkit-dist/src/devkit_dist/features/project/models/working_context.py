@@ -10,8 +10,9 @@ class ContextUnverifiedError(DevkitCoreError):
     retry = Retry.AFTER_FIX
     input_error = True
     fix = (
-        "Recover the current brief independently. Verify the original task, checkout, assignment and "
-        "distinct Host thread before using context refresh --confirm."
+        "Use the independent handoff and original task evidence. No note is required. "
+        "If the thread is missing, shared or uncertain, stop reads. "
+        "Read only on a distinct thread with read permission in the verified checkout."
     )
 
 

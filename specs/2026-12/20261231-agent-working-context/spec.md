@@ -251,4 +251,3 @@ native continuity. Disable a route that loses its proof. The Host takes the comp
 rollout and repeats the same long task at completion, with and without compaction. Count missed corrections,
 forgotten work and wrong resumptions, and record time and tokens including capture and cleanup. Compare
 completed runs at equal evidence requirements. Report ties and gaps without claiming improvement.
-

@@ -57,20 +57,23 @@ def _tags_valid(tags: object) -> bool:
     return isinstance(tags, list) and all(_text(tag) for tag in tags) and len(set(tags)) == len(tags)
 
 
-def _fields_valid(fields: object, *, changes: bool = False) -> bool:
-    if not isinstance(fields, dict) or fields.keys() - _PROGRESS:
-        return False
-    if ("instruction" in fields or "rationale" in fields) and not _DIRECTION.issubset(fields):
-        return False
+def _fields_error(fields: object, *, changes: bool = False) -> str | None:
+    if not isinstance(fields, dict) or (changes and not fields):
+        return "Supply changes as a nonempty JSON object"
+    if fields.keys() - _PROGRESS:
+        return "Remove unsupported fields from changes"
     for key, value in fields.items():
-        if changes and key in ("pending", "outstanding") and value is None:
-            continue
-        if key == "evidence":
+        if changes and key in ("pending", "outstanding"):
+            if value is not None and not _text(value):
+                return f"Supply changes.{key} as a nonblank string or null to clear it"
+        elif key == "evidence":
             if not isinstance(value, list) or not all(_text(link) for link in value):
-                return False
+                return "Supply changes.evidence as an array of nonblank strings"
         elif not _text(value):
-            return False
-    return True
+            return f"Supply changes.{key} as a nonblank string"
+    if ("instruction" in fields or "rationale" in fields) and not _DIRECTION.issubset(fields):
+        return "Include instruction, rationale and next_action together for a correction"
+    return None
 
 
 def _request(root: Path, operation: str, raw: bytes, *, preview: bool) -> dict[str, Any]:
@@ -105,7 +108,7 @@ def _request(root: Path, operation: str, raw: bytes, *, preview: bool) -> dict[s
         raise ContextUnverifiedError(f"Supply the missing {operation} fields {', '.join(sorted(missing))}")
     for key in keys & (_BRIEF | {"request", "assignment", "generation"}):
         if not _text(data[key]):
-            raise ArgumentError("Supply nonblank UTF-8 strings for context text fields")
+            raise ArgumentError(f"Supply {key} as a nonblank UTF-8 string")
     if "revision" in keys and not _revision(data["revision"]):
         raise ArgumentError("Supply a nonnegative integer revision")
     if not all(data[key] is True for key in keys & {"stopped", "confirmed", "shared"}):
@@ -134,7 +137,7 @@ def _validate_record(root: Path, record: dict[str, Any]) -> None:
         or record["caller"] != record["host"]
         or (version == 1 and record["assignment"] != "host")
         or not _tags_valid(record.get("tags", []))
-        or not _fields_valid(record["fields"])
+        or _fields_error(record["fields"])
         or not isinstance(record["task"], dict)
     ):
         raise ContextUnavailableError("The working context record has an unsupported or invalid format")
@@ -157,10 +160,8 @@ def _pair(record: dict[str, Any]) -> dict[str, object]:
 
 
 def _checkpoint(record: dict[str, Any], changes: dict[str, Any]) -> None:
-    if not changes or not _fields_valid(changes, changes=True):
-        raise ArgumentError(
-            "Supply permitted changes and include instruction, rationale and next_action together for a correction"
-        )
+    if error := _fields_error(changes, changes=True):
+        raise ArgumentError(error)
     fields = record["fields"]
     if "instruction" in changes:
         if "outstanding" in fields and "outstanding" not in changes:
@@ -238,7 +239,13 @@ def _discover(root: Path, caller: str, name: str | None, task_id: str | None, ta
                 continue
             matches.append(_row(record))
     if not matches or (name is not None and len(matches) != 1):
-        raise ContextUnverifiedError(_UNVERIFIED)
+        fix = ContextUnverifiedError.fix or ""
+        if name is not None and task_id is None:
+            fix += (
+                " If the name repeats across tasks, use refresh NAME --task-id ID "
+                "with the independently verified original task ID."
+            )
+        raise ContextUnverifiedError(_UNVERIFIED, fix=fix)
     return matches
 
 

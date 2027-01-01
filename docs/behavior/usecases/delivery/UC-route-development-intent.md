@@ -69,10 +69,12 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
   intervening effects before the next affected action. The Host rechecks late reports and conclusions
   retained from closed work before reuse, even without context loss. The Host can record the full
   current direction, retaining applicable constraints, reasons and open questions and rechecking the next action.
-- **2r.** After context loss reload development guidance. A Host with a distinct bound Codex thread
-  can recover notes from the retained checkout before knowing the task ID. Inspect clipped text and relevant progress.
-  Use
-  the request locator to find independent evidence (`CAP-DIST-working-context`). If lookup fails,
+  For a task-wide correction, the Host updates affected notes separately where authorized and safe.
+  The handoff carries any uncovered work and restrictions.
+- **2r.** After context loss reload development guidance. A Host with read access on a distinct bound
+  Codex thread can recover notes in the retained checkout before knowing the task ID.
+  On a shared or uncertain thread, skip lookup and use the handoff.
+  Inspect clipped text and relevant progress. Use the request locator to find independent evidence (`CAP-DIST-working-context`). If lookup fails,
   recover from the handoff. A delegate asks the Host to confirm or reissue the brief.
   Before acting, reload the original approach and role guidance and verify the task, latest request,
   ownership and live state. If evidence is missing, request confirmation and hold dependent work
@@ -302,6 +304,7 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 | 2s | The Host has a local-only review constraint | The user also reserves staging | The next reminder includes both limits and the revised check. |
 | 2r | The Host saved progress when binding from a temporary worktree | The temporary worktree is gone | The retained checkout still offers the next check and access to full progress. |
 | 2r | A Host has several pages of notes | The relevant instruction is clipped | The Host inspects that row, confirms the original request, and checks all remaining decisions before resuming. |
+| 2s | Two notes are affected and only one can be updated safely | The Host saves the correction | The second note remains stale and the handoff preserves the uncovered restriction. |
 | 2r | A Host forgot the task | The Host runs bare refresh | The reminder gives the corrected check without other threads’ data. |
 | 2r | The Host has only a reminder | The original evidence cannot be recovered | The Host requests confirmation and holds the work. |
 | 2r | A delegate loses context during review | The Host confirms a changed scope | The delegate rechecks the affected files before continuing. |

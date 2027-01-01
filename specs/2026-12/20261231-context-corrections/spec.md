@@ -191,4 +191,3 @@ baseline and completion comparison. Reuse the same long task, count missed corre
 and wrong resumptions, and report elapsed time and tokens including capture, review and cleanup for
 completed comparable runs only. State ties or missing measurements. Preserve unresolved facts before
 retiring disposable notes under existing authority.
-

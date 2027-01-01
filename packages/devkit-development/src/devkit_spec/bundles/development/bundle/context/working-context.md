@@ -1,11 +1,40 @@
 # Optional notes for the Host
 
+## Recover
+
 Keep optional notes in a retained checkout on your distinct Codex thread.
 For direct work in a temporary worktree, append `--workspace-root /absolute/retained/checkout` to each command
 (`bind`, `refresh`, `checkpoint`, `retire`) after verifying that root independently.
 In the retained checkout omit the flag. Delegated worktrees need no note cleanup.
 Use the ordinary handoff independently. A note grants no authority, ownership, approval or permission to retry.
 Keep secrets, personal data and transcripts out of inputs and logs.
+
+1. Reload `uv run devkit get-context development`.
+   With read access on a distinct thread in the same checkout, run `uv run devkit context refresh` without input before reconstructing the task.
+   If `CODEX_THREAD_ID` is missing, shared or uncertain, skip lookup. Silent reuse is undetectable.
+   On `CONTEXT_UNVERIFIED` or `CONTEXT_UNAVAILABLE`, use the ordinary handoff and live evidence alone.
+   Without a note, skip the inspection step. Do not guess an assignment or retry with `--confirm`.
+2. Check the current direction, next action, pending questions and outstanding work.
+   For more than five matches page with `--offset N`. Filter by name with `uv run devkit context refresh search`,
+   or by tag with `--tag research`. For duplicate names add `--task-id ID` to the name with a verified task ID.
+   For truncated fields or a `progress_hint` use `--detail --offset N` at the match's zero-based position with the same filters.
+   Add `--evidence` for links. Inspection selects no write target.
+3. If available, use `request` to find the original conversation or handoff.
+   Before acting, independently match the live request, project, worktree, ownership and latest instruction.
+   Recover the original task ID, approach and origin there. Build the continuation with every attributable task and the actual state.
+   For missing or conflicting evidence, hold dependent actions and request confirmation. Never restart intake.
+4. Reload the approach guidance and require the same active task.
+   - For SDD, check the session or handoff and any Unit records with `uv run devkit spec policy --task-context JSON`.
+   - For Adaptive, check `In flight` in `.devkit/adaptive-dev.md` and any published owner per `references/current-context.md` in the `adaptive-dev` skill.
+     Send the continuation on stdin to `uv run devkit config task-approach`.
+5. Before retrying interrupted work, verify the original task and live ownership.
+   Reconcile Git history, the index, dirty and untracked files, actual contents, workflow records and external effect receipts.
+   Preserve unrelated changes and hold unsafe retries until uncertain effects are resolved.
+
+For a changed instruction or a result to reuse, read “Check affected work with or without notes”.
+For writes, read “Start a note” or “Save a decision” as needed.
+For a verified direct read or suspected sharing, read “Exceptions”.
+Before handoff, retirement or a move, read “Hand off and retire”.
 
 ## Check affected work with or without notes
 
@@ -16,29 +45,10 @@ Keep secrets, personal data and transcripts out of inputs and logs.
 3. Before using any result, including late messages and recorded returns, check its scope, assumptions and evidence against the latest instruction.
    If a premise changes, flag dependent conclusions and actions as uncertain before reuse or handoff until rechecked.
    Preserve independently valid evidence.
-4. Before retrying interrupted work, verify the original task and live ownership.
-   Reconcile Git history, the index, dirty and untracked files, actual contents, workflow records and external effect receipts.
-   Preserve unrelated changes and hold unsafe retries until uncertain effects are resolved.
-
-## Recover after context loss
-
-1. Reload `uv run devkit get-context development`.
-   With read access on a distinct thread in the same checkout, run `uv run devkit context refresh` without input before reconstructing the task.
-   If `CODEX_THREAD_ID` is missing, shared or uncertain, skip lookup. Silent reuse is undetectable.
-   On `CONTEXT_UNVERIFIED` or `CONTEXT_UNAVAILABLE`, use the ordinary handoff and live evidence alone.
-2. Check the current direction, next action, pending questions and outstanding work.
-   For more than five matches page with `--offset N`. Filter by name with `uv run devkit context refresh search`,
-   by `--tag research` or by `--task-id` for duplicate names.
-   For truncated fields or a `progress_hint` use `--detail --offset N` at the match's zero-based position with the same filters.
-   Add `--evidence` for links. Inspection selects no write target.
-3. Use `request` to find the original conversation or handoff.
-   Before acting, independently match the live request, project, worktree, ownership and latest instruction.
-   Recover the original task ID, approach and origin there. Build the continuation with every attributable task and the actual state.
-   For missing or conflicting evidence, hold dependent actions and request confirmation. Never restart intake.
-4. Reload the approach guidance and require the same active task.
-   - For SDD, check the session or handoff and any Unit records with `uv run devkit spec policy --task-context JSON`.
-   - For Adaptive, check `In flight` in `.devkit/adaptive-dev.md` and any published owner per `references/current-context.md` in the `adaptive-dev` skill.
-     Send the continuation on stdin to `uv run devkit config task-approach`.
+4. For a task-wide correction, update each affected note separately with its own verified assignment and version.
+   Follow “Save a decision” only where authorized and safe.
+   No change propagates between notes. Carry uncovered work and limits in the authorized handoff.
+   Treat any uncorrected note as stale.
 
 ## Start a note
 
@@ -61,10 +71,13 @@ JSON
 2. For `context bind`, add `brief` and `completion` to the common fields on stdin.
    The `name` defaults to `assignment` and must be unique within the task.
    Optional `tags` are distinct nonblank strings.
-   To save work immediately, include `changes` as below, for example `{"progress":"Read parser","next_action":"Check tests"}`.
+   For initial `changes`, follow “Save a decision”, for example `{"progress":"Read parser","next_action":"Check tests"}`.
    Keep the returned `generation` and `revision` (initially zero).
 
 ## Save a decision
+
+Use a nonempty `changes` object. Give `pending` and `outstanding` one nonblank string each or `null` to clear.
+Use an array of nonblank strings for `evidence` links and nonblank strings for the other fields.
 
 1. When useful, checkpoint explicitly with the verified common fields and current version.
    For a correction replace the full `instruction` and `rationale`, including all still-active constraints and reasons.
@@ -92,8 +105,11 @@ JSON
 
 ## Exceptions
 
-- To read one verified note, including a version 1 Host note, use `uv run devkit context refresh --confirm --format json`
-  with only the four common fields.
+- Only with read access on a distinct thread and one independently verified assignment, including a version 1 Host note,
+  use `uv run devkit context refresh --confirm --format json`
+  with only the four common fields from “Start a note”.
+- If a note's lock is missing, discovery and updates fail. A confirmed read or retirement preview can still succeed.
+  An unsafe existing lock blocks both. Use the independent handoff and leave the store untouched.
 - If you discover sharing, report it with `uv run devkit context bind` using the common fields, current version and `shared: true`.
   Stop reads and checkpoints for that identity in this checkout until all its notes are retired.
 

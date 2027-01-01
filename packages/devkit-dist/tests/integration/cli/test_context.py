@@ -43,7 +43,7 @@ def _invoke(root: Path, *args: str, data=None, thread: str | None = "host-thread
         else:
             assert run.stdout_bytes == b""
             assert f"({error})".encode() in run.stderr_bytes and b"[ACTION]" in run.stderr_bytes
-        return None
+        return (run.stdout_bytes + run.stderr_bytes).decode()
     assert run.stderr_bytes == b""
     if raw_output:
         return run.stdout_bytes
@@ -87,6 +87,85 @@ def test_context_help_lists_operations_and_scopes_flags(tmp_path):
     for args in (["correct"], ["bind", "--replace"], ["bind", "--preview"]):
         result = CliRunner().invoke(cli, ["context", *args])
         assert result.exit_code == 2 and result.stdout == "" and args[-1] in result.stderr
+
+
+def test_help_describes_changes_and_read_conditions(tmp_path):
+    for command in ("bind", "checkpoint"):
+        help_text = " ".join(_invoke(tmp_path, command, "--help").split())
+        assert "nonempty changes object" in help_text
+        assert "pending and outstanding as a nonblank string each or null" in help_text
+        assert "array of nonblank strings for evidence" in help_text
+        assert "instruction, rationale and next_action together" in help_text
+    for args in ((), ("refresh",)):
+        help_text = " ".join(_invoke(tmp_path, *args, "--help").split())
+        assert "distinct Codex thread with read access" in help_text
+        assert "shared or uncertain, stop" in help_text and "independent handoff" in help_text
+        assert "Verify original evidence before acting" in help_text
+        assert "If no note is available, use the handoff" in help_text
+        assert "repeated name use refresh NAME --task-id ID with the verified original ID" in help_text
+
+
+@pytest.mark.parametrize(
+    "changes,expected",
+    [
+        ({"pending": [PRIVATE]}, "changes.pending as a nonblank string or null"),
+        ({"outstanding": " "}, "changes.outstanding as a nonblank string or null"),
+        ({"evidence": PRIVATE}, "changes.evidence as an array of nonblank strings"),
+        ({"evidence": [PRIVATE, ""]}, "changes.evidence as an array of nonblank strings"),
+        ({"instruction": False}, "changes.instruction as a nonblank string"),
+        ({"next_action": []}, "changes.next_action as a nonblank string"),
+        ({"progress": None}, "changes.progress as a nonblank string"),
+        ({PRIVATE: True}, "unsupported fields"),
+        ({}, "nonempty JSON object"),
+        ([PRIVATE], "nonempty JSON object"),
+    ],
+)
+def test_diagnose_changes_without_disclosing_input_or_saving(tmp_path, assignment, changes, expected):
+    initial = dict(assignment, changes=changes, brief=PRIVATE, completion="report")
+    for fmt in ("json", "text"):
+        error = _invoke(tmp_path, "bind", "--format", fmt, data=initial, error="ARGUMENT_INVALID")
+        assert expected in error and "for a correction" not in error
+    receipt = _bind(tmp_path, assignment)
+    save = assignment | receipt | {"changes": changes}
+    for fmt in ("json", "text"):
+        error = _invoke(tmp_path, "checkpoint", "--format", fmt, data=save, error="ARGUMENT_INVALID")
+        assert expected in error and "for a correction" not in error
+    assert _invoke(tmp_path, "refresh", "--format", "json")["revision"] == 0
+
+
+@pytest.mark.contract("CAP-DIST-working-context#ambiguous-lookup")
+def test_absent_notes_need_no_confirmation_retry(tmp_path, assignment):
+    for thread in (None, "host-thread"):
+        error = _invoke(tmp_path, "refresh", thread=thread, error="CONTEXT_UNVERIFIED")
+        assert "independent handoff" in error and "No note is required" in error
+        assert "distinct thread with read permission" in error
+        assert "shared or uncertain, stop reads" in error
+        assert "--confirm" not in error and "--task-id" not in error
+
+
+@pytest.mark.parametrize("unsafe", [False, True])
+def test_partial_restore_never_recreates_a_missing_lock(tmp_path, assignment, unsafe):
+    receipt = _bind(tmp_path, assignment)
+    (lock,) = (tmp_path / ".git/devkit-context").glob("*.lock")
+    if unsafe:
+        lock.chmod(0o644)
+    else:
+        lock.unlink()
+    _invoke(tmp_path, "refresh", error="CONTEXT_UNAVAILABLE")
+    save = assignment | receipt | {"changes": {"progress": "changed"}}
+    _invoke(tmp_path, "checkpoint", data=save, error="CONTEXT_UNAVAILABLE")
+    stop = assignment | {"stopped": True}
+    _invoke(tmp_path, "retire", data=stop | receipt, error="CONTEXT_UNAVAILABLE")
+    direct = ("refresh", "--confirm", "--format", "json")
+    preview = ("retire", "--preview", "--format", "json")
+    if unsafe:
+        _invoke(tmp_path, *direct, data=assignment, error="CONTEXT_UNAVAILABLE")
+        _invoke(tmp_path, *preview, data=stop, error="CONTEXT_UNAVAILABLE")
+    else:
+        _invoke(tmp_path, *direct, data=assignment, thread="other", error="CONTEXT_UNVERIFIED")
+        assert _invoke(tmp_path, *direct, data=assignment)["revision"] == 0
+        assert _invoke(tmp_path, *preview, data=stop) == {"generation": receipt["generation"], "revision": 0}
+        assert not lock.exists()
 
 
 @pytest.mark.contract("CAP-DIST-working-context#private-refresh")
@@ -187,6 +266,11 @@ def test_overview_is_read_only_and_close_is_assignment_specific(tmp_path, assign
         command("refresh", *args, error="CONTEXT_UNVERIFIED")
     for args in (("--task-id", "two"), ("search", "--confirm"), ("--tag", "search", "--evidence"), ("--evidence",)):
         command("refresh", *args, error="ARGUMENT_INVALID")
+    ambiguous = command("refresh", "search", "--detail", error="CONTEXT_UNVERIFIED")
+    assert ambiguous == command("refresh", "absent", "--detail", error="CONTEXT_UNVERIFIED")
+    fix = json.loads(ambiguous)["error"]["advisory"]["fix"]
+    assert "If the name repeats" in fix and "refresh NAME --task-id ID" in fix and "--confirm" not in fix
+    assert "independently verified" in fix and "shared or uncertain, stop reads" in fix
     detail = command("refresh", "search", "--task-id", "notes", "--evidence")
     assert detail["evidence"] == ["link"] and detail["task_id"] == "notes"
     change = nav | versions[0] | {"changes": {"progress": "preserve search result", "evidence": ["link"]}}

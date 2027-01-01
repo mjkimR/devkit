@@ -1,0 +1,21 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2027-01-01T04:54:16.822122Z'
+status: completed
+summary: The Host can correct malformed changes without disclosing input, recover from a missing or repeated name and keep separate notes consistent by hand. Verified checkout-specific reminder removal and partial restore behavior. No changes to storage, permissions, sync or hooks.
+findings: []
+assumptions:
+- Use conditional advice for absent and repeated names to avoid exposing membership. Keep the ordinary handoff independent. Local integration reserved for the Host by user request.
+- At 58ccd394a, a pending array raised an unrelated instruction error and absent bindings suggested --confirm. The same diagnostic probes now name changes.pending and a nonblank string or null, or the independent handoff. Common guidance changed from 4680 to 4679 bytes.
+unverified_areas:
+- 17 tests skipped by the suites. No live host settings or private notes touched.
+checks:
+  tests: PASS just test-affected --base 75a13d385 full 11577 passed 4 skipped, then --tier e2e full 514 passed 13 skipped
+  build: PASS just check, installed consumer coverage in E2E
+  lint: PASS just lint-check, uv run devkit rules check --ci --base 75a13d385 (29), git diff --check
+  sync: PASS uv run devkit sync --check
+diff_scope:
+  base: 58ccd394afd214fb41b41da94bae71e87b3a4cfe
+  head: 0113537a985e66613a07eb97b1a342c7a86db3d7

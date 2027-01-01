@@ -358,7 +358,11 @@ Applies: global/intent/docs-knowledge
 
 ## 4. Interfaces & Data Contracts
 
-The Host uses `context/working-context.md` for optional notes.
+After context loss the Host starts with “Recover” in `context/working-context.md`.
+Writing, exceptions and retirement have separate instructions for those operations.
+A task-wide correction requires a separate checkpoint for each affected note the Host can safely update within its authority.
+Changes stay local to that note. Treat uncorrected notes as stale and preserve uncovered
+work and restrictions in the authorized handoff.
 On correction, restate the full direction and reason, including surviving constraints and open questions.
 Check the next action again. Before retirement, verify that the handoff covers the exact version
 under `CAP-DIST-working-context#verified-retirement`. Ordinary delegation covers

@@ -9,24 +9,39 @@ from typing import Any
 import click
 
 _PROOF = "one UTF-8 JSON object on stdin with task_context (active continuation), request, assignment, confirmed=true"
+_READ = (
+    "Read only on a distinct Codex thread with read access in the retained checkout. "
+    "If the thread is missing, shared or uncertain, stop and use the independent handoff. "
+    "If no note is available, use the handoff. "
+    "For a repeated name use refresh NAME --task-id ID with the verified original ID. "
+    "Verify original evidence before acting."
+)
+_CHANGES = (
+    "Use a nonempty changes object. Supply pending and outstanding as a nonblank string each or null to clear. "
+    "Use an array of nonblank strings for evidence (links). "
+    "Use nonblank strings for progress, next_action, instruction and rationale. "
+    "For a correction supply instruction, rationale and next_action together."
+)
 _OPERATIONS = {
     "bind": (
-        f"Start a Host note. Supply {_PROOF}, brief and completion. "
+        f"Start a Host note. Supply {_PROOF}, brief and completion. Use nonblank strings for text fields. "
         "Optional name defaults to assignment. Use one request per task and a unique name per note. "
-        "Optional tags and initial changes (as for checkpoint) are saved at revision zero. "
+        "Optional tags (array of unique nonblank strings) and initial changes are saved at revision zero. "
+        f"{_CHANGES} "
         "To report a shared thread on an existing note, use shared=true, generation and revision "
         "in place of name, brief, completion, tags and changes."
     ),
     "checkpoint": (
         f"Update one Host note. Supply {_PROOF}, generation, revision and changes. "
-        "In changes, set progress, evidence, pending, outstanding or next_action. "
+        f"Use the returned generation string and nonnegative integer revision. {_CHANGES} "
         "For a correction replace the full instruction and rationale, including active constraints. "
         "Recheck next_action and restate still-open pending questions. "
         "Reaffirm existing outstanding work or clear it with null."
     ),
     "refresh": (
-        "Recover up to five Host reminders without input. Check other pages and inspect clipped fields with --detail. "
-        f"Verify the original evidence before acting. With --confirm only, supply {_PROOF}."
+        f"Recover up to five Host reminders without input. {_READ} "
+        "Check other pages and inspect clipped fields with --detail. "
+        f"Only for an independently verified assignment, use --confirm and supply {_PROOF}."
     ),
     "retire": (
         f"Close one Host note. Supply {_PROOF}, stopped=true, generation and revision. "
@@ -51,12 +66,13 @@ class _ContextGroup(click.Group):
         return _command(cmd_name) if cmd_name in _OPERATIONS else None
 
 
-@click.group(cls=_ContextGroup)
+@click.group(
+    cls=_ContextGroup,
+    help="Keep optional Host notes in this Git checkout for your CODEX_THREAD_ID. "
+    f"After context loss, run refresh without input. {_READ}",
+)
 def context() -> None:
-    """Keep optional Host notes in this Git checkout for your CODEX_THREAD_ID.
-
-    Run refresh without input after context loss. Verify original evidence before acting.
-    """
+    """Manage the Host's optional notes."""
 
 
 def _next_refresh(workspace_root: str | None, tag: str | None) -> tuple[str, list[str]]:

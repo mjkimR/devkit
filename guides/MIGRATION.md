@@ -46,6 +46,9 @@ After a move, notes do not automatically reattach. Use the verified handoff, che
 live task, and follow [offline recovery](../docs/reference/development/reference/working-context.md#offline-recovery)
 for stranded records. Never recreate paths or rewrite records to claim them.
 
+If removing the optional compaction reminder, [check each checkout](../docs/reference/development/reference/host.md#remove-the-reminder-in-each-checkout).
+After pulling a removal, a successful sync check alone cannot rule out a stale local hook.
+
 ## Reserved context command
 
 Before upgrading, also check third-party entry points for `context-reminder` under both
