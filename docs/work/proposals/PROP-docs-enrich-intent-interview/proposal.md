@@ -2,7 +2,7 @@
 id: PROP-docs-enrich-intent-interview
 title: Ask about recurring choices during document enrichment
 summary: "Help people explain consequential choices that clear behavior leaves open while keeping the interview short and optional."
-status: reviewing                         # draft | reviewing | accepted
+status: accepted                         # draft | reviewing | accepted
 created_at: 2026-12-31
 target_area: behavior/capabilities/distribution/
 priority: high                        # critical | high | medium | low
