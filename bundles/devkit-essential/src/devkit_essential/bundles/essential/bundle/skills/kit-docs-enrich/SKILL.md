@@ -57,6 +57,11 @@ Keep findings in the conversation. Skip installing tools, creating scaffolds, ge
    Reject code, habit, policy approval, accepted status alone and one-time exceptions as proof.
    Preserve the reason, accepted cost, who bears it, bounds and freedoms. Mark unstated details.
    If one rule answers the choice and cost everywhere it applies, use that rule.
+   If a decision source remains unchecked, say where to get the missing passage and hold dependent conclusions.
+   Within the selected focus, after checking applicable evidence and prior decisions, flag unresolved priorities
+   that could materially change future work even when behavior is clear.
+   Skip settled cases, minor details and Knowledge-only reviews.
+   Bring each remaining choice to section 4 even if there is no fix.
 2. For Knowledge, verify each reusable claim against an exact passage or reproducible result.
    Check applicable meaning, version, date, workload and limits.
    Treat a Knowledge focus as lookup only, even with general edit permission.
@@ -100,6 +105,7 @@ Keep findings in the conversation. Skip installing tools, creating scaffolds, ge
    Keep significant conflicts, unchecked leads and code defects visible even in this case.
 2. Group by reader problem and rank by recurrence, cost of error and strength of evidence.
    By default show at most five groups in total across fixes and decisions.
+   Count a reader problem once even when it has both a fix and an interview question.
    Use no quota or coverage score.
    Reserve room for a pending decision even when fixes outrank it.
    Lead with checked scope, omissions and counts of offered fixes and decisions.
@@ -111,7 +117,22 @@ Keep findings in the conversation. Skip installing tools, creating scaffolds, ge
    Offer details by number instead of showing the full audit by default.
 4. Ask each open question separately.
    Show only materially different options with the cases each covers and its important consequence.
-   Recommend one when evidence supports it.
+   For Intent, ask proactively, one question at a time, starting with the broadest priority that can rule out later questions.
+   Briefly explain the situation, stakes and who bears each option's cost.
+   Recommend one option and explain why when evidence supports it.
+   Otherwise name the missing grounds for a recommendation.
+   For example, “Rows are independent and retries frequent. Should future imports save valid rows or reject the whole file?
+   I suggest saving valid rows to spare uploaders repeat work, though operators must track failures.
+   Rejecting the file gives operators one outcome but makes uploaders retry everything.”
+   Invite a free answer or a skip for this item, the topic or the whole interview.
+   Honor that scope for the rest of the review and continue independent work.
+   After each reply, drop questions it resolves or makes irrelevant.
+   Aim for at most three questions in the first round, including follow-ups.
+   Offer another round only for worthwhile gaps and wait for interest before continuing.
+   Even for a partial reply, propose only explicit terms for future cases and leave unstated costs unknown.
+   Keep skipped and unanswered choices open.
+   Treat silence, one-off exceptions and delegated discretion as settling no priority.
+   Run new proposals through section 3 before offering them as fixes.
    Keep code defects, conflicts and missing checks separate from the batch and explain their impact briefly.
 5. Keep details available by item in the conversation within disclosure limits.
    On “details for 2”, give only that item's reader question, lookup trace, gap, risk, exact source lines and proposed wording.

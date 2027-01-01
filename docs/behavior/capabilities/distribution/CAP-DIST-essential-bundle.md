@@ -501,6 +501,21 @@ The repository provider owns the generated skill. The conditional setup rule als
      the gap without editing Knowledge.
      Test: `bundles/devkit-essential/tests/integration/bundles/essential/test_explicit_skills.py`.
 
+### Intent during documentation review
+
+111. **Recurring choice discovery**: After checking relevant evidence and prior decisions within the selected
+     focus, `kit-docs-enrich` MUST proactively ask about unresolved priorities that could materially change future
+     work even when behavior is clear, skipping settled cases, minor details and Knowledge-only reviews.
+112. **Intent interview**: Within the ranked review the skill MUST ask one question at a time, starting with
+     the broadest consequential choice and pruning follow-ups after each reply.
+113. **First round**: The skill SHOULD limit the first round to three questions including follow-ups.
+114. **Decision context**: The skill MUST briefly explain the situation, stakes, each option's effect and who
+     bears its cost, giving reasons for a supported recommendation or naming the missing grounds.
+115. **Interview skips**: The skill MUST accept a free answer or a skip for an item, a topic or the whole
+     interview, respecting that scope for the rest of the review.
+116. **Answer boundaries**: The skill MUST use only explicit terms for future cases even from partial answers,
+     treating silence, skips and discretion as settling no priority and an answer alone as granting no edit authority.
+
 ### Choice scope
 
 Scope: all
@@ -539,6 +554,7 @@ The skill works without project documents or tools. Projects with devkit docs us
 A Knowledge focus requests lookup only (`CAP-DOCS-docs-bundle#knowledge-cue`).
 
 The reply gives scope and counts, short numbered fixes and questions requiring judgment.
+An Intent interview counts each reader problem once, even with a fix. Further rounds wait for interest.
 Pending decisions stay visible even when fixes rank higher. The reply notes omitted groups and material limits,
 including what missing evidence prevents checking. Ask for details by item without authorizing edits.
 “Apply all” selects only the displayed fixes. Include or exclude individual numbers even within a group.

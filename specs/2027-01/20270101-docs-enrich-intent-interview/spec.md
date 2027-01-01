@@ -2,7 +2,7 @@
 id: SPEC-docs-enrich-intent-interview
 title: Ask about recurring choices during document enrichment
 summary: Help people explain consequential choices that clear behavior leaves open while keeping the interview short and optional.
-status: planned
+status: in-progress
 created: 2027-01-01
 related_capabilities: [CAP-DIST-essential-bundle]
 related_usecases: []

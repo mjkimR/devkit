@@ -203,6 +203,28 @@ def test_docs_enrich_resolves_focus_before_discovery() -> None:
 
 
 @pytest.mark.contract(
+    "CAP-DIST-essential-bundle#recurring-choice-discovery",
+    "CAP-DIST-essential-bundle#intent-interview",
+    "CAP-DIST-essential-bundle#first-round",
+    "CAP-DIST-essential-bundle#decision-context",
+    "CAP-DIST-essential-bundle#interview-skips",
+    "CAP-DIST-essential-bundle#answer-boundaries",
+)
+def test_docs_enrich_interviews_only_for_open_priorities() -> None:
+    text = _skill("kit-docs-enrich")
+    assert_rule(text, "selected focus", "prior decisions", "materially change", "even when behavior is clear")
+    assert_rule(text, "skip settled cases", "minor details", "Knowledge-only", "even if there is no fix")
+    assert_rule(text, "unchecked", "missing passage", "hold dependent conclusions", "unaffected clauses")
+    assert_rule(text, "five groups", "count", "once", "both a fix and an interview question")
+    assert_rule(text, "ask proactively", "one question at a time", "broadest", "after each reply", "drop questions")
+    assert_rule(text, "situation", "stakes", "who bears", "cost", "explain why", "missing grounds")
+    assert_rule(text, "three questions", "first round", "including follow-ups", "wait for interest")
+    assert_rule(text, "free answer", "skip", "item", "topic", "whole interview", "rest of the review", "independent work")
+    assert_rule(text, "partial reply", "explicit terms", "future cases", "unstated costs unknown", "section 3")
+    assert_rule(text, "unanswered choices open", "silence", "one-off", "discretion", "no priority")
+
+
+@pytest.mark.contract(
     "CAP-DIST-essential-bundle#useful-changes",
     "CAP-DIST-essential-bundle#review-detail",
     "CAP-DIST-essential-bundle#empty-documentation-review",
