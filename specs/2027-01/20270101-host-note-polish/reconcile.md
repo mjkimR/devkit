@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-host-note-polish
-status: pending
+status: resolved
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-working-context.md
     resolution: modified

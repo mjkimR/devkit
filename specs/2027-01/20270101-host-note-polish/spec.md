@@ -2,7 +2,7 @@
 id: SPEC-host-note-polish
 title: Keep Host notes easy to start, recover and retire safely
 summary: Capture useful work at first bind, preserve valid constraints on correction, make recovery concise and retire only a verified handoff version. Cover retained checkouts, moves and upgrade conflicts.
-status: in-progress
+status: completed
 created: 2027-01-01
 related_capabilities: [CAP-DIST-working-context, CAP-HARN-agent-guidance]
 related_usecases: [UC-route-development-intent]
