@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2027-01-01T06:47:23.047244Z'
+status: completed
+summary: CAP-DIST-essential-bundle rules 87–98, 111–116 and interface agree with the skill, both guides, contract tests and AC-01 through AC-05. Reconciliation covers the sole target and explains unaffected roles.
+findings: []
+assumptions:
+- Fresh reviewer, emulated isolation, scoped reads and unchanged HEAD, index and working tree snapshots.
+unverified_areas:
+- No live interview or test rerun by reviewer.
+checks:
+  head: PASS reviewed revision matches
+  reconciliation: PASS compared blueprint, Intent priorities and reconciliation, no delivered rule marked planned
+  tests: SKIP read-only review
+diff_scope:
+  base: 1d047324daab57a95bceea972361b82f9daea37b
+  head: 9337785062f9c4ffb554fb0632a68b05e5050da3
