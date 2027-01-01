@@ -219,7 +219,9 @@ def test_docs_enrich_interviews_only_for_open_priorities() -> None:
     assert_rule(text, "ask proactively", "one question at a time", "broadest", "after each reply", "drop questions")
     assert_rule(text, "situation", "stakes", "who bears", "cost", "explain why", "missing grounds")
     assert_rule(text, "three questions", "first round", "including follow-ups", "wait for interest")
-    assert_rule(text, "free answer", "skip", "item", "topic", "whole interview", "rest of the review", "independent work")
+    assert_rule(
+        text, "free answer", "skip", "item", "topic", "whole interview", "rest of the review", "independent work"
+    )
     assert_rule(text, "partial reply", "explicit terms", "future cases", "unstated costs unknown", "section 3")
     assert_rule(text, "unanswered choices open", "silence", "one-off", "discretion", "no priority")
 
