@@ -1,0 +1,29 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2027-01-01T04:42:33.571257Z'
+status: completed
+summary: REVISE. Group help omits two AC-02 recovery instructions. Field diagnostics, private lookup failures, independent note corrections, partial restores, delegate routing and checkout-specific removal otherwise match the agreed scope. No checks were loosened.
+findings:
+- issue: AC-02 recovery instructions are incomplete in context group help.
+  evidence: SPEC-host-note-guidance lines 39–42 and rendered context --help. packages/devkit-dist/src/devkit_dist/features/project/cli.py:12–16,68–72 omits the absent-note fallback and repeated-name advice available at lines 39–43. packages/devkit-dist/tests/integration/cli/test_context.py:99–103 checks neither instruction on the two help surfaces.
+  failure_condition: A Host consulting group help with a distinct thread and read access cannot see how to continue if no note exists or a name may repeat across tasks.
+  suggested_action: Share an absent-note handoff instruction and conditional refresh NAME --task-id ID advice requiring an independently verified original ID across both help pages. Assert both instructions on each page.
+  resolution: open
+  severity: P1
+assumptions:
+- Fresh Codex reviewer with emulated read boundaries. Working tree, real index and HEAD identical before and after. No outside project reads reported.
+- Living Spec reconciliation follows. No new storage format, ordering, identity derivation or error code.
+unverified_areas:
+- Checks supplied directly by worker without a separate envelope.
+checks:
+  tests: SKIP worker reports just test-affected --base 75a13d385 full 11577 passed, 4 skipped and --tier e2e full 514 passed, 13 skipped at a7478cb637a2d83b7d02270ee7a046ca17ee6035
+  lint: SKIP worker reports just lint-check and devkit rules check --ci --base 75a13d385 passed 29 rules at a7478cb637a2d83b7d02270ee7a046ca17ee6035
+  build: SKIP worker reports just check passed at a7478cb637a2d83b7d02270ee7a046ca17ee6035
+  sync: SKIP worker reports devkit sync --check passed at a7478cb637a2d83b7d02270ee7a046ca17ee6035
+  inspection: PASS git diff --check and comparison of source, deployed files and receipt digests
+  help: FAIL group lacks AC-02 fallback and disambiguation. Refresh, bind and checkpoint help inspected.
+diff_scope:
+  base: 58ccd394afd214fb41b41da94bae71e87b3a4cfe
+  head: a7478cb637a2d83b7d02270ee7a046ca17ee6035
