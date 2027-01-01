@@ -11,6 +11,7 @@ development = "core"
 # "core" is the preset devkit selects by itself; a listed selection replaces it, so it is repeated here. "shared-code" adds the
 # rules for the markers of shared symbols ([tool.shared]) and for equal Python functions.
 harness = ["core", "shared-code"]
+context-reminder = "core"
 
 [workflow.approvals] 
 dev-integration = "auto"

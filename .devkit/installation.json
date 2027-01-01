@@ -133,6 +133,14 @@
       ]
     },
     {
+      "bundle": "context-reminder",
+      "id": "refresh",
+      "kind": "hook",
+      "paths": [
+        ".devkit/managed/context-reminder/hooks/refresh.toml"
+      ]
+    },
+    {
       "bundle": "deep-research",
       "id": "deep-research",
       "kind": "skill",
@@ -2512,6 +2520,14 @@
       "mode": 420,
       "sha256": "95fcffe1459c5e066ce7ff9c780bd32e181afa38b559409412ce8d43b4b406fa"
     },
+    ".devkit/managed/context-reminder/bundle.toml": {
+      "mode": 420,
+      "sha256": "eab33a16fed7e1d203a4e8d552a918af93bcdb7571cbf88c2da15ff1b5a8ee3a"
+    },
+    ".devkit/managed/context-reminder/hooks/refresh.toml": {
+      "mode": 420,
+      "sha256": "3a401a3b7c2884a61119c583267fa6ee02a70eef7e0dc5492db466336cbb24e3"
+    },
     ".devkit/managed/deep-research/bundle.toml": {
       "mode": 420,
       "sha256": "50687c37045a0274cb79f69350e3fd0fbfcde2c51af36ddbc3ca9c57298a9bb4"
@@ -3630,6 +3646,17 @@
     }
   },
   "guidance_block": "73666c78bf713ef84b1b05c9c1eefa58ff8c58a35170c04983c2a2467b26ee43",
+  "host_hooks": [
+    {
+      "asset": "context-reminder:refresh",
+      "command": "devkit host hook --host codex --asset context-reminder:refresh",
+      "event": "SessionStart",
+      "handler": "context-reminder",
+      "host": "codex",
+      "matcher": "^compact$",
+      "timeout": 10
+    }
+  ],
   "packages": [
     {
       "bundle": "advisory",
@@ -3647,6 +3674,12 @@
       "bundle": "authoring",
       "bundle_version": "0.4.0",
       "package": "devkit-agt",
+      "package_version": "0.4.0"
+    },
+    {
+      "bundle": "context-reminder",
+      "bundle_version": "0.1.0",
+      "package": "devkit-dist",
       "package_version": "0.4.0"
     },
     {
@@ -3776,6 +3809,9 @@
       "authoring": [
         "agent-guide-authoring",
         "skill-authoring"
+      ],
+      "context-reminder": [
+        "core"
       ],
       "deep-research": [
         "core"
