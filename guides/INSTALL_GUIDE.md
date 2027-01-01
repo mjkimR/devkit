@@ -231,6 +231,22 @@ for research or idea discovery. Explain that it requires devkit-catalog and devk
 Its two entries require explicit user invocation; selection starts no research and adds no always-loaded guidance
 or registered research subagents. Declining it does not block installation.
 
+### Codex compaction reminder
+
+For projects using local Codex CLI on POSIX, recommend the optional `context-reminder` in the
+installation or upgrade plan. The hook sends a short reminder after compaction without saving
+or injecting note contents. Even `development:all` leaves it off.
+
+After the user approves the selection and Codex is a project target, preview with
+`uv run devkit add --dry-run context-reminder`, then run `uv run devkit add context-reminder`.
+If declined, continue the installation.
+
+With or without the hook, `devkit-dist` lets the Host [save private working notes](../docs/reference/development/reference/working-context.md#example)
+with `uv run devkit context bind`. After compaction, reload project guidance. On the same distinct
+Codex thread with read access, run `uv run devkit context refresh` without a task ID in the retained
+checkout. Verify the original request before acting. If the thread is shared or uncertain, or no note
+is available, use the independent handoff.
+
 ### Create the initial project documents
 
 With `devkit-docs` or `devkit-development`, the default `docs:core` supplies writing instructions,
@@ -305,6 +321,14 @@ If you created, drafted or moved documents, check their IDs with `uv run devkit 
 `uv run devkit rules check`. Reuse the [existing repository check](install/existing-repository.md#5-first-rules-check)
 if the documents have not changed since that check. Report which files still need project input.
 
+If `context-reminder` is selected, check each checkout. In `uv run devkit status`, verify that
+`host_hooks` lists `context-reminder:refresh` with state `ok`. Review the `SessionStart` registration
+for `^compact$` in `.codex/hooks.json`. Check project and hook trust, enablement and execution
+permissions in Codex.
+Make sure Codex can find `devkit` on its launch `PATH` (project `.venv/bin` first for a local install).
+Report any unverified host settings separately. A clean sync alone cannot confirm delivery.
+See [hook verification and removal across checkouts](../docs/reference/development/reference/host.md#compaction-reminder).
+
 ### Verify document graphs
 
 Only run these checks with a document runtime that includes the graph commands. Use
@@ -341,6 +365,11 @@ Stop with the reviewed file list. Leave staging, commits and pushes to the user.
 Before changing dependencies, check the [migration guide](MIGRATION.md) at the target revision.
 Preserve extras, package groups, agent targets, supported presets and local overrides. For either
 route, [inventory document paths](MIGRATION.md#grouped-document-paths) before sync if the layout changes.
+
+For local Codex CLI on POSIX, include the [optional compaction reminder](#codex-compaction-reminder)
+in the upgrade plan if available at the target revision and not already selected. Preserve existing
+selections. Apply an approved addition after the upgrade sync, then repeat [verification](#step-5-verify-and-report).
+A locked restore alone keeps the recorded selection.
 
 If the installation contains `devkit-spec`, `devkit-adaptive` or their selections, overrides or receipt
 entries, use [paired development migration](install/paired-development.md) in place of the ordinary
