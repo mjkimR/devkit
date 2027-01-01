@@ -63,9 +63,23 @@ def test_opt_in_replay_and_removal_preserve_foreign_state(project: Path, tmp_pat
     assert json.loads((clone / HOOKS).read_bytes())["hooks"]["SessionStart"] == [group]
     assert not (clone / ".codex/config.toml").exists()
     assert (clone / RECEIPT).read_bytes() == (project / RECEIPT).read_bytes()
+    # Another checkout receives only the new tracked files. Its ignored hooks still include the group.
+    (clone / HOOKS).write_bytes(saved)
     _run(project, "remove", BUNDLE)
     assert json.loads(path.read_bytes()) == original and local.read_text() == settings
     assert not InspectHost().execute(project).hooks
+
+    for tracked in (CONFIG, RECEIPT):
+        shutil.copyfile(project / tracked, clone / tracked)
+    _run(clone, "sync")
+    _run(clone, "sync", "--check")
+    assert not InspectHost().execute(clone).hooks
+    assert (clone / HOOKS).read_bytes() == saved
+    retained = json.loads(saved)
+    groups = retained["hooks"]["SessionStart"]
+    assert groups.count(group) == 1
+    groups.remove(group)
+    assert retained == original
 
 
 def test_dropping_codex_deselects_only_the_registration(project: Path) -> None:

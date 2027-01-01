@@ -34,7 +34,16 @@ def test_context_loss_routes_only_the_host_to_notes(synced_template: Path) -> No
             assert_rule(brief, "confirm or reissue", "current brief", "corrections", "late results")
             assert GUIDE not in brief and "context refresh" not in brief and "optional notes" not in brief
     guide = (synced_template / DEPLOYED).read_text()
-    assert_rule(guide, "context refresh", "before reconstructing the task", "CONTEXT_UNVERIFIED", "CONTEXT_UNAVAILABLE")
+    assert_rule(guidance, "as Host", "Recover", DEPLOYED)
+    recover = guide.split("## Recover\n", 1)[1].split("\n## ", 1)[0]
+    assert_rule(recover, "context refresh", "before reconstructing the task", "CONTEXT_UNVERIFIED", "CONTEXT_UNAVAILABLE")
+    assert_rule(recover, "Without a note", "skip", "Do not guess", "--confirm")
+    assert_rule(recover, "no authority", "permission to retry", "secrets")
+    assert_rule(recover, "interrupted work", "hold unsafe retries")
+    assert_rule(recover, "For writes", "Save a decision", "verified direct read", "Exceptions")
+    assert "```" not in recover
+    assert_rule(guide, "lock is missing", "discovery and updates fail", "preview", "unsafe existing lock")
+    assert_rule(guide, "pending", "outstanding", "nonblank string", "null", "array", "evidence")
     assert_rule(guide, "CODEX_THREAD_ID", "shared or uncertain", "skip lookup", "silent reuse")
     assert_rule(guide, "shared: true", "stop reads and checkpoints")
     assert "context correct" not in guide and "bind --replace" not in guide
@@ -115,18 +124,25 @@ def test_scoped_correction_replaces_the_obsolete_action_together(
     monkeypatch.setenv("CODEX_THREAD_ID", "host-thread")
     notes = WorkingContext()
     receipt = notes.execute(repo, "bind", json.dumps(bind).encode())
+    second = notes.execute(repo, "bind", json.dumps(bind | {"assignment": "second"}).encode())
     checkpoint["generation"] = receipt["generation"]
     monkeypatch.chdir(repo)
     result = CliRunner().invoke(devkit_cli, ["context", "checkpoint", "--format", "json"], input=json.dumps(checkpoint))
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["revision"] == 1
-    reminder = notes.execute(repo, "refresh", b"")
+    reminder = notes.execute(repo, "refresh", b"", name=bind["assignment"])
     assert reminder["next_action"] == change["next_action"]
     assert reminder["instruction"] == change["instruction"] and "brief" not in reminder
     assert reminder["completion_status"] == "reconfirm" and "completion" not in reminder
     assert reminder["outstanding"] == change["outstanding"]
     confirmed = notes.execute(repo, "refresh", json.dumps(proof).encode(), confirm=True)
     assert confirmed["generation"] == receipt["generation"] and confirmed["revision"] == 1
+
+    # A task-wide change needs a distinct checkpoint even when the two briefs match.
+    assert notes.execute(repo, "refresh", b"", name="second")["brief"] == bind["brief"]
+    notes.execute(repo, "checkpoint", json.dumps(checkpoint | second).encode())
+    rows = notes.execute(repo, "refresh", b"")["contexts"]
+    assert [row["instruction"] for row in rows] == [change["instruction"]] * 2
 
 
 @pytest.mark.contract("CAP-HARN-agent-guidance#interrupted-recovery")
@@ -241,6 +257,8 @@ def test_correction_route_does_not_depend_on_notes_or_compaction(synced_template
     assert_rule(guidance, "delegate", "before the next affected action", "current brief", "edits and external effects")
     guide = raw(GUIDE)
     assert_rule(guide, "next opportunity", "active briefs", "task-wide", "continue independent")
+    assert_rule(guide, "task-wide correction", "each affected note separately", "verified assignment and version")
+    assert_rule(guide, "No change propagates", "uncovered work", "handoff", "stale")
     assert_rule(guide, "affected delegate", "reason", "next check", "scope or delivery", "hold affected", "handoff")
     assert_rule(guide, "any result", "latest instruction", "late messages", "recorded returns", "scope, assumptions")
     assert_rule(guide, "premise changes", "uncertain", "before reuse or handoff", "independently valid evidence")

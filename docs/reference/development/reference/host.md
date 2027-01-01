@@ -52,8 +52,32 @@ Verify the live request and original evidence before acting. If identity is unce
 is unavailable, use the ordinary handoff. A delegate requests a current brief from the Host.
 See `CAP-DIST-working-context` and `CAP-HARN-agent-guidance`.
 
-Run `uv run devkit remove context-reminder` to remove the owned group. Keep manual recovery
-available after removal and on unsupported hosts.
+### Remove the reminder in each checkout
+
+The selection and receipt travel through Git. Each checkout has its own ignored `.codex/hooks.json`.
+Keep manual recovery available after removal and on unsupported hosts.
+
+1. Before replacing the old receipt, inspect `host_hooks` in `.devkit/installation.json` and the local
+   `hooks.SessionStart` array. Preserve a private copy of the file and the recorded registration.
+   While the receipt still owns the group, run `uv run devkit remove context-reminder` in the checkout
+   publishing the change. Commit the selection and receipt together. In other checkouts still on
+   the old selection, the same command also edits tracked files. Coordinate those changes before pulling.
+2. If the removal has already arrived, inspect the local file directly. A stale group can survive
+   successful `uv run devkit sync` and `uv run devkit sync --check`. Status only checks receipt entries.
+   Recover the previous receipt from the verified earlier revision if needed. With permission to edit
+   the local file, back it up and remove only the single group matching the previous registration exactly.
+   Check the whole group, including matcher, command, timeout and absence of additional hooks.
+   For the standard registration, the group looks like this.
+
+   ```json
+   {"matcher":"^compact$","hooks":[{"type":"command","command":"devkit host hook --host codex --asset context-reminder:refresh","timeout":10}]}
+   ```
+
+3. If the group is absent, leave the file alone. For an uncertain, edited or duplicate match,
+   stop and resolve ownership with the checkout owner. Preserve all foreign groups, events,
+   metadata and host settings. Never delete the shared file or edit the receipt by hand.
+4. Check the local JSON again for absence of the registration and preservation of unrelated entries.
+   Run `uv run devkit sync --check` and verify the registration is absent from `uv run devkit status` too.
 
 ## Presentation language
 
