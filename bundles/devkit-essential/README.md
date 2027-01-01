@@ -194,6 +194,11 @@ The review shows up to five ranked groups across numbered fixes and open decisio
 to link an error to existing recovery steps and ask whether a retry exception should cover manual imports.
 You see what each choice changes. Ask for “details for 2” to inspect the sources and exact draft for that item.
 
+Even when tests show exactly what happens, you may get a question about what to preserve.
+Should one bad row force an uploader to retry the whole file? Expect one question at a time,
+usually up to three to start. Answer in your own words or skip an item, a topic or the whole interview.
+Only choices you explicitly make for future cases can support an Intent proposal.
+
 Invocation alone leaves files untouched. “Apply all” covers only the displayed fixes.
 Use “apply except 2” or “only 2” to narrow the batch. Answering a question selects no fixes.
 You can authorize a specific repair up front, such as fixing broken links in one guide.

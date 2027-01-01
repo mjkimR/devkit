@@ -2,7 +2,7 @@
 id: PROP-docs-enrich-intent-interview-target
 title: Target Living Spec Structure for PROP-docs-enrich-intent-interview
 status: draft
-proposal: PROP-docs-enrich-intent-interview
+proposal: SPEC-docs-enrich-intent-interview
 created_at: 2027-01-01
 targets:
   - file: docs/behavior/capabilities/distribution/CAP-DIST-essential-bundle.md
