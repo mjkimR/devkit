@@ -128,13 +128,21 @@ briefs and return results through ordinary channels. `ADR-host-working-notes` ex
 use the ordinary handoff. Confirmed operations take one UTF-8 JSON object on stdin.
 Native refresh ignores stdin. Version 1 notes require `--confirm`.
 One match gives a summary. Several matches or a tag filter give a task-ordered overview.
-A name must resolve to exactly one match. Detail and evidence inspect one match or one indexed row.
+A name must resolve to exactly one match. When discovery reaches name filtering with no task ID and finds zero or multiple matches,
+the same refusal suggests adding a verified task ID if the name repeats across tasks.
+When notes are absent, use the independent handoff. Read only with permission on a distinct
+thread. Stop reads on a shared or uncertain thread.
+Detail and evidence inspect one match or one indexed row.
 Reconfirm completion at the source after a local correction and restate any pending question that still applies.
 The request points back to independent evidence. A clipped value requires inspection before use.
 All explicit requests carry `task_context`, `request`, `assignment` and `confirmed: true`.
 Each operation accepts `--workspace-root` to select a verified retained checkout.
 Git supplies the project and checkout. `CODEX_THREAD_ID` supplies the caller.
 Updates and retirement require an observed generation and revision.
+For otherwise valid `bind` and `checkpoint` requests, invalid types in known `changes` fields produce `ARGUMENT_INVALID`
+(exit 2) with the field and expected type. Diagnostics omit supplied values and unknown keys.
+Discovery and mutation of an existing note require its private lock file. If only that file is
+absent, confirmed refresh and retirement preview can still succeed. An unsafe lock blocks both.
 Preview only recovers a lost version. It cannot establish that the handoff covers it.
 If retirement is stale, review the intervening change and verify preservation again.
 On success (exit 0), `--format text` prints one `CONTEXT` sentinel per result plus any requested `EVIDENCE` lines.

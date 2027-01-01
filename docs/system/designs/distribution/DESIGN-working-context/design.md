@@ -86,6 +86,11 @@ in shared mode. Checkpoint also locks the slot exclusively. Bind, a sharing repo
 retirement take the directory lock exclusively before locking the slot. Preview reads an
 atomic record. Every mutation verifies its target under lock. Retirement leaves the slot lock file.
 
+If a partial restore omits a note's lock, discovery rejects the record and a mutation cannot
+recreate that lock for the existing note. Confirmed refresh and retirement preview read the
+specific record without taking its slot lock. They can still succeed when only the lock is absent.
+Both check an existing lock for safety. Neither repairs storage or relaxes assignment checks.
+
 A new instruction supplies a rationale and next check. It clears the previous question unless
 restated. Outstanding work requires explicit review. No text merges with an earlier instruction.
 A corrected summary omits `brief`. Detail exposes the current instruction under both `brief` and

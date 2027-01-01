@@ -137,8 +137,9 @@ If the live handoff independently identifies `a7`, retry with its ID. Its task s
 
 ### Assignment notes
 
-A Host with optional notes can run `uv run devkit context refresh` without input in the bound
-checkout. Use `--detail` for full text on one match and verify original evidence before acting.
+A Host with read permission on a distinct thread can run `uv run devkit context refresh`
+without input in the bound checkout. If sharing is possible, stop and use the independent handoff.
+Use `--detail` for full text on one match and verify original evidence before acting.
 See [working context commands](working-context.md) for a runnable example, sharing holds and
 offline recovery. See [assignment errors](#assignment-errors) for refusal codes.
 `CAP-DIST-working-context` defines the contract.
@@ -379,12 +380,12 @@ checkout policy before task input. Existing file and schema errors retain their 
 
 | Code | Level | Condition | Fix |
 | --- | --- | --- | --- |
-| `CONTEXT_UNVERIFIED` | ERROR | Absent or ambiguous match, missing confirmation, shared or mismatched caller, wrong checkout or inaccessible note. | Recover the verified brief and original evidence. Use `refresh --confirm` only with a distinct matching caller. |
+| `CONTEXT_UNVERIFIED` | ERROR | Absent or ambiguous match, missing confirmation, shared or mismatched caller, wrong checkout or inaccessible note. | Use the independent handoff and original evidence. Stop reads on a shared or uncertain thread. With read access on a distinct thread, use `refresh NAME --task-id ID` for repeated names if the ID is verified. |
 | `CONTEXT_STALE` | ERROR | Occupied slot on bind, missing note on update or changed generation or revision. | Check the assignment again. On a shared or uncertain thread stop reads and use the independent handoff. Refresh only on a distinct thread with read permission. Review changes and verify the exact handoff version after draining writes before retirement. |
 | `CONTEXT_UNAVAILABLE` | ERROR | Inaccessible storage, nonprivate permissions or invalid record format. | Use the confirmed brief and verify the store before using notes again. |
 | `PATH_UNSAFE` | ERROR | The store lies in a trackable checkout path or has an unsafe type or link. | Use the verified brief and inspect the private paths. |
 | `LOCK_HELD` | ERROR | A competing read or write holds the directory or assignment lock past the ten-second timeout. | Wait for the competing operation. Recheck the version before retrying a change. |
-| `ARGUMENT_INVALID` | ERROR | Invalid JSON, extra fields, partial correction, omitted outstanding work on a new instruction, or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
+| `ARGUMENT_INVALID` | ERROR | Invalid JSON, invalid change types, extra fields, partial correction, omitted outstanding work on a new instruction, or unsupported flag combination. | Check the payload and flags against [assignment notes](#assignment-notes). |
 | `TASK_APPROACH_UNRESOLVED` | ERROR | Continuation evidence disagrees or is incomplete. | Recover the original active task from the handoff. |
 
 ### Error codes

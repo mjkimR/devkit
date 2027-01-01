@@ -6,10 +6,11 @@ Use the existing SDD or Adaptive handoff for anything that must survive another 
 
 ## Recover without an ID
 
-After compaction, run `uv run devkit context refresh` in the original checkout on the same
+After compaction, with read access, run `uv run devkit context refresh` in the original checkout on the same
 distinct Codex thread. No input or hook is required. Verify the live request, original task evidence,
 ownership and actual state independently before acting. If the thread may be shared or unavailable,
-use the handoff instead. Never put secrets, personal data or transcripts into notes.
+stop reads and use the independent handoff. With no note, continue from that handoff and
+live evidence without guessing a confirmation. Never put secrets, personal data or transcripts into notes.
 
 - Check all pages with `--offset N`. Each has up to five summaries. `more_decisions` is true
   exactly when `page.next` gives another offset.
@@ -17,7 +18,8 @@ use the handoff instead. Never put secrets, personal data or transcripts into no
 - Inspect a name with `refresh NAME`, adding `--task-id ID` for duplicates. Filter with `refresh --tag TAG`.
 - Read clipped text and progress indicated by `progress_hint` with `--detail`, or include saved links with `--evidence`.
   Supply a single match or its zero-based `--offset N` with the same filters. Recheck the returned key.
-- For an older version 1 note use `refresh --confirm` with the common fields below. This also works for version 2.
+- Only for an independently verified assignment, use `refresh --confirm` with the common fields below.
+  It is required for version 1 and also works for version 2. Keep name and tag filters separate from confirmation.
 
 ## Temporary worktrees
 
@@ -46,12 +48,21 @@ Git and `CODEX_THREAD_ID` supply identity. Use
 
 At bind, optional `changes` follow checkpoint validation and are saved in the same write.
 Omit `changes` when there is nothing to save. An empty object is invalid.
-A checkpoint can update `progress`, `pending`, `outstanding`, `next_action` or `evidence` (an array
-of links). Set `pending` or `outstanding` to `null` to clear it. A correction requires `instruction`,
-`rationale` and `next_action` together. Replace the entire direction and rationale, including
+Use these types for both operations.
+
+| Field in `changes` | JSON value |
+| --- | --- |
+| `pending`, `outstanding` | One nonblank string per field, or `null` to clear that field |
+| `evidence` | Array of nonblank strings for links, or an empty array for no links |
+| `progress`, `next_action`, `instruction`, `rationale` | Nonblank strings |
+
+A correction requires `instruction`, `rationale` and `next_action` together. Replace the entire direction and rationale, including
 still-active constraints and reasons. Recheck the next action. Restate all open questions in
 `pending` or it clears. There is no automatic merge. Reaffirm or clear
 existing outstanding work. Verify completion at the original source when `completion_status=reconfirm`.
+For a task-wide correction, where authorized and safe, checkpoint each affected note separately against its verified
+assignment and version. One update cannot change another note. Treat uncorrected notes as stale
+and carry uncovered work and limits in the handoff.
 On a stale version, review intervening changes before retrying. Refresh only on a distinct thread
 with read permission. If sharing is suspected, use the independent handoff.
 
@@ -92,6 +103,10 @@ Use the verified handoff and check the new paths and active task independently.
 For inaccessible old notes follow offline recovery.
 
 ## Offline recovery
+
+If a partial restore omits a note’s lock, discovery and updates refuse. A confirmed direct read
+or retirement preview can still succeed with independent assignment evidence. An unsafe existing
+lock blocks both. A successful read or preview does not show the store is safe to update.
 
 Use the verified handoff while discovery is unavailable. Only the authorized repository owner with private
 store access can isolate damage. If any prerequisite fails, leave the store untouched and hold affected work.
