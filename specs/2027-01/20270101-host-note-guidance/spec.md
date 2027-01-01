@@ -2,7 +2,7 @@
 id: SPEC-host-note-guidance
 title: Guide Hosts through note corrections and recovery
 summary: Show actionable input and lookup guidance, keep task-wide corrections consistent across notes and clarify recovery, partial restores and reminder removal in other checkouts.
-status: in-progress
+status: completed
 created: 2027-01-01
 related_capabilities: [CAP-DIST-working-context, CAP-HARN-agent-guidance, CAP-HOST-lifecycle-observation]
 related_usecases: [UC-route-development-intent]
