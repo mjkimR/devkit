@@ -4,8 +4,10 @@ Use this list when planning the installation. Select bundles after installing th
 See the [runtime table](../INSTALL_GUIDE.md#choose-the-runtime) for packages and automatic selections.
 A package supplies commands. A bundle preset selects assets. An extra adds runtime dependencies.
 
-Recommend `uv run devkit add deep-research` as an optional addition. For other choices, give repository evidence or
-the user's stated need. Obtain approval for any extra packages and selections.
+Recommend `uv run devkit add deep-research` as an optional addition. For local Codex CLI on POSIX,
+also recommend [the compaction reminder](../INSTALL_GUIDE.md#codex-compaction-reminder) on new installs
+and upgrades. For other choices, give repository evidence or the user's stated need.
+Obtain approval for any extra packages and selections.
 
 ## 1. See what is available
 
@@ -29,6 +31,7 @@ If the user declines the packages or bundle, continue installation without it.
 | Bundle (package) | Recommend when | Preset |
 | --- | --- | --- |
 | `docs` (`devkit-docs`) | The user needs document rules, graph navigation or UX matrices. | Auto-selected `core` provides writing instructions, templates, document rules and `doc-writer`. Core also [creates missing project documents](../INSTALL_GUIDE.md#create-the-initial-project-documents). [Cypher](../INSTALL_GUIDE.md#document-graphs-and-optional-extras) uses a Python extra. |
+| `context-reminder` (`devkit-dist`) | The project selects local Codex CLI on POSIX. Offer it even without SDD or Adaptive. | Optional `core` prompts the Host to refresh after compaction. With approval, run `uv run devkit add context-reminder` and [verify the hook](../INSTALL_GUIDE.md#step-5-verify-and-report). Manual [Host notes](../../docs/reference/development/reference/working-context.md) work without it. |
 | `development` (`devkit-development`) | The user wants SDD or Adaptive. | Explicit `uv run devkit add development` supplies `/spec`, delivery workflows, `/adaptive-dev`, `/steer`, roles and templates together. Keep the [project default](../INSTALL_GUIDE.md#adaptive-development) separate from installation and [SDD adoption](adaptive-dev-sdd-adoption.md). |
 | `harness:run` (built in, `devkit-agt`) | The repository has tests, linters or type checks that agents run. | Adds one `AGENTS.md` line sending agents to `devkit run` for bounded command output. |
 | `harness:shared-code` (built in, `devkit-agt`) | Several features or packages share helpers or components, and agents keep writing second versions of them. | Adds rules for the markers that `devkit shared map` reads and a warning for equal Python functions. Needs `[tool.shared]` in `.devkit/config.toml` ([reference](../../docs/reference/development/reference/shared.md)). |
@@ -66,7 +69,8 @@ uv run devkit add <bundle>[:<preset>]         # one command may name several bun
   never change them.
 - Check the new native skills and subagents for Git ignore coverage as described in
   [New Repository, section 4](new-repository.md#4-ignore-the-native-projections).
-- Removing later: `uv run devkit remove <bundle>`.
+- Removing later: `uv run devkit remove <bundle>`. For `context-reminder`, first check
+  [registration ownership in each checkout](../../docs/reference/development/reference/host.md#remove-the-reminder-in-each-checkout).
 
 ## 4. Beyond the listed bundles
 
