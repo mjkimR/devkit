@@ -21,6 +21,7 @@ class ContextStaleError(DevkitCoreError):
     retry = Retry.AFTER_FIX
     input_error = True
     fix = (
-        "Confirm the current assignment again. Refresh and review changes before retrying. "
+        "Confirm the assignment independently. On a shared or uncertain thread, stop reads and use the "
+        "independent handoff. Refresh only on a distinct thread with read permission. Review changes before retrying. "
         "For retirement, stop and drain writes and verify the handoff covers the exact version."
     )

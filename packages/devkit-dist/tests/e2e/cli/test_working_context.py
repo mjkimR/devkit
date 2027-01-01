@@ -380,7 +380,12 @@ def test_reported_collision_is_scoped_and_withdrawn_with_last_binding(repo: Path
         ({"role": "host"}, "ARGUMENT_INVALID"),
         ({"caller": HOST}, "ARGUMENT_INVALID"),
     ):
-        _denied(_invoke(repo, HOST, "context bind", report | change), error)
+        result = _invoke(repo, HOST, "context bind", report | change)
+        _denied(result, error)
+        if error == STALE:
+            fix = json.loads(result.stdout)["error"]["advisory"]["fix"]
+            assert "shared or uncertain" in fix and "stop reads" in fix and "independent handoff" in fix
+            assert "distinct thread with read permission" in fix
     _denied(_invoke(repo, "alien", "context bind", report))
     before = _ok(_invoke(repo, HOST, "context refresh"))
     assert before["generation"] == version["generation"]
