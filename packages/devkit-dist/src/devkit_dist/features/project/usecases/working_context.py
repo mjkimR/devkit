@@ -87,6 +87,10 @@ def _request(root: Path, operation: str, raw: bytes, *, preview: bool) -> dict[s
             keys.update(_PAIR | {"shared"})
         else:
             keys.update(_BRIEF | {"tags"})
+            if "assignment" in data:
+                data.setdefault("name", data["assignment"])
+            if "changes" in data:
+                keys.add("changes")
             if not _tags_valid(data.setdefault("tags", [])):
                 raise ArgumentError("Supply tags as an array of unique nonblank strings")
     elif operation == "checkpoint":
@@ -302,6 +306,8 @@ class WorkingContext(BaseUseCase):
                     binding = {key: data[key] for key in _OWNER | _BRIEF | {"tags", "task"}}
                     binding.update(host=caller, role="host", scope="host", version=2)
                     binding.update(generation=str(uuid4()), revision=0, fields={})
+                    if "changes" in data:
+                        _checkpoint(binding, data["changes"])
                     store.write(binding)
                     return {"assignment": data["assignment"], **_pair(binding)}
 

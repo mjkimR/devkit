@@ -21,6 +21,6 @@ class ContextStaleError(DevkitCoreError):
     retry = Retry.AFTER_FIX
     input_error = True
     fix = (
-        "Confirm the current assignment again. Refresh the note or repeat the retirement preview. "
-        "Review any changes before retrying."
+        "Confirm the current assignment again. Refresh and review changes before retrying. "
+        "For retirement, stop and drain writes and verify the handoff covers the exact version."
     )

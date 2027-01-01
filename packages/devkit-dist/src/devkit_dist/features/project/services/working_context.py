@@ -32,13 +32,15 @@ def _summary(row: dict[str, Any], index: int) -> dict[str, Any]:
     result = {}
     truncated = []
     for key in _SUMMARY:
-        if key not in row:
+        if key not in row or (key == "brief" and "instruction" in row):
             continue
         value = row[key]
         if len(str(value)) > SUMMARY_LIMIT:
             truncated.append(key)
             value = str(value)[: SUMMARY_LIMIT - 1] + "…"
         result[key] = value
+    if "progress" in row:
+        result["progress_hint"] = f"--detail --offset {index}"
     if truncated:
         result["truncated"] = truncated
         result["inspect"] = f"Before acting, repeat this refresh with --detail --offset {index} and verify the match."
@@ -71,15 +73,16 @@ def present(
 
     contexts = [_summary(row, i) for i, row in enumerate(ordered[start : start + PAGE_SIZE], start)]
     end = start + len(contexts)
+    following = end if end < total else None
     return {
         "reminder": _REMINDER,
         "contexts": contexts,
-        "more_decisions": len(contexts) < total,
+        "more_decisions": following is not None,
         "page": {
             "total": total,
             "offset": start,
             "limit": PAGE_SIZE,
             "count": len(contexts),
-            "next": end if end < total else None,
+            "next": following,
         },
     }

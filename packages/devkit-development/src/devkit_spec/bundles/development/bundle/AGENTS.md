@@ -8,7 +8,7 @@
   - `sdd` → `.devkit/managed/development/context/sdd.md`. For each new task intake, follow the `spec` skill's intake step first.
   - `adaptive-dev` → `.devkit/managed/development/context/adaptive-dev.md`. Use the `adaptive-dev` skill with independent checks and without implicit SDD records.
 - As Host, for optional long-task notes or interrupted work, see `.devkit/managed/development/context/working-context.md`.
-  After context loss on a distinct thread with read access, try `uv run devkit context refresh` without input even without a hook or remembered task ID. Verify original evidence before acting.
+  After context loss on a distinct thread with read access, in the retained checkout try `uv run devkit context refresh` without input even without a hook or remembered task ID. Verify original evidence before acting.
 - On change, notify affected delegates or hold affected work. Check any result, even late returns, against current instructions, scope, assumptions and evidence.
   If a premise changes, flag dependent conclusions from open or closed work as uncertain before reuse or handoff until rechecked. Keep independently valid evidence.
 - As a delegate, after context loss have the Host confirm or reissue the brief before acting.

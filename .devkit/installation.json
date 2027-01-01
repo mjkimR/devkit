@@ -2578,7 +2578,7 @@
     },
     ".devkit/managed/development/AGENTS.md": {
       "mode": 420,
-      "sha256": "9441082c3eb399efcbf3655080c87d40c0362ca88caf96f01897c87f53156bea"
+      "sha256": "1b8a81d4dc90bf9392e8010db68dee2204b873e0ea3fe6332f2c27b155ca7c15"
     },
     ".devkit/managed/development/adaptive/roles/clarifier.md": {
       "mode": 420,
@@ -2638,7 +2638,7 @@
     },
     ".devkit/managed/development/context/working-context.md": {
       "mode": 420,
-      "sha256": "703c56546649e5e1a2ac051d06f9b961b31e581cf22bd87847f731a676096f5c"
+      "sha256": "716ed170cef891b7c37df1f5a76449fe0fbfd4f4dbbce83bad16c7ef482ca574"
     },
     ".devkit/managed/development/guidance/development-pointer.md": {
       "mode": 420,

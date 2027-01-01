@@ -1,6 +1,9 @@
 # Optional notes for the Host
 
-Keep decisions and open work in your own checkout when a long task needs a reminder.
+Keep optional notes in a retained checkout on your distinct Codex thread.
+For direct work in a temporary worktree, append `--workspace-root /absolute/retained/checkout` to each command
+(`bind`, `refresh`, `checkpoint`, `retire`) after verifying that root independently.
+In the retained checkout omit the flag. Delegated worktrees need no note cleanup.
 Use the ordinary handoff independently. A note grants no authority, ownership, approval or permission to retry.
 Keep secrets, personal data and transcripts out of inputs and logs.
 
@@ -26,7 +29,7 @@ Keep secrets, personal data and transcripts out of inputs and logs.
 2. Check the current direction, next action, pending questions and outstanding work.
    For more than five matches page with `--offset N`. Filter by name with `uv run devkit context refresh search`,
    by `--tag research` or by `--task-id` for duplicate names.
-   For truncated fields use `--detail --offset N` at the match's zero-based position with the same filters.
+   For truncated fields or a `progress_hint` use `--detail --offset N` at the match's zero-based position with the same filters.
    Add `--evidence` for links. Inspection selects no write target.
 3. Use `request` to find the original conversation or handoff.
    Before acting, independently match the live request, project, worktree, ownership and latest instruction.
@@ -37,27 +40,37 @@ Keep secrets, personal data and transcripts out of inputs and logs.
    - For Adaptive, check `In flight` in `.devkit/adaptive-dev.md` and any published owner per `references/current-context.md` in the `adaptive-dev` skill.
      Send the continuation on stdin to `uv run devkit config task-approach`.
 
-## Save a decision
+## Start a note
 
-1. Within your permissions, use one JSON object on stdin for explicit requests.
-   Git and `CODEX_THREAD_ID` supply location and caller. Use a stable handoff locator and a separate assignment key per note.
-   To confirm one verified note, including a version 1 Host note, run `uv run devkit context refresh --confirm --format json` with these common fields.
+1. Verify the original task in the conversation or authorized handoff.
+   Adapt this example to that evidence. Use the same `request` locator for every note in the task
+   and a distinct `assignment` for each. The common fields are `task_context`, `request`, `assignment` and `confirmed`.
+   Git and `CODEX_THREAD_ID` supply location and caller.
 
-```json
+```sh
+uv run devkit context bind --format json <<'JSON'
 {
   "task_context": {"mode":"continue","task_id":"build-7","state":"active",
                    "evidence":[{"task_id":"build-7","approach":"sdd","origin":"default"}]},
-  "request":"handoff/build-7", "assignment":"review", "confirmed":true
+  "request":"handoff/build-7", "assignment":"review", "confirmed":true,
+  "brief":"Review parser changes without pushing", "completion":"Report findings"
 }
+JSON
 ```
 
-2. For a new note on a distinct thread, run `uv run devkit context bind` with the common fields plus
-   `name` (unique within the task), `brief`, `completion` and optional `tags` (distinct nonblank strings).
-   Keep the returned `generation` and `revision` for the next update.
-3. When useful, checkpoint explicitly with the verified task, key and current version.
-   For a correction, send the instruction, rationale and next action together.
-   Restate any open `pending` question or it clears. Carry forward any existing `outstanding` work or set it to `null` when resolved.
-   Notify affected delegates separately. Saving a note delivers no instruction.
+2. For `context bind`, add `brief` and `completion` to the common fields on stdin.
+   The `name` defaults to `assignment` and must be unique within the task.
+   Optional `tags` are distinct nonblank strings.
+   To save work immediately, include `changes` as below, for example `{"progress":"Read parser","next_action":"Check tests"}`.
+   Keep the returned `generation` and `revision` (initially zero).
+
+## Save a decision
+
+1. When useful, checkpoint explicitly with the verified common fields and current version.
+   For a correction replace the full `instruction` and `rationale`, including all still-active constraints and reasons.
+   Recheck `next_action` and restate every open question in `pending` or it clears.
+   Reaffirm existing `outstanding` work or clear it with `null`. Notify affected delegates separately.
+   The command neither merges instructions nor sends them.
 
 ```sh
 uv run devkit context checkpoint --format json <<'JSON'
@@ -66,28 +79,43 @@ uv run devkit context checkpoint --format json <<'JSON'
                    "evidence":[{"task_id":"build-7","approach":"sdd","origin":"default"}]},
   "request":"handoff/build-7", "assignment":"review", "confirmed":true,
   "generation":"d5f20aa8-eda1-4e45-9018-fd0becc2da72", "revision":0,
-  "changes":{"instruction":"Leave the index alone","rationale":"User is staging separately",
+  "changes":{"instruction":"Review the parser without pushing or changing the index",
+             "rationale":"Local review only and the user will stage",
              "next_action":"Inspect the unstaged diff","outstanding":"Await parser review"}
 }
 JSON
 ```
 
-4. For progress alone, change only the needed fields, including `progress`, `pending`, `outstanding` or `evidence` (links).
-   On `completion_status=reconfirm`, verify completion criteria at the original source.
+2. For progress alone, change only the needed fields, including `progress`, `pending`, `outstanding` or `evidence` (links).
+   On `completion_status=reconfirm`, verify completion at the original source.
    On `CONTEXT_STALE`, recheck the current direction and version before retrying.
-5. If you discover sharing, report it with `uv run devkit context bind` using the common fields, current version and `shared: true`.
-   Stop reads and checkpoints for that identity in this checkout until all its notes are retired.
+
+## Exceptions
+
+- To read one verified note, including a version 1 Host note, use `uv run devkit context refresh --confirm --format json`
+  with only the four common fields.
+- If you discover sharing, report it with `uv run devkit context bind` using the common fields, current version and `shared: true`.
+  Stop reads and checkpoints for that identity in this checkout until all its notes are retired.
 
 ## Hand off and retire
 
-1. In the authorized handoff, preserve the original task, request, project, worktree, ownership, source revision,
+1. Before retiring your own note while task evidence is active, stop and drain writes.
+   Verify activity on that assignment has stopped.
+2. In the authorized handoff, preserve the original task, request, project, worktree, ownership, source revision,
    unfinished changes, decisions, constraints, rationale, source links, open checks and next authorized action with verification steps.
    For an SDD Unit use existing records. For an SDD session keep the ordinary handoff without creating a Unit.
    For Adaptive follow `references/current-context.md` for pause, handoff, unfinished failure and landing.
    Keep batch sequence notes only in the Host's ignored scratchpad per `references/batch-sequence.md`.
-2. Before retiring your own note, verify the destination preserves applicable conclusions, scope, source assignment and version.
-   While task evidence is active, verify activity on that assignment has stopped.
-3. In the original checkout run `uv run devkit context retire --preview` with the common fields and `stopped: true`.
-   Add the returned `generation` and `revision` and run `uv run devkit context retire --format json`.
-   Require `retired` to be true. On `CONTEXT_STALE`, repeat the checks and preview.
-   For a missing checkout or unsafe store, stop using notes and rely on the verified handoff. Never recreate a checkout to claim a note.
+3. Verify the destination preserves applicable conclusions, scope, source assignment and version.
+   Keep the exact `generation` and `revision` you verified with that handoff.
+4. Run `uv run devkit context retire --format json` with the common fields, `stopped: true`
+   and that exact `generation` and `revision`. Require `retired` to be true.
+   On `CONTEXT_STALE`, stop and drain again, review intervening changes and recheck the handoff before retrying.
+
+Only for a lost version, run `uv run devkit context retire --preview` with the common fields and `stopped: true`.
+Preview alone never authorizes deletion. Independently verify the matching contents and version in the handoff
+before step 4. If uncertain, leave the note in place.
+
+Before a repository move, preserve the handoff and retire stopped notes while still authorized.
+Git paths are absolute. After a move, notes do not reattach automatically.
+For a moved or missing checkout or unsafe store, rely on the verified handoff. Never recreate a checkout to claim a note.
