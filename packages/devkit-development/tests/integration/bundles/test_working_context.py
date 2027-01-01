@@ -144,6 +144,7 @@ def test_scoped_correction_replaces_the_obsolete_action_together(
     assert notes.execute(repo, "refresh", b"", name="second")["brief"] == bind["brief"]
     notes.execute(repo, "checkpoint", json.dumps(checkpoint | second).encode())
     rows = notes.execute(repo, "refresh", b"")["contexts"]
+    assert isinstance(rows, list)
     assert [row["instruction"] for row in rows] == [change["instruction"]] * 2
 
 

@@ -239,7 +239,7 @@ def _discover(root: Path, caller: str, name: str | None, task_id: str | None, ta
                 continue
             matches.append(_row(record))
     if not matches or (name is not None and len(matches) != 1):
-        fix = ContextUnverifiedError.fix
+        fix = ContextUnverifiedError.fix or ""
         if name is not None and task_id is None:
             fix += (
                 " If the name repeats across tasks, use refresh NAME --task-id ID "
